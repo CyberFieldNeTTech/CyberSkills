@@ -2,22 +2,24 @@ import { useEffect, useRef, useState } from 'react';
 import { MenuPlus, ButtonPlus } from '../components/PlusIcons';
 import './HeroSection.scss';
 
-export default function HeroSection() {
+type Props = { active: boolean; onVideoReady: () => void };
+
+export default function HeroSection({ active, onVideoReady }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(true);
   const video = useRef<HTMLVideoElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => {
-      if (media.matches) { video.current?.pause(); setPaused(true); }
+      if (!active || media.matches) { video.current?.pause(); setPaused(true); }
       else { void video.current?.play().catch(() => setPaused(true)); setPaused(false); }
     };
     sync();
     media.addEventListener('change', sync);
     return () => media.removeEventListener('change', sync);
-  }, []);
+  }, [active]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -36,7 +38,7 @@ export default function HeroSection() {
 
   return (
     <section className="hero" id="home" aria-labelledby="hero-title">
-      <video ref={video} className="hero__video" src={import.meta.env.BASE_URL + 'videos/hero-video.mp4'} muted playsInline preload="auto" aria-hidden="true" />
+      <video ref={video} className="hero__video" src={import.meta.env.BASE_URL + 'videos/hero-video.mp4'} muted playsInline preload="auto" onLoadedData={onVideoReady} onCanPlay={onVideoReady} onError={onVideoReady} onEnded={() => setPaused(true)} aria-hidden="true" />
       <header className="hero__header">
         <a className="hero__brand" href="#home" onClick={() => setMenuOpen(false)}>CyberField NeT</a>
         <button ref={menuButton} className="hero__menu" type="button" aria-expanded={menuOpen} aria-controls="hero-menu" onClick={() => setMenuOpen(v => !v)}>

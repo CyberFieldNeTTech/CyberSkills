@@ -1,0 +1,24 @@
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: #172b36;
+  color: #afc3cc;
+  font-family: 'IBM Plex Sans', sans-serif;
+  clip-path: inset(0);
+  transition: clip-path 650ms cubic-bezier(.76, 0, .24, 1);
+  &--exit { clip-path: inset(0 0 100% 0); pointer-events: none; }
+  &__inner { width: min(680px, calc(100vw - 48px)); display: flex; flex-direction: column; align-items: center; }
+  &__title { display: flex; justify-content: center; color: inherit; font-size: clamp(30px, 5.2vw, 88px); font-weight: 500; line-height: 1; letter-spacing: -.04em; white-space: nowrap; span { display: inline-block; width: .68em; text-align: center; } }
+  &__line { width: 100%; height: 2px; margin-top: 24px; background: #607986; }
+  &__fill { height: 100%; background: #db7053; transition: width 80ms linear; }
+  &__status { margin-top: 14px; color: inherit; font-size: 12px; font-weight: 500; letter-spacing: .08em; line-height: 1.2; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+}
+@media (max-width: 700px) {
+  .preloader { &__title { font-size: clamp(20px, 7.5vw, 48px); } &__status { font-size: 10px; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preloader, .preloader__fill { transition: none; }
+}
