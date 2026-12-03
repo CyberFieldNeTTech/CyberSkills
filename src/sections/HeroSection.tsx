@@ -1,0 +1,61 @@
+import { useEffect, useRef, useState } from 'react';
+import { MenuPlus, ButtonPlus } from '../components/PlusIcons';
+import './HeroSection.scss';
+
+export default function HeroSection() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const video = useRef<HTMLVideoElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => {
+      if (media.matches) { video.current?.pause(); setPaused(true); }
+      else { void video.current?.play().catch(() => setPaused(true)); setPaused(false); }
+    };
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setMenuOpen(false); menuButton.current?.focus(); }
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [menuOpen]);
+
+  const toggleVideo = () => {
+    if (!video.current) return;
+    if (video.current.paused) { void video.current.play().then(() => setPaused(false)).catch(() => setPaused(true)); }
+    else { video.current.pause(); setPaused(true); }
+  };
+
+  return (
+    <section className="hero" id="home" aria-labelledby="hero-title">
+      <video ref={video} className="hero__video" src={import.meta.env.BASE_URL + 'videos/hero-video.mp4'} muted playsInline preload="auto" aria-hidden="true" />
+      <header className="hero__header">
+        <a className="hero__brand" href="#home" onClick={() => setMenuOpen(false)}>CyberField NeT</a>
+        <button ref={menuButton} className="hero__menu" type="button" aria-expanded={menuOpen} aria-controls="hero-menu" onClick={() => setMenuOpen(v => !v)}>
+          меню <MenuPlus open={menuOpen} />
+        </button>
+        {menuOpen && <nav className="hero__nav" id="hero-menu" aria-label="Головне меню">
+          <a href="#home" onClick={() => setMenuOpen(false)}>Головна</a>
+          <a href="#hero-cards" onClick={() => setMenuOpen(false)}>Про курс</a>
+        </nav>}
+      </header>
+      <div className="hero__content">
+        <h1 className="hero__title" id="hero-title"><span className="hero__eyebrow">THE GRAND</span><span className="hero__headline">CYBER SKILLS</span></h1>
+        <div className="hero__cards" id="hero-cards">
+          <div className="hero__card hero__card--security"><p>Захисти своє цифрове майбутнє</p></div>
+          <div className="hero__card hero__card--course"><p><strong>онлайн-курс</strong> з кібербезпеки</p></div>
+        </div>
+        <button className="hero__booking" type="button" disabled title="Бронювання буде доступне після підключення форми"><ButtonPlus/><span>забронювати місце</span></button>
+      </div>
+      <button className="hero__motion" type="button" aria-label={paused ? 'Відтворити відео' : 'Призупинити відео'} onClick={toggleVideo}>{paused ? '▶' : 'Ⅱ'}</button>
+    </section>
+  );
+}

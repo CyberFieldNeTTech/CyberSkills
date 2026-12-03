@@ -1,3 +1,5 @@
-:root { font-family: system-ui, sans-serif; color: #172b36; background: #f5f8f8; }
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&display=swap');
+:root { font-family: 'IBM Plex Sans', sans-serif; color: #172b36; background: #e3e9ea; }
 * { box-sizing: border-box; }
 body { margin: 0; }
+button, a { -webkit-tap-highlight-color: transparent; }
