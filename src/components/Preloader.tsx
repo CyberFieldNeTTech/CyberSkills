@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import './Preloader.scss';
 
-const TITLE = 'CYBER SKILLS';
-const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const TITLE = 'CyberField NeT';
+const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 type Props = { ready: boolean; onReveal: () => void; onComplete: () => void };
 
 export default function Preloader({ ready, onReveal, onComplete }: Props) {
@@ -52,7 +52,7 @@ export default function Preloader({ ready, onReveal, onComplete }: Props) {
   }, [onReveal, onComplete]);
 
   return (
-    <div className={'preloader' + (exiting ? ' preloader--exit' : '')} role="status" aria-label="Завантаження CyberSkills">
+    <div className={'preloader' + (exiting ? ' preloader--exit' : '')} role="status" aria-label="Завантаження CyberField NeT">
       <div className="preloader__inner" aria-hidden="true">
         <div className="preloader__title" aria-hidden="true">
           {Array.from(decoded, (c, i) => <span key={i}>{c === ' ' ? '\u00a0' : c}</span>)}
