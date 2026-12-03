@@ -23,7 +23,7 @@
   &__card--security { width: clamp(155px, 11.5625vw, 222px); height: clamp(100px, 7.34375vw, 141px); padding-top: clamp(46px, 3.802083vw, 73px); }
   &__card--course { width: clamp(145px, 10.729167vw, 206px); height: clamp(75px, 5.3125vw, 102px); padding-top: clamp(20px, 1.666667vw, 32px); }
   &__booking { display: inline-flex; align-items: center; gap: 12px; margin-top: clamp(42px, 4.166667vw, 80px); border: 0; padding: 0; background: none; color: #db7053; font: inherit; font-weight: 600; font-size: clamp(22px, 2.083333vw, 40px); line-height: .8; letter-spacing: -.01em; text-transform: uppercase; text-align: left; span { padding: 8px; } &:disabled { opacity: 1; cursor: default; } }
-  &__motion { position: absolute; right: var(--side); bottom: 20px; width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid rgba(23,43,54,.4); background: rgba(227,233,234,.7); color: inherit; cursor: pointer; }
+  &__motion { position: absolute; right: var(--side); bottom: 20px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; padding: 0; background: transparent; color: #172b36; cursor: pointer; transition: color .2s ease; &:hover { color: #db7053; } svg { display: block; filter: drop-shadow(0 0 2px #e3e9ea); } }
   :focus-visible { outline: 2px solid #db7053; outline-offset: 5px; }
 }
 @media (max-width: 700px) {

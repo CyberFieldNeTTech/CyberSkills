@@ -57,7 +57,7 @@ export default function HeroSection({ active, onVideoReady }: Props) {
         </div>
         <button className="hero__booking" type="button" disabled title="Бронювання буде доступне після підключення форми"><ButtonPlus/><span>забронювати місце</span></button>
       </div>
-      <button className="hero__motion" type="button" aria-label={paused ? 'Відтворити відео' : 'Призупинити відео'} onClick={toggleVideo}>{paused ? '▶' : 'Ⅱ'}</button>
+      <button className="hero__motion" type="button" aria-label={paused ? 'Відтворити відео' : 'Призупинити відео'} onClick={toggleVideo}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true" focusable="false">{paused ? <path d="M5 2.5 13 8 5 13.5Z" /> : <path d="M5.5 2.5v11m5-11v11" />}</svg></button>
     </section>
   );
 }
