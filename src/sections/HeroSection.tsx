@@ -14,7 +14,7 @@ export default function HeroSection({ active, onVideoReady }: Props) {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => {
       if (!active || media.matches) { video.current?.pause(); setPaused(true); }
-      else { void video.current?.play().catch(() => setPaused(true)); setPaused(false); }
+      else { void video.current?.play().then(() => setPaused(false)).catch(() => setPaused(true)); }
     };
     sync();
     media.addEventListener('change', sync);
@@ -38,7 +38,7 @@ export default function HeroSection({ active, onVideoReady }: Props) {
 
   return (
     <section className="hero" id="home" aria-labelledby="hero-title">
-      <video ref={video} className="hero__video" src={import.meta.env.BASE_URL + 'videos/hero-video.mp4'} muted playsInline preload="auto" onLoadedData={onVideoReady} onCanPlay={onVideoReady} onError={onVideoReady} onEnded={() => setPaused(true)} aria-hidden="true" />
+      <video ref={video} className="hero__video" src={import.meta.env.BASE_URL + 'videos/hero-video.mp4'} muted playsInline preload="auto" onCanPlay={onVideoReady} onCanPlayThrough={onVideoReady} onError={onVideoReady} onEnded={() => setPaused(true)} aria-hidden="true" />
       <header className="hero__header">
         <a className="hero__brand" href="#home" onClick={() => setMenuOpen(false)}>CyberField NeT</a>
         <button ref={menuButton} className="hero__menu" type="button" aria-expanded={menuOpen} aria-controls="hero-menu" onClick={() => setMenuOpen(v => !v)}>

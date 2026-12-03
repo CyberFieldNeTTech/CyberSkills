@@ -3,9 +3,9 @@ import './Preloader.scss';
 
 const TITLE = 'CYBER SKILLS';
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-type Props = { ready: boolean; onComplete: () => void };
+type Props = { ready: boolean; onReveal: () => void; onComplete: () => void };
 
-export default function Preloader({ ready, onComplete }: Props) {
+export default function Preloader({ ready, onReveal, onComplete }: Props) {
   const readyRef = useRef(ready);
   const [progress, setProgress] = useState(0);
   const [decoded, setDecoded] = useState(TITLE);
@@ -34,6 +34,7 @@ export default function Preloader({ ready, onComplete }: Props) {
       ).join(''));
       if (done) {
         reveal = window.setTimeout(() => {
+          onReveal();
           setExiting(true);
           finish = window.setTimeout(onComplete, reduced ? 0 : 650);
         }, reduced ? 0 : 180);
@@ -48,7 +49,7 @@ export default function Preloader({ ready, onComplete }: Props) {
       window.clearTimeout(finish);
       document.body.style.overflow = previous;
     };
-  }, [onComplete]);
+  }, [onReveal, onComplete]);
 
   return (
     <div className={'preloader' + (exiting ? ' preloader--exit' : '')} role="status" aria-label="Завантаження CyberSkills">
