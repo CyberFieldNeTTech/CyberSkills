@@ -1,0 +1,22 @@
+.menu-plus, .button-plus {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+.button-plus__mark {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 300ms cubic-bezier(.25,.8,.25,1);
+}
+.button-plus__frame {
+  transition: stroke 300ms ease;
+}
+:is(button, a):is(:hover, :focus-visible) .button-plus__mark {
+  transform: rotate(45deg);
+}
+:is(button, a):is(:hover, :focus-visible) .button-plus__frame {
+  stroke: #DB7053;
+}
+@media (prefers-reduced-motion: reduce) {
+  .button-plus__mark, .button-plus__frame { transition: none; }
+}
