@@ -53,7 +53,7 @@ export default function HeroSection({ active, onVideoReady }: Props) {
           <div className="hero__card hero__card--security"><p>{t('security')}</p></div>
           <div className="hero__card hero__card--course"><p><strong>{t('course')}</strong> {t('courseTail')}</p></div>
         </div>
-        <button className="hero__booking" type="button" disabled title={t('bookingHint')}><ButtonPlus/><span className="hero__booking-label"><HeroDecode text={t('booking')} active={active} delay={1500} step={30} scrambleTime={220}/></span></button>
+        <button className="hero__booking" type="button" disabled title={t('bookingHint')}><ButtonPlus/><span className="hero__booking-label">{t('booking')}</span></button>
       </div>
       <button className="hero__motion" type="button" aria-label={paused ? t('play') : t('pause')} onClick={toggleVideo}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true" focusable="false">{paused ? <path d="M5 2.5 13 8 5 13.5Z" /> : <path d="M5.5 2.5v11m5-11v11" />}</svg></button>
     </section>
