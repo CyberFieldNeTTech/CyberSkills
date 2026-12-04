@@ -33,3 +33,40 @@
 }
 
 @media (max-width: 700px) { .hero { &__header-actions { gap: clamp(10px, 3vw, 24px); } &__languages { gap: 5px; font-size: 13px; } &__menu { gap: 6px; font-size: 13px; } &__brand { font-size: clamp(13px, 3.8vw, 17px); } } }
+
+/* Start once, together with the preloader reveal. Keep final layout intact. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero {
+    --reveal-ease: cubic-bezier(.22, 1, .36, 1);
+    &:not(.hero--revealed) {
+      .hero__brand, .hero__header-actions, .hero__card, .hero__booking, .hero__motion { opacity: 0; }
+      .hero__eyebrow, .hero__headline { clip-path: inset(100% -2% -2% -2%); }
+    }
+    &--revealed {
+      .hero__brand, .hero__header-actions { animation: hero-fade-in 400ms ease 100ms both; }
+      .hero__eyebrow { animation: hero-mask-in 600ms var(--reveal-ease) 180ms both; }
+      .hero__headline { animation: hero-mask-in 900ms var(--reveal-ease) 280ms both; }
+      .hero__card--security { animation: hero-card-in 500ms var(--reveal-ease) 650ms both; }
+      .hero__card--course { animation: hero-card-in 500ms var(--reveal-ease) 770ms both; }
+      .hero__booking { animation: hero-slide-in 600ms var(--reveal-ease) 900ms both; }
+      .hero__motion { animation: hero-fade-in 400ms ease 1100ms both; }
+    }
+  }
+}
+
+@keyframes hero-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes hero-mask-in {
+  from { clip-path: inset(100% -2% -2% -2%); transform: translateY(28px); }
+  to { clip-path: inset(-2%); transform: translateY(0); }
+}
+@keyframes hero-card-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: .7; transform: translateY(0); }
+}
+@keyframes hero-slide-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
