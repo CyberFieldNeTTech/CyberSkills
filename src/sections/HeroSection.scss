@@ -70,3 +70,10 @@
 
 /* Allow the localized CTA to wrap on narrow screens without overflowing. */
 .hero__booking-label .hero-decode, .hero__booking-label .hero-decode__overlay { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Keep the brand glyphs in their original positions throughout decoding. */
+.hero__brand .hero-decode__symbol { color: #172b36; transition: none; }
+.hero__brand .hero-decode__overlay { overflow: hidden; }
+.hero--revealed .hero__brand { animation: hero-brand-in 220ms ease 100ms both; }
+@keyframes hero-brand-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hero--revealed .hero__brand { animation: none; } }

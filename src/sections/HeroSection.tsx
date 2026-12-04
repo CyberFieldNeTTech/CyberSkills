@@ -40,7 +40,7 @@ export default function HeroSection({ active, onVideoReady }: Props) {
     <section className={`hero${active ? ' hero--revealed' : ''}`} id="home" aria-labelledby="hero-title">
       <video ref={video} className="hero__video" src={import.meta.env.BASE_URL + 'videos/hero-video.mp4'} muted playsInline preload="auto" onCanPlay={onVideoReady} onCanPlayThrough={onVideoReady} onError={onVideoReady} onEnded={() => setPaused(true)} aria-hidden="true" />
       <header className="hero__header">
-        <a className="hero__brand" href="#home" onClick={() => setMenuOpen(false)}><HeroDecode text="CyberField NeT" active={active} delay={150} step={35} scrambleTime={210}/></a>
+        <a className="hero__brand" href="#home" onClick={() => setMenuOpen(false)}><HeroDecode text="CyberField NeT" active={active} delay={100} step={40} scrambleTime={100} highlight={false} interval={40} noiseColor="#172B36"/></a>
         <div className="hero__header-actions"><LanguageSwitch />
         <button ref={menuButton} className="hero__menu" type="button" aria-expanded={menuOpen} aria-controls="hero-menu" aria-label={t('menu')} onPointerEnter={e => { if (e.pointerType === 'mouse') menuText.play(); }} onPointerLeave={menuText.stop} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) menuText.play(); }} onBlur={menuText.stop} onClick={() => { menuText.stop(); setMenuOpen(v => !v); }}>
           <ButtonScrambleText label={t('menu')} text={menuText.text} /> <MenuPlus />

@@ -9,9 +9,11 @@ type Props = {
   step?: number;
   scrambleTime?: number;
   highlight?: boolean;
+  interval?: number;
+  noiseColor?: string;
 };
 
-export default function HeroDecode({ text, active, delay = 0, step = 60, scrambleTime = 160, highlight = true }: Props) {
+export default function HeroDecode({ text, active, delay = 0, step = 60, scrambleTime = 160, highlight = true, interval = 70, noiseColor = '#607986' }: Props) {
   const [frame, setFrame] = useState<{ elapsed: number; noise: string }>({ elapsed: -1, noise: '' });
   const [finished, setFinished] = useState(false);
   useEffect(() => {
@@ -25,10 +27,10 @@ export default function HeroDecode({ text, active, delay = 0, step = 60, scrambl
       if (elapsed >= end) { window.clearInterval(timer); setFinished(true); return; }
       setFrame({ elapsed, noise: Array.from(text, () => CHARS[Math.floor(Math.random() * CHARS.length)]).join('') });
     };
-    const timer = window.setInterval(tick, 70);
+    const timer = window.setInterval(tick, interval);
     tick();
     return () => window.clearInterval(timer);
-  }, [text, active, delay, step, scrambleTime, highlight]);
+  }, [text, active, delay, step, scrambleTime, highlight, interval]);
 
   return (
     <span className="hero-decode">
@@ -38,7 +40,7 @@ export default function HeroDecode({ text, active, delay = 0, step = 60, scrambl
           if (char === ' ') return ' ';
           const locked = frame.elapsed >= delay + scrambleTime + i * step;
           const shown = frame.elapsed >= delay;
-          const color = !locked ? '#607986' : highlight && frame.elapsed < delay + scrambleTime + i * step + 200 ? '#DB7053' : 'inherit';
+          const color = !locked ? noiseColor : highlight && frame.elapsed < delay + scrambleTime + i * step + 200 ? '#DB7053' : 'inherit';
           return <span className="hero-decode__glyph" key={i}>
             <span className="hero-decode__measure">{char}</span>
             <span className="hero-decode__symbol" style={{ opacity: shown ? 1 : 0, color }}>{locked ? char : frame.noise[i] || char}</span>
