@@ -17,7 +17,7 @@ export default function Preloader({ ready, onReveal, onComplete }: Props) {
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const start = performance.now();
-    const min = reduced ? 0 : 1600;
+    const min = reduced ? 0 : 850;
     const limit = 5500;
     let tick = 0;
     let finish = 0;
@@ -30,7 +30,7 @@ export default function Preloader({ ready, onReveal, onComplete }: Props) {
       const done = (readyRef.current && elapsed >= min) || elapsed >= limit;
       const p = done ? 100 : Math.min(95, Math.floor(95 * elapsed / Math.max(min, 1)));
       setProgress(p);
-      const n = Math.floor(TITLE.length * p / 100);
+      const n = Math.floor(TITLE.length * Math.min(1, elapsed / 850));
       setDecoded(reduced || done ? TITLE : Array.from(TITLE, (c, i) =>
         c === ' ' || i < n ? c : CHARS[Math.floor(Math.random() * CHARS.length)]
       ).join(''));
@@ -39,9 +39,9 @@ export default function Preloader({ ready, onReveal, onComplete }: Props) {
           onReveal();
           setExiting(true);
           finish = window.setTimeout(onComplete, reduced ? 0 : 650);
-        }, reduced ? 0 : 180);
+        }, reduced ? 0 : 100);
       } else {
-        tick = window.setTimeout(step, reduced ? 100 : 65);
+        tick = window.setTimeout(step, reduced ? 100 : 40);
       }
     };
     step();
