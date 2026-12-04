@@ -1,0 +1,35 @@
+.navigation {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: clamp(72px, 9vh, 100px) 5.3125%;
+  background: #172b36;
+  color: #afc3cc;
+  font-family: 'IBM Plex Mono', monospace;
+  overflow: auto;
+  &[open] { display: flex; flex-direction: column; animation: navigation-in 300ms ease both; }
+  &::backdrop { background: #172b36; }
+  &__close { position: absolute; top: clamp(20px, 2.08333vw, 40px); right: 5.3125%; display: flex; align-items: center; gap: 12px; color: #afc3cc; background: none; border: 0; padding: 0; cursor: pointer; font-family: 'IBM Plex Sans', sans-serif; font-size: clamp(15px, 1.041667vw, 20px); font-weight: 600; text-transform: uppercase; }
+  &__list { width: min(840px, 100%); margin: auto; display: grid; }
+  &__item { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr) clamp(18px, 1.77vw, 34px); align-items: center; gap: 0; min-height: 44px; padding: clamp(8px, 1vw, 18px) 0; text-decoration: none; color: #afc3cc; transition: color 280ms ease; }
+  &[open] &__item { animation: navigation-item-in 350ms ease both; animation-delay: calc(var(--item-index) * 35ms); }
+  &__index { font-size: clamp(14px, 1.67vw, 32px); line-height: 1.2; letter-spacing: -.08em; color: #607986; transition: color 280ms ease; }
+  &__label { font-size: clamp(20px, 2.29vw, 44px); font-weight: 400; line-height: 1.15; letter-spacing: -.06em; }
+  &__arrow { width: 100%; height: auto; opacity: 0; transform: translateX(-10px); transition: opacity 280ms ease, transform 280ms ease; }
+  &__item:is(:hover, :focus-visible) { color: #db7053; .navigation__index { color: #db7053; } .navigation__arrow { opacity: 1; transform: translateX(0); } }
+  :focus-visible { outline: 2px solid #db7053; outline-offset: 5px; }
+}
+@keyframes navigation-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes navigation-item-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 700px) {
+  .navigation { &__list { max-width: 440px; } &__item { grid-template-columns: 23% minmax(0,1fr) 24px; gap: 8px; padding-block: 12px; } &__label { font-size: clamp(19px, 5vw, 30px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navigation, .navigation * { animation: none !important; transition: none !important; }
+}

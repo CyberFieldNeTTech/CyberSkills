@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MenuPlus, ButtonPlus } from '../components/PlusIcons';
 import './HeroSection.scss';
+import Navigation from '../components/Navigation';
 
 type Props = { active: boolean; onVideoReady: () => void };
 
@@ -21,14 +22,7 @@ export default function HeroSection({ active, onVideoReady }: Props) {
     return () => media.removeEventListener('change', sync);
   }, [active]);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const close = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { setMenuOpen(false); menuButton.current?.focus(); }
-    };
-    window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
-  }, [menuOpen]);
+  const closeMenu = () => { setMenuOpen(false); requestAnimationFrame(() => menuButton.current?.focus({ preventScroll: true })); };
 
   const toggleVideo = () => {
     if (!video.current) return;
@@ -44,11 +38,8 @@ export default function HeroSection({ active, onVideoReady }: Props) {
         <button ref={menuButton} className="hero__menu" type="button" aria-expanded={menuOpen} aria-controls="hero-menu" onClick={() => setMenuOpen(v => !v)}>
           меню <MenuPlus open={menuOpen} />
         </button>
-        {menuOpen && <nav className="hero__nav" id="hero-menu" aria-label="Головне меню">
-          <a href="#home" onClick={() => setMenuOpen(false)}>Головна</a>
-          <a href="#hero-cards" onClick={() => setMenuOpen(false)}>Про курс</a>
-        </nav>}
       </header>
+      <Navigation open={menuOpen} onClose={closeMenu} />
       <div className="hero__content">
         <h1 className="hero__title" id="hero-title"><span className="hero__eyebrow">THE GRAND</span><span className="hero__headline">CYBER SKILLS</span></h1>
         <div className="hero__cards" id="hero-cards">
