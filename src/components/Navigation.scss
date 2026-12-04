@@ -18,7 +18,7 @@
   &__close { position: absolute; top: clamp(20px, 2.08333vw, 40px); right: 5.3125%; display: flex; align-items: center; gap: 12px; color: #afc3cc; background: none; border: 0; padding: 0; cursor: pointer; font-family: 'IBM Plex Sans', sans-serif; font-size: clamp(15px, 1.041667vw, 20px); font-weight: 600; text-transform: uppercase; }
   &__list { width: min(840px, 100%); margin: auto; display: grid; }
   &__item { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr) clamp(18px, 1.77vw, 34px); align-items: center; gap: 0; min-height: 44px; padding: clamp(8px, 1vw, 18px) 0; text-decoration: none; color: #afc3cc; transition: color 280ms ease; }
-  &[open] &__item { animation: navigation-item-in 350ms ease both; animation-delay: calc(var(--item-index) * 35ms); }
+  &[open] &__item { animation: navigation-item-in 300ms ease both; animation-delay: calc(var(--item-index) * 60ms); }
   &__index { font-family: 'IBM Plex Mono', monospace; font-size: clamp(12px, .833333vw, 16px); font-style: normal; font-weight: 400; line-height: 100%; letter-spacing: -.08em; color: var(--Color-IceBlue, #AFC3CC); opacity: .4; transition: color 280ms ease; }
   &__label { font-family: 'IBM Plex Mono', monospace; font-size: clamp(20px, 2.291667vw, 44px); font-style: normal; font-weight: 400; line-height: 100%; letter-spacing: -.08em; color: var(--Color-IceBlue, #AFC3CC); transition: color 280ms ease; }
   &__arrow { width: 100%; height: auto; opacity: 0; transform: translateX(-10px); transition: opacity 280ms ease, transform 280ms ease; }
@@ -26,7 +26,7 @@
   :focus-visible { outline: 2px solid #db7053; outline-offset: 5px; }
 }
 @keyframes navigation-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes navigation-item-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes navigation-item-in { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 700px) {
   .navigation { &__list { max-width: 440px; } &__item { grid-template-columns: 23% minmax(0,1fr) 24px; gap: 8px; padding-block: 12px; } &__label { font-size: clamp(19px, 5vw, 30px); } }
 }
