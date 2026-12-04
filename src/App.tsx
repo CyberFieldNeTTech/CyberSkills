@@ -13,7 +13,7 @@ export default function App() {
     <>
       {loading && <Preloader ready={videoReady} onReveal={startVideo} onComplete={complete} />}
       <main inert={loading}>
-        <HeroSection active={videoActive} onVideoReady={ready} />
+        <HeroSection active={videoActive} brandActive={!loading} onVideoReady={ready} />
       </main>
     </>
   );
