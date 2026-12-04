@@ -17,14 +17,15 @@ export default function HeroDecode({ text, active, delay = 0, step = 60, scrambl
   useEffect(() => {
     if (!active) { setFinished(false); setFrame({ elapsed: -1, noise: '' }); return; }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setFinished(true); return; }
+    setFinished(false);
     const start = performance.now();
-    const end = delay + scrambleTime + (text.length - 1) * step + (highlight ? 380 : 0);
+    const end = delay + scrambleTime + (text.length - 1) * step + (highlight ? 550 : 0);
     const tick = () => {
       const elapsed = performance.now() - start;
       if (elapsed >= end) { window.clearInterval(timer); setFinished(true); return; }
       setFrame({ elapsed, noise: Array.from(text, () => CHARS[Math.floor(Math.random() * CHARS.length)]).join('') });
     };
-    const timer = window.setInterval(tick, 35);
+    const timer = window.setInterval(tick, 70);
     tick();
     return () => window.clearInterval(timer);
   }, [text, active, delay, step, scrambleTime, highlight]);
@@ -37,7 +38,7 @@ export default function HeroDecode({ text, active, delay = 0, step = 60, scrambl
           if (char === ' ') return ' ';
           const locked = frame.elapsed >= delay + scrambleTime + i * step;
           const shown = frame.elapsed >= delay;
-          const color = !locked ? '#607986' : highlight && frame.elapsed < delay + scrambleTime + i * step + 100 ? '#DB7053' : 'inherit';
+          const color = !locked ? '#607986' : highlight && frame.elapsed < delay + scrambleTime + i * step + 200 ? '#DB7053' : 'inherit';
           return <span className="hero-decode__glyph" key={i}>
             <span className="hero-decode__measure">{char}</span>
             <span className="hero-decode__symbol" style={{ opacity: shown ? 1 : 0, color }}>{locked ? char : frame.noise[i] || char}</span>

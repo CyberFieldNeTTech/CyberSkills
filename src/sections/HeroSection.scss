@@ -24,12 +24,12 @@
   &__card { display: flex; align-items: center; justify-content: center; padding: clamp(12px, 1.041667vw, 20px); border-radius: 10px; opacity: .7; background: var(--color-card-light, #e3e9ea); backdrop-filter: blur(10px); font-size: clamp(14px, 1.041667vw, 20px); font-weight: 500; line-height: 1.2; letter-spacing: -.01em; p { margin: 0; } strong { color: #db7053; font-weight: 700; } }
   &__card--security { width: clamp(155px, 11.5625vw, 222px); height: clamp(100px, 7.34375vw, 141px); padding-top: clamp(46px, 3.802083vw, 73px); }
   &__card--course { width: clamp(145px, 10.729167vw, 206px); height: clamp(75px, 5.3125vw, 102px); padding-top: clamp(20px, 1.666667vw, 32px); }
-  &__booking { display: inline-flex; align-items: center; gap: 12px; margin-top: clamp(42px, 4.166667vw, 80px); border: 0; padding: 0; background: none; color: #db7053; font: inherit; font-weight: 600; font-size: clamp(22px, 2.083333vw, 40px); line-height: .8; letter-spacing: -.01em; text-transform: uppercase; text-align: left; span { padding: 8px; } &:disabled { opacity: 1; cursor: default; } }
+  &__booking { display: inline-flex; align-items: center; gap: 12px; margin-top: clamp(42px, 4.166667vw, 80px); border: 0; padding: 0; background: none; color: #db7053; font: inherit; font-weight: 600; font-size: clamp(22px, 2.083333vw, 40px); line-height: .8; letter-spacing: -.01em; text-transform: uppercase; text-align: left; &-label { padding: 8px; min-width: 0; } &:disabled { opacity: 1; cursor: default; } }
   &__motion { position: absolute; right: var(--side); bottom: 20px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; padding: 0; background: transparent; color: #172b36; cursor: pointer; transition: color .2s ease; &:hover { color: #db7053; } svg { display: block; filter: drop-shadow(0 0 2px #e3e9ea); } }
   :focus-visible { outline: 2px solid #db7053; outline-offset: 5px; }
 }
 @media (max-width: 700px) {
-  .hero { --side: 5%; min-height: max(660px, 100svh); &__video { object-position: 64% center; } &__content { padding-top: 30svh; } &__eyebrow { font-size: clamp(26px, 7vw, 46px); } &__headline { font-size: clamp(38px, 10.7vw, 75px); margin-top: -3px; } &__cards { margin-top: 10px; gap: 10px; } &__card { width: min(45%, 200px); height: auto; min-height: 100px; } &__card--security { padding-top: 40px; } &__card--course { min-height: 75px; padding-top: 20px; } &__booking { font-size: clamp(17px, 4.7vw, 24px); gap: 6px; span { padding: 4px; } } }
+  .hero { --side: 5%; min-height: max(660px, 100svh); &__video { object-position: 64% center; } &__content { padding-top: 30svh; } &__eyebrow { font-size: clamp(26px, 7vw, 46px); } &__headline { font-size: clamp(38px, 10.7vw, 75px); margin-top: -3px; } &__cards { margin-top: 10px; gap: 10px; } &__card { width: min(45%, 200px); height: auto; min-height: 100px; } &__card--security { padding-top: 40px; } &__card--course { min-height: 75px; padding-top: 20px; } &__booking { font-size: clamp(17px, 4.7vw, 24px); gap: 6px; &-label { padding: 4px; } } }
 }
 
 @media (max-width: 700px) { .hero { &__header-actions { gap: clamp(10px, 3vw, 24px); } &__languages { gap: 5px; font-size: 13px; } &__menu { gap: 6px; font-size: 13px; } &__brand { font-size: clamp(13px, 3.8vw, 17px); } } }
@@ -45,7 +45,7 @@
   &__overlay { position: absolute; inset: 0; white-space: pre; pointer-events: none; }
   &__glyph { position: relative; display: inline-block; }
   &__measure { visibility: hidden; }
-  &__symbol { position: absolute; inset: 0; text-align: center; transition: color 280ms ease; }
+  &__symbol { position: absolute; inset: 0; text-align: center; transition: color 350ms ease; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero {
@@ -54,9 +54,9 @@
     }
     &--revealed {
       .hero__header-actions { animation: hero-fade-in 400ms ease 100ms both; }
-      .hero__card--security { animation: hero-card-in 500ms ease 1250ms both; }
-      .hero__card--course { animation: hero-card-in 500ms ease 1370ms both; }
-      .hero__booking { animation: hero-fade-in 500ms ease 1550ms both; }
+      .hero__card--security { animation: hero-card-in 700ms ease 1500ms both; }
+      .hero__card--course { animation: hero-card-in 700ms ease 1640ms both; }
+      .hero__booking { animation: hero-fade-in 500ms ease 1450ms both; }
       .hero__motion { animation: hero-fade-in 400ms ease 1550ms both; }
     }
   }
@@ -67,3 +67,6 @@
 }
 @keyframes hero-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes hero-card-in { from { opacity: 0; } to { opacity: .7; } }
+
+/* Allow the localized CTA to wrap on narrow screens without overflowing. */
+.hero__booking-label .hero-decode, .hero__booking-label .hero-decode__overlay { white-space: pre-wrap; overflow-wrap: anywhere; }

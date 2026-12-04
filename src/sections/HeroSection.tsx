@@ -40,7 +40,7 @@ export default function HeroSection({ active, onVideoReady }: Props) {
     <section className={`hero${active ? ' hero--revealed' : ''}`} id="home" aria-labelledby="hero-title">
       <video ref={video} className="hero__video" src={import.meta.env.BASE_URL + 'videos/hero-video.mp4'} muted playsInline preload="auto" onCanPlay={onVideoReady} onCanPlayThrough={onVideoReady} onError={onVideoReady} onEnded={() => setPaused(true)} aria-hidden="true" />
       <header className="hero__header">
-        <a className="hero__brand" href="#home" onClick={() => setMenuOpen(false)}><HeroDecode text="CyberField NeT" active={active} delay={100} step={25} scrambleTime={90} highlight={false}/></a>
+        <a className="hero__brand" href="#home" onClick={() => setMenuOpen(false)}><HeroDecode text="CyberField NeT" active={active} delay={150} step={35} scrambleTime={210}/></a>
         <div className="hero__header-actions"><LanguageSwitch />
         <button ref={menuButton} className="hero__menu" type="button" aria-expanded={menuOpen} aria-controls="hero-menu" aria-label={t('menu')} onPointerEnter={e => { if (e.pointerType === 'mouse') menuText.play(); }} onPointerLeave={menuText.stop} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) menuText.play(); }} onBlur={menuText.stop} onClick={() => { menuText.stop(); setMenuOpen(v => !v); }}>
           <ButtonScrambleText label={t('menu')} text={menuText.text} /> <MenuPlus />
@@ -48,12 +48,12 @@ export default function HeroSection({ active, onVideoReady }: Props) {
       </header>
       <Navigation open={menuOpen} onClose={closeMenu} />
       <div className="hero__content">
-        <h1 className="hero__title" id="hero-title"><span className="hero__eyebrow"><HeroDecode text="THE GRAND" active={active} delay={260} step={45}/></span><span className="hero__headline"><HeroDecode text="CYBER SKILLS" active={active} delay={480} step={60}/></span></h1>
+        <h1 className="hero__title" id="hero-title"><span className="hero__eyebrow"><HeroDecode text="THE GRAND" active={active} delay={300} step={65} scrambleTime={280}/></span><span className="hero__headline"><HeroDecode text="CYBER SKILLS" active={active} delay={500} step={95} scrambleTime={310}/></span></h1>
         <div className="hero__cards" id="hero-cards">
           <div className="hero__card hero__card--security"><p>{t('security')}</p></div>
           <div className="hero__card hero__card--course"><p><strong>{t('course')}</strong> {t('courseTail')}</p></div>
         </div>
-        <button className="hero__booking" type="button" disabled title={t('bookingHint')}><ButtonPlus/><span>{t('booking')}</span></button>
+        <button className="hero__booking" type="button" disabled title={t('bookingHint')}><ButtonPlus/><span className="hero__booking-label"><HeroDecode text={t('booking')} active={active} delay={1500} step={30} scrambleTime={220}/></span></button>
       </div>
       <button className="hero__motion" type="button" aria-label={paused ? t('play') : t('pause')} onClick={toggleVideo}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true" focusable="false">{paused ? <path d="M5 2.5 13 8 5 13.5Z" /> : <path d="M5.5 2.5v11m5-11v11" />}</svg></button>
     </section>
