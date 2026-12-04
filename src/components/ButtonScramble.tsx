@@ -1,0 +1,34 @@
+import { useEffect, useRef, useState } from 'react';
+const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+
+export function useButtonScramble(label: string) {
+  const [text, setText] = useState(label);
+  const timer = useRef(0);
+  const stop = () => {
+    window.clearInterval(timer.current);
+    timer.current = 0;
+    setText(label);
+  };
+  useEffect(() => () => window.clearInterval(timer.current), []);
+  const play = () => {
+    stop();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const start = performance.now();
+    const tick = () => {
+      const progress = Math.min(1, (performance.now() - start) / 200);
+      if (progress === 1) { stop(); return; }
+      const count = Math.floor(label.length * progress);
+      setText(Array.from(label, (char, i) => char === ' ' || i < count ? char : CHARS[Math.floor(Math.random() * CHARS.length)]).join(''));
+    };
+    timer.current = window.setInterval(tick, 25);
+    tick();
+  };
+  return { text, play, stop };
+}
+
+export function ButtonScrambleText({ label, text }: { label: string; text: string }) {
+  return <span aria-hidden="true" style={{ display: 'inline-grid', whiteSpace: 'nowrap' }}>
+    <span style={{ gridArea: '1 / 1', visibility: 'hidden' }}>{label}</span>
+    <span style={{ gridArea: '1 / 1', width: 0, minWidth: '100%', overflow: 'hidden' }}>{text}</span>
+  </span>;
+}

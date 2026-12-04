@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { MenuPlus, ButtonPlus } from '../components/PlusIcons';
 import './HeroSection.scss';
 import Navigation from '../components/Navigation';
+import { useButtonScramble, ButtonScrambleText } from '../components/ButtonScramble';
 
 type Props = { active: boolean; onVideoReady: () => void };
 
 export default function HeroSection({ active, onVideoReady }: Props) {
+  const menuText = useButtonScramble('МЕНЮ');
   const [menuOpen, setMenuOpen] = useState(false);
   const [paused, setPaused] = useState(true);
   const video = useRef<HTMLVideoElement>(null);
@@ -35,8 +37,8 @@ export default function HeroSection({ active, onVideoReady }: Props) {
       <video ref={video} className="hero__video" src={import.meta.env.BASE_URL + 'videos/hero-video.mp4'} muted playsInline preload="auto" onCanPlay={onVideoReady} onCanPlayThrough={onVideoReady} onError={onVideoReady} onEnded={() => setPaused(true)} aria-hidden="true" />
       <header className="hero__header">
         <a className="hero__brand" href="#home" onClick={() => setMenuOpen(false)}>CyberField NeT</a>
-        <button ref={menuButton} className="hero__menu" type="button" aria-expanded={menuOpen} aria-controls="hero-menu" onClick={() => setMenuOpen(v => !v)}>
-          меню <MenuPlus open={menuOpen} />
+        <button ref={menuButton} className="hero__menu" type="button" aria-expanded={menuOpen} aria-controls="hero-menu" aria-label="Меню" onPointerEnter={e => { if (e.pointerType === 'mouse') menuText.play(); }} onPointerLeave={menuText.stop} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) menuText.play(); }} onBlur={menuText.stop} onClick={() => { menuText.stop(); setMenuOpen(v => !v); }}>
+          <ButtonScrambleText label="МЕНЮ" text={menuText.text} /> <MenuPlus />
         </button>
       </header>
       <Navigation open={menuOpen} onClose={closeMenu} />

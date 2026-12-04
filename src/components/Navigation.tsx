@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MenuPlus } from './PlusIcons';
 import './Navigation.scss';
+import { useButtonScramble, ButtonScrambleText } from './ButtonScramble';
 
 const items = [
   ['Про курс', 'about-course'],
@@ -48,6 +49,7 @@ function ScrambleLabel({ label, open, index, trigger }: {
 type Props = { open: boolean; onClose: () => void };
 
 export default function Navigation({ open, onClose }: Props) {
+  const closeText = useButtonScramble('ЗАКРИТИ');
   const [triggers, setTriggers] = useState<number[]>(() => items.map(() => 0));
   const animateItem = (index: number) => setTriggers(values => values.map((value, i) => i === index ? value + 1 : value));
   useEffect(() => { if (!open) setTriggers(items.map(() => 0)); }, [open]);
@@ -76,7 +78,7 @@ export default function Navigation({ open, onClose }: Props) {
 
   return (
     <dialog ref={dialog} id="hero-menu" className="navigation" aria-label="Головне меню" onCancel={event => { event.preventDefault(); onClose(); }}>
-      <button ref={closeButton} className="navigation__close" type="button" onClick={onClose}>Закрити <MenuPlus /></button>
+      <button ref={closeButton} className="navigation__close" type="button" aria-label="Закрити" onPointerEnter={e => { if (e.pointerType === 'mouse') closeText.play(); }} onPointerLeave={closeText.stop} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) closeText.play(); }} onBlur={closeText.stop} onClick={() => { closeText.stop(); onClose(); }}><ButtonScrambleText label="ЗАКРИТИ" text={closeText.text} /> <MenuPlus /></button>
       <nav className="navigation__list" aria-label="Розділи курсу">
         {items.map(([label, id], i) => (
           <a className="navigation__item" href={'#' + id} key={id} aria-label={label} onPointerEnter={event => { if (event.pointerType === 'mouse') animateItem(i); }} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) animateItem(i); }} onClick={event => navigate(event, id)} style={{ '--item-index': i } as React.CSSProperties}>
