@@ -9,7 +9,10 @@ export function useButtonScramble(label: string) {
     timer.current = 0;
     setText(label);
   };
-  useEffect(() => () => window.clearInterval(timer.current), []);
+  useEffect(() => {
+    setText(label);
+    return () => window.clearInterval(timer.current);
+  }, [label]);
   const play = () => {
     stop();
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

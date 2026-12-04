@@ -12,6 +12,9 @@
   &__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: -1; pointer-events: none; }
   &__header { position: absolute; z-index: 2; top: clamp(20px, 2.08333vw, 40px); left: var(--side); right: var(--side); display: flex; align-items: center; justify-content: space-between; }
   &__brand { color: inherit; text-decoration: none; font-size: clamp(17px, 1.25vw, 24px); font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+  &__header-actions { display: flex; align-items: center; gap: clamp(24px, 4.6875vw, 90px); }
+  &__languages { display: flex; align-items: center; gap: 8px; color: #172b36; font-family: 'IBM Plex Sans', sans-serif; font-size: clamp(15px, 1.041667vw, 20px); font-style: normal; font-weight: 600; line-height: 80%; letter-spacing: -.01em; text-transform: uppercase; button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; border: 0; padding: 4px 0; background: none; cursor: pointer; transition: color .2s ease; &:hover { color: #db7053; } } }
+  &__language-divider { display: block; width: 2px; height: 14px; background: #172b36; flex: none; }
   &__menu { display: flex; align-items: center; gap: 12px; color: inherit; border: 0; padding: 0; background: none; font: inherit; font-size: clamp(15px, 1.041667vw, 20px); font-weight: 600; line-height: .8; letter-spacing: -.01em; text-transform: uppercase; cursor: pointer; }
   &__content { position: relative; margin-inline: var(--side); padding-top: max(150px, 27.7445svh); padding-bottom: 48px; }
   &__title { margin: 0; font-weight: 500; line-height: 1; text-transform: uppercase; }
@@ -28,3 +31,5 @@
 @media (max-width: 700px) {
   .hero { --side: 5%; min-height: max(660px, 100svh); &__video { object-position: 64% center; } &__content { padding-top: 30svh; } &__eyebrow { font-size: clamp(26px, 7vw, 46px); } &__headline { font-size: clamp(38px, 10.7vw, 75px); margin-top: -3px; } &__cards { margin-top: 10px; gap: 10px; } &__card { width: min(45%, 200px); height: auto; min-height: 100px; } &__card--security { padding-top: 40px; } &__card--course { min-height: 75px; padding-top: 20px; } &__booking { font-size: clamp(17px, 4.7vw, 24px); gap: 6px; span { padding: 4px; } } }
 }
+
+@media (max-width: 700px) { .hero { &__header-actions { gap: clamp(10px, 3vw, 24px); } &__languages { gap: 5px; font-size: 13px; } &__menu { gap: 6px; font-size: 13px; } &__brand { font-size: clamp(13px, 3.8vw, 17px); } } }

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import './Preloader.scss';
+import { useTranslation } from 'react-i18next';
 
 const TITLE = 'CyberField NeT';
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 type Props = { ready: boolean; onReveal: () => void; onComplete: () => void };
 
 export default function Preloader({ ready, onReveal, onComplete }: Props) {
+  const { t } = useTranslation();
   const readyRef = useRef(ready);
   const [progress, setProgress] = useState(0);
   const [decoded, setDecoded] = useState(TITLE);
@@ -52,7 +54,7 @@ export default function Preloader({ ready, onReveal, onComplete }: Props) {
   }, [onReveal, onComplete]);
 
   return (
-    <div className={'preloader' + (exiting ? ' preloader--exit' : '')} role="status" aria-label="Завантаження CyberField NeT">
+    <div className={'preloader' + (exiting ? ' preloader--exit' : '')} role="status" aria-label={t('loading')}>
       <div className="preloader__inner" aria-hidden="true">
         <div className="preloader__title" aria-hidden="true">
           {Array.from(decoded, (c, i) => <span key={i}>{c === ' ' ? '\u00a0' : c}</span>)}
