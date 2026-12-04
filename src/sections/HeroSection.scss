@@ -54,9 +54,12 @@
     }
     &--revealed {
       .hero__header-actions { animation: hero-fade-in 400ms ease 100ms both; }
-      .hero__card--security { animation: hero-card-in 700ms ease 1900ms both; }
-      .hero__card--course { animation: hero-card-in 700ms ease 2040ms both; }
-      .hero__booking { animation: hero-fade-in 500ms ease 2150ms both; }
+      .hero__card--security { animation: hero-card-reveal 600ms cubic-bezier(.22, 1, .36, 1) 1450ms both; }
+      .hero__card--course { animation: hero-card-reveal 600ms cubic-bezier(.22, 1, .36, 1) 1570ms both; }
+      .hero__booking {
+        .button-plus { animation: hero-fade-in 300ms ease 1670ms both; }
+        .hero__booking-label { animation: hero-label-reveal 500ms cubic-bezier(.22, 1, .36, 1) 1820ms both; }
+      }
       .hero__motion { animation: hero-fade-in 400ms ease 1550ms both; }
     }
   }
@@ -66,7 +69,14 @@
   .hero-decode__overlay { display: none; }
 }
 @keyframes hero-fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes hero-card-in { from { opacity: 0; } to { opacity: .7; } }
+@keyframes hero-card-reveal {
+  from { clip-path: inset(0 100% 0 0 round 10px); }
+  to { clip-path: inset(0 0 0 0 round 10px); }
+}
+@keyframes hero-label-reveal {
+  from { clip-path: inset(-8px 100% -8px 0); }
+  to { clip-path: inset(-8px -8px -8px 0); }
+}
 
 /* Allow the localized CTA to wrap on narrow screens without overflowing. */
 .hero__booking-label .hero-decode, .hero__booking-label .hero-decode__overlay { white-space: pre-wrap; overflow-wrap: anywhere; }
