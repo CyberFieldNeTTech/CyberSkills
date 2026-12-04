@@ -41,7 +41,7 @@ export default function Navigation({ open, onClose }: Props) {
 
   return (
     <dialog ref={dialog} id="hero-menu" className="navigation" aria-label="Головне меню" onCancel={event => { event.preventDefault(); onClose(); }}>
-      <button ref={closeButton} className="navigation__close" type="button" onClick={onClose}>Закрити <MenuPlus open={open}/></button>
+      <button ref={closeButton} className="navigation__close" type="button" onClick={onClose}>Закрити <MenuPlus /></button>
       <nav className="navigation__list" aria-label="Розділи курсу">
         {items.map(([label, id], i) => (
           <a className="navigation__item" href={'#' + id} key={id} onClick={event => navigate(event, id)} style={{ '--item-index': i } as React.CSSProperties}>
