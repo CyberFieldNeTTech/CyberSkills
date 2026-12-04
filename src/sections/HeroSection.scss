@@ -54,9 +54,9 @@
     }
     &--revealed {
       .hero__header-actions { animation: hero-fade-in 400ms ease 100ms both; }
-      .hero__card--security { animation: hero-card-in 700ms ease 1500ms both; }
-      .hero__card--course { animation: hero-card-in 700ms ease 1640ms both; }
-      .hero__booking { animation: hero-fade-in 500ms ease 1450ms both; }
+      .hero__card--security { animation: hero-card-in 700ms ease 1900ms both; }
+      .hero__card--course { animation: hero-card-in 700ms ease 2040ms both; }
+      .hero__booking { animation: hero-fade-in 500ms ease 2150ms both; }
       .hero__motion { animation: hero-fade-in 400ms ease 1550ms both; }
     }
   }
