@@ -12,6 +12,7 @@ type Props = { active: boolean; brandActive: boolean; onVideoReady: () => void }
 export default function HeroSection({ active, brandActive, onVideoReady }: Props) {
   const { t } = useTranslation();
   const menuText = useButtonScramble(t('menu'));
+  const bookingText = useButtonScramble(t('booking'), 300);
   const [menuOpen, setMenuOpen] = useState(false);
   const [paused, setPaused] = useState(true);
   const video = useRef<HTMLVideoElement>(null);
@@ -54,7 +55,7 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
           <div className="hero__card hero__card--security"><p>{t('security')}</p></div>
           <div className="hero__card hero__card--course"><p><strong>{t('course')}</strong> {t('courseTail')}</p></div>
         </div>
-        <button className="hero__booking" type="button" disabled title={t('bookingHint')}><ButtonPlus/><span className="hero__booking-label">{t('booking')}</span></button>
+        <button className="hero__booking" type="button" aria-disabled="true" aria-label={t('booking')} title={t('bookingHint')} onPointerEnter={e => { if (e.pointerType === 'mouse') bookingText.play(); }} onPointerLeave={bookingText.stop} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) bookingText.play(); }} onBlur={bookingText.stop}><ButtonPlus/><span className="hero__booking-label"><ButtonScrambleText label={t('booking')} text={bookingText.text}/></span></button>
         </div>
       </div>
       <button className="hero__motion" type="button" aria-label={paused ? t('play') : t('pause')} onClick={toggleVideo}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true" focusable="false">{paused ? <path d="M5 2.5 13 8 5 13.5Z" /> : <path d="M5.5 2.5v11m5-11v11" />}</svg></button>
