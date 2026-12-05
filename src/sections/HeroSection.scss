@@ -24,7 +24,7 @@
   &__card { display: flex; align-items: center; justify-content: center; padding: clamp(12px, 1.041667vw, 20px); border-radius: 10px; opacity: .7; background: var(--color-card-light, #e3e9ea); backdrop-filter: blur(10px); font-size: clamp(14px, 1.041667vw, 20px); font-weight: 400; line-height: 1.2; letter-spacing: -.01em; p { margin: 0; } strong { color: #db7053; font-weight: 600; } }
   &__card--security { width: clamp(155px, 11.5625vw, 222px); height: clamp(100px, 7.34375vw, 141px); padding-top: clamp(46px, 3.802083vw, 73px); padding-inline: clamp(12px, .833333vw, 16px); font-size: clamp(14px, .9375vw, 18px); font-weight: 500; line-height: 1.3; letter-spacing: -.03em; p { width: 190px; max-width: 100%; min-width: 0; } }
   &__card--course { width: 177px; height: 98px; padding: 26px 16px; text-align: left; font-family: var(--font-main, 'Fira Code', monospace); font-size: clamp(14px, .9375vw, 18px); font-style: normal; font-weight: 500; line-height: 1.3; letter-spacing: -.03em; p { width: 145px; min-width: 0; max-width: 100%; } strong { display: inline-block; max-width: 100%; vertical-align: bottom; overflow: hidden; color: var(--Color-Accent, #DB7053); text-overflow: ellipsis; white-space: nowrap; font-weight: 500; } }
-  &__booking { display: inline-flex; align-items: center; gap: 12px; margin-top: clamp(42px, 4.166667vw, 80px); border: 0; padding: 0; background: none; color: #db7053; font: inherit; font-weight: 500; font-size: clamp(22px, 2.083333vw, 40px); line-height: .8; letter-spacing: -.01em; text-transform: uppercase; text-align: left; &-label { padding: 8px; min-width: 0; } &[aria-disabled='true'] { opacity: 1; cursor: default; } }
+  &__booking { display: inline-flex; align-items: center; gap: 12px; margin-top: clamp(42px, 4.166667vw, 80px); border: 0; padding: 0; background: none; color: #db7053; font: inherit; font-weight: 500; font-size: clamp(22px, 2.083333vw, 40px); line-height: .8; letter-spacing: -.01em; text-transform: uppercase; text-align: left; &-label { padding: 8px; min-width: 0; overflow-wrap: anywhere; transition: color 300ms ease; } &:is(:hover, :focus-visible) .hero__booking-label { color: #172B36; } &[aria-disabled='true'] { opacity: 1; cursor: default; } }
   &__motion { position: absolute; right: var(--side); bottom: 20px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; padding: 0; background: transparent; color: #172b36; cursor: pointer; transition: color .2s ease; &:hover { color: #db7053; } svg { display: block; filter: drop-shadow(0 0 2px #e3e9ea); } }
   :focus-visible { outline: 2px solid #db7053; outline-offset: 5px; }
 }
@@ -69,12 +69,7 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Keep decode labels in the original text box, including on narrow screens. */
-.hero__booking-label > span { white-space: normal !important; max-width: 100%; }
-.hero__booking-label > span > span { overflow-wrap: anywhere; }
-
-/* Allow the localized CTA to wrap on narrow screens without overflowing. */
-.hero__booking-label .hero-decode, .hero__booking-label .hero-decode__overlay { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .hero__booking-label { transition: none; } }
 
 /* Keep the brand glyphs in their original positions throughout decoding. */
 .hero__brand .hero-decode__symbol { color: #172b36; transition: none; }
