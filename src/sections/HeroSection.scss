@@ -19,7 +19,7 @@
   &__content { position: relative; margin-inline: var(--side); padding-top: max(150px, 27.7445svh); padding-bottom: 48px; }
   &__title { margin: 0; font-weight: 500; line-height: 1; text-transform: uppercase; }
   &__eyebrow { display: block; font-size: clamp(34px, 3.75vw, 72px); letter-spacing: -.02em; }
-  &__headline { display: block; margin-top: clamp(-19px, -.989583vw, -8px); font-size: clamp(36px, 7.8125vw, 150px); letter-spacing: -.02em; white-space: nowrap; }
+  &__headline { display: block; margin-top: clamp(-28px, -1.458333vw, -8px); font-size: clamp(36px, 7.8125vw, 150px); letter-spacing: -.06em; white-space: nowrap; }
   &__cards { position: relative; display: flex; align-items: flex-start; gap: clamp(10px, 1.041667vw, 20px); margin-top: clamp(-26px, -1.354167vw, -12px); }
   &__card { display: flex; align-items: center; justify-content: center; padding: clamp(12px, 1.041667vw, 20px); border-radius: 10px; opacity: .7; background: var(--color-card-light, #e3e9ea); backdrop-filter: blur(10px); font-size: clamp(14px, 1.041667vw, 20px); font-weight: 400; line-height: 1.2; letter-spacing: -.01em; p { margin: 0; } strong { color: #db7053; font-weight: 600; } }
   &__card--security { width: clamp(155px, 11.5625vw, 222px); height: clamp(100px, 7.34375vw, 141px); padding-top: clamp(46px, 3.802083vw, 73px); padding-inline: clamp(12px, .833333vw, 16px); font-size: clamp(14px, .9375vw, 18px); font-weight: 500; line-height: 1.3; letter-spacing: -.03em; p { width: 190px; max-width: 100%; min-width: 0; } }
