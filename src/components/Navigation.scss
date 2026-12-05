@@ -16,11 +16,11 @@
   &[open] { display: flex; flex-direction: column; animation: navigation-in 300ms ease both; }
   &::backdrop { background: #172b36; }
   &__close { position: absolute; top: clamp(20px, 2.08333vw, 40px); right: 5.3125%; display: flex; align-items: center; gap: 12px; color: #afc3cc; background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--font-pixel); font-size: clamp(15px, 1.041667vw, 20px); font-style: normal; font-weight: 400; line-height: 80%; letter-spacing: -.01em; text-transform: uppercase; }
-  &__list { width: min(840px, 100%); margin: auto; display: grid; }
-  &__item { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr) clamp(18px, 1.77vw, 34px); align-items: center; gap: 0; min-height: 44px; padding: clamp(8px, .729167vw, 14px) 0; text-decoration: none; color: #afc3cc; transition: color 280ms ease; }
+  &__list { width: min(660px, 100%); margin: auto; display: grid; }
+  &__item { display: grid; grid-template-columns: minmax(0, 34%) minmax(0, 1fr) clamp(18px, 1.77vw, 34px); align-items: center; gap: 0; min-height: 44px; padding: clamp(8px, .729167vw, 14px) 0; text-decoration: none; color: #afc3cc; transition: color 280ms ease; }
   &[open] &__item { animation: navigation-item-in 300ms ease both; animation-delay: calc(var(--item-index) * 60ms); }
-  &__index { font-family: var(--font-pixel); font-size: clamp(12px, 1.041667vw, 20px); font-style: normal; font-weight: 400; line-height: 80%; letter-spacing: -.01em; text-transform: uppercase; color: var(--Color-IceBlue, #AFC3CC); opacity: .4; transition: color 280ms ease; }
-  &__label { font-family: 'Fira Code', monospace; font-size: clamp(20px, 1.875vw, 36px); font-style: normal; font-weight: 400; line-height: 100%; letter-spacing: -.08em; color: var(--Color-IceBlue, #AFC3CC); transition: color 280ms ease; }
+  &__index { font-family: var(--font-pixel); font-size: clamp(12px, .833333vw, 16px); font-style: normal; font-weight: 400; line-height: 80%; letter-spacing: -.01em; text-transform: uppercase; color: var(--Color-IceBlue, #AFC3CC); opacity: .4; transition: color 280ms ease; }
+  &__label { font-family: 'Fira Code', monospace; font-size: clamp(20px, 1.5625vw, 30px); font-style: normal; font-weight: 400; line-height: 100%; letter-spacing: -.03em; color: var(--Color-IceBlue, #AFC3CC); transition: color 280ms ease; }
   &__arrow { width: 100%; height: auto; opacity: 0; transform: translateX(-10px); transition: opacity 280ms ease, transform 280ms ease; }
   &__item:is(:hover, :focus-visible) { color: #db7053; .navigation__index, .navigation__label { color: #db7053; } .navigation__arrow { opacity: 1; transform: translateX(0); } }
   :focus-visible { outline: 2px solid #db7053; outline-offset: 5px; }
