@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
-export function useButtonScramble(label: string, duration = 200) {
+export function useButtonScramble(label: string, duration = 200, interval = 25) {
   const [text, setText] = useState(label);
   const timer = useRef(0);
   const stop = () => {
@@ -23,7 +23,7 @@ export function useButtonScramble(label: string, duration = 200) {
       const count = Math.floor(label.length * progress);
       setText(Array.from(label, (char, i) => char === ' ' || i < count ? char : CHARS[Math.floor(Math.random() * CHARS.length)]).join(''));
     };
-    timer.current = window.setInterval(tick, 25);
+    timer.current = window.setInterval(tick, interval);
     tick();
   };
   return { text, play, stop };
