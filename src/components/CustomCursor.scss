@@ -11,7 +11,7 @@
   visibility: hidden;
   &[data-visible='true'] { visibility: visible; }
   &[data-dark='true'] { --cursor-color: #AFC3CC; }
-  &__line { position: absolute; background: var(--cursor-color); opacity: .4; transition: opacity 150ms ease; }
+  &__line { position: absolute; background: var(--cursor-color); opacity: .15; transition: opacity 150ms ease; }
   &__line--vertical { top: 0; bottom: 0; left: 0; width: .5px; transform: translateX(var(--cursor-x)); }
   &__line--horizontal { left: 0; right: 0; top: 0; height: .5px; transform: translateY(var(--cursor-y)); }
   &__point { position: absolute; left: 0; top: 0; transform: translate3d(var(--cursor-x), var(--cursor-y), 0); }
@@ -22,7 +22,7 @@
   &__glow--vertical { width: .5px; height: 100px; background: linear-gradient(transparent, var(--cursor-accent), transparent); }
   &__glow--horizontal { width: 100px; height: .5px; background: linear-gradient(90deg, transparent, var(--cursor-accent), transparent); }
   &[data-hover='true'] {
-    .custom-cursor__line { opacity: .6; }
+    .custom-cursor__line { opacity: .3; }
     .custom-cursor__dot { width: 10px; height: 10px; background: var(--cursor-accent); }
     .custom-cursor__ring { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     .custom-cursor__glow { opacity: 1; }
