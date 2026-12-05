@@ -86,8 +86,8 @@ export default function Navigation({ open, onClose }: Props) {
           <a className="navigation__item" href={'#' + id} key={id} aria-label={t(label)} onPointerEnter={event => { if (event.pointerType === 'mouse') animateItem(i); }} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) animateItem(i); }} onClick={event => navigate(event, id)} style={{ '--item-index': i } as React.CSSProperties}>
             <span className="navigation__index" aria-hidden="true">{String(i + 1).padStart(3, '0')}//</span>
             <ScrambleLabel label={t(label)} open={open} index={i} trigger={triggers[i]} />
-            <svg className="navigation__arrow" xmlns="http://www.w3.org/2000/svg" width="34" height="30" viewBox="0 0 34 30" fill="none" aria-hidden="true" focusable="false">
-              <path d="M1 15H32 M19 2L32 15L19 28" stroke="#DB7053" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+            <svg className="navigation__arrow" xmlns="http://www.w3.org/2000/svg" width="24" height="21" viewBox="0 0 34 30" fill="none" aria-hidden="true" focusable="false">
+              <path d="M2.2 15H31.8 M19 2.2L31.8 15L19 27.8" stroke="#DB7053" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           </a>
         ))}
