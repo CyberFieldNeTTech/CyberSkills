@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MenuPlus } from './PlusIcons';
+import CustomCursor from './CustomCursor';
 import './Navigation.scss';
 import { useTranslation } from 'react-i18next';
 import { useButtonScramble, ButtonScrambleText } from './ButtonScramble';
@@ -81,6 +82,7 @@ export default function Navigation({ open, onClose }: Props) {
   return (
     <dialog ref={dialog} id="hero-menu" className="navigation" aria-label={t('navigation')} onCancel={event => { event.preventDefault(); onClose(); }}>
       <button ref={closeButton} className="navigation__close" type="button" aria-label={t('close')} onPointerEnter={e => { if (e.pointerType === 'mouse') closeText.play(); }} onPointerLeave={closeText.stop} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) closeText.play(); }} onBlur={closeText.stop} onClick={() => { closeText.stop(); onClose(); }}><ButtonScrambleText label={t('close')} text={closeText.text} /> <MenuPlus /></button>
+      <CustomCursor enabled={open} dark />
       <nav className="navigation__list" aria-label={t('sections')}>
         {items.map(([label, id], i) => (
           <a className="navigation__item" href={'#' + id} key={id} aria-label={t(label)} onPointerEnter={event => { if (event.pointerType === 'mouse') animateItem(i); }} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) animateItem(i); }} onClick={event => navigate(event, id)} style={{ '--item-index': i } as React.CSSProperties}>
