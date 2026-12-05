@@ -20,3 +20,11 @@
 @media (prefers-reduced-motion: reduce) {
   .button-plus__mark, .button-plus__frame { transition: none; }
 }
+
+/* Match the booking CTA's icon timing to its decode animation. */
+.hero__booking .button-plus__mark,
+.hero__booking .button-plus__frame { transition-duration: 450ms; }
+@media (prefers-reduced-motion: reduce) {
+  .hero__booking .button-plus__mark,
+  .hero__booking .button-plus__frame { transition: none; }
+}
