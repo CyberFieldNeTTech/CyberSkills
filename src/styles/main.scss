@@ -1,6 +1,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&display=swap');
 /* Fira Code: Light 300, Regular 400, Retina 450, Medium 500, SemiBold 600, Bold 700. */
-:root { font-family: 'Fira Code', monospace; color: #172b36; background: #e3e9ea; }
+@font-face {
+  font-family: 'Departure Mono';
+  src: url('/fonts/DepartureMono-Regular.woff2') format('woff2'),
+       url('/fonts/DepartureMono-Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-main: 'Fira Code', monospace;
+  --font-pixel: 'Departure Mono', 'Fira Code', monospace;
+  font-family: var(--font-main); color: #172b36; background: #e3e9ea; }
 * { box-sizing: border-box; }
 body { margin: 0; }
 button, a { -webkit-tap-highlight-color: transparent; }
