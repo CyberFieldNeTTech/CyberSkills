@@ -87,7 +87,7 @@ export default function Navigation({ open, onClose }: Props) {
             <span className="navigation__index" aria-hidden="true">{String(i + 1).padStart(3, '0')}//</span>
             <ScrambleLabel label={t(label)} open={open} index={i} trigger={triggers[i]} />
             <svg className="navigation__arrow" xmlns="http://www.w3.org/2000/svg" width="34" height="30" viewBox="0 0 34 30" fill="none" aria-hidden="true" focusable="false">
-              <path d="M1 15H32 M19 2L32 15L19 28" stroke="#DB7053" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M1 15H32 M19 2L32 15L19 28" stroke="#DB7053" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           </a>
         ))}
