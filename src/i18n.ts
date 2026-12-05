@@ -12,6 +12,7 @@ const syncLanguage = (language: string) => {
 
 void i18n.use(initReactI18next).init({
   resources: { uk: { translation: {
+  "whyCourse": {"title":"ЧОМУ ЦЕЙ КУРС","practice":{"title":"Реальна практика","description":"Практикуєш реальні атаки\nта методи кіберзахисту."},"interview":{"title":"Готовність до співбесіди","description":"Готуєшся до співбесіди\nна практичних завданнях."},"methods":{"title":"Актуальні методики","description":"Вивчаєш сучасні методи\nта актуальні технології."}},
   "menu": "МЕНЮ",
   "close": "ЗАКРИТИ",
   "security": "Захисти своє цифрове майбутнє",
@@ -36,6 +37,7 @@ void i18n.use(initReactI18next).init({
     "faq": "FAQ"
   }
 } }, en: { translation: {
+  "whyCourse": {"title":"WHY THIS COURSE","practice":{"title":"Real-world practice","description":"Practise real-world attacks\nand cyber defence methods."},"interview":{"title":"Interview readiness","description":"Prepare for interviews\nwith hands-on challenges."},"methods":{"title":"Current methodologies","description":"Explore modern methods\nand current technologies."}},
   "menu": "MENU",
   "close": "CLOSE",
   "security": "Protect your digital future",
