@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
-export function useButtonScramble(label: string) {
+export function useButtonScramble(label: string, duration = 200) {
   const [text, setText] = useState(label);
   const timer = useRef(0);
   const stop = () => {
@@ -18,7 +18,7 @@ export function useButtonScramble(label: string) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const start = performance.now();
     const tick = () => {
-      const progress = Math.min(1, (performance.now() - start) / 200);
+      const progress = Math.min(1, (performance.now() - start) / duration);
       if (progress === 1) { stop(); return; }
       const count = Math.floor(label.length * progress);
       setText(Array.from(label, (char, i) => char === ' ' || i < count ? char : CHARS[Math.floor(Math.random() * CHARS.length)]).join(''));
