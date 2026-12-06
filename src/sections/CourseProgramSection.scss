@@ -112,3 +112,8 @@
 /* Accent module button interaction. */
 .module-card.tone-accent .module-card__control:not(.is-return):hover,
 .module-card.tone-accent .module-card__control:not(.is-return):focus {color:#E3E9EA;}
+
+/* Signal Transfer × Perspective Conveyor: transient layer only, no layout changes. */
+.curriculum-motion {position:fixed;z-index:40;overflow:hidden;pointer-events:none;perspective:1200px;isolation:isolate;font-family:var(--font-main);}
+.curriculum-motion .module-card {position:absolute;top:0;margin:0;min-height:0;transform-origin:center;will-change:transform,opacity;}
+.curriculum-motion .module-card__corner {overflow:visible;}

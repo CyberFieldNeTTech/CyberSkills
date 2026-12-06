@@ -55,6 +55,71 @@ function ModuleCard({index}:{index:number}){
     {(Object.keys(corners) as (keyof typeof corners)[]).map(pos=><svg key={pos} className={'module-card__corner corner-'+pos} viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d={corners[pos]} stroke="#DB7053" strokeWidth="4" strokeLinecap="butt"/></svg>)}
   </article>
 }
+
+/** Temporary inert copies preserve the live cards, their state and native scroll layout. */
+function conveyor(node:HTMLDivElement,items:HTMLElement[],left:number,direction:number,finish:()=>void){
+  const bounds=node.getBoundingClientRect();
+  const start=node.scrollLeft;
+  const layer=document.createElement('div');
+  layer.className='curriculum-motion';
+  layer.setAttribute('aria-hidden','true');
+  layer.inert=true;
+  const locate=()=>{
+    const r=node.getBoundingClientRect();
+    Object.assign(layer.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  };
+  locate();
+  document.body.append(layer);
+  const oldVisibility=node.style.visibility;
+  const panels: {el:HTMLElement; from:number; to:number; kind:'leave'|'move'|'enter'; paths:SVGPathElement[]}[]=[];
+  const inView=(x:number,w:number)=>x+w>1&&x<bounds.width-1;
+  items.forEach(item=>{
+    const source=item.querySelector<HTMLElement>('.module-card');if(!source)return;
+    const w=item.offsetWidth,offset=item.offsetLeft-items[0].offsetLeft;
+    const from=offset-start,to=offset-left;
+    const was=inView(from,w),will=inView(to,w);
+    if(!was&&!will)return;
+    const kind=was&&will?'move':was?'leave':'enter';
+    const el=source.cloneNode(true) as HTMLElement;
+    el.style.width=w+'px';el.style.height=source.offsetHeight+'px';
+    el.style.left=(was?from:to)+'px';
+    el.style.zIndex=kind==='move'?'3':kind==='enter'?'2':'1';
+    el.querySelectorAll('button').forEach(b=>b.tabIndex=-1);
+    const paths=Array.from(el.querySelectorAll<SVGPathElement>('.module-card__corner path'));
+    layer.append(el);panels.push({el,from,to,kind,paths});
+  });
+  const clean=()=>{
+    layer.remove();node.style.visibility=oldVisibility;
+    window.removeEventListener('scroll',locate,true);
+    window.removeEventListener('resize',interrupt);
+  };
+  const interrupt=()=>{timeline.kill();clean();finish();};
+  const signal={amount:0},motion={amount:0};
+  const draw=()=>{
+    const q=motion.amount,a=signal.amount,arc=Math.sin(Math.PI*q);
+    panels.forEach(({el,from,to,kind,paths})=>{
+      const distance=el.offsetWidth+parseFloat(getComputedStyle(node).columnGap||'0');
+      let x=0,z=0,rotation=0,opacity=1;
+      if(kind==='move'){x=(to-from)*q;z=65*arc;rotation=-direction*9*arc;}
+      else if(kind==='leave'){x=-direction*distance*q;z=-430*q;rotation=direction*38*q;opacity=1-gsap.utils.clamp(0,1,(q-.15)/.78);}
+      else{x=direction*distance*.48*(1-q);z=-430*(1-q);rotation=-direction*38*(1-q);opacity=gsap.utils.clamp(0,1,(q-.04)/.65);}
+      gsap.set(el,{x,z,rotationY:rotation,opacity});
+      const ext=30+100*a,stroke=4-2.5*a;
+      const shapes=[`M0 2H${ext}M2 4V30`,`M${30-ext} 2H30M28 4V30`,`M2 0V26M0 28H${ext}`,`M28 0V26M${30-ext} 28H30`];
+      paths.forEach((p,i)=>{p.setAttribute('d',shapes[i]);p.setAttribute('stroke-width',String(stroke));});
+    });
+  };
+  const timeline=gsap.timeline({paused:true,onUpdate:draw,onComplete:()=>{finish();clean();},onInterrupt:clean});
+  timeline.to(signal,{amount:1,duration:.25,ease:'power2.inOut'},0)
+    .to(motion,{amount:1,duration:1.15,ease:'power3.inOut'},.25)
+    .to(signal,{amount:0,duration:.25,ease:'power2.inOut'},1.4);
+  draw();node.style.visibility='hidden';
+  window.addEventListener('scroll',locate,true);
+  window.addEventListener('resize',interrupt);
+  timeline.play();
+  return timeline;
+}
+
 export default function CourseProgramSection(){
   const {t}=useTranslation();
   const ref=useRef<HTMLElement>(null);
@@ -63,7 +128,7 @@ export default function CourseProgramSection(){
   const [entered,setEntered]=useState(false);
   const [ready,setReady]=useState(false);
   const [index,setIndex]=useState(0);
-  const tween=useRef<gsap.core.Tween|null>(null);
+  const tween=useRef<gsap.core.Animation|null>(null);
   const destination=useRef<number|null>(null);
   useEffect(()=>()=>{tween.current?.kill();if(track.current)track.current.style.scrollSnapType='';},[]);
   useEffect(()=>{
@@ -74,7 +139,7 @@ export default function CourseProgramSection(){
     observer.observe(n);return()=>observer.disconnect();
   },[]);
   const go=(direction:number,wrap=false)=>{
-    const node=track.current;if(!node)return;
+    const node=track.current;if(!node||destination.current!==null)return;
     const cards=Array.from(node.querySelectorAll<HTMLElement>('.curriculum__item'));
     if(!cards.length)return;
     const max=node.scrollWidth-node.clientWidth;
@@ -84,12 +149,17 @@ export default function CourseProgramSection(){
     const current=destination.current??index;
     const next=wrap&&current>=maxIndex?0:Math.max(0,Math.min(maxIndex,current+direction));
     const left=Math.min(max,offsets[next]);
+    if(next===current)return;
     tween.current?.kill();
     destination.current=next;
     node.style.scrollSnapType='none';
     const finish=()=>{node.scrollLeft=left;node.style.scrollSnapType='';destination.current=null;tween.current=null;setIndex(next);};
     if(matchMedia('(prefers-reduced-motion:reduce)').matches){finish();return;}
-    tween.current=gsap.to(node,{scrollLeft:left,duration:.8,ease:'power3.inOut',overwrite:true,onComplete:finish});
+    if(matchMedia('(min-width:701px) and (hover:hover) and (pointer:fine)').matches){
+      tween.current=conveyor(node,cards,left,next>current?1:-1,finish);
+    }else{
+      tween.current=gsap.to(node,{scrollLeft:left,duration:.8,ease:'power3.inOut',overwrite:true,onComplete:finish});
+    }
   };
   const sync=()=>{
     const n=track.current;if(!n||destination.current!==null)return;
