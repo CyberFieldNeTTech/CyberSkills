@@ -3,11 +3,12 @@
   color: #172B36;
   font-family: var(--font-main);
   overflow: hidden;
+  --section-padding-y: clamp(40px, 5.208333vw, 100px);
   &__layout {
     position: relative;
     width: 100%;
     min-height: max(760px, 52.1875vw);
-    padding: clamp(40px, 4.166667vw, 80px) 5.3125%;
+    padding: var(--section-padding-y) 5.3125%;
   }
   &__title {
     position: relative;
@@ -30,12 +31,12 @@
   &__brand-label { left: 5.3125%; top: 40.21956%; }
   &__course-label { left: 21.92708%; top: 40.21956%; }
   &__system { left: 46.1979167%; }
-  &__system--top { top: clamp(40px, 4.166667vw, 80px); }
-  &__system--bottom { bottom: 7.68463%; }
+  &__system--top { top: var(--section-padding-y); }
+  &__system--bottom { bottom: var(--section-padding-y); }
   &__logo {
     position: absolute;
     left: 5.3125%;
-    bottom: 7.98403%;
+    bottom: var(--section-padding-y);
     width: 368px;
     height: 240px;
     pointer-events: none;
@@ -52,7 +53,7 @@
   }
   &__cards {
     position: absolute;
-    top: clamp(40px, 4.166667vw, 80px);
+    top: var(--section-padding-y);
     right: 5.3125%;
     width: min(36.666667vw, 704px);
     display: grid;
