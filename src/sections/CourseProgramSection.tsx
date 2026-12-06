@@ -73,7 +73,7 @@ function ModuleCard({index}:{index:number}){
       <div className="module-card__art"><ModuleIcon index={index}/></div>
       <span className="module-card__code"><HeroDecode text={label} active={frontActive} delay={0} step={Math.floor(300/Math.max(1,label.length-1))} scrambleTime={200} interval={40} highlight={false} noiseColor="inherit"/></span>
       
-      <div className="module-card__copy"><h3><TextType text={title} active={frontActive} typingSpeed={8} initialDelay={0}/></h3><p><TextType text={t(key+'.description')} active={frontActive} typingSpeed={8} initialDelay={150}/></p></div>
+      <div className="module-card__copy"><h3><TextType text={title} active={frontActive} typingSpeed={20} initialDelay={0}/></h3><p><TextType text={t(key+'.description')} active={frontActive} typingSpeed={20} initialDelay={150}/></p></div>
     </div>
     <div className="module-card__face module-card__back" hidden={!shown} aria-hidden={!shown}>
       <span className="module-card__system" aria-hidden="true">{system}</span>
@@ -88,6 +88,7 @@ function ModuleCard({index}:{index:number}){
 /** Temporary inert copies preserve the live cards, their state and native scroll layout. */
 function conveyor(node:HTMLDivElement,items:HTMLElement[],left:number,direction:number,finish:()=>void){
   const bounds=node.getBoundingClientRect();
+  const gap=parseFloat(getComputedStyle(node).columnGap)||0;
   const start=node.scrollLeft;
   const layer=document.createElement('div');
   layer.className='curriculum-motion';
@@ -100,7 +101,7 @@ function conveyor(node:HTMLDivElement,items:HTMLElement[],left:number,direction:
   locate();
   document.body.append(layer);
   const oldVisibility=node.style.visibility;
-  const panels: {el:HTMLElement; from:number; to:number; kind:'leave'|'move'|'enter'; paths:SVGPathElement[]; source:HTMLElement}[]=[];
+  const panels: {el:HTMLElement; from:number; to:number; kind:'leave'|'move'|'enter'; paths:SVGPathElement[]; source:HTMLElement; distance:number; syncText:()=>void}[]=[];
   const inView=(x:number,w:number)=>x+w>1&&x<bounds.width-1;
   items.forEach(item=>{
     const source=item.querySelector<HTMLElement>('.module-card');if(!source)return;
@@ -115,10 +116,37 @@ function conveyor(node:HTMLDivElement,items:HTMLElement[],left:number,direction:
     el.style.zIndex=kind==='move'?'3':kind==='enter'?'2':'1';
     el.querySelectorAll('button').forEach(b=>b.tabIndex=-1);
     const paths=Array.from(el.querySelectorAll<SVGPathElement>('.module-card__corner path'));
-    layer.append(el);panels.push({el,from,to,kind,paths,source});
+    // Keep cloned text nodes stable. Copy only glyph state, not the DOM tree.
+    const pairs=Array.from(el.querySelectorAll<HTMLElement>('.text-type__char')).map((target,i)=>({target,original:source.querySelectorAll<HTMLElement>('.text-type__char')[i]}));
+    const decoderPairs=Array.from(el.querySelectorAll<HTMLElement>('.hero-decode')).map((target,i)=>({target,original:source.querySelectorAll<HTMLElement>('.hero-decode')[i]}));
+    const syncText=()=>{
+      pairs.forEach(({target,original})=>{if(original&&target.className!==original.className)target.className=original.className;});
+      decoderPairs.forEach(({target,original})=>{
+        if(!original)return;
+        const a=original.querySelector<HTMLElement>('.hero-decode__original'),b=target.querySelector<HTMLElement>('.hero-decode__original');
+        if(a&&b&&a.className!==b.className)b.className=a.className;
+        const src=original.querySelector<HTMLElement>('.hero-decode__overlay'),dst=target.querySelector<HTMLElement>('.hero-decode__overlay');
+        if(!dst)return;
+        dst.style.display=src?'':'none';
+        if(!src)return;
+        const symbols=src.querySelectorAll<HTMLElement>('.hero-decode__symbol');
+        dst.querySelectorAll<HTMLElement>('.hero-decode__symbol').forEach((glyph,i)=>{
+          const current=symbols[i];if(!current)return;
+          if(glyph.textContent!==current.textContent)glyph.textContent=current.textContent;
+          if(glyph.style.cssText!==current.style.cssText)glyph.style.cssText=current.style.cssText;
+        });
+      });
+    };
+    layer.append(el);panels.push({el,from,to,kind,paths,source,distance:w+gap,syncText});
   });
+  const textObserver=new MutationObserver(()=>panels.filter(p=>p.kind==='enter').forEach(p=>p.syncText()));
+  panels.filter(p=>p.kind==='enter').forEach(p=>textObserver.observe(p.source,{subtree:true,attributes:true,attributeFilter:['class','style'],characterData:true,childList:true}));
   let completed=false;
+  let cleaned=false;
   const clean=()=>{
+    if(cleaned)return;
+    cleaned=true;
+    textObserver.disconnect();
     panels.filter(p=>p.kind==='enter').forEach(p=>p.source.dispatchEvent(new Event(completed?'curriculum-preview-end':'curriculum-preview-cancel')));
     layer.remove();node.style.visibility=oldVisibility;
     window.removeEventListener('scroll',locate,true);
@@ -128,20 +156,12 @@ function conveyor(node:HTMLDivElement,items:HTMLElement[],left:number,direction:
   const signal={amount:0},motion={amount:0};
   const draw=()=>{
     const q=motion.amount,a=signal.amount,arc=Math.sin(Math.PI*q);
-    panels.forEach(({el,from,to,kind,paths,source})=>{
-      if(kind==='enter'){
-        // Copy only animated text, preserving the cloned panel, artwork and guide transforms.
-        for(const selector of ['.module-card__code','.module-card__copy','.module-card__control']){
-          const original=source.querySelector(selector),copy=el.querySelector(selector);
-          if(original&&copy&&copy.innerHTML!==original.innerHTML)copy.innerHTML=original.innerHTML;
-        }
-      }
-      const distance=el.offsetWidth+parseFloat(getComputedStyle(node).columnGap||'0');
+    panels.forEach(({el,from,to,kind,paths,distance})=>{
       let x=0,z=0,rotation=0,opacity=1;
       if(kind==='move'){x=(to-from)*q;z=65*arc;rotation=-direction*9*arc;}
       else if(kind==='leave'){x=-direction*distance*q;z=-430*q;rotation=direction*38*q;opacity=1-gsap.utils.clamp(0,1,(q-.15)/.78);}
       else{x=direction*distance*.48*(1-q);z=-430*(1-q);rotation=-direction*38*(1-q);opacity=gsap.utils.clamp(0,1,(q-.04)/.65);}
-      gsap.set(el,{x,z,rotationY:rotation,opacity});
+      gsap.set(el,{x,z,rotationY:rotation,opacity,force3D:true});
       const ext=30+100*a,stroke=4-2.5*a;
       const shapes=[`M0 2H${ext}M2 4V30`,`M${30-ext} 2H30M28 4V30`,`M2 0V26M0 28H${ext}`,`M28 0V26M${30-ext} 28H30`];
       paths.forEach((p,i)=>{p.setAttribute('d',shapes[i]);p.setAttribute('stroke-width',String(stroke));});
@@ -149,7 +169,7 @@ function conveyor(node:HTMLDivElement,items:HTMLElement[],left:number,direction:
   };
   const timeline=gsap.timeline({paused:true,onUpdate:draw,onComplete:()=>{completed=true;finish();clean();},onInterrupt:clean});
   timeline.to(signal,{amount:1,duration:.25,ease:'power2.inOut'},0)
-    .call(()=>panels.filter(p=>p.kind==='enter').forEach(p=>p.source.dispatchEvent(new Event('curriculum-preview'))),[],.35)
+    .call(()=>panels.filter(p=>p.kind==='enter').forEach(p=>p.source.dispatchEvent(new Event('curriculum-preview'))),[],.65)
     .to(motion,{amount:1,duration:1.15,ease:'power3.inOut'},.25)
     .to(signal,{amount:0,duration:.25,ease:'power2.inOut'},1.4);
   draw();node.style.visibility='hidden';
