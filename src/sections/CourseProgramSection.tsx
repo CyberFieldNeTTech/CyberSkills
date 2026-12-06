@@ -22,6 +22,17 @@ function ModuleCard({index}:{index:number}){
   const [transition,setTransition]=useState(0);
   const cardRef=useRef<HTMLElement>(null);
   const [active,setActive]=useState(false);
+  const [preview,setPreview]=useState(false);
+  useEffect(()=>{
+    const card=cardRef.current;if(!card)return;
+    const start=()=>setPreview(true);
+    const end=()=>{setActive(true);setPreview(false);};
+    const cancel=()=>setPreview(false);
+    card.addEventListener('curriculum-preview',start);
+    card.addEventListener('curriculum-preview-end',end);
+    card.addEventListener('curriculum-preview-cancel',cancel);
+    return()=>{card.removeEventListener('curriculum-preview',start);card.removeEventListener('curriculum-preview-end',end);card.removeEventListener('curriculum-preview-cancel',cancel);};
+  },[]);
   useEffect(()=>{
     const card=cardRef.current;if(!card)return;
     const track=card.closest('.curriculum__track');
@@ -53,22 +64,22 @@ function ModuleCard({index}:{index:number}){
   const title=t(key+'.title');
   const label='MODULE : '+pad(index+1);
   const view=t('curriculum.view');
-  const frontActive=active&&!shown&&transition===0;
+  const frontActive=(active||preview)&&!shown&&transition===0;
   const list=t(key+'.topics',{returnObjects:true}) as string[];
   const system=['MODULE : '+pad(index+1),'TOPIC  : '+topics[index],'LEVEL  : '+['BEGINNER','BEGINNER','FOUNDATION','BASIC','MID','PRACTICE'][index],'STATUS : READY','SYSTEM : '+(index===2?'CONNECTED':'ACTIVE'),'ACCESS : '+(index===3?'VERIFIED':'GRANTED'),'MODE   : '+['LEARNING','PROTECTION','NETWORK','ANALYZE','DEFEND','SIMULATE'][index],'TYPE   : '+['FOUNDATION','PERSONAL','INFRA','INFO','BUSINESS','FINAL'][index],'DATA   : '+['PROTECTED','ENCRYPTED','SECURED','SECURE','SECURE','VERIFIED'][index],'SCAN   : '+(index<3?'COMPLETE':'DONE'),'SECURE : '+(index<3?'ENABLED':'ON'),'CODE   : CFN-'+pad(index+1)].join('\n');
   return <article ref={cardRef} className={'module-card tone-'+tones[index]+(shown?' is-back':'')} data-cursor-theme={tones[index]==='dark'?'dark':'light'} style={{'--system-x':cq(systemBoxes[index][0]),'--system-y':cq(systemBoxes[index][1]),'--system-w':cq(systemBoxes[index][2]),'--system-h':cq(systemBoxes[index][3])} as CSSProperties}>
 
     <div className="module-card__face module-card__front" hidden={shown} aria-hidden={shown}>
       <div className="module-card__art"><ModuleIcon index={index}/></div>
-      <span className="module-card__code"><HeroDecode text={label} active={frontActive} delay={150} step={Math.floor(750/Math.max(1,label.length-1))} scrambleTime={450} interval={70} highlight={false} noiseColor="inherit"/></span>
+      <span className="module-card__code"><HeroDecode text={label} active={frontActive} delay={0} step={Math.floor(300/Math.max(1,label.length-1))} scrambleTime={200} interval={40} highlight={false} noiseColor="inherit"/></span>
       
-      <div className="module-card__copy"><h3><TextType text={title} active={frontActive} typingSpeed={20} initialDelay={350}/></h3><p><TextType text={t(key+'.description')} active={frontActive} typingSpeed={20} initialDelay={650}/></p></div>
+      <div className="module-card__copy"><h3><TextType text={title} active={frontActive} typingSpeed={8} initialDelay={0}/></h3><p><TextType text={t(key+'.description')} active={frontActive} typingSpeed={8} initialDelay={150}/></p></div>
     </div>
     <div className="module-card__face module-card__back" hidden={!shown} aria-hidden={!shown}>
       <span className="module-card__system" aria-hidden="true">{system}</span>
       <div className="module-card__topics">{Array.isArray(list)&&list.map((topic,i)=><div key={i} style={{'--topic-y':cq(topicY[index][i])} as CSSProperties}><span>TOPIC : {pad(i+1)}</span><p>{topic}</p></div>)}</div>
     </div>
-    <button type="button" className={'module-card__control'+(shown?' is-return':'')+(transition?' is-transitioning':'')} aria-expanded={back} aria-label={title+' — '+t(back?'curriculum.back':'curriculum.view')} onClick={()=>change(!target.current)} onKeyDown={e=>{if(e.key==='Escape')change(false)}} aria-disabled={transition!==0}>{!shown&&<HeroDecode text={view} active={frontActive} delay={150} step={Math.floor(750/Math.max(1,view.length-1))} scrambleTime={450} interval={70} highlight={false} noiseColor="inherit"/>}</button>
+    <button type="button" className={'module-card__control'+(shown?' is-return':'')+(transition?' is-transitioning':'')} aria-expanded={back} aria-label={title+' — '+t(back?'curriculum.back':'curriculum.view')} onClick={()=>change(!target.current)} onKeyDown={e=>{if(e.key==='Escape')change(false)}} aria-disabled={transition!==0}>{!shown&&<HeroDecode text={view} active={frontActive} delay={0} step={Math.floor(300/Math.max(1,view.length-1))} scrambleTime={200} interval={40} highlight={false} noiseColor="inherit"/>}</button>
     {transition!==0&&<div key={transition} className="module-card__pixels" aria-hidden="true" style={{'--columns':grid.columns,'--rows':grid.rows,'--pixel-size':grid.size+'px'} as CSSProperties}>{Array.from({length:grid.columns*grid.rows},(_,i)=>{const count=grid.columns*grid.rows;const rank=(i*137%count);const cover=rank/Math.max(1,count-1)*250;const reveal=350+((i*73+19)%count)/Math.max(1,count-1)*250;return <i key={i} style={{'--cover':cover+'ms','--reveal':reveal+'ms'} as CSSProperties}/>;})}</div>}
     {(Object.keys(corners) as (keyof typeof corners)[]).map(pos=><svg key={pos} className={'module-card__corner corner-'+pos} viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d={corners[pos]} stroke="#DB7053" strokeWidth="4" strokeLinecap="butt"/></svg>)}
   </article>
@@ -89,7 +100,7 @@ function conveyor(node:HTMLDivElement,items:HTMLElement[],left:number,direction:
   locate();
   document.body.append(layer);
   const oldVisibility=node.style.visibility;
-  const panels: {el:HTMLElement; from:number; to:number; kind:'leave'|'move'|'enter'; paths:SVGPathElement[]}[]=[];
+  const panels: {el:HTMLElement; from:number; to:number; kind:'leave'|'move'|'enter'; paths:SVGPathElement[]; source:HTMLElement}[]=[];
   const inView=(x:number,w:number)=>x+w>1&&x<bounds.width-1;
   items.forEach(item=>{
     const source=item.querySelector<HTMLElement>('.module-card');if(!source)return;
@@ -104,9 +115,11 @@ function conveyor(node:HTMLDivElement,items:HTMLElement[],left:number,direction:
     el.style.zIndex=kind==='move'?'3':kind==='enter'?'2':'1';
     el.querySelectorAll('button').forEach(b=>b.tabIndex=-1);
     const paths=Array.from(el.querySelectorAll<SVGPathElement>('.module-card__corner path'));
-    layer.append(el);panels.push({el,from,to,kind,paths});
+    layer.append(el);panels.push({el,from,to,kind,paths,source});
   });
+  let completed=false;
   const clean=()=>{
+    panels.filter(p=>p.kind==='enter').forEach(p=>p.source.dispatchEvent(new Event(completed?'curriculum-preview-end':'curriculum-preview-cancel')));
     layer.remove();node.style.visibility=oldVisibility;
     window.removeEventListener('scroll',locate,true);
     window.removeEventListener('resize',interrupt);
@@ -115,7 +128,14 @@ function conveyor(node:HTMLDivElement,items:HTMLElement[],left:number,direction:
   const signal={amount:0},motion={amount:0};
   const draw=()=>{
     const q=motion.amount,a=signal.amount,arc=Math.sin(Math.PI*q);
-    panels.forEach(({el,from,to,kind,paths})=>{
+    panels.forEach(({el,from,to,kind,paths,source})=>{
+      if(kind==='enter'){
+        // Copy only animated text, preserving the cloned panel, artwork and guide transforms.
+        for(const selector of ['.module-card__code','.module-card__copy','.module-card__control']){
+          const original=source.querySelector(selector),copy=el.querySelector(selector);
+          if(original&&copy&&copy.innerHTML!==original.innerHTML)copy.innerHTML=original.innerHTML;
+        }
+      }
       const distance=el.offsetWidth+parseFloat(getComputedStyle(node).columnGap||'0');
       let x=0,z=0,rotation=0,opacity=1;
       if(kind==='move'){x=(to-from)*q;z=65*arc;rotation=-direction*9*arc;}
@@ -127,8 +147,9 @@ function conveyor(node:HTMLDivElement,items:HTMLElement[],left:number,direction:
       paths.forEach((p,i)=>{p.setAttribute('d',shapes[i]);p.setAttribute('stroke-width',String(stroke));});
     });
   };
-  const timeline=gsap.timeline({paused:true,onUpdate:draw,onComplete:()=>{finish();clean();},onInterrupt:clean});
+  const timeline=gsap.timeline({paused:true,onUpdate:draw,onComplete:()=>{completed=true;finish();clean();},onInterrupt:clean});
   timeline.to(signal,{amount:1,duration:.25,ease:'power2.inOut'},0)
+    .call(()=>panels.filter(p=>p.kind==='enter').forEach(p=>p.source.dispatchEvent(new Event('curriculum-preview'))),[],.35)
     .to(motion,{amount:1,duration:1.15,ease:'power3.inOut'},.25)
     .to(signal,{amount:0,duration:.25,ease:'power2.inOut'},1.4);
   draw();node.style.visibility='hidden';
