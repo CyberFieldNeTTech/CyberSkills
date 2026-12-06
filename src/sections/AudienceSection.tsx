@@ -124,7 +124,7 @@ export default function AudienceSection() {
     // Start the tiny HUD labels only after they have moved well inside the viewport.
     const labelObserver = new IntersectionObserver(reveal, {
       threshold: .6,
-      rootMargin: '0px 0px -25% 0px',
+      rootMargin: '0px 0px -15% 0px',
     });
     const observeAll = () => elements.forEach(element => {
       (element.dataset.audienceDecode === 'heading' ? observer : labelObserver).observe(element);
@@ -177,7 +177,7 @@ export default function AudienceSection() {
               aria-label={title} aria-expanded={expanded}
               aria-describedby={expanded ? 'audience-desc-' + name : undefined}
               onPointerEnter={event => {
-                if (event.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (min-width: 1101px)').matches) {
+                if ((!maskReady || revealedCards.has(name)) && event.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (min-width: 1101px)').matches) {
                   setHovered(name);
                   setSelected(null);
                 }
@@ -189,7 +189,7 @@ export default function AudienceSection() {
                 }
               }}>
               <span className="audience__icon"><AudienceIcon name={name} /></span>
-              <span className="audience__system" data-audience-decode={name} aria-hidden="true"><HeroDecode key={expanded ? 'expanded' : 'default'} text={label} active={(!maskReady || revealedCards.has(name)) && (decoded.has(name) || expanded)} delay={expanded ? 0 : 300 + index * 150} step={Math.floor((expanded ? 600 : 750) / Math.max(1, label.length - 1))} scrambleTime={expanded ? 300 : 450} interval={70} highlight={false} noiseColor="inherit" /></span>
+              <span className="audience__system" data-audience-decode={name} aria-hidden="true"><HeroDecode key={expanded ? 'expanded' : 'default'} text={label} active={(!maskReady || revealedCards.has(name)) && (decoded.has(name) || expanded)} delay={expanded ? 0 : 150} step={Math.floor((expanded ? 600 : 750) / Math.max(1, label.length - 1))} scrambleTime={expanded ? 300 : 450} interval={70} highlight={false} noiseColor="inherit" /></span>
               <span className="audience__card-title" aria-hidden="true">{title}</span>
               <span className="audience__description" id={'audience-desc-' + name} aria-hidden={!expanded}>{description}</span>
             </button>

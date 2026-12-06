@@ -76,6 +76,9 @@ export default function Navigation({ open, onClose }: Props) {
     onClose();
     requestAnimationFrame(() => {
       target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      const heading = target.querySelector<HTMLElement>('h1, h2') ?? target;
+      heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: true });
     });
   };
 

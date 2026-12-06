@@ -59,7 +59,8 @@
   .tile--project { grid-area: 1 / 6; --tile-delay: 1800ms; }
   .tile--mentor { grid-area: 1 / 5; --tile-delay: 1600ms; }
   .tile--community { grid-area: 1 / 4; --tile-delay: 1400ms; }
-  &__stat { align-self: stretch; }
+  &__stat { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+  &__number { display: block; font-size: clamp(32px, 2.797203cqw, 48px); line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
   &__stat--lessons { grid-area: 1 / 1; }
   &__stat--modules { grid-area: 1 / 2; }
   &__sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -75,7 +76,8 @@
     &__tile, &__stat { grid-area: auto !important; font-size: 16px; margin: 0; }
     &__tile, &__stat { padding: 20px; border-radius: 16px; }
     .tile--practice { grid-column: span 2 !important; }
-    &__stat--lessons, &__stat--modules { min-height: 90px; }
+    &__stat--lessons, &__stat--modules { min-height: 120px; }
+    &__number { font-size: 40px; }
   }
 }
 @media (prefers-reduced-motion: no-preference) {

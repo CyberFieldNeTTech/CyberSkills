@@ -104,7 +104,7 @@
   &__card.is-active &__description {
     opacity: 1;
     visibility: visible;
-    transition: opacity 300ms ease 300ms, visibility 0s;
+    transition: opacity 300ms ease 650ms, visibility 0s linear 650ms;
   }
   @media (max-width: 1100px) {
     min-height: auto;
@@ -210,4 +210,21 @@
 @keyframes audience-mask-reveal {
   from { clip-path: inset(100% 0 0 0); }
   to { clip-path: inset(0 0 0 0); }
+}
+
+/* Stable expanded text width; hide immediately when the card starts closing. */
+@media (min-width: 1101px) {
+  .audience__cards { container-type: inline-size; }
+  .audience__description {
+    right: auto;
+    width: min(500px, calc((100cqw - 4 * var(--gap)) * .35 - 2 * var(--card-padding)));
+    transition: opacity 120ms ease, visibility 0s;
+  }
+  .audience__card-title { white-space: nowrap; }
+}
+@media (max-width: 700px) {
+  .audience__description { overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .audience__description { transition: none !important; }
 }

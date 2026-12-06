@@ -25,7 +25,7 @@
     font-weight: 400;
     line-height: 1.3;
     letter-spacing: -.06em;
-    opacity: .15;
+    opacity: .22;
     pointer-events: none;
   }
   &__brand-label { left: 5.3125%; top: 40.21956%; }
@@ -250,5 +250,13 @@
   from { opacity: 0; clip-path: inset(100% 0 0 0 round 20px); transform: translateY(25px); }
   to { opacity: 1; clip-path: inset(0 round 20px); transform: translateY(0); }
 }
-@keyframes why-tech-reveal { from { opacity: 0; } to { opacity: .15; } }
+@keyframes why-tech-reveal { from { opacity: 0; } to { opacity: .22; } }
 @keyframes why-tech-line { from { opacity: 0; } to { opacity: 1; } }
+
+.why-course.reveal-ready .why-course__card:not(.is-visible) .benefit-icon * { animation-play-state: paused; }
+@media (max-width: 700px) {
+  .why-course__title .hero-decode, .why-course__title .hero-decode__overlay { white-space: normal; }
+  .why-course__logo { max-width: 100%; }
+}
+
+.why-course__title .hero-decode__word { display: inline-block; white-space: nowrap; }

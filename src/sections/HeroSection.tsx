@@ -33,7 +33,7 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
 
   const toggleVideo = () => {
     if (!video.current) return;
-    if (video.current.paused) { void video.current.play().then(() => setPaused(false)).catch(() => setPaused(true)); }
+    if (video.current.paused) { if (video.current.ended) video.current.currentTime = 0; void video.current.play().then(() => setPaused(false)).catch(() => setPaused(true)); }
     else { video.current.pause(); setPaused(true); }
   };
 
@@ -49,7 +49,7 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
       </header>
       <Navigation open={menuOpen} onClose={closeMenu} />
       <div className="hero__content">
-        <h1 className="hero__title" id="hero-title"><span className="hero__eyebrow"><HeroDecode text="THE GRAND" active={active} delay={300} step={35} scrambleTime={170}/></span><span className="hero__headline"><HeroDecode text="CYBER SKILLS" active={active} delay={550} step={85} scrambleTime={315}/></span></h1>
+        <h1 className="hero__title" id="hero-title"><span className="hero__eyebrow"><HeroDecode text="THE GRAND" active={brandActive} delay={100} step={35} scrambleTime={170}/></span><span className="hero__headline"><HeroDecode text="CYBER SKILLS" active={brandActive} delay={350} step={85} scrambleTime={315}/></span></h1>
         <div className="hero__details">
         <div className="hero__cards" id="hero-cards">
           <div className="hero__card hero__card--security"><p>{t('security')}</p></div>

@@ -16,6 +16,8 @@ export default function WhyThisCourseSection() {
 
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
   const [replay, setReplay] = useState(0);
+  const [revealReady, setRevealReady] = useState(false);
+  const [visibleCards, setVisibleCards] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -31,7 +33,7 @@ export default function WhyThisCourseSection() {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
         const target = entry.target as HTMLElement;
-        const threshold = target === title ? 0.35 : target.dataset.reveal === 'tech' ? 0.6 : 0.12;
+        const threshold = target === title ? 0.35 : target.dataset.reveal === 'tech' ? 0.8 : 0.3;
         if (entry.intersectionRatio < threshold) return;
         if (target === title) setTitleActive(true);
         else if (target.dataset.revealId) {
@@ -40,7 +42,7 @@ export default function WhyThisCourseSection() {
         }
         observer.unobserve(target);
       });
-    }, { threshold: [0.12, 0.35, 0.6] });
+    }, { threshold: [0.3, 0.35, 0.8] });
     const observeAll = () => {
       observer.observe(title);
       elements.forEach(element => observer.observe(element));
@@ -61,20 +63,31 @@ export default function WhyThisCourseSection() {
         observeAll();
       }
     });
-    section.classList.add('reveal-ready');
+    setRevealReady(true);
+    const visibility = new IntersectionObserver(entries => {
+      setVisibleCards(previous => {
+        const next = new Set(previous);
+        entries.forEach(entry => {
+          const id = (entry.target as HTMLElement).dataset.revealId;
+          if (id) { if (entry.isIntersecting) next.add(id); else next.delete(id); }
+        });
+        return next;
+      });
+    });
+    elements.filter(element => element.dataset.reveal === 'card').forEach(element => visibility.observe(element));
     observeAll();
     boundary.observe(section);
     return () => {
       observer.disconnect();
       boundary.disconnect();
-      section.classList.remove('reveal-ready');
+      visibility.disconnect();
     };
   }, []);
 
   return (
-    <section ref={sectionRef} className="why-course" id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
+    <section ref={sectionRef} className={'why-course' + (revealReady ? ' reveal-ready' : '')} id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
       <div className="why-course__layout">
-        <h2 ref={titleRef} className="why-course__title" id="why-course-title"><HeroDecode text={t('whyCourse.title')} active={titleActive} step={55} scrambleTime={200} interval={60} highlight={true} /></h2>
+        <h2 ref={titleRef} className="why-course__title" id="why-course-title"><HeroDecode text={t('whyCourse.title')} active={titleActive} step={55} scrambleTime={200} interval={60} highlight={true} wordWrap /></h2>
         <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true">CyberField NeT</div>
         <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true">The Grand Cyber Skills</div>
         <div className={'why-course__system why-course__system--top' + (revealed.has('system-top') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="system-top" aria-hidden="true"><span>NODE : 024</span><span>MODE : SECURE</span><span>ACCESS : FULL</span><span>STATUS : READY</span></div>
@@ -86,7 +99,7 @@ export default function WhyThisCourseSection() {
             const title = t('whyCourse.' + name + '.title');
             const description = t('whyCourse.' + name + '.description');
             return (
-              <button key={name} type="button" data-reveal="card" data-reveal-id={name} className={'why-course__card why-course__card--' + name + (active ? ' is-active' : '') + (revealed.has(name) ? ' is-revealed' : '')}
+              <button key={name} type="button" data-reveal="card" data-reveal-id={name} className={'why-course__card why-course__card--' + name + (active ? ' is-active' : '') + (revealed.has(name) ? ' is-revealed' : '') + (visibleCards.has(name) ? ' is-visible' : '')}
                 aria-label={title} aria-expanded={active} aria-describedby={'why-course-' + name}
                 onClick={() => setSelected(value => value === name ? null : name)}
                 onKeyDown={e => { if (e.key === 'Escape') setSelected(null); }}>
