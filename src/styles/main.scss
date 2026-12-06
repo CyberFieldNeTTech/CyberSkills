@@ -17,3 +17,10 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 button, a { -webkit-tap-highlight-color: transparent; }
+
+/* Keep the hero in place while the opaque second section covers it. */
+.intro-overlap { position: relative; isolation: isolate; }
+@media (min-width: 701px) and (min-height: 740px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .intro-overlap > .hero { position: sticky; top: 0; z-index: 0; }
+  .intro-overlap > .why-course { position: relative; z-index: 1; }
+}

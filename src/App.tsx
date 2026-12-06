@@ -3,9 +3,11 @@ import HeroSection from './sections/HeroSection';
 import WhyThisCourseSection from './sections/WhyThisCourseSection';
 import Preloader from './components/Preloader';
 import CustomCursor from './components/CustomCursor';
+import useSmoothScroll from './hooks/useSmoothScroll';
 
 export default function App() {
   const [loading, setLoading] = useState(true);
+  useSmoothScroll(!loading);
   const [videoReady, setVideoReady] = useState(false);
   const [videoActive, setVideoActive] = useState(false);
   const ready = useCallback(() => setVideoReady(true), []);
@@ -16,8 +18,10 @@ export default function App() {
       {loading && <Preloader ready={videoReady} onReveal={startVideo} onComplete={complete} />}
       <CustomCursor enabled={!loading} />
       <main inert={loading}>
-        <HeroSection active={videoActive} brandActive={!loading} onVideoReady={ready} />
-        <WhyThisCourseSection />
+        <div className="intro-overlap">
+          <HeroSection active={videoActive} brandActive={!loading} onVideoReady={ready} />
+          <WhyThisCourseSection />
+        </div>
       </main>
     </>
   );
