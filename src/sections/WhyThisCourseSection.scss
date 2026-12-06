@@ -112,6 +112,7 @@
     &__flow { animation: benefit-flow var(--flow-duration) ease-in-out infinite; }
   }
   &__action > svg { display: block; width: 44px; height: 44px; }
+  &__action circle { fill: #607986; transition: fill 300ms ease; }
   &__card-content { position: absolute; z-index: 1; top: 0; bottom: 20px; left: 20px; right: 20px; display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; }
   &__card-title { font-size: clamp(16px, 1.145833vw, 22px); font-weight: 500; line-height: 1.2; letter-spacing: -.05em; }
   &__description { position: absolute; inset: auto 0 0; opacity: 0; font-size: clamp(14px, .9375vw, 18px); font-weight: 500; line-height: 1.3; letter-spacing: -.03em; white-space: pre-line; pointer-events: none; transition: opacity 250ms ease; }
@@ -120,6 +121,7 @@
     &::before { transform: scale(24); }
     .why-course__card-title { opacity: 0; }
     .why-course__description { opacity: 1; }
+    .why-course__action circle { fill: #172B36; }
     .benefit-icon { color: #172B36; --orbit-duration: 6s; --pulse-duration: 1.2s; --signal-duration: 1.5s; --flow-duration: 1.2s; }
   }
   @media (hover: hover) {
@@ -127,6 +129,7 @@
       &::before { transform: scale(24); }
       .why-course__card-title { opacity: 0; }
       .why-course__description { opacity: 1; }
+    .why-course__action circle { fill: #172B36; }
     .benefit-icon { color: #172B36; --orbit-duration: 6s; --pulse-duration: 1.2s; --signal-duration: 1.5s; --flow-duration: 1.2s; }
       }
   }
