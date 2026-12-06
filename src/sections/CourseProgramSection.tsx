@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { useTranslation } from 'react-i18next';
 import HeroDecode from '../components/HeroDecode';
 import ModuleIcon from '../components/ModuleIcon';
+import TextType from '../components/TextType';
 import { ButtonPlus } from '../components/PlusIcons';
 import './CourseProgramSection.scss';
 
@@ -20,6 +21,20 @@ function ModuleCard({index}:{index:number}){
   const [shown,setShown]=useState(false);
   const [transition,setTransition]=useState(0);
   const cardRef=useRef<HTMLElement>(null);
+  const [active,setActive]=useState(false);
+  useEffect(()=>{
+    const card=cardRef.current;if(!card)return;
+    const track=card.closest('.curriculum__track');
+    const section=card.closest('.curriculum');
+    if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){setActive(true);return;}
+    const observer=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting&&entry.intersectionRatio>=.45){setActive(true);return;}
+      const r=card.getBoundingClientRect(),t=track?.getBoundingClientRect(),s=section?.getBoundingClientRect();
+      if((t&&(r.right<=t.left+1||r.left>=t.right-1))||(s&&s.top>=window.innerHeight-1))setActive(false);
+    },{threshold:[0,.45]});
+    observer.observe(card);
+    return()=>observer.disconnect();
+  },[]);
   const [grid,setGrid]=useState({columns:10,rows:12,size:60});
   useEffect(()=>{const node=cardRef.current;if(!node)return;const measure=()=>{const w=node.clientWidth,h=node.clientHeight;const columns=Math.max(1,Math.ceil(w/60));setGrid({columns,rows:Math.max(1,Math.ceil(h/(w/columns))),size:w/columns});};measure();const observer=new ResizeObserver(measure);observer.observe(node);return()=>observer.disconnect();},[]);
   const target=useRef(false);
@@ -36,21 +51,24 @@ function ModuleCard({index}:{index:number}){
   };
   const key='curriculum.modules.'+(index+1);
   const title=t(key+'.title');
+  const label='MODULE : '+pad(index+1);
+  const view=t('curriculum.view');
+  const frontActive=active&&!shown&&transition===0;
   const list=t(key+'.topics',{returnObjects:true}) as string[];
   const system=['MODULE : '+pad(index+1),'TOPIC  : '+topics[index],'LEVEL  : '+['BEGINNER','BEGINNER','FOUNDATION','BASIC','MID','PRACTICE'][index],'STATUS : READY','SYSTEM : '+(index===2?'CONNECTED':'ACTIVE'),'ACCESS : '+(index===3?'VERIFIED':'GRANTED'),'MODE   : '+['LEARNING','PROTECTION','NETWORK','ANALYZE','DEFEND','SIMULATE'][index],'TYPE   : '+['FOUNDATION','PERSONAL','INFRA','INFO','BUSINESS','FINAL'][index],'DATA   : '+['PROTECTED','ENCRYPTED','SECURED','SECURE','SECURE','VERIFIED'][index],'SCAN   : '+(index<3?'COMPLETE':'DONE'),'SECURE : '+(index<3?'ENABLED':'ON'),'CODE   : CFN-'+pad(index+1)].join('\n');
   return <article ref={cardRef} className={'module-card tone-'+tones[index]+(shown?' is-back':'')} data-cursor-theme={tones[index]==='dark'?'dark':'light'} style={{'--system-x':cq(systemBoxes[index][0]),'--system-y':cq(systemBoxes[index][1]),'--system-w':cq(systemBoxes[index][2]),'--system-h':cq(systemBoxes[index][3])} as CSSProperties}>
 
     <div className="module-card__face module-card__front" hidden={shown} aria-hidden={shown}>
       <div className="module-card__art"><ModuleIcon index={index}/></div>
-      <span className="module-card__code">MODULE : {pad(index+1)}</span>
+      <span className="module-card__code"><HeroDecode text={label} active={frontActive} delay={150} step={Math.floor(750/Math.max(1,label.length-1))} scrambleTime={450} interval={70} highlight={false} noiseColor="inherit"/></span>
       
-      <div className="module-card__copy"><h3>{title}</h3><p>{t(key+'.description')}</p></div>
+      <div className="module-card__copy"><h3><TextType text={title} active={frontActive} typingSpeed={20} initialDelay={350}/></h3><p><TextType text={t(key+'.description')} active={frontActive} typingSpeed={20} initialDelay={650}/></p></div>
     </div>
     <div className="module-card__face module-card__back" hidden={!shown} aria-hidden={!shown}>
       <span className="module-card__system" aria-hidden="true">{system}</span>
       <div className="module-card__topics">{Array.isArray(list)&&list.map((topic,i)=><div key={i} style={{'--topic-y':cq(topicY[index][i])} as CSSProperties}><span>TOPIC : {pad(i+1)}</span><p>{topic}</p></div>)}</div>
     </div>
-    <button type="button" className={'module-card__control'+(shown?' is-return':'')+(transition?' is-transitioning':'')} aria-expanded={back} aria-label={title+' — '+t(back?'curriculum.back':'curriculum.view')} onClick={()=>change(!target.current)} onKeyDown={e=>{if(e.key==='Escape')change(false)}} aria-disabled={transition!==0}>{!shown&&t('curriculum.view')}</button>
+    <button type="button" className={'module-card__control'+(shown?' is-return':'')+(transition?' is-transitioning':'')} aria-expanded={back} aria-label={title+' — '+t(back?'curriculum.back':'curriculum.view')} onClick={()=>change(!target.current)} onKeyDown={e=>{if(e.key==='Escape')change(false)}} aria-disabled={transition!==0}>{!shown&&<HeroDecode text={view} active={frontActive} delay={150} step={Math.floor(750/Math.max(1,view.length-1))} scrambleTime={450} interval={70} highlight={false} noiseColor="inherit"/>}</button>
     {transition!==0&&<div key={transition} className="module-card__pixels" aria-hidden="true" style={{'--columns':grid.columns,'--rows':grid.rows,'--pixel-size':grid.size+'px'} as CSSProperties}>{Array.from({length:grid.columns*grid.rows},(_,i)=>{const count=grid.columns*grid.rows;const rank=(i*137%count);const cover=rank/Math.max(1,count-1)*250;const reveal=350+((i*73+19)%count)/Math.max(1,count-1)*250;return <i key={i} style={{'--cover':cover+'ms','--reveal':reveal+'ms'} as CSSProperties}/>;})}</div>}
     {(Object.keys(corners) as (keyof typeof corners)[]).map(pos=><svg key={pos} className={'module-card__corner corner-'+pos} viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d={corners[pos]} stroke="#DB7053" strokeWidth="4" strokeLinecap="butt"/></svg>)}
   </article>
