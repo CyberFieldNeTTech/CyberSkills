@@ -98,8 +98,8 @@
     white-space: pre-line;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(16px);
-    filter: blur(3px);
+    transform: translateY(0);
+    filter: blur(2px);
     transition: opacity 120ms ease, visibility 0s, transform 0s linear 120ms, filter 0s linear 120ms;
   }
   &__card.is-active &__card-title { opacity: 0; }
@@ -108,9 +108,8 @@
     visibility: visible;
     transform: translateY(0);
     filter: blur(0);
-    transition: opacity 650ms cubic-bezier(.22, 1, .36, 1) 650ms,
-      transform 650ms cubic-bezier(.22, 1, .36, 1) 650ms,
-      filter 650ms ease-out 650ms, visibility 0s linear 650ms;
+    transition: opacity 800ms ease-in-out 650ms,
+      filter 800ms ease-out 650ms, visibility 0s linear 650ms;
   }
   @media (max-width: 1100px) {
     min-height: auto;
