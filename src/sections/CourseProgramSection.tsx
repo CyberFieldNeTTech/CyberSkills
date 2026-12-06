@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import ModuleIcon from '../components/ModuleIcon';
 import { ButtonPlus } from '../components/PlusIcons';
@@ -41,39 +41,37 @@ function ModuleCard({index}:{index:number}){
 export default function CourseProgramSection(){
   const {t}=useTranslation();
   const track=useRef<HTMLDivElement>(null);
-  const [page,setPage]=useState(0);
-  const [perPage,setPerPage]=useState(()=>window.matchMedia('(min-width:701px)').matches?2:1);
-  const pointer=useRef<{x:number;y:number;id:number}|null>(null);
-  const suppressClick=useRef(false);
-  useEffect(()=>{
-    const media=window.matchMedia('(min-width:701px)');
-    const change=()=>{
-      const count=media.matches?2:1;
-      setPage(value=>Math.floor(value*perPage/count));
-      setPerPage(count);
-    };
-    media.addEventListener('change',change);
-    return()=>media.removeEventListener('change',change);
-  },[perPage]);
-  const count=Math.ceil(tones.length/perPage);
-  const index=page*perPage;
-  const go=(direction:number,wrap=false)=>setPage(value=>wrap&&value===count-1&&direction>0?0:Math.max(0,Math.min(count-1,value+direction)));
+  const [index,setIndex]=useState(0);
+  const go=(direction:number,wrap=false)=>{
+    const node=track.current;if(!node)return;
+    const cards=Array.from(node.querySelectorAll<HTMLElement>('.curriculum__item'));
+    if(!cards.length)return;
+    const max=node.scrollWidth-node.clientWidth;
+    const offsets=cards.map(card=>card.offsetLeft-cards[0].offsetLeft);
+    const last=offsets.findIndex(offset=>offset>=max-2);
+    const maxIndex=last<0?cards.length-1:last;
+    const step=matchMedia('(min-width:701px)').matches?2:1;
+    const current=Math.min(maxIndex,Math.round(index/step)*step);
+    const next=wrap&&current>=maxIndex?0:Math.max(0,Math.min(maxIndex,current+direction*step));
+    const left=Math.min(max,offsets[next]);
+    if(next===current)return;
+    node.scrollTo({left,behavior:'instant'});
+    setIndex(next);
+  };
+  const sync=()=>{
+    const n=track.current;if(!n)return;
+    const cards=Array.from(n.querySelectorAll<HTMLElement>('.curriculum__item'));
+    if(!cards.length)return;
+    let closest=0;let distance=Infinity;
+    const step=matchMedia('(min-width:701px)').matches?2:1;
+    cards.forEach((card,i)=>{if(i%step!==0)return;const d=Math.abs(card.offsetLeft-cards[0].offsetLeft-n.scrollLeft);if(d<distance){distance=d;closest=i;}});
+    setIndex(closest);
+  };
   return <section id="curriculum" className="curriculum" data-cursor-theme="light">
     <header className="curriculum__header"><h2>{t('curriculum.title')}</h2>
       <div className="curriculum__navigation"><div className="curriculum__pagination"><button type="button" onClick={()=>go(-1)} aria-label={t('curriculum.previous')}>{pad(index+1)}</button><span>/</span><button type="button" onClick={()=>go(1)} aria-label={t('curriculum.next')}>006</button></div><button type="button" className="curriculum__browse" onClick={()=>go(1,true)}>{t('curriculum.hint')}</button></div>
     </header>
-    <div className="curriculum__track curriculum__staircase" ref={track}
-      onPointerDown={e=>{if(e.pointerType==='mouse'&&e.button!==0)return;suppressClick.current=false;pointer.current={x:e.clientX,y:e.clientY,id:e.pointerId};}}
-      onPointerUp={e=>{const p=pointer.current;pointer.current=null;if(!p||p.id!==e.pointerId)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){suppressClick.current=true;go(dx<0?1:-1);}}}
-      onPointerCancel={()=>{pointer.current=null;}}
-      onClickCapture={e=>{if(suppressClick.current){suppressClick.current=false;e.preventDefault();e.stopPropagation();}}}>
-      <div className="curriculum__stair-rail" style={{'--active-page':page} as CSSProperties}>
-        {Array.from({length:count},(_,p)=><div key={p} className="curriculum__stair-page" inert={p!==page} aria-hidden={p!==page}
-          style={{'--step-direction':Math.sign(p-page),'--step-scale':p===page?1:.95} as CSSProperties}>
-          {tones.slice(p*perPage,(p+1)*perPage).map((_,i)=><div className="curriculum__item" key={p*perPage+i}><ModuleCard index={p*perPage+i}/></div>)}
-        </div>)}
-      </div>
-    </div>
+    <div className="curriculum__track" ref={track} onScroll={sync}>{tones.map((_,i)=><div className="curriculum__item" key={i}><ModuleCard index={i}/></div>)}</div>
     <footer className="curriculum__footer"><div className="curriculum__system" aria-hidden="true">{'COURSE  : CYBER SKILLS\nMODULES : 006\nLEVEL   : BEGINNER\nFORMAT  : ONLINE\nACCESS  : ENABLED\nSTATUS  : READY'}</div><button className="curriculum__booking" type="button" aria-disabled="true" title={t('bookingHint')}><ButtonPlus />{t('booking')}</button></footer>
   </section>
 }
