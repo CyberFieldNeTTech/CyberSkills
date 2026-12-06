@@ -169,10 +169,21 @@
   .audience-icon * { animation: none !important; }
 }
 
-/* Allow the decoded heading to wrap naturally on narrow screens. */
+/* Match the original heading and the decoder's word boundaries. */
 .audience__heading .hero-decode,
 .audience__heading .hero-decode__overlay {
-  white-space: normal;
-  text-wrap: balance;
+  white-space: nowrap;
+  text-wrap: nowrap;
+}
+.audience__heading .hero-decode__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .audience__heading .hero-decode,
+  .audience__heading .hero-decode__overlay {
+    white-space: normal;
+    text-wrap: balance;
+  }
 }
 .audience__system .hero-decode__symbol { transition: none; }

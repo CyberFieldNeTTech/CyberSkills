@@ -11,9 +11,10 @@ type Props = {
   highlight?: boolean;
   interval?: number;
   noiseColor?: string;
+  wordWrap?: boolean;
 };
 
-export default function HeroDecode({ text, active, delay = 0, step = 60, scrambleTime = 160, highlight = true, interval = 70, noiseColor = '#607986' }: Props) {
+export default function HeroDecode({ text, active, delay = 0, step = 60, scrambleTime = 160, highlight = true, interval = 70, noiseColor = '#607986', wordWrap = false }: Props) {
   const [frame, setFrame] = useState<{ elapsed: number; noise: string }>({ elapsed: -1, noise: '' });
   const [finished, setFinished] = useState(false);
   useEffect(() => {
@@ -32,11 +33,7 @@ export default function HeroDecode({ text, active, delay = 0, step = 60, scrambl
     return () => window.clearInterval(timer);
   }, [text, active, delay, step, scrambleTime, highlight, interval]);
 
-  return (
-    <span className="hero-decode">
-      <span className={finished ? 'hero-decode__original hero-decode__original--visible' : 'hero-decode__original'}>{text}</span>
-      {!finished && <span className="hero-decode__overlay" aria-hidden="true">
-        {Array.from(text, (char, i) => {
+  const renderGlyph = (char: string, i: number) => {
           if (char === ' ') return ' ';
           const locked = frame.elapsed >= delay + scrambleTime + i * step;
           const shown = frame.elapsed >= delay;
@@ -45,7 +42,17 @@ export default function HeroDecode({ text, active, delay = 0, step = 60, scrambl
             <span className="hero-decode__measure">{char}</span>
             <span className="hero-decode__symbol" style={{ opacity: shown ? 1 : 0, color }}>{locked ? char : frame.noise[i] || char}</span>
           </span>;
-        })}
+  };
+
+  return (
+    <span className="hero-decode">
+      <span className={finished ? 'hero-decode__original hero-decode__original--visible' : 'hero-decode__original'}>{text}</span>
+      {!finished && <span className="hero-decode__overlay" aria-hidden="true">
+        {wordWrap ? text.split(/( +)/).map((word, index, parts) => {
+          if (/^ +$/.test(word)) return word;
+          const offset = parts.slice(0, index).join('').length;
+          return <span className="hero-decode__word" key={index}>{Array.from(word, (char, i) => renderGlyph(char, offset + i))}</span>;
+        }) : Array.from(text, renderGlyph)}
       </span>}
     </span>
   );
