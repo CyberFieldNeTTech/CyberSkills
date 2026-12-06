@@ -134,3 +134,11 @@
 .curriculum{position:relative;overflow-anchor:none;}
 .curriculum__track{overflow-y:hidden;overflow-anchor:none;}
 .curriculum__item{transform:none;}
+
+/* One lightweight entrance on the stable track; no scroll-driven masks or geometry changes. */
+@media(prefers-reduced-motion:no-preference){
+ .curriculum.reveal-ready .curriculum__track{transition:opacity .32s ease-out;}
+ .curriculum.reveal-ready:not(.is-track-entered) .curriculum__track{opacity:0;}
+ .curriculum.reveal-ready.is-track-entered .curriculum__track{opacity:1;}
+}
+.curriculum-motion .module-card{backface-visibility:hidden;}
