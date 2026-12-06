@@ -173,8 +173,7 @@
       --reveal-delay: 250ms;
       &:not(.is-revealed):not(:focus-within) {
         opacity: 0;
-        clip-path: inset(100% 0 0 0 round 20px);
-        transform: translateY(25px);
+        // Keep the observed box unclipped until its reveal animation starts.
         .benefit-icon * { animation-play-state: paused; }
       }
       &.is-revealed {
