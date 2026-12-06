@@ -7,7 +7,7 @@
   &__layout {
     position: relative;
     width: 100%;
-    min-height: max(760px, 45.729167vw);
+    min-height: max(760px, 52.1875vw);
     padding: var(--section-padding-y) 5.3125%;
   }
   &__title {
@@ -162,12 +162,22 @@
     &__layout {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      align-content: start;
+      align-content: center;
     }
-    &__title, &__cards, &__logo, &__system--bottom {
+    &__title, &__cards, &__logo, &__system--bottom, &__system--top, &__brand-label, &__course-label {
       grid-area: 1 / 1;
     }
     &__title { align-self: start; }
+    &__system--top, &__brand-label, &__course-label {
+      position: relative;
+      align-self: start;
+      justify-self: start;
+      width: max-content;
+    }
+    &__system--top { top: 0; left: 45.74592%; }
+    &__brand-label, &__course-label { top: 45%; }
+    &__brand-label { left: 0; }
+    &__course-label { left: 18.59%; }
     &__cards {
       position: relative;
       top: auto;
