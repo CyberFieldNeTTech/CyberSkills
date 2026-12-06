@@ -29,27 +29,36 @@ export default function AudienceSection() {
       return;
     }
     let entered = false;
-    const observer = new IntersectionObserver(entries => {
+    const reveal = (entries: IntersectionObserverEntry[], observer: IntersectionObserver) => {
       entries.forEach(entry => {
         if (!entry.isIntersecting || entry.intersectionRatio < .6) return;
         const key = (entry.target as HTMLElement).dataset.audienceDecode;
         if (key) setDecoded(previous => new Set(previous).add(key));
         observer.unobserve(entry.target);
       });
-    }, { threshold: .6 });
-    const observeAll = () => elements.forEach(element => observer.observe(element));
+    };
+    const observer = new IntersectionObserver(reveal, { threshold: .6 });
+    // Start the tiny HUD labels only after they have moved well inside the viewport.
+    const labelObserver = new IntersectionObserver(reveal, {
+      threshold: .6,
+      rootMargin: '0px 0px -25% 0px',
+    });
+    const observeAll = () => elements.forEach(element => {
+      (element.dataset.audienceDecode === 'heading' ? observer : labelObserver).observe(element);
+    });
     const boundary = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) entered = true;
       else if (entered && entry.boundingClientRect.top >= window.innerHeight - 1) {
         entered = false;
         observer.disconnect();
+        labelObserver.disconnect();
         setDecoded(new Set());
         observeAll();
       }
     });
     observeAll();
     boundary.observe(section);
-    return () => { observer.disconnect(); boundary.disconnect(); };
+    return () => { observer.disconnect(); labelObserver.disconnect(); boundary.disconnect(); };
   }, []);
 
   useEffect(() => {
@@ -96,7 +105,7 @@ export default function AudienceSection() {
                 }
               }}>
               <span className="audience__icon"><AudienceIcon name={name} /></span>
-              <span className="audience__system" data-audience-decode={name} aria-hidden="true"><HeroDecode key={expanded ? 'expanded' : 'default'} text={label} active={decoded.has(name) || expanded} delay={expanded ? 0 : index * 150} step={Math.floor((expanded ? 300 : 450) / Math.max(1, label.length - 1))} scrambleTime={expanded ? 100 : 150} interval={40} highlight={false} noiseColor="inherit" /></span>
+              <span className="audience__system" data-audience-decode={name} aria-hidden="true"><HeroDecode key={expanded ? 'expanded' : 'default'} text={label} active={decoded.has(name) || expanded} delay={expanded ? 0 : 300 + index * 150} step={Math.floor((expanded ? 600 : 750) / Math.max(1, label.length - 1))} scrambleTime={expanded ? 300 : 450} interval={70} highlight={false} noiseColor="inherit" /></span>
               <span className="audience__card-title" aria-hidden="true">{title}</span>
               <span className="audience__description" id={'audience-desc-' + name} aria-hidden={!expanded}>{description}</span>
             </button>
