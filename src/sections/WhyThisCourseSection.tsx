@@ -10,6 +10,7 @@ const cards = ['practice', 'interview', 'methods'] as const;
 export default function WhyThisCourseSection() {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<string | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [titleActive, setTitleActive] = useState(false);
 
@@ -30,14 +31,33 @@ export default function WhyThisCourseSection() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const elements = Array.from(section.querySelectorAll<HTMLElement>('[data-reveal]'));
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-revealed');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12 });
+    section.classList.add('reveal-ready');
+    elements.forEach(element => observer.observe(element));
+    return () => {
+      observer.disconnect();
+      section.classList.remove('reveal-ready');
+    };
+  }, []);
+
   return (
-    <section className="why-course" id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
+    <section ref={sectionRef} className="why-course" id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
       <div className="why-course__layout">
         <h2 ref={titleRef} className="why-course__title" id="why-course-title"><HeroDecode text={t('whyCourse.title')} active={titleActive} step={55} scrambleTime={200} interval={60} highlight={true} /></h2>
-        <div className="why-course__brand-label" aria-hidden="true">CyberField NeT</div>
-        <div className="why-course__course-label" aria-hidden="true">The Grand Cyber Skills</div>
-        <div className="why-course__system why-course__system--top" aria-hidden="true">NODE : 024<br/>MODE : SECURE<br/>ACCESS : FULL<br/>STATUS : READY</div>
-        <div className="why-course__system why-course__system--bottom" aria-hidden="true">CF-NET<br/>AUTH : VERIFIED<br/>LEVEL : 03</div>
+        <div className="why-course__brand-label" data-reveal="tech" aria-hidden="true">CyberField NeT</div>
+        <div className="why-course__course-label" data-reveal="tech" aria-hidden="true">The Grand Cyber Skills</div>
+        <div className="why-course__system why-course__system--top" data-reveal="tech" aria-hidden="true"><span>NODE : 024</span><span>MODE : SECURE</span><span>ACCESS : FULL</span><span>STATUS : READY</span></div>
+        <div className="why-course__system why-course__system--bottom" data-reveal="tech" aria-hidden="true"><span>CF-NET</span><span>AUTH : VERIFIED</span><span>LEVEL : 03</span></div>
         <CourseHudLogo />
         <div className="why-course__cards">
           {cards.map((name) => {
@@ -45,7 +65,7 @@ export default function WhyThisCourseSection() {
             const title = t('whyCourse.' + name + '.title');
             const description = t('whyCourse.' + name + '.description');
             return (
-              <button key={name} type="button" className={'why-course__card why-course__card--' + name + (active ? ' is-active' : '')}
+              <button key={name} type="button" data-reveal="card" className={'why-course__card why-course__card--' + name + (active ? ' is-active' : '')}
                 aria-label={title} aria-expanded={active} aria-describedby={'why-course-' + name}
                 onClick={() => setSelected(value => value === name ? null : name)}
                 onKeyDown={e => { if (e.key === 'Escape') setSelected(null); }}>

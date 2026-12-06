@@ -24,13 +24,13 @@
     font-weight: 400;
     line-height: 1.3;
     letter-spacing: -.06em;
-    opacity: .1;
+    opacity: .15;
     pointer-events: none;
   }
   &__brand-label { left: 5.3125%; top: 40.21956%; }
   &__course-label { left: 21.92708%; top: 40.21956%; }
   &__system { left: 46.1979167%; }
-  &__system--top { top: clamp(40px, 4.166667vw, 80px); opacity: .08; }
+  &__system--top { top: clamp(40px, 4.166667vw, 80px); }
   &__system--bottom { bottom: 7.68463%; }
   &__logo {
     position: absolute;
@@ -164,3 +164,41 @@
 @keyframes benefit-signal { 0%, 100% { fill-opacity: 0; } 30% { fill-opacity: 1; } 65% { fill-opacity: 0; } }
 @keyframes benefit-flow { 0%, 100% { opacity: .45; } 35% { opacity: 1; } 70% { opacity: .65; } }
 @media (prefers-reduced-motion: reduce) { .why-course .benefit-icon * { animation: none !important; } .why-course .benefit-icon__flow, .why-course .benefit-icon__pulse { opacity: 1; } }
+
+/* One-time scroll reveal, with native static fallback. */
+.why-course__system > span { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .why-course.reveal-ready {
+    [data-reveal="card"] {
+      --reveal-delay: 250ms;
+      &:not(.is-revealed):not(:focus-within) {
+        opacity: 0;
+        clip-path: inset(100% 0 0 0 round 20px);
+        transform: translateY(25px);
+        .benefit-icon * { animation-play-state: paused; }
+      }
+      &.is-revealed {
+        animation: why-card-reveal 800ms cubic-bezier(.22, 1, .36, 1) var(--reveal-delay) backwards;
+      }
+      &:focus-within { animation: none; opacity: 1; clip-path: none; transform: none; }
+    }
+    .why-course__card--interview { --reveal-delay: 430ms; }
+    .why-course__card--methods { --reveal-delay: 610ms; }
+    [data-reveal="tech"]:not(.is-revealed) { opacity: 0; }
+    .why-course__brand-label.is-revealed,
+    .why-course__course-label.is-revealed { animation: why-tech-reveal 500ms ease 150ms backwards; }
+    .why-course__course-label.is-revealed { animation-delay: 250ms; }
+    .why-course__system.is-revealed > span {
+      animation: why-tech-line 500ms ease 150ms backwards;
+      &:nth-child(2) { animation-delay: 250ms; }
+      &:nth-child(3) { animation-delay: 350ms; }
+      &:nth-child(4) { animation-delay: 450ms; }
+    }
+  }
+}
+@keyframes why-card-reveal {
+  from { opacity: 0; clip-path: inset(100% 0 0 0 round 20px); transform: translateY(25px); }
+  to { opacity: 1; clip-path: inset(0 round 20px); transform: translateY(0); }
+}
+@keyframes why-tech-reveal { from { opacity: 0; } to { opacity: .15; } }
+@keyframes why-tech-line { from { opacity: 0; } to { opacity: 1; } }
