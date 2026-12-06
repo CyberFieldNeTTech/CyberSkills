@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import DashboardIcon from '../components/DashboardIcon';
 import './CourseBenefitsSection.scss';
 
 const tiles = [
-  ['practice', 'dark'], ['cases', 'light'], ['access', 'clear'],
+  ['practice', 'dark'], ['cases', 'light'],
   ['career', 'dark'], ['jobs', 'accent'], ['project', 'dark'],
   ['mentor', 'dark'], ['community', 'light'],
 ] as const;
@@ -20,8 +21,11 @@ export default function CourseBenefitsSection() {
     const node = section.current;
     const target = grid.current;
     if (!node || !target || !('IntersectionObserver' in window)) return;
+    const arts = Array.from(target.querySelectorAll<HTMLElement>('.course-benefits__art'));
+    const artObserver = new IntersectionObserver(entries => entries.forEach(entry => entry.target.classList.toggle('is-visible', entry.isIntersecting)), {threshold:0});
+    arts.forEach(art => artObserver.observe(art));
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (media.matches) return;
+    if (media.matches) { artObserver.disconnect(); return; }
     let entered = false;
     let started = false;
     let frame = 0;
@@ -58,6 +62,7 @@ export default function CourseBenefitsSection() {
     return () => {
       observer.disconnect();
       boundary.disconnect();
+      artObserver.disconnect();
       cancelAnimationFrame(frame);
 
     };
@@ -72,12 +77,18 @@ export default function CourseBenefitsSection() {
           {[0, 1, 2, 3, 4, 5, 6].map(n => <span key={'v'+n} className={'course-benefits__line course-benefits__line--v line-v-'+n} />)}
         </div>
         <div className="course-benefits__stat course-benefits__stat--lessons">
-          <span className="course-benefits__stat-label" aria-hidden="true">{t('benefits.lessons')}</span><span className="course-benefits__number" aria-hidden="true">{Math.round(50 * progress)}</span><span className="course-benefits__sr">50 {t('benefits.lessons')}</span>
+          <span className="course-benefits__stat-label" aria-hidden="true">{t('benefits.lessons')}</span><span className="course-benefits__number" aria-hidden="true">{String(Math.round(50 * progress)).padStart(2, '0')}</span><span className="course-benefits__sr">50 {t('benefits.lessons')}</span>
         </div>
         <div className="course-benefits__stat course-benefits__stat--modules">
-          <span className="course-benefits__stat-label" aria-hidden="true">{t('benefits.modules')}</span><span className="course-benefits__number" aria-hidden="true">{Math.round(6 * progress)}</span><span className="course-benefits__sr">6 {t('benefits.modules')}</span>
+          <span className="course-benefits__stat-label" aria-hidden="true">{t('benefits.modules')}</span><span className="course-benefits__number" aria-hidden="true">{String(Math.round(6 * progress)).padStart(2, '0')}</span><span className="course-benefits__sr">6 {t('benefits.modules')}</span>
         </div>
-        {tiles.map(([name, tone]) => <div key={name} className={'course-benefits__tile tile--' + name + ' tile--' + tone}>{t('benefits.' + name)}</div>)}
+        <div className="course-benefits__system course-benefits__art" aria-hidden="true"><DashboardIcon name="system" /></div>
+        <div className="course-benefits__stat tile--access">
+          <span className="course-benefits__stat-label" aria-hidden="true">{t('benefits.access')}</span>
+          <span className="course-benefits__number-row" aria-hidden="true"><span className="course-benefits__number">{String(Math.floor(progress + .000001)).padStart(2, '0')}</span><span>{t('benefits.year')}</span></span>
+          <span className="course-benefits__sr">{t('benefits.access')} 1 {t('benefits.year')}</span>
+        </div>
+        {tiles.map(([name, tone]) => <div key={name} className={'course-benefits__tile tile--' + name + ' tile--' + tone}><span>{t('benefits.' + name)}</span><span className="course-benefits__art" aria-hidden="true"><DashboardIcon name={name} /></span></div>)}
       </div>
     </section>
   );

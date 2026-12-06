@@ -44,7 +44,7 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
-  .tile--dark { background: #172B36; color: #E3E9EA; }
+  .tile--dark { background: #172B36; color: #AFC3CC; }
   .tile--light { background: #D7E1E5; }
   .tile--clear, &__stat {
     background: transparent;
@@ -59,20 +59,27 @@
   .tile--project { grid-area: 1 / 6; --tile-delay: 1800ms; }
   .tile--mentor { grid-area: 1 / 5; --tile-delay: 1600ms; }
   .tile--community { grid-area: 1 / 4; --tile-delay: 1400ms; }
+  &__tile { display:flex; flex-direction:column; justify-content:space-between; gap:8px; }
+  &__art { display:block; flex:none; width:clamp(44px, 4.662005cqw, 80px); aspect-ratio:1; align-self:center; }
+  .tile--practice &__art { align-self:flex-end; }
+  &__system { grid-area:1 / 3; align-self:center; justify-self:center; width:clamp(70px,8.741259cqw,150px); }
+  &__number-row {display:flex;align-items:baseline;gap:4px;}
   &__stat { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
-  &__number { display: block; font-size: clamp(32px, 2.797203cqw, 48px); line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  &__number { display: block; font-size: clamp(32px, 3.263403cqw, 56px); line-height: 1.3; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
   &__stat--lessons { grid-area: 1 / 1; }
   &__stat--modules { grid-area: 1 / 2; }
   &__sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (max-width: 1100px) {
-    &__grid { aspect-ratio: auto; grid-template-rows: repeat(2, minmax(150px, auto)); }
+    &__grid { aspect-ratio: auto; grid-template-rows: repeat(2, minmax(170px, auto)); }
     &__tile, &__stat { margin: 10px; padding: 12px; }
   }
   @media (max-width: 700px) {
     min-height: auto;
     padding: 48px 5%;
-    &__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(120px, auto); gap: 12px; }
-    &__lines { display: none; }
+    &__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(165px, auto); gap: 12px; }
+    &__lines, &__system { display: none; }
+    &__art {width:64px;}
+    &__system {display:none;}
     &__tile, &__stat { grid-area: auto !important; font-size: 16px; margin: 0; }
     &__tile, &__stat { padding: 20px; border-radius: 16px; }
     .tile--practice { grid-column: span 2 !important; }
@@ -82,15 +89,18 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .course-benefits.reveal-ready:not(.is-active) {
-    .course-benefits__line, .course-benefits__tile, .course-benefits__stat { opacity: 0; }
+    .course-benefits__line, .course-benefits__tile, .course-benefits__stat, .course-benefits__system { opacity: 0; }
   }
   .course-benefits.reveal-ready.is-active {
     .course-benefits__line--h { animation: benefits-draw-x 1400ms ease both; }
     .course-benefits__line--v { animation: benefits-draw-y 1200ms ease 300ms both; }
     .course-benefits__tile { animation: benefits-activate 900ms ease var(--tile-delay) both; }
     .course-benefits__stat { animation: benefits-activate 400ms ease 700ms both; }
+    .course-benefits__system { animation: benefits-activate 900ms ease 1200ms both; }
+    .course-benefits__stat.tile--access { animation-delay:1400ms; }
   }
 }
 @keyframes benefits-draw-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes benefits-draw-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes benefits-activate { from { opacity: 0; } to { opacity: 1; } }
+
