@@ -1,0 +1,14 @@
+.module-art {width:100%;height:100%;display:block;overflow:visible}
+.module-art__orbit,.module-art__hex,.module-art__beam,.module-art__pulse,.module-art__meridian {transform-box:view-box;transform-origin:40px 40px}
+.module-art__orbit {animation:module-spin 18s linear infinite}
+.module-art__hex {animation:module-spin 24s linear infinite reverse}
+.module-art__beam {animation:module-spin 8s linear infinite;animation-delay:0s!important}
+.module-art__pulse {animation:module-pulse 3s ease-in-out infinite}
+.module-art__meridian {animation:module-meridian 5s ease-in-out infinite}
+.module-art__node,.module-art__signal {animation:module-node 3s ease-in-out infinite}
+@keyframes module-spin {to{transform:rotate(360deg)}}
+@keyframes module-pulse {0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes module-meridian {0%,100%{transform:scaleX(1)}50%{transform:scaleX(.25)}}
+@keyframes module-node {0%,100%{opacity:1}35%{opacity:.35}65%{opacity:1}}
+.curriculum:not(.is-visible) .module-art *, .module-card.is-back .module-art * {animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.module-art *{animation:none!important}}
