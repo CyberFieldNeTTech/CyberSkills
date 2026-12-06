@@ -13,6 +13,7 @@ export default function CourseBenefitsSection() {
   const section = useRef<HTMLElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
+  const [revealReady, setRevealReady] = useState(false);
   const [progress, setProgress] = useState(1);
 
   useEffect(() => {
@@ -30,10 +31,11 @@ export default function CourseBenefitsSection() {
       setActive(false);
       setProgress(0);
     };
-    node.classList.add('reveal-ready');
+    setRevealReady(true);
     reset();
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting || started) return;
+      const visibleHeight = Math.min(entry.boundingClientRect.height, window.innerHeight);
+      if (!entry.isIntersecting || started || entry.intersectionRect.height < visibleHeight * 0.35) return;
       started = true;
       setActive(true);
       const start = performance.now() + 500;
@@ -43,7 +45,7 @@ export default function CourseBenefitsSection() {
         if (p < 1) frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);
-    }, { threshold: 0.15 });
+    }, { threshold: Array.from({ length: 101 }, (_, i) => i / 100) });
     const boundary = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) entered = true;
       else if (entered && entry.boundingClientRect.top >= window.innerHeight - 1) {
@@ -57,13 +59,13 @@ export default function CourseBenefitsSection() {
       observer.disconnect();
       boundary.disconnect();
       cancelAnimationFrame(frame);
-      node.classList.remove('reveal-ready');
+
     };
   }, []);
 
   return (
     <section ref={section} id="course-benefits" aria-label={t('benefits.label')} data-cursor-theme="light"
-      className={'course-benefits' + (active ? ' is-active' : '')}>
+      className={'course-benefits' + (revealReady ? ' reveal-ready' : '') + (active ? ' is-active' : '')}>
       <div ref={grid} className="course-benefits__grid">
         <div className="course-benefits__lines" aria-hidden="true">
           {[0, 1, 2].map(n => <span key={'h'+n} className={'course-benefits__line course-benefits__line--h line-h-'+n} />)}
