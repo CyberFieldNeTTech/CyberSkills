@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import HeroSection from './sections/HeroSection';
 import WhyThisCourseSection from './sections/WhyThisCourseSection';
+import CourseBenefitsSection from './sections/CourseBenefitsSection';
 import Preloader from './components/Preloader';
 import CustomCursor from './components/CustomCursor';
 import useSmoothScroll from './hooks/useSmoothScroll';
@@ -27,6 +28,7 @@ export default function App() {
           <HeroSection active={videoActive} brandActive={!loading} onVideoReady={ready} />
           <WhyThisCourseSection />
         </div>
+        <CourseBenefitsSection />
       </main>
     </>
   );
