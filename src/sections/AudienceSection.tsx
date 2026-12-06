@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import HeroDecode from '../components/HeroDecode';
 import AudienceIcon from '../components/AudienceIcon';
 import './AudienceSection.scss';
 
@@ -16,6 +17,40 @@ export default function AudienceSection() {
   const [selected, setSelected] = useState<Profile | null>(null);
   const active = hovered ?? selected;
   const sectionRef = useRef<HTMLElement>(null);
+  const [decoded, setDecoded] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const elements = Array.from(section.querySelectorAll<HTMLElement>('[data-audience-decode]'));
+    const keys = elements.map(element => element.dataset.audienceDecode!);
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDecoded(new Set(keys));
+      return;
+    }
+    let entered = false;
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting || entry.intersectionRatio < .6) return;
+        const key = (entry.target as HTMLElement).dataset.audienceDecode;
+        if (key) setDecoded(previous => new Set(previous).add(key));
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: .6 });
+    const observeAll = () => elements.forEach(element => observer.observe(element));
+    const boundary = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) entered = true;
+      else if (entered && entry.boundingClientRect.top >= window.innerHeight - 1) {
+        entered = false;
+        observer.disconnect();
+        setDecoded(new Set());
+        observeAll();
+      }
+    });
+    observeAll();
+    boundary.observe(section);
+    return () => { observer.disconnect(); boundary.disconnect(); };
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -33,13 +68,13 @@ export default function AudienceSection() {
   }, []);
   return (
     <section ref={sectionRef} className="audience" id="audience" aria-labelledby="audience-title" data-cursor-theme="light">
-      <h2 className="audience__heading" id="audience-title">{t('audience.title')}</h2>
+      <h2 className="audience__heading" id="audience-title" data-audience-decode="heading"><HeroDecode text={t('audience.title').toUpperCase()} active={decoded.has('heading')} step={Math.floor(1050 / Math.max(1, t('audience.title').length - 1))} scrambleTime={200} interval={60} /></h2>
       <div className={'audience__cards' + (active ? ' has-active' : '')}
         onPointerLeave={() => setHovered(null)}
         onKeyDown={event => {
           if (event.key === 'Escape') { setHovered(null); setSelected(null); }
         }}>
-        {profiles.map(([name, label]) => {
+        {profiles.map(([name, label], index) => {
           const expanded = active === name;
           const title = t('audience.' + name + '.title');
           const description = t('audience.' + name + '.description');
@@ -61,7 +96,7 @@ export default function AudienceSection() {
                 }
               }}>
               <span className="audience__icon"><AudienceIcon name={name} /></span>
-              <span className="audience__system" aria-hidden="true">{label}</span>
+              <span className="audience__system" data-audience-decode={name} aria-hidden="true"><HeroDecode key={expanded ? 'expanded' : 'default'} text={label} active={decoded.has(name) || expanded} delay={expanded ? 0 : index * 150} step={Math.floor((expanded ? 300 : 450) / Math.max(1, label.length - 1))} scrambleTime={expanded ? 100 : 150} interval={40} highlight={false} noiseColor="inherit" /></span>
               <span className="audience__card-title" aria-hidden="true">{title}</span>
               <span className="audience__description" id={'audience-desc-' + name} aria-hidden={!expanded}>{description}</span>
             </button>

@@ -168,3 +168,11 @@
 @media (prefers-reduced-motion: reduce) {
   .audience-icon * { animation: none !important; }
 }
+
+/* Allow the decoded heading to wrap naturally on narrow screens. */
+.audience__heading .hero-decode,
+.audience__heading .hero-decode__overlay {
+  white-space: normal;
+  text-wrap: balance;
+}
+.audience__system .hero-decode__symbol { transition: none; }
