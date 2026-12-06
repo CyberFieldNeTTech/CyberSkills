@@ -94,7 +94,7 @@ function ModuleCard({index}:{index:number}){
 }
 
 /** Temporary inert copies preserve the live cards, their state and native scroll layout. */
-function conveyor(node:HTMLDivElement,items:HTMLElement[],left:number,direction:number,finish:()=>void){
+function signalTransfer(node:HTMLDivElement,items:HTMLElement[],left:number,direction:number,finish:()=>void){
   const bounds=node.getBoundingClientRect();
   const section=node.closest<HTMLElement>('.curriculum')!;
   const gap=parseFloat(getComputedStyle(node).columnGap)||0;
@@ -163,19 +163,11 @@ function conveyor(node:HTMLDivElement,items:HTMLElement[],left:number,direction:
   const interrupt=()=>{timeline.kill();clean();finish();};
   const signal={amount:0},motion={amount:0};
   const draw=()=>{
-    const q=motion.amount,a=signal.amount,arc=Math.sin(Math.PI*q);
-    panels.forEach(({el,from,to,kind,paths,distance})=>{
-      // Both module pairs occupy adjacent lanes; depth never relies on transparency.
-      const width=distance-gap;
+    const q=motion.amount,a=signal.amount;
+    panels.forEach(({el,from,to,kind,paths})=>{
       const travel=bounds.width+gap;
-      const center=(kind==='enter'?to:from)+width/2;
-      let projectedX=0,z=0,rotation=0;
-      if(kind==='move'){projectedX=(to-from)*q;z=40*arc;rotation=-direction*5*arc;}
-      else if(kind==='leave'){projectedX=-direction*travel*q;z=-240*q;rotation=direction*18*arc;}
-      else{projectedX=direction*travel*(1-q);z=-240*(1-q);rotation=-direction*18*arc;}
-      // Correct perspective foreshortening so panels remain in their own lanes.
-      const x=(center+projectedX-bounds.width/2)*(1-z/1200)+bounds.width/2-center;
-      gsap.set(el,{x,z,rotationY:rotation,opacity:1,force3D:true});
+      const x=kind==='move'?(to-from)*q:kind==='leave'?-direction*travel*q:direction*travel*(1-q);
+      gsap.set(el,{x,opacity:1,force3D:false});
       const ext=30+160*a,stroke=4-1.6*a;
       const shapes=[`M0 2H${ext}M2 4V30`,`M${30-ext} 2H30M28 4V30`,`M2 0V26M0 28H${ext}`,`M28 0V26M${30-ext} 28H30`];
       paths.forEach((p,i)=>{p.setAttribute('d',shapes[i]);p.setAttribute('stroke-width',String(stroke));});
@@ -262,7 +254,7 @@ export default function CourseProgramSection(){
     const finish=()=>{node.scrollLeft=left;node.style.scrollSnapType='';destination.current=null;tween.current=null;setIndex(next);};
     if(matchMedia('(prefers-reduced-motion:reduce)').matches){finish();return;}
     if(matchMedia('(min-width:701px) and (hover:hover) and (pointer:fine)').matches){
-      tween.current=conveyor(node,cards,left,next>current?1:-1,finish);
+      tween.current=signalTransfer(node,cards,left,next>current?1:-1,finish);
     }else{
       tween.current=gsap.to(node,{scrollLeft:left,duration:.8,ease:'power3.inOut',overwrite:true,onComplete:finish});
     }
