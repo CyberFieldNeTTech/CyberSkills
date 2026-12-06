@@ -108,3 +108,7 @@
 .module-card.tone-accent .module-card__corner path {stroke:#172B36;}
 .module-card.tone-accent .module-card__code,
 .module-card.tone-accent .module-card__topics span {color:#172B36;opacity:1;}
+
+/* Accent module button interaction. */
+.module-card.tone-accent .module-card__control:not(.is-return):hover,
+.module-card.tone-accent .module-card__control:not(.is-return):focus {color:#E3E9EA;}
