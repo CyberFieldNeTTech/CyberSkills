@@ -42,7 +42,7 @@ void i18n.use(initReactI18next).init({
   "close": "CLOSE",
   "security": "Protect your digital future",
   "course": "online course",
-  "courseTail": "in cybersecurity",
+  "courseTail": "cybersecurity",
   "booking": "reserve your spot",
   "bookingHint": "Booking will be available once the form is connected",
   "play": "Play video",

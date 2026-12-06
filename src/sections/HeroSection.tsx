@@ -10,7 +10,8 @@ import { useButtonScramble, ButtonScrambleText } from '../components/ButtonScram
 type Props = { active: boolean; brandActive: boolean; onVideoReady: () => void };
 
 export default function HeroSection({ active, brandActive, onVideoReady }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isEnglish = i18n.resolvedLanguage === 'en';
   const menuText = useButtonScramble(t('menu'));
   const [menuOpen, setMenuOpen] = useState(false);
   const [paused, setPaused] = useState(true);
@@ -52,7 +53,7 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
         <div className="hero__details">
         <div className="hero__cards" id="hero-cards">
           <div className="hero__card hero__card--security"><p>{t('security')}</p></div>
-          <div className="hero__card hero__card--course"><p><strong>{t('course')}</strong> {t('courseTail')}</p></div>
+          <div className="hero__card hero__card--course"><p>{isEnglish ? <>{t('courseTail')}<br/><strong>{t('course')}</strong></> : <><strong>{t('course')}</strong> {t('courseTail')}</>}</p></div>
         </div>
         <button className="hero__booking" type="button" aria-disabled="true" aria-label={t('booking')}><ButtonPlus/><span className="hero__booking-label">{t('booking')}</span></button>
         </div>
