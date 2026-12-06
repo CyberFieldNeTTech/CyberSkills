@@ -9,6 +9,9 @@ const tones=['dark','light','light','dark','light','accent'];
 const cornerPaths = {tl:'M0 2H30M2 4V34',tr:'M32 0V30M0 2H30',bl:'M2 0V30M4 28H34',br:'M0 32H30M28 0V30'} as const;
 const topics=['CYBER BASICS','PERSONAL SECURITY','NETWORK','ATTACKS','DEFENSE','PROJECT'];
 const pad=(n:number)=>String(n).padStart(3,'0');
+const topicY=[[98,206,314,422,507],[109,194,279,387,495],[144,229,314,399,484],[109,194,302,410,495],[109,217,325,410,495],[144,229,314,399,484]];
+const systemBoxes=[[44,58,468,564],[55,35,446,611],[55,58,446,564],[85,58,387,564],[55,58,446,564],[85,58,387,564]];
+const cq=(n:number)=>n/556*100+'cqw';
 const pixels=Array.from({length:400},(_,i)=>({delay:((i*137)%400)/400*230,color:['#607986','#AFC3CC','#E3E9EA','#172B36','#AFC3CC','#DB7053'][(i*73+Math.floor(i/7))%6]}));
 function ModuleCard({index}:{index:number}){
   const {t}=useTranslation();
@@ -31,7 +34,7 @@ function ModuleCard({index}:{index:number}){
   const title=t(key+'.title');
   const list=t(key+'.topics',{returnObjects:true}) as string[];
   const system=['MODULE : '+pad(index+1),'TOPIC  : '+topics[index],'LEVEL  : '+['BEGINNER','BEGINNER','FOUNDATION','BASIC','MID','PRACTICE'][index],'STATUS : READY','SYSTEM : '+(index===2?'CONNECTED':'ACTIVE'),'ACCESS : '+(index===3?'VERIFIED':'GRANTED'),'MODE   : '+['LEARNING','PROTECTION','NETWORK','ANALYZE','DEFEND','SIMULATE'][index],'TYPE   : '+['FOUNDATION','PERSONAL','INFRA','INFO','BUSINESS','FINAL'][index],'DATA   : '+['PROTECTED','ENCRYPTED','SECURED','SECURE','SECURE','VERIFIED'][index],'SCAN   : '+(index<3?'COMPLETE':'DONE'),'SECURE : '+(index<3?'ENABLED':'ON'),'CODE   : CFN-'+pad(index+1)].join('\n');
-  return <article className={'module-card tone-'+tones[index]+(shown?' is-back':'')} data-cursor-theme={tones[index]==='dark'?'dark':'light'}>
+  return <article className={'module-card tone-'+tones[index]+(shown?' is-back':'')} data-cursor-theme={tones[index]==='dark'?'dark':'light'} style={{'--system-x':cq(systemBoxes[index][0]),'--system-y':cq(systemBoxes[index][1]),'--system-w':cq(systemBoxes[index][2]),'--system-h':cq(systemBoxes[index][3])} as CSSProperties}>
     <button type="button" className="module-card__control" aria-expanded={back} aria-label={title+' — '+t(back?'curriculum.back':'curriculum.view')} onPointerEnter={e=>{if(e.pointerType==='mouse'&&matchMedia('(hover:hover)').matches)change(true)}} onPointerLeave={e=>{if(e.pointerType==='mouse')change(false)}} onClick={e=>{if(e.detail===0||!matchMedia('(hover:hover) and (pointer:fine)').matches)change(!target.current)}} onKeyDown={e=>{if(e.key==='Escape')change(false)}}/>
     <div className="module-card__face module-card__front" hidden={shown} aria-hidden={shown}>
       <div className="module-card__art"><ModuleIcon index={index}/></div>
@@ -41,7 +44,7 @@ function ModuleCard({index}:{index:number}){
     </div>
     <div className="module-card__face module-card__back" hidden={!shown} aria-hidden={!shown}>
       <span className="module-card__system" aria-hidden="true">{system}</span>
-      <div className="module-card__topics">{Array.isArray(list)&&list.map((topic,i)=><div key={i}><span>TOPIC : {pad(i+1)}</span><p>{topic}</p></div>)}</div>
+      <div className="module-card__topics">{Array.isArray(list)&&list.map((topic,i)=><div key={i} style={{'--topic-y':cq(topicY[index][i])} as CSSProperties}><span>TOPIC : {pad(i+1)}</span><p>{topic}</p></div>)}</div>
     </div>
     {transition!==0&&<div key={transition} className="module-card__pixels" aria-hidden="true">{pixels.map((p,i)=><i key={i} style={{'--delay':p.delay+'ms',background:p.color} as CSSProperties}/>)}</div>}
     {(Object.keys(cornerPaths) as (keyof typeof cornerPaths)[]).map(pos=><svg key={pos} className={'module-card__corner corner-'+pos} viewBox={pos==='tl'||pos==='br'?'0 0 30 34':'0 0 34 30'} fill="none" aria-hidden="true"><path d={cornerPaths[pos]} stroke="#DB7053" strokeWidth="4"/></svg>)}
