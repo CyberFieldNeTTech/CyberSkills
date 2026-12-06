@@ -10,5 +10,5 @@
 @keyframes module-pulse {0%,100%{opacity:1}50%{opacity:.55}}
 @keyframes module-meridian {0%,100%{transform:scaleX(1)}50%{transform:scaleX(.25)}}
 @keyframes module-node {0%,100%{opacity:1}35%{opacity:.35}65%{opacity:1}}
-.curriculum:not(.is-visible) .module-art *, .module-card.is-back .module-art * {animation-play-state:paused}
+.curriculum:not(.is-visible) .module-art *, .curriculum__track .module-card:not(.is-in-view) .module-art *, .module-card.is-back .module-art * {animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.module-art *{animation:none!important}}

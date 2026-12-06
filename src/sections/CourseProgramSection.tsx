@@ -22,6 +22,7 @@ function ModuleCard({index}:{index:number}){
   const [transition,setTransition]=useState(0);
   const cardRef=useRef<HTMLElement>(null);
   const [active,setActive]=useState(false);
+  const [inViewport,setInViewport]=useState(false);
   const [preview,setPreview]=useState(false);
   useEffect(()=>{
     const card=cardRef.current;if(!card)return;
@@ -37,8 +38,9 @@ function ModuleCard({index}:{index:number}){
     const card=cardRef.current;if(!card)return;
     const track=card.closest('.curriculum__track');
     const section=card.closest('.curriculum');
-    if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){setActive(true);return;}
+    if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){setActive(true);setInViewport(true);return;}
     const observer=new IntersectionObserver(([entry])=>{
+      setInViewport(entry.isIntersecting&&entry.intersectionRatio>0);
       if(entry.isIntersecting&&entry.intersectionRatio>=.45){setActive(true);return;}
       const r=card.getBoundingClientRect(),t=track?.getBoundingClientRect(),s=section?.getBoundingClientRect();
       if((t&&(r.right<=t.left+1||r.left>=t.right-1))||(s&&s.top>=window.innerHeight-1))setActive(false);
@@ -67,7 +69,7 @@ function ModuleCard({index}:{index:number}){
   const frontActive=(active||preview)&&!shown&&transition===0;
   const list=t(key+'.topics',{returnObjects:true}) as string[];
   const system=['MODULE : '+pad(index+1),'TOPIC  : '+topics[index],'LEVEL  : '+['BEGINNER','BEGINNER','FOUNDATION','BASIC','MID','PRACTICE'][index],'STATUS : READY','SYSTEM : '+(index===2?'CONNECTED':'ACTIVE'),'ACCESS : '+(index===3?'VERIFIED':'GRANTED'),'MODE   : '+['LEARNING','PROTECTION','NETWORK','ANALYZE','DEFEND','SIMULATE'][index],'TYPE   : '+['FOUNDATION','PERSONAL','INFRA','INFO','BUSINESS','FINAL'][index],'DATA   : '+['PROTECTED','ENCRYPTED','SECURED','SECURE','SECURE','VERIFIED'][index],'SCAN   : '+(index<3?'COMPLETE':'DONE'),'SECURE : '+(index<3?'ENABLED':'ON'),'CODE   : CFN-'+pad(index+1)].join('\n');
-  return <article ref={cardRef} className={'module-card tone-'+tones[index]+(shown?' is-back':'')} data-cursor-theme={tones[index]==='dark'?'dark':'light'} style={{'--system-x':cq(systemBoxes[index][0]),'--system-y':cq(systemBoxes[index][1]),'--system-w':cq(systemBoxes[index][2]),'--system-h':cq(systemBoxes[index][3])} as CSSProperties}>
+  return <article ref={cardRef} className={'module-card tone-'+tones[index]+(shown?' is-back':'')+(inViewport?' is-in-view':'')} data-cursor-theme={tones[index]==='dark'?'dark':'light'} style={{'--system-x':cq(systemBoxes[index][0]),'--system-y':cq(systemBoxes[index][1]),'--system-w':cq(systemBoxes[index][2]),'--system-h':cq(systemBoxes[index][3])} as CSSProperties}>
 
     <div className="module-card__face module-card__front" hidden={shown} aria-hidden={shown}>
       <div className="module-card__art"><ModuleIcon index={index}/></div>
@@ -88,18 +90,17 @@ function ModuleCard({index}:{index:number}){
 /** Temporary inert copies preserve the live cards, their state and native scroll layout. */
 function conveyor(node:HTMLDivElement,items:HTMLElement[],left:number,direction:number,finish:()=>void){
   const bounds=node.getBoundingClientRect();
+  const section=node.closest<HTMLElement>('.curriculum')!;
   const gap=parseFloat(getComputedStyle(node).columnGap)||0;
   const start=node.scrollLeft;
   const layer=document.createElement('div');
   layer.className='curriculum-motion';
   layer.setAttribute('aria-hidden','true');
   layer.inert=true;
-  const locate=()=>{
-    const r=node.getBoundingClientRect();
-    Object.assign(layer.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
-  };
-  locate();
-  document.body.append(layer);
+  // Anchor the transition to the section, not the viewport. It scrolls natively.
+  const sectionBounds=section.getBoundingClientRect();
+  Object.assign(layer.style,{left:(bounds.left-sectionBounds.left)+'px',top:(bounds.top-sectionBounds.top)+'px',width:bounds.width+'px',height:bounds.height+'px'});
+  section.append(layer);
   const oldVisibility=node.style.visibility;
   const panels: {el:HTMLElement; from:number; to:number; kind:'leave'|'move'|'enter'; paths:SVGPathElement[]; source:HTMLElement; distance:number; syncText:()=>void}[]=[];
   const inView=(x:number,w:number)=>x+w>1&&x<bounds.width-1;
@@ -149,7 +150,6 @@ function conveyor(node:HTMLDivElement,items:HTMLElement[],left:number,direction:
     textObserver.disconnect();
     panels.filter(p=>p.kind==='enter').forEach(p=>p.source.dispatchEvent(new Event(completed?'curriculum-preview-end':'curriculum-preview-cancel')));
     layer.remove();node.style.visibility=oldVisibility;
-    window.removeEventListener('scroll',locate,true);
     window.removeEventListener('resize',interrupt);
   };
   const interrupt=()=>{timeline.kill();clean();finish();};
@@ -173,7 +173,6 @@ function conveyor(node:HTMLDivElement,items:HTMLElement[],left:number,direction:
     .to(motion,{amount:1,duration:1.15,ease:'power3.inOut'},.25)
     .to(signal,{amount:0,duration:.25,ease:'power2.inOut'},1.4);
   draw();node.style.visibility='hidden';
-  window.addEventListener('scroll',locate,true);
   window.addEventListener('resize',interrupt);
   timeline.play();
   return timeline;
@@ -185,6 +184,8 @@ export default function CourseProgramSection(){
   const track=useRef<HTMLDivElement>(null);
   const [visible,setVisible]=useState(false);
   const [entered,setEntered]=useState(false);
+  const [revealPair,setRevealPair]=useState<number[]>([]);
+  const enteredRef=useRef(false);
   const [ready,setReady]=useState(false);
   const [index,setIndex]=useState(0);
   const tween=useRef<gsap.core.Animation|null>(null);
@@ -194,7 +195,24 @@ export default function CourseProgramSection(){
     const n=ref.current;if(!n)return;
     if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches){setEntered(true);setVisible(true);return;}
     setReady(true);
-    const observer=new IntersectionObserver(([e])=>{setVisible(e.isIntersecting);if(e.isIntersecting)setEntered(true);else if(e.boundingClientRect.top>=window.innerHeight-1)setEntered(false);},{threshold:0});
+    const observer=new IntersectionObserver(([e])=>{
+      setVisible(e.isIntersecting);
+      if(e.isIntersecting&&!enteredRef.current){
+        enteredRef.current=true;
+        const row=track.current;
+        if(row){
+          const cards=Array.from(row.querySelectorAll<HTMLElement>('.curriculum__item'));
+          const start=row.scrollLeft;
+          setRevealPair(cards.flatMap((card,i)=>{
+            const x=card.offsetLeft-cards[0].offsetLeft-start;
+            return x+card.offsetWidth>1&&x<row.clientWidth-1?[i]:[];
+          }));
+        }
+        setEntered(true);
+      }else if(!e.isIntersecting&&e.boundingClientRect.top>=window.innerHeight+24){
+        enteredRef.current=false;setEntered(false);setRevealPair([]);
+      }
+    },{threshold:0,rootMargin:'0px 0px 24px 0px'});
     observer.observe(n);return()=>observer.disconnect();
   },[]);
   const go=(direction:number,wrap=false)=>{
@@ -234,7 +252,7 @@ export default function CourseProgramSection(){
     <header className="curriculum__header"><h2><HeroDecode text={t('curriculum.title')} active={entered||!ready} wordWrap step={55} scrambleTime={200}/></h2>
       <div className="curriculum__navigation"><div className="curriculum__pagination"><button type="button" onClick={()=>go(-1)} aria-label={t('curriculum.previous')}>{pad(index+1)}</button><span>/</span><button type="button" onClick={()=>go(1)} aria-label={t('curriculum.next')}>006</button></div><button type="button" className="curriculum__browse" onClick={()=>go(1,true)}>{t('curriculum.hint')}</button></div>
     </header>
-    <div className="curriculum__track" ref={track} onScroll={sync}>{tones.map((_,i)=><div className="curriculum__item" key={i} style={{'--module-index':i} as CSSProperties}><ModuleCard index={i}/></div>)}</div>
+    <div className="curriculum__track" ref={track} onScroll={sync}>{tones.map((_,i)=><div className={'curriculum__item'+(revealPair.includes(i)?' is-reveal-target':'')} key={i} style={{'--module-index':Math.max(0,revealPair.indexOf(i))} as CSSProperties}><ModuleCard index={i}/></div>)}</div>
     <footer className="curriculum__footer"><div className="curriculum__system" aria-hidden="true">{'COURSE  : CYBER SKILLS\nMODULES : 006\nLEVEL   : BEGINNER\nFORMAT  : ONLINE\nACCESS  : ENABLED\nSTATUS  : READY'}</div><button className="curriculum__booking" type="button" aria-disabled="true" title={t('bookingHint')}><ButtonPlus />{t('booking')}</button></footer>
   </section>
 }
