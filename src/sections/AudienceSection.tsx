@@ -192,7 +192,7 @@ export default function AudienceSection() {
               <span className="audience__icon"><AudienceIcon name={name} /></span>
               <span className="audience__system" data-audience-decode={name} aria-hidden="true"><HeroDecode key={expanded ? 'expanded' : 'default'} text={label} active={(!maskReady || revealedCards.has(name)) && (decoded.has(name) || expanded)} delay={expanded ? 0 : 150} step={Math.floor((expanded ? 600 : 750) / Math.max(1, label.length - 1))} scrambleTime={expanded ? 300 : 450} interval={70} highlight={false} noiseColor="inherit" /></span>
               <span className="audience__card-title" aria-hidden="true">{title}</span>
-              <span className="audience__description" id={'audience-desc-' + name} aria-hidden={!expanded}><TextType key={description + String(expanded)} text={description} active={expanded} typingSpeed={25} initialDelay={650} /></span>
+              <span className="audience__description" id={'audience-desc-' + name} aria-hidden={!expanded}><TextType key={description + String(expanded)} text={description} active={expanded} typingSpeed={20} initialDelay={650} /></span>
             </button>
           );
         })}
