@@ -2,9 +2,11 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import HeroDecode from '../components/HeroDecode';
 import ModuleIcon from '../components/ModuleIcon';
+import { ButtonPlus } from '../components/PlusIcons';
 import './CourseProgramSection.scss';
 
 const tones=['dark','light','light','dark','light','accent'];
+const cornerPaths = {tl:'M0 2H30M2 4V34',tr:'M32 0V30M0 2H30',bl:'M2 0V30M4 28H34',br:'M0 32H30M28 0V30'} as const;
 const topics=['CYBER BASICS','PERSONAL SECURITY','NETWORK','ATTACKS','DEFENSE','PROJECT'];
 const pad=(n:number)=>String(n).padStart(3,'0');
 const pixels=Array.from({length:400},(_,i)=>({delay:((i*137)%400)/400*230,color:['#607986','#AFC3CC','#E3E9EA','#172B36','#AFC3CC','#DB7053'][(i*73+Math.floor(i/7))%6]}));
@@ -22,13 +24,13 @@ function ModuleCard({index}:{index:number}){
     target.current=next;
     clear();setBack(next);
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){setShown(next);setTransition(0);return;}
-    setTransition(n=>n+1);
+    setTransition(n=>n===0?1:n+1);
     timers.current.push(window.setTimeout(()=>setShown(next),300),window.setTimeout(()=>setTransition(0),600));
   };
   const key='curriculum.modules.'+(index+1);
   const title=t(key+'.title');
   const list=t(key+'.topics',{returnObjects:true}) as string[];
-  const system=['MODULE : '+pad(index+1),'TOPIC  : '+topics[index],'LEVEL  : BEGINNER','STATUS : READY','SYSTEM : ACTIVE','ACCESS : GRANTED','MODE   : LEARNING','TYPE   : FOUNDATION','DATA   : PROTECTED','SCAN   : COMPLETE','SECURE : ENABLED','CODE   : CFN-'+pad(index+1)].join('\n');
+  const system=['MODULE : '+pad(index+1),'TOPIC  : '+topics[index],'LEVEL  : '+['BEGINNER','BEGINNER','FOUNDATION','BASIC','MID','PRACTICE'][index],'STATUS : READY','SYSTEM : '+(index===2?'CONNECTED':'ACTIVE'),'ACCESS : '+(index===3?'VERIFIED':'GRANTED'),'MODE   : '+['LEARNING','PROTECTION','NETWORK','ANALYZE','DEFEND','SIMULATE'][index],'TYPE   : '+['FOUNDATION','PERSONAL','INFRA','INFO','BUSINESS','FINAL'][index],'DATA   : '+['PROTECTED','ENCRYPTED','SECURED','SECURE','SECURE','VERIFIED'][index],'SCAN   : '+(index<3?'COMPLETE':'DONE'),'SECURE : '+(index<3?'ENABLED':'ON'),'CODE   : CFN-'+pad(index+1)].join('\n');
   return <article className={'module-card tone-'+tones[index]+(shown?' is-back':'')} data-cursor-theme={tones[index]==='dark'?'dark':'light'}>
     <button type="button" className="module-card__control" aria-expanded={back} aria-label={title+' — '+t(back?'curriculum.back':'curriculum.view')} onPointerEnter={e=>{if(e.pointerType==='mouse'&&matchMedia('(hover:hover)').matches)change(true)}} onPointerLeave={e=>{if(e.pointerType==='mouse')change(false)}} onClick={e=>{if(e.detail===0||!matchMedia('(hover:hover) and (pointer:fine)').matches)change(!target.current)}} onKeyDown={e=>{if(e.key==='Escape')change(false)}}/>
     <div className="module-card__face module-card__front" hidden={shown} aria-hidden={shown}>
@@ -42,7 +44,7 @@ function ModuleCard({index}:{index:number}){
       <div className="module-card__topics">{Array.isArray(list)&&list.map((topic,i)=><div key={i}><span>TOPIC : {pad(i+1)}</span><p>{topic}</p></div>)}</div>
     </div>
     {transition!==0&&<div key={transition} className="module-card__pixels" aria-hidden="true">{pixels.map((p,i)=><i key={i} style={{'--delay':p.delay+'ms',background:p.color} as CSSProperties}/>)}</div>}
-    {['tl','tr','bl','br'].map(pos=><svg key={pos} className={'module-card__corner corner-'+pos} viewBox="0 0 34 34" width="34" height="34" fill="none" aria-hidden="true"><path d="M2 32V2H32" stroke="#DB7053" strokeWidth="4"/></svg>)}
+    {(Object.keys(cornerPaths) as (keyof typeof cornerPaths)[]).map(pos=><svg key={pos} className={'module-card__corner corner-'+pos} viewBox={pos==='tl'||pos==='br'?'0 0 30 34':'0 0 34 30'} fill="none" aria-hidden="true"><path d={cornerPaths[pos]} stroke="#DB7053" strokeWidth="4"/></svg>)}
   </article>
 }
 export default function CourseProgramSection(){
@@ -62,14 +64,14 @@ export default function CourseProgramSection(){
   },[]);
   const go=(direction:number)=>{
     const node=track.current;if(!node)return;
-    const cards=Array.from(node.querySelectorAll<HTMLElement>('.module-card'));
+    const cards=Array.from(node.querySelectorAll<HTMLElement>('.curriculum__item'));
     const next=Math.max(0,Math.min(cards.length-1,index+direction));
     const max=node.scrollWidth-node.clientWidth;
     node.scrollTo({left:Math.min(max,cards[next].offsetLeft-cards[0].offsetLeft),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
   };
   const sync=()=>{
     const n=track.current;if(!n)return;
-    const cards=Array.from(n.querySelectorAll<HTMLElement>('.module-card'));
+    const cards=Array.from(n.querySelectorAll<HTMLElement>('.curriculum__item'));
     if(!cards.length)return;
     let closest=0;let distance=Infinity;
     cards.forEach((card,i)=>{const d=Math.abs(card.offsetLeft-cards[0].offsetLeft-n.scrollLeft);if(d<distance){distance=d;closest=i;}});
@@ -80,6 +82,6 @@ export default function CourseProgramSection(){
       <div className="curriculum__navigation"><div className="curriculum__pagination"><button type="button" onClick={()=>go(-1)} aria-label={t('curriculum.previous')}>{pad(index+1)}</button><span>/</span><button type="button" onClick={()=>go(1)} aria-label={t('curriculum.next')}>006</button></div><button type="button" className="curriculum__browse" onClick={()=>{const n=track.current;if(n&&n.scrollLeft>=n.scrollWidth-n.clientWidth-2)n.scrollTo({left:0,behavior:'smooth'});else go(1);}}>{t('curriculum.hint')}</button></div>
     </header>
     <div className="curriculum__track" ref={track} onScroll={sync}>{tones.map((_,i)=><div className="curriculum__item" key={i} style={{'--module-index':i} as CSSProperties}><ModuleCard index={i}/></div>)}</div>
-    <footer className="curriculum__footer"><div className="curriculum__system" aria-hidden="true">{'COURSE  : CYBER SKILLS\nMODULES : 006\nLEVEL   : BEGINNER\nFORMAT  : ONLINE\nACCESS  : ENABLED\nSTATUS  : READY'}</div><button className="curriculum__booking" type="button" aria-disabled="true" title={t('bookingHint')}><span aria-hidden="true">+</span>{t('booking')}</button></footer>
+    <footer className="curriculum__footer"><div className="curriculum__system" aria-hidden="true">{'COURSE  : CYBER SKILLS\nMODULES : 006\nLEVEL   : BEGINNER\nFORMAT  : ONLINE\nACCESS  : ENABLED\nSTATUS  : READY'}</div><button className="curriculum__booking" type="button" aria-disabled="true" title={t('bookingHint')}><ButtonPlus />{t('booking')}</button></footer>
   </section>
 }
