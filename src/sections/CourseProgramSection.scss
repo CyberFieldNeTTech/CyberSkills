@@ -117,3 +117,12 @@
 .curriculum-motion {position:fixed;z-index:40;overflow:hidden;pointer-events:none;perspective:1200px;isolation:isolate;font-family:var(--font-main);}
 .curriculum-motion .module-card {position:absolute;top:0;margin:0;min-height:0;transform-origin:center;will-change:transform,opacity;}
 .curriculum-motion .module-card__corner {overflow:visible;}
+
+/* Desktop and tablet: snap to complete module pairs, not overlapping pairs. */
+@media(min-width:701px){
+ .curriculum__item{scroll-snap-align:none;}
+ .curriculum__item:nth-child(odd){scroll-snap-align:start;}
+}
+@media(min-width:701px) and (max-width:1100px){
+ .curriculum__item{flex-basis:calc((100% - clamp(12px,1.25vw,24px))/2);}
+}

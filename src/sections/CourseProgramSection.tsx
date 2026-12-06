@@ -164,8 +164,9 @@ export default function CourseProgramSection(){
     const offsets=cards.map(card=>card.offsetLeft-cards[0].offsetLeft);
     const last=offsets.findIndex(offset=>offset>=max-2);
     const maxIndex=last<0?cards.length-1:last;
-    const current=destination.current??index;
-    const next=wrap&&current>=maxIndex?0:Math.max(0,Math.min(maxIndex,current+direction));
+    const step=matchMedia('(min-width:701px)').matches?2:1;
+    const current=Math.min(maxIndex,Math.round(index/step)*step);
+    const next=wrap&&current>=maxIndex?0:Math.max(0,Math.min(maxIndex,current+direction*step));
     const left=Math.min(max,offsets[next]);
     if(next===current)return;
     tween.current?.kill();
@@ -184,7 +185,8 @@ export default function CourseProgramSection(){
     const cards=Array.from(n.querySelectorAll<HTMLElement>('.curriculum__item'));
     if(!cards.length)return;
     let closest=0;let distance=Infinity;
-    cards.forEach((card,i)=>{const d=Math.abs(card.offsetLeft-cards[0].offsetLeft-n.scrollLeft);if(d<distance){distance=d;closest=i;}});
+    const step=matchMedia('(min-width:701px)').matches?2:1;
+    cards.forEach((card,i)=>{if(i%step!==0)return;const d=Math.abs(card.offsetLeft-cards[0].offsetLeft-n.scrollLeft);if(d<distance){distance=d;closest=i;}});
     setIndex(closest);
   };
   return <section id="curriculum" ref={ref} className={'curriculum'+(ready?' reveal-ready':'')+(entered?' is-entered':'')+(visible?' is-visible':'')} data-cursor-theme="light">
