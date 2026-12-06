@@ -98,13 +98,19 @@
     white-space: pre-line;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 200ms ease, visibility 0s linear 200ms;
+    transform: translateY(16px);
+    filter: blur(3px);
+    transition: opacity 120ms ease, visibility 0s, transform 0s linear 120ms, filter 0s linear 120ms;
   }
   &__card.is-active &__card-title { opacity: 0; }
   &__card.is-active &__description {
     opacity: 1;
     visibility: visible;
-    transition: opacity 300ms ease 650ms, visibility 0s linear 650ms;
+    transform: translateY(0);
+    filter: blur(0);
+    transition: opacity 650ms cubic-bezier(.22, 1, .36, 1) 650ms,
+      transform 650ms cubic-bezier(.22, 1, .36, 1) 650ms,
+      filter 650ms ease-out 650ms, visibility 0s linear 650ms;
   }
   @media (max-width: 1100px) {
     min-height: auto;
@@ -218,7 +224,6 @@
   .audience__description {
     right: auto;
     width: min(500px, calc((100cqw - 4 * var(--gap)) * .35 - 2 * var(--card-padding)));
-    transition: opacity 120ms ease, visibility 0s;
   }
   .audience__card-title { white-space: nowrap; }
 }
@@ -226,5 +231,5 @@
   .audience__description { overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .audience__description { transition: none !important; }
+  .audience__description { transition: none !important; transform: none !important; filter: none !important; }
 }
