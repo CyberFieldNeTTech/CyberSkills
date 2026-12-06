@@ -18,6 +18,89 @@ export default function AudienceSection() {
   const active = hovered ?? selected;
   const sectionRef = useRef<HTMLElement>(null);
   const [decoded, setDecoded] = useState<Set<string>>(() => new Set());
+  const [maskReady, setMaskReady] = useState(false);
+  const [revealing, setRevealing] = useState<Set<string>>(() => new Set());
+  const [revealedCards, setRevealedCards] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        !CSS.supports('clip-path', 'inset(100% 0 0 0)')) return;
+    const row = section.querySelector<HTMLElement>('.audience__cards');
+    const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-audience-card]'));
+    if (!row || !cards.length) return;
+    const started = new Set<string>();
+    const timers = new Map<string, number>();
+    let frame = 0;
+    let entered = false;
+    setMaskReady(true);
+
+    const visible = (element: HTMLElement) => {
+      const rect = element.getBoundingClientRect();
+      const height = Math.min(rect.height, window.innerHeight);
+      return height > 0 && Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0)) >= height * .4;
+    };
+    const start = (card: HTMLElement, delay: number) => {
+      const key = card.dataset.audienceCard!;
+      if (started.has(key)) return;
+      started.add(key);
+      setRevealing(previous => new Set(previous).add(key));
+      timers.set(key, window.setTimeout(() => {
+        timers.delete(key);
+        setRevealedCards(previous => new Set(previous).add(key));
+      }, delay + 1200));
+    };
+    const check = () => {
+      frame = 0;
+      const rect = section.getBoundingClientRect();
+      if (rect.top >= window.innerHeight - 1) {
+        if (entered) {
+          entered = false;
+          timers.forEach(timer => window.clearTimeout(timer));
+          timers.clear();
+          started.clear();
+          setRevealing(new Set());
+          setRevealedCards(new Set());
+        }
+        return;
+      }
+      if (rect.bottom <= 0) {
+        // A fast scroll or anchor jump must never leave skipped content hidden.
+        if (entered) cards.forEach(card => start(card, 0));
+        return;
+      }
+      entered = true;
+      const desktop = window.matchMedia('(min-width: 1101px)').matches;
+      if (desktop && visible(row)) {
+        cards.forEach((card, i) => start(card, i * 180));
+      } else if (!desktop) {
+        cards.forEach(card => { if (visible(card)) start(card, 0); });
+      }
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(check); };
+    const focus = (event: FocusEvent) => {
+      const card = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-audience-card]');
+      if (!card) return;
+      const key = card.dataset.audienceCard!;
+      const timer = timers.get(key);
+      if (timer !== undefined) window.clearTimeout(timer);
+      timers.delete(key);
+      started.add(key);
+      setRevealing(previous => new Set(previous).add(key));
+      setRevealedCards(previous => new Set(previous).add(key));
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    section.addEventListener('focusin', focus);
+    schedule();
+    return () => {
+      cancelAnimationFrame(frame);
+      timers.forEach(timer => window.clearTimeout(timer));
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      section.removeEventListener('focusin', focus);
+    };
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -76,7 +159,7 @@ export default function AudienceSection() {
     return () => observer.disconnect();
   }, []);
   return (
-    <section ref={sectionRef} className="audience" id="audience" aria-labelledby="audience-title" data-cursor-theme="light">
+    <section ref={sectionRef} className={'audience' + (maskReady ? ' mask-ready' : '')} id="audience" aria-labelledby="audience-title" data-cursor-theme="light">
       <h2 className="audience__heading" id="audience-title" data-audience-decode="heading"><HeroDecode text={t('audience.title').toUpperCase()} active={decoded.has('heading')} step={Math.floor(1050 / Math.max(1, t('audience.title').length - 1))} scrambleTime={200} interval={60} wordWrap /></h2>
       <div className={'audience__cards' + (active ? ' has-active' : '')}
         onPointerLeave={() => setHovered(null)}
@@ -89,7 +172,8 @@ export default function AudienceSection() {
           const description = t('audience.' + name + '.description');
           return (
             <button type="button" key={name}
-              className={'audience__card' + (expanded ? ' is-active' : '')}
+              data-audience-card={name}
+              className={'audience__card' + (expanded ? ' is-active' : '') + (revealing.has(name) ? ' is-revealing' : '') + (revealedCards.has(name) ? ' is-revealed' : '')}
               aria-label={title} aria-expanded={expanded}
               aria-describedby={expanded ? 'audience-desc-' + name : undefined}
               onPointerEnter={event => {
@@ -105,7 +189,7 @@ export default function AudienceSection() {
                 }
               }}>
               <span className="audience__icon"><AudienceIcon name={name} /></span>
-              <span className="audience__system" data-audience-decode={name} aria-hidden="true"><HeroDecode key={expanded ? 'expanded' : 'default'} text={label} active={decoded.has(name) || expanded} delay={expanded ? 0 : 300 + index * 150} step={Math.floor((expanded ? 600 : 750) / Math.max(1, label.length - 1))} scrambleTime={expanded ? 300 : 450} interval={70} highlight={false} noiseColor="inherit" /></span>
+              <span className="audience__system" data-audience-decode={name} aria-hidden="true"><HeroDecode key={expanded ? 'expanded' : 'default'} text={label} active={(!maskReady || revealedCards.has(name)) && (decoded.has(name) || expanded)} delay={expanded ? 0 : 300 + index * 150} step={Math.floor((expanded ? 600 : 750) / Math.max(1, label.length - 1))} scrambleTime={expanded ? 300 : 450} interval={70} highlight={false} noiseColor="inherit" /></span>
               <span className="audience__card-title" aria-hidden="true">{title}</span>
               <span className="audience__description" id={'audience-desc-' + name} aria-hidden={!expanded}>{description}</span>
             </button>

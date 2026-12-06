@@ -187,3 +187,27 @@
   }
 }
 .audience__system .hero-decode__symbol { transition: none; }
+
+/* Vertical mask reveal: card geometry remains fixed throughout the entrance. */
+@media (prefers-reduced-motion: no-preference) {
+  .audience.mask-ready .audience__card:not(.is-revealing):not(.is-revealed):not(:focus-visible) {
+    clip-path: inset(100% 0 0 0);
+    pointer-events: none;
+  }
+  .audience.mask-ready .audience__card.is-revealing:not(.is-revealed):not(:focus-visible) {
+    animation: audience-mask-reveal 1200ms cubic-bezier(.22, 1, .36, 1) var(--mask-delay, 0ms) both;
+  }
+  .audience.mask-ready .audience__card:not(.is-revealed) .audience-icon * {
+    animation-play-state: paused;
+  }
+  @media (min-width: 1101px) {
+    .audience__card:nth-child(2) { --mask-delay: 180ms; }
+    .audience__card:nth-child(3) { --mask-delay: 360ms; }
+    .audience__card:nth-child(4) { --mask-delay: 540ms; }
+    .audience__card:nth-child(5) { --mask-delay: 720ms; }
+  }
+}
+@keyframes audience-mask-reveal {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
