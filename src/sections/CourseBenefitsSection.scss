@@ -45,14 +45,14 @@
   .tile--light { background: #D7E1E5; }
   .tile--clear { background: transparent; }
   .tile--accent { background: #DB7053; }
-  .tile--practice { grid-area: 2 / 1 / 3 / 3; --tile-delay: 650ms; }
-  .tile--cases { grid-area: 2 / 3; --tile-delay: 750ms; }
-  .tile--access { grid-area: 2 / 4; --tile-delay: 850ms; }
-  .tile--career { grid-area: 2 / 5; --tile-delay: 950ms; }
-  .tile--jobs { grid-area: 2 / 6; --tile-delay: 1050ms; }
-  .tile--project { grid-area: 1 / 6; --tile-delay: 1050ms; }
-  .tile--mentor { grid-area: 1 / 5; --tile-delay: 950ms; }
-  .tile--community { grid-area: 1 / 4; --tile-delay: 850ms; }
+  .tile--practice { grid-area: 2 / 1 / 3 / 3; --tile-delay: 1000ms; }
+  .tile--cases { grid-area: 2 / 3; --tile-delay: 1200ms; }
+  .tile--access { grid-area: 2 / 4; --tile-delay: 1400ms; }
+  .tile--career { grid-area: 2 / 5; --tile-delay: 1600ms; }
+  .tile--jobs { grid-area: 2 / 6; --tile-delay: 1800ms; }
+  .tile--project { grid-area: 1 / 6; --tile-delay: 1800ms; }
+  .tile--mentor { grid-area: 1 / 5; --tile-delay: 1600ms; }
+  .tile--community { grid-area: 1 / 4; --tile-delay: 1400ms; }
   &__stat { margin: calc(var(--inset) + 1.748252cqw) var(--inset) 0; align-self: start; }
   &__stat--lessons { grid-area: 1 / 1; }
   &__stat--modules { grid-area: 1 / 2; }
@@ -78,10 +78,10 @@
     .course-benefits__line, .course-benefits__tile, .course-benefits__stat { opacity: 0; }
   }
   .course-benefits.reveal-ready.is-active {
-    .course-benefits__line--h { animation: benefits-draw-x 800ms ease both; }
-    .course-benefits__line--v { animation: benefits-draw-y 700ms ease 150ms both; }
-    .course-benefits__tile { animation: benefits-activate 600ms ease var(--tile-delay) both; }
-    .course-benefits__stat { animation: benefits-activate 400ms ease 500ms both; }
+    .course-benefits__line--h { animation: benefits-draw-x 1400ms ease both; }
+    .course-benefits__line--v { animation: benefits-draw-y 1200ms ease 300ms both; }
+    .course-benefits__tile { animation: benefits-activate 900ms ease var(--tile-delay) both; }
+    .course-benefits__stat { animation: benefits-activate 400ms ease 700ms both; }
   }
 }
 @keyframes benefits-draw-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }

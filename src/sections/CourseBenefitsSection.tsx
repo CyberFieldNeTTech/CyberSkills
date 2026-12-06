@@ -35,12 +35,12 @@ export default function CourseBenefitsSection() {
     reset();
     const observer = new IntersectionObserver(([entry]) => {
       const visibleHeight = Math.min(entry.boundingClientRect.height, window.innerHeight);
-      if (!entry.isIntersecting || started || entry.intersectionRect.height < visibleHeight * 0.35) return;
+      if (!entry.isIntersecting || started || entry.intersectionRect.height < visibleHeight * 0.7) return;
       started = true;
       setActive(true);
-      const start = performance.now() + 500;
+      const start = performance.now() + 700;
       const tick = (now: number) => {
-        const p = Math.max(0, Math.min(1, (now - start) / 1000));
+        const p = Math.max(0, Math.min(1, (now - start) / 2000));
         setProgress(1 - Math.pow(1 - p, 3));
         if (p < 1) frame = requestAnimationFrame(tick);
       };
