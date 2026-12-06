@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import BenefitIcon from '../components/BenefitIcon';
 import './WhyThisCourseSection.scss';
 
 const cards = ['practice', 'interview', 'methods'] as const;
@@ -37,8 +38,7 @@ export default function WhyThisCourseSection() {
                 </span>
                 <span className="why-course__card-content">
                   <span className="why-course__icon" aria-hidden="true">
-                    <img className="why-course__normal" src={asset(name)} width="80" height="80" alt="" />
-                    <img className="why-course__active" src={asset(name + '-active')} width="80" height="80" alt="" />
+                    <BenefitIcon name={name} />
                   </span>
                   <span className="why-course__card-title" aria-hidden="true">{title}</span>
                   <span className="why-course__description" id={'why-course-' + name}>{description}</span>

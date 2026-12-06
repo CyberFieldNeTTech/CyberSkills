@@ -101,6 +101,19 @@
   &__action, &__icon { position: relative; display: block; flex: none; }
   &__action { position: absolute; z-index: 2; top: 20px; right: 20px; width: 44px; height: 44px; }
   &__icon { position: absolute; top: min(173px, calc(100% - 140px)); left: 0; width: 80px; height: 80px; }
+  .benefit-icon {
+    display: block;
+    color: #DB7053;
+    transition: color 300ms ease;
+    --orbit-duration: 12s;
+    --pulse-duration: 2.4s;
+    --signal-duration: 3s;
+    --flow-duration: 2.4s;
+    &__orbit { transform-origin: 40px 40px; animation: benefit-orbit var(--orbit-duration) linear infinite; }
+    &__pulse { animation: benefit-pulse var(--pulse-duration) ease-in-out infinite; }
+    &__node { fill: currentColor; fill-opacity: 0; animation: benefit-signal var(--signal-duration) ease-in-out infinite; }
+    &__flow { animation: benefit-flow var(--flow-duration) ease-in-out infinite; }
+  }
   &__normal, &__active { display: block; position: absolute; inset: 0; transition: opacity 300ms ease; }
   &__active { opacity: 0; }
   &__card-content { position: absolute; z-index: 1; top: 0; bottom: 20px; left: 20px; right: 20px; display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; }
@@ -111,12 +124,14 @@
     &::before { transform: scale(24); }
     .why-course__normal, .why-course__card-title { opacity: 0; }
     .why-course__active, .why-course__description { opacity: 1; }
+    .benefit-icon { color: #172B36; --orbit-duration: 6s; --pulse-duration: 1.2s; --signal-duration: 1.5s; --flow-duration: 1.2s; }
   }
   @media (hover: hover) {
     &__card:hover {
       &::before { transform: scale(24); }
       .why-course__normal, .why-course__card-title { opacity: 0; }
       .why-course__active, .why-course__description { opacity: 1; }
+    .benefit-icon { color: #172B36; --orbit-duration: 6s; --pulse-duration: 1.2s; --signal-duration: 1.5s; --flow-duration: 1.2s; }
       }
   }
   @media (max-width: 1100px) {
@@ -145,3 +160,9 @@
 @media (prefers-reduced-motion: reduce) {
   .why-course *, .why-course *::before, .why-course *::after { transition: none !important; }
 }
+
+@keyframes benefit-orbit { to { transform: rotate(360deg); } }
+@keyframes benefit-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@keyframes benefit-signal { 0%, 100% { fill-opacity: 0; } 30% { fill-opacity: 1; } 65% { fill-opacity: 0; } }
+@keyframes benefit-flow { 0%, 100% { opacity: .45; } 35% { opacity: 1; } 70% { opacity: .65; } }
+@media (prefers-reduced-motion: reduce) { .why-course .benefit-icon * { animation: none !important; } .why-course .benefit-icon__flow, .why-course .benefit-icon__pulse { opacity: 1; } }
