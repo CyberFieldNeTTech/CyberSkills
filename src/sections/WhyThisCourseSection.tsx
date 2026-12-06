@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BenefitIcon from '../components/BenefitIcon';
+import CourseHudLogo from '../components/CourseHudLogo';
 import './WhyThisCourseSection.scss';
 
 const cards = ['practice', 'interview', 'methods'] as const;
@@ -18,10 +19,7 @@ export default function WhyThisCourseSection() {
         <div className="why-course__course-label" aria-hidden="true">The Grand Cyber Skills</div>
         <div className="why-course__system why-course__system--top" aria-hidden="true">NODE : 024<br/>MODE : SECURE<br/>ACCESS : FULL<br/>STATUS : READY</div>
         <div className="why-course__system why-course__system--bottom" aria-hidden="true">CF-NET<br/>AUTH : VERIFIED<br/>LEVEL : 03</div>
-        <div className="why-course__logo" aria-hidden="true">
-          <img src={asset('section-ring')} width="240" height="240" alt="" />
-          <div className="why-course__logo-text"><span>THE GRAND</span><strong>CYBER SKILLS</strong></div>
-        </div>
+        <CourseHudLogo />
         <div className="why-course__cards">
           {cards.map((name) => {
             const active = selected === name;

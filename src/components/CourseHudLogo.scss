@@ -1,0 +1,38 @@
+.course-hud {
+  &__graphic {
+    display: block;
+    width: 240px;
+    height: 240px;
+    overflow: visible;
+  }
+  &__layer {
+    transform-box: view-box;
+    transform-origin: 118.45px 117.05px;
+    animation: course-hud-spin 25s linear infinite;
+    animation-play-state: paused;
+    &--outer { animation-duration: 40s; transform-origin: 120px 120px; }
+    &--middle { animation-direction: reverse; animation-duration: 25s; }
+    &--inner { animation-duration: 18s; }
+    &--core { animation-direction: reverse; animation-duration: 12s; }
+  }
+  &.is-visible &__layer { animation-play-state: running; }
+  &__title-small { font-size: 22px; }
+  &__title-large { font-size: 36px; }
+  .why-course__logo-text .hero-decode,
+  .why-course__logo-text .hero-decode span {
+    display: inline-block;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+  }
+  .why-course__logo-text .hero-decode__overlay { overflow: hidden; }
+  .why-course__logo-text .hero-decode__symbol { transition: none; }
+}
+@keyframes course-hud-spin { to { transform: rotate(360deg); } }
+@media (max-width: 700px) {
+  .course-hud__title-large { font-size: clamp(22px, 7vw, 36px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .course-hud__layer { animation: none !important; }
+}

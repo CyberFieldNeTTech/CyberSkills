@@ -39,7 +39,6 @@
     width: 368px;
     height: 240px;
     pointer-events: none;
-    > img { display: block; width: 240px; height: 240px; }
   }
   &__logo-text {
     position: absolute;
@@ -49,9 +48,7 @@
     line-height: .9;
     letter-spacing: -.08em;
     white-space: nowrap;
-    span, strong { display: block; font-weight: 400; }
-    span { font-size: 22px; }
-    strong { font-size: 36px; }
+    font-weight: 400;
   }
   &__cards {
     position: absolute;
@@ -147,7 +144,6 @@
     &__card--practice { grid-column: 2; }
     &__logo { position: relative; left: auto; bottom: auto; width: min(368px,100%); order: 2; }
     &__logo-text { left: 100px; }
-    &__logo-text strong { font-size: clamp(22px, 7vw, 36px); }
   }
   @media (max-width: 480px) {
     &__cards { grid-template-columns: 1fr; }
