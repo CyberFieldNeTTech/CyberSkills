@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import HeroDecode from '../components/HeroDecode';
 import { useTranslation } from 'react-i18next';
 import BenefitIcon from '../components/BenefitIcon';
 import CourseHudLogo from '../components/CourseHudLogo';
@@ -9,11 +10,30 @@ const cards = ['practice', 'interview', 'methods'] as const;
 export default function WhyThisCourseSection() {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<string | null>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const [titleActive, setTitleActive] = useState(false);
+
+  useEffect(() => {
+    const node = titleRef.current;
+    if (!node) return;
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTitleActive(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setTitleActive(true);
+        observer.disconnect();
+      }
+    }, { threshold: 0.35 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section className="why-course" id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
       <div className="why-course__layout">
-        <h2 className="why-course__title" id="why-course-title">{t('whyCourse.title')}</h2>
+        <h2 ref={titleRef} className="why-course__title" id="why-course-title"><HeroDecode text={t('whyCourse.title')} active={titleActive} step={55} scrambleTime={200} interval={60} highlight={true} /></h2>
         <div className="why-course__brand-label" aria-hidden="true">CyberField NeT</div>
         <div className="why-course__course-label" aria-hidden="true">The Grand Cyber Skills</div>
         <div className="why-course__system why-course__system--top" aria-hidden="true">NODE : 024<br/>MODE : SECURE<br/>ACCESS : FULL<br/>STATUS : READY</div>
