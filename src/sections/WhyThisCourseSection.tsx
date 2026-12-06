@@ -14,39 +14,59 @@ export default function WhyThisCourseSection() {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [titleActive, setTitleActive] = useState(false);
 
+  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
+  const [replay, setReplay] = useState(0);
+
   useEffect(() => {
-    const node = titleRef.current;
-    if (!node) return;
+    const section = sectionRef.current;
+    const title = titleRef.current;
+    if (!section || !title) return;
     if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setTitleActive(true);
       return;
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setTitleActive(true);
-        observer.disconnect();
-      }
-    }, { threshold: 0.35 });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const elements = Array.from(section.querySelectorAll<HTMLElement>('[data-reveal]'));
+    let entered = false;
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
-        if (entry.target.getAttribute('data-reveal') === 'tech' && entry.intersectionRatio < 0.6) return;
-        entry.target.classList.add('is-revealed');
-        observer.unobserve(entry.target);
+        const target = entry.target as HTMLElement;
+        const threshold = target === title ? 0.35 : target.dataset.reveal === 'tech' ? 0.6 : 0.12;
+        if (entry.intersectionRatio < threshold) return;
+        if (target === title) setTitleActive(true);
+        else if (target.dataset.revealId) {
+          const id = target.dataset.revealId;
+          setRevealed(previous => new Set(previous).add(id));
+        }
+        observer.unobserve(target);
       });
-    }, { threshold: [0.12, 0.6] });
+    }, { threshold: [0.12, 0.35, 0.6] });
+    const observeAll = () => {
+      observer.observe(title);
+      elements.forEach(element => observer.observe(element));
+    };
+    const boundary = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        entered = true;
+        return;
+      }
+      // Only re-arm when the whole section is below the viewport.
+      // Returning from sections further down keeps the content visible.
+      if (entered && entry.boundingClientRect.top >= window.innerHeight - 1) {
+        entered = false;
+        observer.disconnect();
+        setTitleActive(false);
+        setRevealed(new Set());
+        setReplay(value => value + 1);
+        observeAll();
+      }
+    });
     section.classList.add('reveal-ready');
-    elements.forEach(element => observer.observe(element));
+    observeAll();
+    boundary.observe(section);
     return () => {
       observer.disconnect();
+      boundary.disconnect();
       section.classList.remove('reveal-ready');
     };
   }, []);
@@ -55,18 +75,18 @@ export default function WhyThisCourseSection() {
     <section ref={sectionRef} className="why-course" id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
       <div className="why-course__layout">
         <h2 ref={titleRef} className="why-course__title" id="why-course-title"><HeroDecode text={t('whyCourse.title')} active={titleActive} step={55} scrambleTime={200} interval={60} highlight={true} /></h2>
-        <div className="why-course__brand-label" data-reveal="tech" aria-hidden="true">CyberField NeT</div>
-        <div className="why-course__course-label" data-reveal="tech" aria-hidden="true">The Grand Cyber Skills</div>
-        <div className="why-course__system why-course__system--top" data-reveal="tech" aria-hidden="true"><span>NODE : 024</span><span>MODE : SECURE</span><span>ACCESS : FULL</span><span>STATUS : READY</span></div>
-        <div className="why-course__system why-course__system--bottom" data-reveal="tech" aria-hidden="true"><span>CF-NET</span><span>AUTH : VERIFIED</span><span>LEVEL : 03</span></div>
-        <CourseHudLogo />
+        <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true">CyberField NeT</div>
+        <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true">The Grand Cyber Skills</div>
+        <div className={'why-course__system why-course__system--top' + (revealed.has('system-top') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="system-top" aria-hidden="true"><span>NODE : 024</span><span>MODE : SECURE</span><span>ACCESS : FULL</span><span>STATUS : READY</span></div>
+        <div className={'why-course__system why-course__system--bottom' + (revealed.has('system-bottom') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="system-bottom" aria-hidden="true"><span>CF-NET</span><span>AUTH : VERIFIED</span><span>LEVEL : 03</span></div>
+        <CourseHudLogo key={replay} />
         <div className="why-course__cards">
           {cards.map((name) => {
             const active = selected === name;
             const title = t('whyCourse.' + name + '.title');
             const description = t('whyCourse.' + name + '.description');
             return (
-              <button key={name} type="button" data-reveal="card" className={'why-course__card why-course__card--' + name + (active ? ' is-active' : '')}
+              <button key={name} type="button" data-reveal="card" data-reveal-id={name} className={'why-course__card why-course__card--' + name + (active ? ' is-active' : '') + (revealed.has(name) ? ' is-revealed' : '')}
                 aria-label={title} aria-expanded={active} aria-describedby={'why-course-' + name}
                 onClick={() => setSelected(value => value === name ? null : name)}
                 onKeyDown={e => { if (e.key === 'Escape') setSelected(null); }}>

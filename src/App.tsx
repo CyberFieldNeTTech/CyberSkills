@@ -11,7 +11,12 @@ export default function App() {
   const [videoReady, setVideoReady] = useState(false);
   const [videoActive, setVideoActive] = useState(false);
   const ready = useCallback(() => setVideoReady(true), []);
-  const startVideo = useCallback(() => setVideoActive(true), []);
+  const startVideo = useCallback(() => {
+    if ((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload') {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    setVideoActive(true);
+  }, []);
   const complete = useCallback(() => setLoading(false), []);
   return (
     <>

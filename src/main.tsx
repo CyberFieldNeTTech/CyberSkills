@@ -4,4 +4,10 @@ import './i18n';
 import App from './App';
 import './styles/main.scss';
 
+// A browser refresh is a fresh presentation, not a restored scroll position.
+if ((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload') {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);
