@@ -38,10 +38,11 @@ export default function WhyThisCourseSection() {
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
+        if (entry.target.getAttribute('data-reveal') === 'tech' && entry.intersectionRatio < 0.6) return;
         entry.target.classList.add('is-revealed');
         observer.unobserve(entry.target);
       });
-    }, { threshold: 0.12 });
+    }, { threshold: [0.12, 0.6] });
     section.classList.add('reveal-ready');
     elements.forEach(element => observer.observe(element));
     return () => {

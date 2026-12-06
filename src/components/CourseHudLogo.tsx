@@ -18,8 +18,8 @@ export default function CourseHudLogo() {
     const observer = new IntersectionObserver(([entry]) => {
       const inView = entry.isIntersecting;
       setVisible(inView);
-      if (inView) setStarted(true);
-    }, { threshold: 0.2 });
+      if (inView && entry.intersectionRatio >= 0.6) setStarted(true);
+    }, { threshold: [0.2, 0.6] });
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
@@ -158,8 +158,8 @@ export default function CourseHudLogo() {
 </g>
 </svg>
       <div className="why-course__logo-text">
-        <div className="course-hud__title-small"><HeroDecode text="THE GRAND" active={started} step={55} scrambleTime={220} interval={60} highlight={false} noiseColor="#172B36" /></div>
-        <div className="course-hud__title-large"><HeroDecode text="CYBER SKILLS" active={started} delay={100} step={60} scrambleTime={240} interval={60} highlight={false} noiseColor="#172B36" /></div>
+        <div className="course-hud__title-small"><HeroDecode text="THE GRAND" active={started} delay={300} step={95} scrambleTime={240} interval={60} highlight={false} noiseColor="#172B36" /></div>
+        <div className="course-hud__title-large"><HeroDecode text="CYBER SKILLS" active={started} delay={500} step={135} scrambleTime={315} interval={60} highlight={false} noiseColor="#172B36" /></div>
       </div>
     </div>
   );
