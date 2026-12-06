@@ -23,7 +23,6 @@
 .module-card__control:hover {color:#DB7053}
 .module-card__control:disabled {pointer-events:none}
 .module-card__control.is-return {inset:0;width:100%;height:100%;color:transparent;border-radius:inherit}
-.module-card__control.is-transitioning {visibility:hidden}
 .module-card__face {position:absolute;inset:0;padding:14.388489cqw 12.589928cqw;box-sizing:border-box}
 .module-card__face[hidden]{display:none}
 .module-card__art {width:clamp(48px,14.388489cqw,80px);height:clamp(48px,14.388489cqw,80px)}
@@ -43,19 +42,9 @@
 .corner-tr {top:7.194245cqw;right:1.438849cqw}
 .corner-bl {bottom:1.798561cqw;left:6.834532cqw}
 .corner-br {bottom:1.438849cqw;right:1.798561cqw;width:5.395683cqw}
-.module-card__pixels {position:absolute;inset:0;z-index:6;display:grid;grid-template-columns:repeat(var(--columns),var(--pixel-size));grid-auto-rows:var(--pixel-size);align-content:start;overflow:hidden;pointer-events:none}
-.module-card__pixels i {display:block;width:var(--pixel-size);height:var(--pixel-size);background:var(--card-tech);opacity:0;animation:module-pixel-cover 1ms step-end var(--cover) forwards,module-pixel-reveal 1ms step-end var(--reveal) forwards}
-@keyframes module-pixel-cover {to{opacity:1}}
-@keyframes module-pixel-reveal {to{opacity:0}}
 @media(min-width:1101px){.curriculum__item{flex-basis:calc((100% - 2 * clamp(12px,1.25vw,24px))/3)}}
 @media(max-width:1100px){.curriculum__item{flex-basis:calc((100% - 16px)/2)}.module-card{min-height:460px}}
 @media(max-width:700px){.curriculum{padding:48px 5%;min-height:auto}.curriculum__header{flex-direction:column}.curriculum__navigation{align-self:flex-end}.curriculum__item{flex-basis:100%}.module-card{min-height:480px}.module-card__face{padding:28px}.module-card__hint{top:28px;right:28px}.module-card__copy{left:28px;right:28px;top:auto;bottom:38px}.curriculum__system{display:none}.curriculum__footer{justify-content:flex-end}.module-card__topics{gap:16px}}
-/* The card surfaces stay stationary during vertical scrolling. Text animates independently. */ 
-@media(prefers-reduced-motion:no-preference){
- .curriculum.is-page-scrolling .curriculum__track .module-art *{animation-play-state:paused!important;}
-}
-
-
 /* Figma frame 49:1297: 1920 × 1080, header y80, cards y190, footer y892. */
 @media(min-width:1101px){
  .curriculum__header{height:clamp(72px,5.729167vw,110px);margin-bottom:0;box-sizing:border-box}
@@ -116,11 +105,6 @@
 .module-card.tone-accent .module-card__control:not(.is-return):hover,
 .module-card.tone-accent .module-card__control:not(.is-return):focus {color:#E3E9EA;}
 
-/* Signal Transfer: flat horizontal transition, no layout changes. */
-.curriculum-motion {position:absolute;z-index:40;overflow:hidden;pointer-events:none;isolation:isolate;font-family:var(--font-main);}
-.curriculum-motion .module-card {position:absolute;top:0;margin:0;min-height:0;transform-origin:center;will-change:transform;}
-.curriculum-motion .module-card__corner {overflow:visible;}
-
 /* Desktop and tablet: snap to complete module pairs, not overlapping pairs. */
 @media(min-width:701px){
  .curriculum__item{scroll-snap-align:none;}
@@ -135,10 +119,6 @@
 .curriculum__track{overflow-y:hidden;overflow-anchor:none;}
 .curriculum__item{transform:none;}
 
-/* One lightweight entrance on the stable track; no scroll-driven masks or geometry changes. */
-@media(prefers-reduced-motion:no-preference){
- .curriculum.reveal-ready .curriculum__track{transition:opacity .32s ease-out;}
- .curriculum.reveal-ready:not(.is-track-entered) .curriculum__track{opacity:0;}
- .curriculum.reveal-ready.is-track-entered .curriculum__track{opacity:1;}
-}
 
+/* Static curriculum baseline for motion review; scoped to section five only. */
+.curriculum,.curriculum *,.curriculum *::before,.curriculum *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}
