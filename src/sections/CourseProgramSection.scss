@@ -101,5 +101,5 @@
 .module-card .corner-tr {top:7.194245cqw;right:7.194245cqw;transform:none}
 .module-card .corner-br {bottom:7.194245cqw;right:7.194245cqw;transform:none}
 .module-card .corner-bl {bottom:7.194245cqw;left:7.194245cqw;transform:none}
-.module-card .module-card__code,.module-card .module-card__topics span {color:#AFC3CC;font-family:"Departure Mono",monospace;font-size:14px;font-style:normal;font-weight:400;line-height:130%;letter-spacing:-.84px;text-transform:capitalize}
+.module-card .module-card__code,.module-card .module-card__topics span {color:var(--card-tech);opacity:1;font-family:"Departure Mono",monospace;font-size:14px;font-style:normal;font-weight:400;line-height:130%;letter-spacing:-.84px;text-transform:capitalize}
 @media(max-width:700px){.module-card__control{top:28px;right:28px}.module-card__control.is-return{inset:0}}
