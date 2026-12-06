@@ -22,8 +22,8 @@ export default function useSmoothScroll(enabled: boolean) {
       const dt = last ? Math.min(now - last, 50) : 16.7;
       last = now;
       target = Math.min(max(), Math.max(0, target));
-      position += (target - position) * (1 - Math.exp(-dt / 85));
-      if (Math.abs(target - position) < .7) {
+      position += (target - position) * (1 - Math.exp(-dt / 180));
+      if (Math.abs(target - position) < 1) {
         window.scrollTo({ top: target, behavior: 'instant' });
         stop();
         return;
@@ -57,7 +57,7 @@ export default function useSmoothScroll(enabled: boolean) {
       event.preventDefault();
       if (!frame) frame = requestAnimationFrame(tick);
     };
-    const scroll = () => { if (frame && Math.abs(window.scrollY - written) > 2) stop(); };
+    const scroll = () => { if (frame && Math.abs(window.scrollY - written) > 4) stop(); };
     const key = (event: KeyboardEvent) => {
       if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) stop();
     };
