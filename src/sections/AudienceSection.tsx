@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AudienceIcon from '../components/AudienceIcon';
 import './AudienceSection.scss';
@@ -15,8 +15,24 @@ export default function AudienceSection() {
   const [hovered, setHovered] = useState<Profile | null>(null);
   const [selected, setSelected] = useState<Profile | null>(null);
   const active = hovered ?? selected;
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const icons = Array.from(section.querySelectorAll<HTMLElement>('.audience__icon'));
+    if (!('IntersectionObserver' in window)) {
+      icons.forEach(icon => icon.classList.add('is-visible'));
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => entry.target.classList.toggle('is-visible', entry.isIntersecting));
+    }, { threshold: 0 });
+    icons.forEach(icon => observer.observe(icon));
+    return () => observer.disconnect();
+  }, []);
   return (
-    <section className="audience" id="audience" aria-labelledby="audience-title" data-cursor-theme="light">
+    <section ref={sectionRef} className="audience" id="audience" aria-labelledby="audience-title" data-cursor-theme="light">
       <h2 className="audience__heading" id="audience-title">{t('audience.title')}</h2>
       <div className={'audience__cards' + (active ? ' has-active' : '')}
         onPointerLeave={() => setHovered(null)}

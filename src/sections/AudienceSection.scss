@@ -130,3 +130,41 @@
 @media (prefers-reduced-motion: reduce) {
   .audience *, .audience *::before, .audience *::after { transition: none !important; }
 }
+
+/* Independent HUD motion, without moving or scaling the card itself. */
+.audience__icon {
+  --orbit-speed: 12s;
+  --inner-speed: 18s;
+  --pulse-speed: 2.4s;
+  --signal-speed: 2.4s;
+}
+.audience__card.is-active .audience__icon {
+  --orbit-speed: 6s;
+  --inner-speed: 9s;
+  --pulse-speed: 1.2s;
+  --signal-speed: 1.2s;
+}
+.audience-icon__orbit, .audience-icon__inner {
+  transform-box: view-box;
+  transform-origin: 40px 40px;
+  animation: audience-orbit var(--orbit-speed) linear infinite;
+}
+.audience-icon__inner {
+  animation-duration: var(--inner-speed);
+  animation-direction: reverse;
+}
+.audience-icon__pulse { animation: audience-pulse var(--pulse-speed) ease-in-out infinite; }
+.audience-icon__signal { animation: audience-signal var(--signal-speed) ease-in-out infinite; }
+.audience-icon__signal--second { animation-delay: calc(var(--signal-speed) / 3); }
+.audience-icon__signal--third { animation-delay: calc(var(--signal-speed) * 2 / 3); }
+.audience-icon__face { fill-opacity: 0; animation: audience-face var(--signal-speed) ease-in-out infinite; }
+.audience-icon__face--second { animation-delay: calc(var(--signal-speed) / 3); }
+.audience-icon__face--third { animation-delay: calc(var(--signal-speed) * 2 / 3); }
+.audience__icon:not(.is-visible) .audience-icon * { animation-play-state: paused; }
+@keyframes audience-orbit { to { transform: rotate(360deg); } }
+@keyframes audience-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes audience-signal { 0%, 100% { opacity: .55; } 35% { opacity: 1; } }
+@keyframes audience-face { 0%, 100% { fill-opacity: 0; } 35% { fill-opacity: .22; } 65% { fill-opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .audience-icon * { animation: none !important; }
+}
