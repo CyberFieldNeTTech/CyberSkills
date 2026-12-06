@@ -39,14 +39,20 @@ function ModuleCard({index}:{index:number}){
     const track=card.closest('.curriculum__track');
     const section=card.closest('.curriculum');
     if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){setActive(true);setInViewport(true);return;}
+    let eligible=false;
+    const activate=()=>{if(eligible)setActive(true);};
     const observer=new IntersectionObserver(([entry])=>{
       setInViewport(entry.isIntersecting&&entry.intersectionRatio>0);
-      if(entry.isIntersecting&&entry.intersectionRatio>=.45){setActive(true);return;}
-      const r=card.getBoundingClientRect(),t=track?.getBoundingClientRect(),s=section?.getBoundingClientRect();
-      if((t&&(r.right<=t.left+1||r.left>=t.right-1))||(s&&s.top>=window.innerHeight-1))setActive(false);
+      eligible=entry.isIntersecting&&entry.intersectionRatio>=.45;
+      if(eligible&&!section?.classList.contains('is-page-scrolling'))activate();
+      if(!eligible){
+        const r=card.getBoundingClientRect(),t=track?.getBoundingClientRect(),b=section?.getBoundingClientRect();
+        if((t&&(r.right<=t.left+1||r.left>=t.right-1))||(b&&b.top>=window.innerHeight+24))setActive(false);
+      }
     },{threshold:[0,.45]});
+    section?.addEventListener('curriculum-scroll-idle',activate);
     observer.observe(card);
-    return()=>observer.disconnect();
+    return()=>{observer.disconnect();section?.removeEventListener('curriculum-scroll-idle',activate);};
   },[]);
   const [grid,setGrid]=useState({columns:10,rows:12,size:60});
   useEffect(()=>{const node=cardRef.current;if(!node)return;const measure=()=>{const w=node.clientWidth,h=node.clientHeight;const columns=Math.max(1,Math.ceil(w/60));setGrid({columns,rows:Math.max(1,Math.ceil(h/(w/columns))),size:w/columns});};measure();const observer=new ResizeObserver(measure);observer.observe(node);return()=>observer.disconnect();},[]);
@@ -184,7 +190,6 @@ export default function CourseProgramSection(){
   const track=useRef<HTMLDivElement>(null);
   const [visible,setVisible]=useState(false);
   const [entered,setEntered]=useState(false);
-  const [revealPair,setRevealPair]=useState<number[]>([]);
   const enteredRef=useRef(false);
   const [ready,setReady]=useState(false);
   const [index,setIndex]=useState(0);
@@ -195,25 +200,37 @@ export default function CourseProgramSection(){
     const n=ref.current;if(!n)return;
     if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches){setEntered(true);setVisible(true);return;}
     setReady(true);
+    let idle=0;
+    let inView=false;
+    let lastY=window.scrollY;
+    const settle=()=>{
+      n.classList.remove('is-page-scrolling');
+      if(inView&&!enteredRef.current){enteredRef.current=true;setEntered(true);}
+      n.dispatchEvent(new Event('curriculum-scroll-idle'));
+    };
+    const schedule=()=>{
+      window.clearTimeout(idle);
+      idle=window.setTimeout(settle,120);
+    };
+    const onScroll=()=>{
+      const y=window.scrollY;
+      if(y===lastY)return;
+      lastY=y;
+      n.classList.add('is-page-scrolling');
+      schedule();
+    };
     const observer=new IntersectionObserver(([e])=>{
-      setVisible(e.isIntersecting);
-      if(e.isIntersecting&&!enteredRef.current){
-        enteredRef.current=true;
-        const row=track.current;
-        if(row){
-          const cards=Array.from(row.querySelectorAll<HTMLElement>('.curriculum__item'));
-          const start=row.scrollLeft;
-          setRevealPair(cards.flatMap((card,i)=>{
-            const x=card.offsetLeft-cards[0].offsetLeft-start;
-            return x+card.offsetWidth>1&&x<row.clientWidth-1?[i]:[];
-          }));
-        }
-        setEntered(true);
-      }else if(!e.isIntersecting&&e.boundingClientRect.top>=window.innerHeight+24){
-        enteredRef.current=false;setEntered(false);setRevealPair([]);
+      inView=e.isIntersecting;
+      setVisible(inView);
+      if(inView){
+        if(!n.classList.contains('is-page-scrolling'))settle();
+      }else if(e.boundingClientRect.top>=window.innerHeight+24){
+        enteredRef.current=false;setEntered(false);
       }
     },{threshold:0,rootMargin:'0px 0px 24px 0px'});
-    observer.observe(n);return()=>observer.disconnect();
+    window.addEventListener('scroll',onScroll,{passive:true});
+    observer.observe(n);
+    return()=>{observer.disconnect();window.clearTimeout(idle);window.removeEventListener('scroll',onScroll);n.classList.remove('is-page-scrolling');};
   },[]);
   const go=(direction:number,wrap=false)=>{
     const node=track.current;if(!node||destination.current!==null)return;
@@ -252,7 +269,7 @@ export default function CourseProgramSection(){
     <header className="curriculum__header"><h2><HeroDecode text={t('curriculum.title')} active={entered||!ready} wordWrap step={55} scrambleTime={200}/></h2>
       <div className="curriculum__navigation"><div className="curriculum__pagination"><button type="button" onClick={()=>go(-1)} aria-label={t('curriculum.previous')}>{pad(index+1)}</button><span>/</span><button type="button" onClick={()=>go(1)} aria-label={t('curriculum.next')}>006</button></div><button type="button" className="curriculum__browse" onClick={()=>go(1,true)}>{t('curriculum.hint')}</button></div>
     </header>
-    <div className="curriculum__track" ref={track} onScroll={sync}>{tones.map((_,i)=><div className={'curriculum__item'+(revealPair.includes(i)?' is-reveal-target':'')} key={i} style={{'--module-index':Math.max(0,revealPair.indexOf(i))} as CSSProperties}><ModuleCard index={i}/></div>)}</div>
+    <div className="curriculum__track" ref={track} onScroll={sync}>{tones.map((_,i)=><div className="curriculum__item" key={i} style={{'--module-index':i} as CSSProperties}><ModuleCard index={i}/></div>)}</div>
     <footer className="curriculum__footer"><div className="curriculum__system" aria-hidden="true">{'COURSE  : CYBER SKILLS\nMODULES : 006\nLEVEL   : BEGINNER\nFORMAT  : ONLINE\nACCESS  : ENABLED\nSTATUS  : READY'}</div><button className="curriculum__booking" type="button" aria-disabled="true" title={t('bookingHint')}><ButtonPlus />{t('booking')}</button></footer>
   </section>
 }

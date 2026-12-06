@@ -50,12 +50,11 @@
 @media(min-width:1101px){.curriculum__item{flex-basis:calc((100% - 2 * clamp(12px,1.25vw,24px))/3)}}
 @media(max-width:1100px){.curriculum__item{flex-basis:calc((100% - 16px)/2)}.module-card{min-height:460px}}
 @media(max-width:700px){.curriculum{padding:48px 5%;min-height:auto}.curriculum__header{flex-direction:column}.curriculum__navigation{align-self:flex-end}.curriculum__item{flex-basis:100%}.module-card{min-height:480px}.module-card__face{padding:28px}.module-card__hint{top:28px;right:28px}.module-card__copy{left:28px;right:28px;top:auto;bottom:38px}.curriculum__system{display:none}.curriculum__footer{justify-content:flex-end}.module-card__topics{gap:16px}}
-/* Keep snap geometry stable: animate only the card surface, never the snap item. */
+/* The card surfaces stay stationary during vertical scrolling. Text animates independently. */ 
 @media(prefers-reduced-motion:no-preference){
- .curriculum.reveal-ready:not(.is-entered) .curriculum__item>.module-card{opacity:0}
- .curriculum.reveal-ready.is-entered .curriculum__item.is-reveal-target>.module-card{animation:curriculum-mask 800ms cubic-bezier(.22,1,.36,1) calc(200ms + var(--module-index)*150ms) backwards}
+ .curriculum.is-page-scrolling .curriculum__track .module-art *{animation-play-state:paused!important;}
 }
-@keyframes curriculum-mask{from{opacity:0;clip-path:inset(100% 0 0 0)}to{opacity:1;clip-path:inset(0)}}
+
 
 /* Figma frame 49:1297: 1920 × 1080, header y80, cards y190, footer y892. */
 @media(min-width:1101px){
