@@ -7,32 +7,32 @@ import { ButtonPlus } from '../components/PlusIcons';
 import './CourseProgramSection.scss';
 
 const tones=['dark','light','light','dark','light','accent'];
-const corners = ['tl','tr','bl','br'] as const;
+const corners = {tl:'M0 2H30M2 4V30',tr:'M0 2H30M28 4V30',bl:'M2 0V26M0 28H30',br:'M28 0V26M0 28H30'} as const;
 const topics=['CYBER BASICS','PERSONAL SECURITY','NETWORK','ATTACKS','DEFENSE','PROJECT'];
 const pad=(n:number)=>String(n).padStart(3,'0');
 const topicY=[[98,206,314,422,507],[109,194,279,387,495],[144,229,314,399,484],[109,194,302,410,495],[109,217,325,410,495],[144,229,314,399,484]];
 const systemBoxes=[[44,58,468,564],[55,35,446,611],[55,58,446,564],[85,58,387,564],[55,58,446,564],[85,58,387,564]];
 const cq=(n:number)=>n/556*100+'cqw';
-const pixels=Array.from({length:300},(_,i)=>({delay:((i*137)%307)/307*210}));
+
 function ModuleCard({index}:{index:number}){
   const {t}=useTranslation();
   const [back,setBack]=useState(false);
   const [shown,setShown]=useState(false);
   const [transition,setTransition]=useState(0);
   const cardRef=useRef<HTMLElement>(null);
-  const [grid,setGrid]=useState({columns:10,rows:12});
-  useEffect(()=>{const node=cardRef.current;if(!node)return;const measure=()=>{const w=node.clientWidth,h=node.clientHeight;const columns=Math.max(1,Math.ceil(w/60));setGrid({columns,rows:Math.max(1,Math.ceil(h/(w/columns)))});};measure();const observer=new ResizeObserver(measure);observer.observe(node);return()=>observer.disconnect();},[]);
+  const [grid,setGrid]=useState({columns:10,rows:12,size:60});
+  useEffect(()=>{const node=cardRef.current;if(!node)return;const measure=()=>{const w=node.clientWidth,h=node.clientHeight;const columns=Math.max(1,Math.ceil(w/60));setGrid({columns,rows:Math.max(1,Math.ceil(h/(w/columns))),size:w/columns});};measure();const observer=new ResizeObserver(measure);observer.observe(node);return()=>observer.disconnect();},[]);
   const target=useRef(false);
   const timers=useRef<number[]>([]);
   const clear=()=>{timers.current.forEach(window.clearTimeout);timers.current=[];};
   useEffect(()=>()=>{timers.current.forEach(window.clearTimeout);},[]);
   const change=(next:boolean)=>{
-    if(target.current===next)return;
+    if(target.current===next||transition!==0)return;
     target.current=next;
     clear();setBack(next);
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){setShown(next);setTransition(0);return;}
     setTransition(n=>n===0?1:n+1);
-    timers.current.push(window.setTimeout(()=>setShown(next),240),window.setTimeout(()=>setTransition(0),650));
+    timers.current.push(window.setTimeout(()=>setShown(next),330),window.setTimeout(()=>setTransition(0),650));
   };
   const key='curriculum.modules.'+(index+1);
   const title=t(key+'.title');
@@ -50,9 +50,9 @@ function ModuleCard({index}:{index:number}){
       <span className="module-card__system" aria-hidden="true">{system}</span>
       <div className="module-card__topics">{Array.isArray(list)&&list.map((topic,i)=><div key={i} style={{'--topic-y':cq(topicY[index][i])} as CSSProperties}><span>TOPIC : {pad(i+1)}</span><p>{topic}</p></div>)}</div>
     </div>
-    <button type="button" className={'module-card__control'+(shown?' is-return':'')} aria-expanded={back} aria-label={title+' — '+t(back?'curriculum.back':'curriculum.view')} onClick={()=>change(!target.current)} onKeyDown={e=>{if(e.key==='Escape')change(false)}} disabled={transition!==0}>{t(shown?'curriculum.back':'curriculum.view')}</button>
-    {transition!==0&&<div key={transition} className="module-card__pixels" aria-hidden="true" style={{'--columns':grid.columns,'--rows':grid.rows} as CSSProperties}>{pixels.slice(0,grid.columns*grid.rows).map((p,i)=><i key={i} style={{'--delay':p.delay+'ms'} as CSSProperties}/>)}</div>}
-    {corners.map(pos=><svg key={pos} className={'module-card__corner corner-'+pos} viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M2 30V2H30" stroke="#DB7053" strokeWidth="4"/></svg>)}
+    <button type="button" className={'module-card__control'+(shown?' is-return':'')+(transition?' is-transitioning':'')} aria-expanded={back} aria-label={title+' — '+t(back?'curriculum.back':'curriculum.view')} onClick={()=>change(!target.current)} onKeyDown={e=>{if(e.key==='Escape')change(false)}} aria-disabled={transition!==0}>{!shown&&t('curriculum.view')}</button>
+    {transition!==0&&<div key={transition} className="module-card__pixels" aria-hidden="true" style={{'--columns':grid.columns,'--rows':grid.rows,'--pixel-size':grid.size+'px'} as CSSProperties}>{Array.from({length:grid.columns*grid.rows},(_,i)=>{const count=grid.columns*grid.rows;const rank=(i*137%count);const cover=rank/Math.max(1,count-1)*250;const reveal=350+((i*73+19)%count)/Math.max(1,count-1)*250;return <i key={i} style={{'--cover':cover+'ms','--reveal':reveal+'ms'} as CSSProperties}/>;})}</div>}
+    {(Object.keys(corners) as (keyof typeof corners)[]).map(pos=><svg key={pos} className={'module-card__corner corner-'+pos} viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d={corners[pos]} stroke="#DB7053" strokeWidth="4" strokeLinecap="butt"/></svg>)}
   </article>
 }
 export default function CourseProgramSection(){
