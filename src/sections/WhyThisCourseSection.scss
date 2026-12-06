@@ -156,6 +156,44 @@
     &__description { font-size: 18px; }
   }
 }
+/* Share the card grid's actual bottom edge with the decorative elements. */
+@media (min-width: 701px) {
+  .why-course {
+    &__layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+    }
+    &__title, &__cards, &__logo, &__system--bottom {
+      grid-area: 1 / 1;
+    }
+    &__title { align-self: start; }
+    &__cards {
+      position: relative;
+      top: auto;
+      right: auto;
+      justify-self: end;
+      align-self: start;
+    }
+    &__logo, &__system--bottom {
+      position: relative;
+      bottom: auto;
+      top: auto;
+      align-self: end;
+      justify-self: start;
+    }
+    &__logo { left: auto; }
+    &__system--bottom {
+      left: 45.74592%;
+      width: max-content;
+      margin-left: 0;
+      // Relative positioning is resolved against the shared content track.
+    }
+  }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .why-course__cards { width: 53.706294%; }
+}
 @media (prefers-reduced-motion: reduce) {
   .why-course *, .why-course *::before, .why-course *::after { transition: none !important; }
 }
