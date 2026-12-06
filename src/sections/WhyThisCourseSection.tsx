@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import HeroDecode from '../components/HeroDecode';
+import TextType from '../components/TextType';
 import { useTranslation } from 'react-i18next';
 import BenefitIcon from '../components/BenefitIcon';
 import CourseHudLogo from '../components/CourseHudLogo';
@@ -10,6 +11,8 @@ const cards = ['practice', 'interview', 'methods'] as const;
 export default function WhyThisCourseSection() {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [focused, setFocused] = useState<string | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [titleActive, setTitleActive] = useState(false);
@@ -95,14 +98,18 @@ export default function WhyThisCourseSection() {
         <CourseHudLogo key={replay} />
         <div className="why-course__cards">
           {cards.map((name) => {
-            const active = selected === name;
+            const active = selected === name || hovered === name || focused === name;
             const title = t('whyCourse.' + name + '.title');
             const description = t('whyCourse.' + name + '.description');
             return (
               <button key={name} type="button" data-reveal="card" data-reveal-id={name} className={'why-course__card why-course__card--' + name + (active ? ' is-active' : '') + (revealed.has(name) ? ' is-revealed' : '') + (visibleCards.has(name) ? ' is-visible' : '')}
                 aria-label={title} aria-expanded={active} aria-describedby={'why-course-' + name}
+                onPointerEnter={e => { if (e.pointerType === 'mouse' && window.matchMedia('(hover: hover)').matches) setHovered(name); }}
+                onPointerLeave={() => setHovered(value => value === name ? null : value)}
+                onFocus={e => { if (e.currentTarget.matches(':focus-visible')) setFocused(name); }}
+                onBlur={() => setFocused(value => value === name ? null : value)}
                 onClick={() => setSelected(value => value === name ? null : name)}
-                onKeyDown={e => { if (e.key === 'Escape') setSelected(null); }}>
+                onKeyDown={e => { if (e.key === 'Escape') { setSelected(null); setHovered(null); setFocused(null); } }}>
                 <span className="why-course__action" aria-hidden="true">
                   <svg width="44" height="44" viewBox="0 0 44 44" fill="none" focusable="false">
                     <circle cx="22" cy="22" r="22" fill="#607986" />
@@ -114,7 +121,7 @@ export default function WhyThisCourseSection() {
                     <BenefitIcon name={name} />
                   </span>
                   <span className="why-course__card-title" aria-hidden="true">{title}</span>
-                  <span className="why-course__description" id={'why-course-' + name}>{description}</span>
+                  <span className="why-course__description" id={'why-course-' + name}><TextType key={description + String(active)} text={description} active={active} typingSpeed={20} initialDelay={350} /></span>
                 </span>
               </button>
             );
