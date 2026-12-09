@@ -132,12 +132,61 @@ function build(art: HTMLElement) {
   return {tl,dispose(){tl.pause(0);ctx.revert();tl.kill();extra.forEach(p=>p.remove());}};
 }
 
+// Data packets follow the existing desktop grid, without moving the grid itself.
+function startGridSignals(grid:HTMLElement){
+  const media=window.matchMedia('(min-width:1001px)');
+  const overlay=document.createElementNS(NS,'svg');
+  overlay.setAttribute('viewBox','0 0 1718 656');
+  overlay.setAttribute('aria-hidden','true');
+  Object.assign(overlay.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'-1',overflow:'hidden'});
+  grid.querySelector('.course-benefits__lines')?.after(overlay);
+  const routes=[
+    [[.5,.5],[287.5,.5],[287.5,328.5],[573.5,328.5],[573.5,655.5],[1145.5,655.5],[1145.5,328.5],[1431.5,328.5],[1431.5,.5],[1717.5,.5]],
+    [[1717.5,655.5],[1431.5,655.5],[1431.5,328.5],[859.5,328.5],[859.5,.5],[573.5,.5],[573.5,328.5],[.5,328.5],[.5,655.5]]
+  ];
+  const tl=gsap.timeline({paused:true,repeat:-1,delay:1.6});
+  routes.forEach((points,i)=>{
+    const distances=[0];
+    points.slice(1).forEach((p,j)=>distances.push(distances[j]+Math.hypot(p[0]-points[j][0],p[1]-points[j][1])));
+    const length=distances[distances.length-1],tail=96;
+    const at=(d:number)=>{
+      let k=1;while(k<distances.length-1&&distances[k]<d)k++;
+      const t=(d-distances[k-1])/(distances[k]-distances[k-1]);
+      return [points[k-1][0]+(points[k][0]-points[k-1][0])*t,points[k-1][1]+(points[k][1]-points[k-1][1])*t];
+    };
+    const pieces=Array.from({length:16},()=>{
+      const p=document.createElementNS(NS,'path');
+      p.setAttribute('fill','none');p.setAttribute('stroke',ORANGE);p.setAttribute('stroke-width','1');p.setAttribute('vector-effect','non-scaling-stroke');p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');p.setAttribute('opacity','0');overlay.appendChild(p);return p;
+    });
+    const state={distance:0};
+    const draw=()=>{
+      pieces.forEach((p,j)=>{
+        const end=state.distance-j*tail/pieces.length,start=end-tail/pieces.length-.5;
+        if(end<=0||start>=length){p.setAttribute('opacity','0');return;}
+        const a=Math.max(0,start),b=Math.min(length,end);
+        const vertices=[at(a),...points.filter((_,k)=>distances[k]>a&&distances[k]<b),at(b)];
+        p.setAttribute('d',vertices.map((v,k)=>(k?'L':'M')+v.join(' ')).join(''));
+        p.setAttribute('opacity',String(.88*Math.pow(1-j/pieces.length,1.5)));
+      });
+    };
+    tl.fromTo(state,{distance:0},{distance:length+tail,duration:(length+tail)/230,ease:'none',immediateRender:false,onUpdate:draw},i*4.5);
+  });
+  tl.to({}, {duration:2.5});
+  let visible=false;
+  const sync=()=>{overlay.style.display=media.matches?'block':'none';tl.paused(!media.matches||!visible||document.hidden);};
+  const observer='IntersectionObserver' in window?new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();},{threshold:.05}):null;
+  if(observer)observer.observe(grid);else visible=true;
+  media.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);sync();
+  return ()=>{observer?.disconnect();media.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync);tl.kill();overlay.remove();};
+}
+
 export function startDashboardMotion(grid: HTMLElement) {
   const media=window.matchMedia('(prefers-reduced-motion: reduce)');
   let dispose=()=>{};
   const setup=()=>{
     dispose();
     if(media.matches)return;
+    const stopGridSignals=startGridSignals(grid);
     const records=Array.from(grid.querySelectorAll<HTMLElement>('[data-art]')).map(art=>({art,m:build(art)}));
     const visible=new Set<Element>();
     const observer='IntersectionObserver' in window ? new IntersectionObserver(entries=>{
@@ -162,7 +211,7 @@ export function startDashboardMotion(grid: HTMLElement) {
     },grid);
     const onVisibility=()=>{records.forEach(({art,m})=>m?.tl.paused(document.hidden || (!!observer&&!visible.has(art))));};
     document.addEventListener('visibilitychange',onVisibility);
-    dispose=()=>{observer?.disconnect();document.removeEventListener('visibilitychange',onVisibility);records.forEach(({m})=>m?.dispose());indicators.revert();};
+    dispose=()=>{stopGridSignals();observer?.disconnect();document.removeEventListener('visibilitychange',onVisibility);records.forEach(({m})=>m?.dispose());indicators.revert();};
   };
   setup();media.addEventListener('change',setup);
   return ()=>{media.removeEventListener('change',setup);dispose();};
