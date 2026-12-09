@@ -8,6 +8,13 @@
   background: #E3E9EA;
   color: #172B36;
   font-family: 'Fira Code', monospace;
+  &__media {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: -1;
+    transform-origin: center;
+  }
   &__background, &__video {
     position: absolute;
     inset: 0;
@@ -15,7 +22,7 @@
     height: 100%;
     object-fit: cover;
     object-position: center;
-    z-index: -1;
+    z-index: 0;
     pointer-events: none;
   }
   &__card {
@@ -64,9 +71,17 @@
 }
 
 /* One cinematic reveal: video, glass, then the complete message. */
-.cyber-awareness__video { opacity:0; transition:opacity .55s ease; z-index:-1; filter:brightness(1.12) saturate(.92); }
-.cyber-awareness__video.is-visible { opacity:1; }
+.cyber-awareness__video { opacity:0; z-index:1; }
 @media (prefers-reduced-motion:no-preference) {
+  .cyber-awareness.motion-ready .cyber-awareness__media {
+    transform: scale(.74);
+    border-radius: 12px;
+    transition: transform 1.65s cubic-bezier(.22,1,.36,1), border-radius 1.65s ease;
+  }
+  .cyber-awareness.motion-ready.is-active .cyber-awareness__media {
+    transform: scale(1);
+    border-radius: 0;
+  }
   .cyber-awareness.motion-ready:not(.is-active) .cyber-awareness__card::before,
   .cyber-awareness.motion-ready:not(.is-active) .cyber-awareness__card p { opacity:0; }
   .cyber-awareness.motion-ready.is-active .cyber-awareness__card::before {
