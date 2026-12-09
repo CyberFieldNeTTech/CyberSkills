@@ -5,80 +5,105 @@ import './CyberAwarenessSection.scss';
 export default function CyberAwarenessSection() {
   const { t } = useTranslation();
   const section = useRef<HTMLElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
+  const first = useRef<HTMLVideoElement>(null);
+  const second = useRef<HTMLVideoElement>(null);
   const [active, setActive] = useState(false);
   const [motionReady, setMotionReady] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const node = section.current, player = video.current;
-    if (!node || !player) return;
+    const node = section.current, a = first.current, b = second.current;
+    if (!node || !a || !b) return;
+    const players = [a,b];
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let visible = false, started = false, ended = false, disposed = false;
-    const sync = () => {
-      if (disposed) return;
-      if (media.matches) {
-        setActive(true); setMotionReady(false); setPlaying(false); player.pause(); return;
-      }
-      setMotionReady(true);
-      if (!visible || document.hidden) { player.pause(); return; }
-      if (!started) {
-        started = true;
-        setActive(true);
-      }
-      if (!ended && !player.error) {
-        player.muted = true;
-        void player.play().catch(() => { if (!disposed) setPlaying(false); });
-      }
+    let front = 0, started = false, running = false, disposed = false;
+    let frame = 0, pending = false, blending = false, generation = 0;
+    let blendStart = 0, blendDuration = 900;
+    const pause = () => players.forEach(p => p.pause());
+    const rewind = (p: HTMLVideoElement) => { try { p.currentTime = 0; } catch { /* metadata not yet available */ } };
+    const reset = () => {
+      generation++; pause(); started = false; running = false;
+      pending = false; blending = false; front = 0;
+      players.forEach((p,i) => { rewind(p); p.style.opacity = '0'; p.style.zIndex = String(i === 0 ? 2 : 1); });
+      setActive(false);
     };
-    const finish = () => { ended = true; };
+    const play = (p: HTMLVideoElement) => { p.muted = true; return p.play(); };
+    const begin = () => {
+      const token = generation;
+      void play(players[front]).then(() => {
+        if (!disposed && token === generation && running) players[front].style.opacity = '1';
+      }).catch(() => { /* retain poster if autoplay fails */ });
+    };
     const measure = () => {
+      if (disposed) return;
       const rect = node.getBoundingClientRect();
       const available = Math.min(rect.height, window.innerHeight);
-      const intersection = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
-      // Use the visible portion of the smaller of the section and viewport.
-      // Reset only after leaving completely to avoid restarting around the threshold.
-      if (intersection <= 0) {
-        visible = false;
-        if (started) {
-          started = false; ended = false;
-          player.pause(); player.currentTime = 0;
-          setActive(false); setPlaying(false);
-        }
-      } else {
-        visible = available > 0 && intersection >= available * .7;
+      const intersection = Math.max(0, Math.min(rect.bottom, window.innerHeight)-Math.max(rect.top,0));
+      if (media.matches) {
+        if (started) reset();
+        setMotionReady(false); setActive(true); return;
       }
-      sync();
+      setMotionReady(true);
+      if (intersection <= 0) { if (started) reset(); else setActive(false); return; }
+      if (!started && available > 0 && intersection >= available*.7 && !document.hidden) {
+        started = true; running = true; setActive(true); begin();
+      } else if (started) {
+        const shouldRun = !document.hidden;
+        if (shouldRun !== running) {
+          running = shouldRun;
+          if (!running) pause();
+          else {
+            void play(players[front]).catch(()=>{});
+            if (blending || pending) void play(players[1-front]).catch(()=>{});
+          }
+        }
+      }
     };
-    let frame = 0;
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(() => { frame = 0; measure(); });
+    const tick = () => {
+      if (disposed) return;
+      measure();
+      if (running && started) {
+        const current = players[front], next = players[1-front];
+        if (!pending && !blending && Number.isFinite(current.duration) && current.duration-current.currentTime <= .95) {
+          pending = true;
+          const token = generation;
+          rewind(next);
+          next.style.opacity = '0'; next.style.zIndex = '3';
+          void play(next).then(() => {
+            if (disposed || token !== generation) return;
+            pending = false; blending = true;
+            blendStart = next.currentTime;
+            blendDuration = Math.max(200, Math.min(900,(current.duration-current.currentTime)*1000));
+          }).catch(() => { if (token === generation) pending = false; });
+        }
+        if (blending) {
+          const progress = Math.min(1, Math.max(0, (next.currentTime-blendStart)*1000/blendDuration));
+          const eased = progress*progress*(3-2*progress);
+          next.style.opacity = String(eased);
+          if (progress >= 1) {
+            next.style.opacity = '1'; next.style.zIndex = '2';
+            current.style.opacity = '0'; current.style.zIndex = '1';
+            current.pause(); rewind(current); front = 1-front; blending = false;
+          }
+        } else if (current.ended && !pending) {
+          rewind(current); void play(current).catch(()=>{});
+        }
+      }
+      frame = requestAnimationFrame(tick);
     };
-    player.addEventListener('ended', finish);
-    media.addEventListener('change', measure);
-    document.addEventListener('visibilitychange', measure);
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    measure();
-    return () => {
-      disposed = true; cancelAnimationFrame(frame); player.pause();
-      player.removeEventListener('ended', finish);
-      media.removeEventListener('change', measure);
-      document.removeEventListener('visibilitychange', measure);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-    };
+    measure(); frame = requestAnimationFrame(tick);
+    return () => { disposed = true; generation++; cancelAnimationFrame(frame); pause(); };
   }, []);
 
   const base = import.meta.env.BASE_URL;
   return (
     <section ref={section} id="cyber-awareness" className={'cyber-awareness'+(motionReady?' motion-ready':'')+(active?' is-active':'')} data-cursor-theme="light" aria-label={t('awareness.label')}>
-      <img className="cyber-awareness__background" src={base+'images/img.webp'} alt="" loading="lazy" decoding="async" />
-      <video ref={video} className={'cyber-awareness__video'+(playing&&!failed?' is-visible':'')} src={base+'videos/awareness-video.mp4'} poster={base+'images/img.webp'} muted playsInline preload="metadata" aria-hidden="true" tabIndex={-1}
-        onPlaying={()=>setPlaying(true)} onError={()=>{setFailed(true);setPlaying(false);}} />
+      <div className="cyber-awareness__media" aria-hidden="true">
+        <img className="cyber-awareness__background" src={base+'images/img.webp'} alt="" loading="lazy" decoding="async" />
+        <video ref={first} className="cyber-awareness__video" src={base+'videos/awareness-video.mp4'} muted playsInline preload="auto" tabIndex={-1} />
+        <video ref={second} className="cyber-awareness__video" src={base+'videos/awareness-video.mp4'} muted playsInline preload="auto" tabIndex={-1} />
+      </div>
       <div className="cyber-awareness__card">
-        <p><span className="awareness-accent">{t('awareness.accentStart')}</span><span className="phase-one">{t('awareness.first')}</span><span className="awareness-accent">{t('awareness.accentEnd')}</span><span className="phase-three">{t('awareness.last')}</span></p>
+        <p><span className="awareness-accent">{t('awareness.accentStart')}</span>{t('awareness.first')}<span className="awareness-accent">{t('awareness.accentEnd')}</span>{t('awareness.last')}</p>
       </div>
     </section>
   );
