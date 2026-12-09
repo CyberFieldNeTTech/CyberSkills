@@ -140,7 +140,7 @@ export function useDossierMotion(ref:RefObject<HTMLElement|null>,shown:boolean,s
     tl.to(corners,{x:0,y:0,duration:.4,ease:'power2.out'},.12);
     return ()=>{tl.kill();};
   },[shown,ref]);
-  useEffect(()=>()=>timeline.current?.kill(),[]);
+  useEffect(()=>()=>{timeline.current?.kill();},[]);
   return (next:boolean)=>{
     if(next===shown||busy.current)return;
     const card=ref.current;
