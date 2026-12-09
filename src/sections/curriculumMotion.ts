@@ -73,15 +73,11 @@ export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number
           rotate(rings,360,12);rotate(inner,-360,12);
           // The dashed network route is curved in the source artwork.
           // Do not overlay a straight polygon or thicken the existing arcs.
+          // Keep the entire network and its node markers continuously visible.
           [0,4,8].forEach(t=>{
-            [206,208,212,210].forEach((n,j)=>{
-              const p=paths[n];if(!p)return;
-              loop.to(p,{opacity:.35,duration:.3,ease:'sine.inOut'},t+j*.8);
-              loop.to(p,{opacity:1,duration:.5,ease:'sine.inOut'},t+j*.8+.3);
-            });
             [201,202,203,204].forEach((n,j)=>{
               const p=paths[n];if(!p)return;
-              loop.to(p,{opacity:.45,duration:.35,ease:'sine.inOut'},t+j*.8);
+              loop.to(p,{opacity:.65,duration:.35,ease:'sine.inOut'},t+j*.8);
               loop.to(p,{opacity:1,duration:.65,ease:'sine.inOut'},t+j*.8+.35);
             });
           });
@@ -96,9 +92,9 @@ export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number
               loop.to(p,{opacity:.35,duration:.25,ease:'sine.inOut'},t+angle/60);
               loop.to(p,{opacity:1,duration:.3,ease:'sine.inOut'},t+angle/60+.25);
             });
-            pulse(paths[222],t+.1,1.08);
+            
             // Keep the original arrowhead and curved shaft free of duplicate strokes.
-            [211,212].forEach(n=>{const p=paths[n];if(!p)return;loop.to(p,{opacity:.5,duration:.4,ease:'sine.inOut'},t+.15);loop.to(p,{opacity:1,duration:.7,ease:'sine.inOut'},t+.55);});
+            // The arrow remains fully opaque and stationary.
           });
           break;
         }
@@ -112,16 +108,13 @@ export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number
           break;
         case 5:
           rotate(rings,360,12);rotate(inner,-360,12);
+          // Never enlarge terminal dots or overlap the chevrons with moving dots.
           [0,6].forEach(t=>{
-            [224,280,336].forEach((y,j)=>{const route=paths[201+j*6]?.getAttribute('d');
-              if(route)travel(route,t+j*.4,1.75);
-              // Keep the chevrons geometrically stable; animate only their opacity.
-              const arrow=paths[203+j*6];
-              if(arrow){loop.to(arrow,{opacity:.45,duration:.3,ease:'sine.inOut'},t+1+j*.4);loop.to(arrow,{opacity:1,duration:.45,ease:'sine.inOut'},t+1.3+j*.4);}
-              pulse(paths[205+j*6],t+1.65+j*.4);});
-            pulse(paths[220],t+.1,1.6);highlight(paths[222],t+3.2);
-            loop.to(rings,{svgOrigin:origin,scale:1.045,duration:.6,ease:'sine.inOut'},t+3.5);
-            loop.to(rings,{scale:1,duration:.85,ease:'sine.inOut'},t+4.1);
+            [203,209,215].forEach((n,j)=>{
+              const arrow=paths[n];if(!arrow)return;
+              loop.to(arrow,{opacity:.55,duration:.4,ease:'sine.inOut'},t+j*.6);
+              loop.to(arrow,{opacity:1,duration:.5,ease:'sine.inOut'},t+j*.6+.4);
+            });
           });
           break;
       }
