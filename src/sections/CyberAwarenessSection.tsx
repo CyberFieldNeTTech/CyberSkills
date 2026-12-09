@@ -22,12 +22,14 @@ export default function CyberAwarenessSection() {
       const rect = node.getBoundingClientRect();
       const bounds = scene.getBoundingClientRect();
       const progress = reduced.matches ? 1 : clamp(-rect.top / Math.max(1,node.offsetHeight-window.innerHeight));
+      const desktopPin = desktop.matches && !reduced.matches;
       const expansion = ease(progress/.73);
-      const copy = ease((progress-.76)/.2);
+      const copy = desktopPin ? ease((progress-.76)/.2) : ease((progress-.65)/.3);
       scene.style.setProperty('--awareness-scale',(.58+expansion*.42).toFixed(6));
-      scene.style.setProperty('--awareness-radius',(desktop.matches ? progress>=.76 : expansion>.995) ? '0px' : '30px');
+      scene.style.setProperty('--awareness-radius',(desktopPin ? progress>=.76 : expansion>.995) ? '0px' : '30px');
       scene.style.setProperty('--awareness-copy-opacity',copy.toFixed(4));
-      scene.style.setProperty('--awareness-panel-visibility',copy<.002?'hidden':'visible');
+      scene.style.setProperty('--awareness-panel-visibility',desktopPin && copy<.002?'hidden':'visible');
+      scene.style.setProperty('--awareness-copy-shift',`${((1-copy)*22).toFixed(2)}px`);
       const shouldPlay = bounds.bottom > 0 && bounds.top < window.innerHeight && !document.hidden && !reduced.matches;
       if (shouldPlay && !requested) {
         requested = true;
