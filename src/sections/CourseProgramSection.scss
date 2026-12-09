@@ -79,8 +79,6 @@
 .curriculum__pagination button:first-child {min-width:3ch;text-align:left;}
 @media(prefers-reduced-motion:no-preference){
  .module-card__art {animation:curriculum-background-drift 12s ease-in-out infinite;}
- .curriculum__booking img {transition:transform .35s ease;}
- .curriculum__booking:hover img {transform:rotate(90deg);}
 }
 @keyframes curriculum-background-drift {0%,100%{transform:translate(0,0);}50%{transform:translate(5px,-5px);}}
 
