@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import './CyberAwarenessSection.scss';
 
@@ -7,14 +7,16 @@ export default function CyberAwarenessSection() {
   const section = useRef<HTMLElement>(null);
   const first = useRef<HTMLVideoElement>(null);
   const second = useRef<HTMLVideoElement>(null);
-  const [active, setActive] = useState(false);
-  const [motionReady, setMotionReady] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const node = section.current, a = first.current, b = second.current;
-    if (!node || !a || !b) return;
+  useLayoutEffect(() => {
+    const node = section.current, scene = stage.current, a = first.current, b = second.current;
+    if (!node || !scene || !a || !b) return;
     const players = [a,b];
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const desktop = window.matchMedia('(min-width: 1101px) and (max-width: 1550px)');
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    const ease = (v: number) => { const t = clamp(v); return t*t*(3-2*t); };
     let front = 0, started = false, running = false, disposed = false;
     let frame = 0, pending = false, blending = false, generation = 0;
     let blendStart = 0, blendDuration = 900;
@@ -24,7 +26,6 @@ export default function CyberAwarenessSection() {
       generation++; pause(); started = false; running = false;
       pending = false; blending = false; front = 0;
       players.forEach((p,i) => { rewind(p); p.style.opacity = '0'; p.style.zIndex = String(i === 0 ? 2 : 1); });
-      setActive(false);
     };
     const play = (p: HTMLVideoElement) => { p.muted = true; return p.play(); };
     const begin = () => {
@@ -36,16 +37,20 @@ export default function CyberAwarenessSection() {
     const measure = () => {
       if (disposed) return;
       const rect = node.getBoundingClientRect();
-      const available = Math.min(rect.height, window.innerHeight);
-      const intersection = Math.max(0, Math.min(rect.bottom, window.innerHeight)-Math.max(rect.top,0));
-      if (media.matches) {
-        if (started) reset();
-        setMotionReady(false); setActive(true); return;
-      }
-      setMotionReady(true);
-      if (intersection <= 0) { if (started) reset(); else setActive(false); return; }
-      if (!started && available > 0 && intersection >= available*.7 && !document.hidden) {
-        started = true; running = true; setActive(true); begin();
+      const bounds = scene.getBoundingClientRect();
+      const intersection = Math.max(0, Math.min(bounds.bottom, window.innerHeight)-Math.max(bounds.top,0));
+      const progress = media.matches ? 1 : clamp(-rect.top / Math.max(1,node.offsetHeight-window.innerHeight));
+      const photo = ease(progress / .73);
+      const copy = desktop.matches ? ease((progress-.76)/.2) : ease((progress-.65)/.3);
+      scene.style.setProperty('--awareness-scale',(.58+photo*.42).toFixed(6));
+      scene.style.setProperty('--awareness-radius',(desktop.matches ? progress>=.76 : photo>.995) ? '0px' : '30px');
+      scene.style.setProperty('--awareness-copy-opacity',copy.toFixed(4));
+      scene.style.setProperty('--awareness-copy-shift',desktop.matches?'0px':((1-copy)*22).toFixed(2)+'px');
+      scene.style.setProperty('--awareness-panel-visibility',copy<.002?'hidden':'visible');
+      if (media.matches) { if (started) reset(); return; }
+      if (intersection <= 0) { if (started) reset(); return; }
+      if (!started && !document.hidden) {
+        started = true; running = true; begin();
       } else if (started) {
         const shouldRun = !document.hidden;
         if (shouldRun !== running) {
@@ -96,7 +101,8 @@ export default function CyberAwarenessSection() {
 
   const base = import.meta.env.BASE_URL;
   return (
-    <section ref={section} id="cyber-awareness" className={'cyber-awareness'+(motionReady?' motion-ready':'')+(active?' is-active':'')} data-cursor-theme="light" aria-label={t('awareness.label')}>
+    <section ref={section} id="cyber-awareness" className="cyber-awareness-scroll" data-cursor-theme="light" aria-label={t('awareness.label')}>
+      <div className="cyber-awareness" ref={stage}>
       <div className="cyber-awareness__media" aria-hidden="true">
         <img className="cyber-awareness__background" src={base+'images/img.webp'} alt="" loading="lazy" decoding="async" />
         <video ref={first} className="cyber-awareness__video" src={base+'videos/awareness-video.mp4'} muted playsInline preload="auto" tabIndex={-1} />
@@ -104,6 +110,7 @@ export default function CyberAwarenessSection() {
       </div>
       <div className="cyber-awareness__card">
         <p><span className="awareness-accent">{t('awareness.accentStart')}</span>{t('awareness.first')}<span className="awareness-accent">{t('awareness.accentEnd')}</span>{t('awareness.last')}</p>
+      </div>
       </div>
     </section>
   );
