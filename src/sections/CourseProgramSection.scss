@@ -99,3 +99,10 @@
 }
 @keyframes module-title-in {from{opacity:0;transform:translateY(.42em);}to{opacity:1;transform:translateY(0);}}
 @keyframes module-line-in {from{opacity:0;transform:translateY(105%);}to{opacity:1;transform:translateY(0);}}
+
+/* Shallow-depth panel docking. The ghost is a noninteractive snapshot only. */
+.curriculum__item {position:relative;transform-origin:center;}
+.curriculum__assembly-ghost {pointer-events:none!important;user-select:none;transform-origin:center;}
+.curriculum__assembly-ghost .module-card__copy h3,
+.curriculum__assembly-ghost .module-card__description-mask > span,
+.curriculum__assembly-ghost .module-card__art {animation:none!important;}

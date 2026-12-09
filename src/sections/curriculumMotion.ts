@@ -112,54 +112,65 @@ export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number
 export function useCurriculumTransition(ref:RefObject<HTMLDivElement|null>,index:number,setIndex:Dispatch<SetStateAction<number>>){
   const busy=useRef(false);
   const transition=useRef<gsap.core.Timeline|null>(null);
-  const previousColor=useRef('');
-  const cornerX=(i:number)=>i===0||i===2?-6:6;
-  const cornerY=(i:number)=>i<2?-6:6;
+  const pendingGhost=useRef<HTMLElement|null>(null);
+  const directionRef=useRef(1);
+  const cornerX=(_i:number,el:HTMLElement)=>el.classList.contains('corner-tl')||el.classList.contains('corner-bl')?-1:1;
+  const cornerY=(_i:number,el:HTMLElement)=>el.classList.contains('corner-tl')||el.classList.contains('corner-tr')?-1:1;
+  const discard=(node:HTMLElement|null)=>{
+    node?.remove();
+    if(pendingGhost.current===node)pendingGhost.current=null;
+  };
   useLayoutEffect(()=>{
     const stage=ref.current;
-    if(!stage||reduce()){busy.current=false;return;}
-    if(!busy.current)return;
-    const card=stage.querySelector<HTMLElement>('.module-card');
+    const ghost=pendingGhost.current;
+    if(!stage||reduce()){discard(ghost);busy.current=false;return;}
+    if(!busy.current||!ghost)return;
+    const item=stage.querySelector<HTMLElement>('.curriculum__item:not(.curriculum__assembly-ghost)');
+    if(!item){discard(ghost);busy.current=false;return;}
+    const direction=directionRef.current;
+    const width=item.offsetWidth,height=item.offsetHeight;
+    const offset=Math.min(width*.09,42);
+    const depth=Math.min(height*.055,37);
+    const spread=Math.max(3,Math.min(width*.017,10));
     const hud=stage.querySelector('.curriculum__hud');
-    const art=stage.querySelector('.module-card__art-layer');
-    const corners=stage.querySelectorAll('.module-card__corner');
-    const code=stage.querySelector('.module-card__code');
-    const control=stage.querySelector('.module-card__control');
-    const tl=gsap.timeline({onComplete:()=>{busy.current=false;}});
+    const art=item.querySelector('.module-card__art-layer');
+    const corners=item.querySelectorAll<HTMLElement>('.module-card__corner');
+    const oldCorners=ghost.querySelectorAll<HTMLElement>('.module-card__corner');
+    const tl=gsap.timeline({onComplete:()=>{discard(ghost);busy.current=false;}});
     transition.current=tl;
-    // Keep the entire card shell at full opacity and fixed geometry.
-    if(card){
-      const target=getComputedStyle(card).backgroundColor;
-      tl.fromTo(card,{backgroundColor:previousColor.current||target},{backgroundColor:target,duration:.6,ease:'sine.inOut',clearProps:'backgroundColor'},0);
-    }
-    if(hud)tl.fromTo(hud,{opacity:.78,scale:.97,rotation:-2},{opacity:1,scale:1,rotation:0,duration:.7,ease:'power2.out',clearProps:'transform,opacity'},0);
-    if(art)tl.fromTo(art,{opacity:.22,scale:.94},{opacity:1,scale:1,duration:.7,ease:'power3.out',clearProps:'transform,opacity'},.04);
-    tl.fromTo(corners,{x:cornerX,y:cornerY,opacity:.65},{x:0,y:0,opacity:1,duration:.5,stagger:.025,ease:'power2.out',clearProps:'transform,opacity'},.03);
-    if(code&&control)tl.fromTo([code,control],{opacity:0},{opacity:1,duration:.28,clearProps:'opacity'},.08);
-    return ()=>{tl.kill();};
+    // The incoming panel is fully opaque. A diagonal, shallow depth motion
+    // docks it over the outgoing panel without a mask, flip or incoming fade.
+    gsap.set(item,{zIndex:4,pointerEvents:'none'});
+    tl.fromTo(item,{x:direction*offset,y:depth,scale:.925,transformOrigin:'50% 50%'},{x:0,y:0,scale:1,duration:.86,ease:'power3.out',clearProps:'transform,transformOrigin,zIndex,pointerEvents'},0);
+    tl.to(ghost,{x:-direction*offset*.8,y:-depth*.48,scale:.955,duration:.68,ease:'sine.inOut'},0);
+    tl.to(ghost,{opacity:0,duration:.34,ease:'sine.inOut'},.27);
+    // Each corner follows its own diagonal, at full visibility, with
+    // continuous easing instead of an opacity pulse or abrupt reset.
+    tl.to(oldCorners,{x:(i:number,el:HTMLElement)=>cornerX(i,el)*spread,y:(i:number,el:HTMLElement)=>cornerY(i,el)*spread,duration:.46,ease:'sine.inOut'},0);
+    tl.fromTo(corners,{x:(i:number,el:HTMLElement)=>cornerX(i,el)*spread,y:(i:number,el:HTMLElement)=>cornerY(i,el)*spread},{x:0,y:0,duration:.68,ease:'sine.inOut',clearProps:'transform'},.12);
+    if(art)tl.fromTo(art,{opacity:.4,scale:.96},{opacity:1,scale:1,duration:.7,ease:'power2.out',clearProps:'transform,opacity'},.08);
+    if(hud)tl.fromTo(hud,{opacity:.78,scale:.97,rotation:-2*direction},{opacity:1,scale:1,rotation:0,duration:.7,ease:'power2.out',clearProps:'transform,opacity'},0);
+    return ()=>{tl.kill();discard(ghost);};
   },[index,ref]);
-  useEffect(()=>()=>{transition.current?.kill();},[]);
+  useEffect(()=>()=>{transition.current?.kill();discard(pendingGhost.current);},[]);
   return (direction:number)=>{
     if(busy.current)return;
     const stage=ref.current;
     if(!stage||reduce()){setIndex(i=>(i+direction+6)%6);return;}
-    const card=stage.querySelector<HTMLElement>('.module-card');
-    if(!card){setIndex(i=>(i+direction+6)%6);return;}
+    const item=stage.querySelector<HTMLElement>('.curriculum__item:not(.curriculum__assembly-ghost)');
+    if(!item){setIndex(i=>(i+direction+6)%6);return;}
     busy.current=true;
-    previousColor.current=getComputedStyle(card).backgroundColor;
-    const hud=stage.querySelector('.curriculum__hud');
-    const art=stage.querySelector('.module-card__art-layer');
-    const copy=card.querySelector('.module-card__face:not([hidden])');
-    const corners=card.querySelectorAll('.module-card__corner');
-    const control=card.querySelector('.module-card__control');
-    const tl=gsap.timeline({onComplete:()=>setIndex(i=>(i+direction+6)%6)});
-    transition.current=tl;
-    const text=copy?.querySelectorAll('.module-card__copy,.module-card__code,.module-card__topics,.module-card__system');
-    if(text?.length)tl.to(text,{opacity:0,duration:.22,ease:'sine.inOut'},0);
-    if(control)tl.to(control,{opacity:0,duration:.22},0);
-    if(art)tl.to(art,{opacity:.22,scale:.94,duration:.3,ease:'power2.inOut'},0);
-    if(hud)tl.to(hud,{opacity:.78,scale:.97,rotation:2,duration:.3,ease:'power2.inOut'},0);
-    tl.to(corners,{x:cornerX,y:cornerY,opacity:.65,duration:.23,stagger:.015,ease:'power2.out'},0);
+    directionRef.current=direction;
+    const bounds=stage.getBoundingClientRect(),box=item.getBoundingClientRect();
+    const ghost=item.cloneNode(true) as HTMLElement;
+    ghost.classList.add('curriculum__assembly-ghost');
+    ghost.setAttribute('aria-hidden','true');
+    ghost.setAttribute('inert','');
+    ghost.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+    Object.assign(ghost.style,{position:'absolute',left:(box.left-bounds.left)+'px',top:(box.top-bounds.top)+'px',width:box.width+'px',height:box.height+'px',margin:'0',zIndex:'3',pointerEvents:'none',transform:'none',opacity:'1'});
+    stage.appendChild(ghost);
+    pendingGhost.current=ghost;
+    setIndex(i=>(i+direction+6)%6);
   };
 }
 
@@ -178,7 +189,7 @@ export function useDossierMotion(ref:RefObject<HTMLElement|null>,shown:boolean,s
     if(shown){
       tl.fromTo(card.querySelectorAll('.module-card__topics > div'),{opacity:0,y:9},{opacity:1,y:0,duration:.24,stagger:.045,ease:'power2.out'},.04);
     }
-    tl.to(corners,{x:0,y:0,duration:.25,ease:'power2.out'},.06);
+    tl.to(corners,{x:0,y:0,duration:.42,ease:'sine.inOut'},0);
     return ()=>{tl.kill();};
   },[shown,ref]);
   useEffect(()=>()=>{timeline.current?.kill();},[]);
@@ -189,7 +200,7 @@ export function useDossierMotion(ref:RefObject<HTMLElement|null>,shown:boolean,s
     busy.current=true;
     const tl=gsap.timeline({onComplete:()=>setShown(next)});
     timeline.current=tl;
-    tl.to(card.querySelectorAll('.module-card__corner'),{x:i=>i===0||i===2?-5:5,y:i=>i<2?-5:5,duration:.15,ease:'power2.out'},0);
+    tl.to(card.querySelectorAll('.module-card__corner'),{x:i=>i===0||i===2?-5:5,y:i=>i<2?-5:5,duration:.32,ease:'sine.inOut'},0);
     tl.to(card.querySelector(shown?'.module-card__back':'.module-card__front'),{opacity:0,duration:.16},0);
   };
 }
