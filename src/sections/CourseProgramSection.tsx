@@ -74,7 +74,6 @@ export default function CourseProgramSection(){
   const stageRef=useRef<HTMLDivElement>(null);
   const hudRef=useRef<HTMLDivElement>(null);
   const [visible,setVisible]=useState(false);
-  const [bookingHover,setBookingHover]=useState(false);
   useEffect(()=>{
     const node=sectionRef.current;
     if(!node||!('IntersectionObserver' in window)){setVisible(true);return;}
@@ -91,6 +90,6 @@ export default function CourseProgramSection(){
       <div className="curriculum__illustration" key={'art'+index}><div ref={hudRef} className="curriculum__hud" aria-hidden="true" dangerouslySetInnerHTML={{__html:mainArt[index]}}/></div>
       <div className="curriculum__item" key={index}><ModuleCard index={index} visible={visible}/></div>
     </div>
-    <footer className="curriculum__footer"><div className="curriculum__system" aria-hidden="true">{'COURSE  : CYBER SKILLS\nMODULES : 006\nLEVEL   : BEGINNER\nFORMAT  : ONLINE\nACCESS  : ENABLED\nSTATUS  : READY'}</div><button className="curriculum__booking" type="button" aria-disabled="true" title={t('bookingHint')} onPointerEnter={()=>setBookingHover(true)} onPointerLeave={()=>setBookingHover(false)}><img src={bookingArt} alt="" width="48" height="48"/>{bookingHover?<HeroDecode text={t('booking')} active step={22} scrambleTime={100} highlight={false}/>:t('booking')}</button></footer>
+    <footer className="curriculum__footer"><div className="curriculum__system" aria-hidden="true">{'COURSE  : CYBER SKILLS\nMODULES : 006\nLEVEL   : BEGINNER\nFORMAT  : ONLINE\nACCESS  : ENABLED\nSTATUS  : READY'}</div><button className="curriculum__booking booking-cta" type="button" aria-disabled="true" title={t('bookingHint')}><img className="booking-cta__icon" src={bookingArt} alt="" width="48" height="48"/><span className="booking-cta__label">{t('booking')}</span></button></footer>
   </section>
 }
