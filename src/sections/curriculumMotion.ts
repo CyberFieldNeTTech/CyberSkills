@@ -90,7 +90,12 @@ export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number
         case 5:
           rotate(rings,360,12);rotate(inner,-360,12);
           [0,6].forEach(t=>{
-            [224,280,336].forEach((y,j)=>{travel('M185.423 280L245 280L245 '+y+'H362.134',t+j*.4,1.75);highlight(paths[203+j*6],t+1+j*.4);trace(paths[203+j*6],t+.85+j*.4,.65);pulse(paths[205+j*6],t+1.65+j*.4);});
+            [224,280,336].forEach((y,j)=>{const route=paths[201+j*6]?.getAttribute('d');
+              if(route)travel(route,t+j*.4,1.75);
+              // Keep the chevrons geometrically stable; animate only their opacity.
+              const arrow=paths[203+j*6];
+              if(arrow){loop.to(arrow,{opacity:.45,duration:.3,ease:'sine.inOut'},t+1+j*.4);loop.to(arrow,{opacity:1,duration:.45,ease:'sine.inOut'},t+1.3+j*.4);}
+              pulse(paths[205+j*6],t+1.65+j*.4);});
             pulse(paths[220],t+.1,1.6);highlight(paths[222],t+3.2);
             loop.to(rings,{svgOrigin:origin,scale:1.045,duration:.6,ease:'sine.inOut'},t+3.5);
             loop.to(rings,{scale:1,duration:.85,ease:'sine.inOut'},t+4.1);
