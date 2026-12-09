@@ -35,3 +35,17 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion:reduce) {
   .booking-cta__icon,.booking-cta__label { transition:none; }
 }
+
+/* Exact inter-section spacing, except the Why / Benefits pair. */
+main { background: #F1F6F4; }
+.intro-overlap > .why-course { position: relative; z-index: 1; }
+.intro-overlap > .why-course::before {
+  content: '';
+  display: block;
+  height: 200px;
+  background: #F1F6F4;
+  pointer-events: none;
+}
+main > .audience,
+main > .curriculum,
+main > .cyber-awareness-scroll { margin-top: 200px; }
