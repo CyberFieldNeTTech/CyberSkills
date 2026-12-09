@@ -58,10 +58,16 @@ export function buildBenefitMotion(svg: SVGSVGElement, name: Name) {
       const highlight = path('M94.5 123.75');
       const frames = [innerFrame, middleFrame, highlight].filter((p): p is SVGPathElement => Boolean(p));
       const center = '135 137.25';
+      // Shared beats keep the nested frames and the four cells in phase.
+      const expandAt = .78;
+      const expandDuration = 1.12;
+      const lockAt = 2.2;
+      const lockDuration = 1.15;
+      const motionEase = 'sine.inOut';
       frames.forEach((p,i) => {
         const expansion = i === 1 ? 1.055 : 1.095;
-        timeline.to(p, { svgOrigin: center, scale: expansion, duration: 1.15, ease: 'sine.inOut' }, .3 + i*.12);
-        timeline.to(p, { scale: 1, duration: 1.45, ease: 'sine.inOut' }, 2.0);
+        timeline.to(p, { svgOrigin: center, scale: expansion, duration: expandDuration, ease: motionEase }, expandAt);
+        timeline.to(p, { scale: 1, duration: lockDuration, ease: motionEase }, lockAt);
       });
       // Data reaches the processor from the left and above before the cells expand.
       travel('M18 137.25H61.875', 0, .85, 2.2, .4);
@@ -69,15 +75,16 @@ export function buildBenefitMotion(svg: SVGSVGElement, name: Name) {
       travel('M58.5 130.5V81L85.5 54H195.75L214.875 73.125V126', 0, 2.6, 2.4, .26);
       cells.forEach((p,i) => {
         const [x,y] = offsets[i] ?? [0,0];
-        const at = .75 + i*.18;
-        timeline.to(p, { x, y, duration: 1.0, ease: 'sine.inOut' }, at);
-        timeline.to(p, { strokeWidth: 2.65, duration: .35, ease: 'sine.inOut' }, at+.38);
-        timeline.to(p, { strokeWidth: 1.8, duration: .8, ease: 'sine.inOut' }, at+.85);
-        timeline.to(p, { x: 0, y: 0, duration: 1.15, ease: 'sine.inOut' }, 2.2);
+        // Spatial movement is synchronous; only the activation highlight is staggered.
+        const activation = expandAt + .18 + i*.16;
+        timeline.to(p, { x, y, duration: expandDuration, ease: motionEase }, expandAt);
+        timeline.to(p, { strokeWidth: 2.65, duration: .32, ease: motionEase }, activation);
+        timeline.to(p, { strokeWidth: 1.8, duration: .55, ease: motionEase }, lockAt);
+        timeline.to(p, { x: 0, y: 0, duration: lockDuration, ease: motionEase }, lockAt);
       });
       // Two visible processing pulses cross the module as the cells reunite.
-      travel('M108 137.25H162', 2.46, .74, 2.1, .38);
-      travel('M135 108V166', 2.72, .74, 2.1, .38);
+      travel('M108 137.25H162', lockAt+.18, .74, 2.1, .38);
+      travel('M135 108V166', lockAt+.35, .74, 2.1, .38);
       const meter = paths.filter(p => /^M(199\.125|205\.875|212\.625|219\.375|226\.125|232\.875|239\.625) /.test(p.getAttribute('d') || ''));
       const columns = new Map<number,SVGPathElement[]>();
       meter.forEach(p => {
