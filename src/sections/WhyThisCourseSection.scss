@@ -285,3 +285,31 @@
   @media (max-width: 700px) { &__layout { min-height: auto; padding: 48px 5%; } &__cards { width: 100%; gap: 12px; } &__card { min-height: 360px; } &__icon { transform: translate(-50%, -50%) scale(.8); } }
   @media (max-width: 480px) { &__card { min-height: 420px; } &__icon { transform: translate(-50%, -50%); } }
 }
+
+/* Original Figma artwork: independent HUD motion, no geometry replacement. */
+.why-course {
+  &__art { display: block; width: 270px; height: 270px; opacity: .5; transition: opacity 450ms ease; }
+  &__art > svg { display: block; }
+  &__card { --art-cycle: 3.2s; --art-ring-cycle: 12s; --art-signal-cycle: 4s; }
+  &__card.is-active, &__card:focus-visible {
+    --art-cycle: 1.8s; --art-ring-cycle: 7s; --art-signal-cycle: 2.2s;
+    .why-course__art { opacity: .7; }
+  }
+  .why-art-cell { fill: #DB7053; fill-opacity: 0; animation: why-art-cell var(--art-cycle) ease-in-out var(--phase) infinite; }
+  .why-art-node { transform-box: fill-box; transform-origin: center; animation: why-art-node var(--art-cycle) ease-in-out var(--phase) infinite; }
+  .why-art-ring { transform-origin: 135px 136.125px; animation: why-art-ring var(--art-ring-cycle) linear infinite; }
+  .why-art-chevron { fill: #DB7053; fill-opacity: 0; animation: why-art-chevron var(--art-cycle) ease-in-out var(--phase) infinite; }
+  .why-art-signal { animation: why-art-signal var(--art-signal-cycle) ease-in-out var(--phase) infinite; }
+  .why-art-indicator { animation: why-art-indicator var(--art-cycle) ease-in-out var(--phase) infinite; }
+  &.reveal-ready &__card:not(.is-visible) &__art svg * { animation-play-state: paused; }
+}
+@keyframes why-art-cell { 0%, 65%, 100% { fill-opacity: 0; opacity: .85; } 30% { fill-opacity: .55; opacity: 1; } }
+@keyframes why-art-node { 0%, 100% { opacity: .55; transform: scale(1); } 40% { opacity: 1; transform: scale(1.13); } }
+@keyframes why-art-ring { to { transform: rotate(360deg); } }
+@keyframes why-art-chevron { 0%, 70%, 100% { opacity: .65; fill-opacity: 0; } 32% { opacity: 1; fill-opacity: .2; } }
+@keyframes why-art-signal { 0%, 100% { opacity: .55; } 45% { opacity: 1; } }
+@keyframes why-art-indicator { 0%, 100% { opacity: .45; } 35% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .why-course__art svg * { animation: none !important; }
+  .why-course__art { transition: none; }
+}

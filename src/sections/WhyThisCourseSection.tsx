@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import HeroDecode from '../components/HeroDecode';
 import TextType from '../components/TextType';
 import { useTranslation } from 'react-i18next';
-import practiceGraphic from '../assets/why-course/practice.svg';
-import interviewGraphic from '../assets/why-course/interview.svg';
-import methodsGraphic from '../assets/why-course/methods.svg';
+import practiceGraphic from '../assets/why-course/practice.svg?raw';
+import interviewGraphic from '../assets/why-course/interview.svg?raw';
+import methodsGraphic from '../assets/why-course/methods.svg?raw';
 import CourseHudLogo from '../components/CourseHudLogo';
 import './WhyThisCourseSection.scss';
 
@@ -120,7 +120,7 @@ export default function WhyThisCourseSection() {
                 <span className="why-course__card-line" aria-hidden="true" />
                 <span className="why-course__card-content">
                   <span className="why-course__icon" aria-hidden="true">
-                    <img src={graphics[name]} width={270} height={270} alt="" />
+                    <span className="why-course__art" dangerouslySetInnerHTML={{ __html: graphics[name] }} />
                   </span>
                   <span className="why-course__card-title" aria-hidden="true">{title}</span>
                   <span className="why-course__description" id={'why-course-' + name}><TextType key={description + String(active)} text={description} active={active} typingSpeed={20} initialDelay={350} /></span>
