@@ -20,6 +20,31 @@ jobs:
           node-version: '22'
       - run: npm install
       - run: npm run build
+      - name: Smooth awareness video loop
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          src=public/videos/awareness-video.mp4
+          dst=dist/videos/awareness-video.mp4
+          duration=$(ffprobe -v error -select_streams v:0 -show_entries stream=duration -of csv=p=0 "$src")
+          if [[ ! "$duration" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+            duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$src")
+          fi
+          frames=$(awk -v d="$duration" 'BEGIN {printf "%d", int(d*30+0.001)}')
+          overlap=21
+          if (( frames <= overlap * 2 )); then
+            echo "Awareness clip too short for overlap"
+            exit 1
+          fi
+          tail=$((frames-overlap))
+          ffmpeg -hide_banner -loglevel error -y -i "$src" -filter_complex_threads 1 \
+            -filter_complex "[0:v]fps=30,setsar=1,format=yuv420p,split=3[m][t][h];[m]trim=start_frame=${overlap}:end_frame=${tail},setpts=PTS-STARTPTS[mid];[t]trim=start_frame=${tail}:end_frame=${frames},setpts=PTS-STARTPTS[tail];[h]trim=start_frame=0:end_frame=${overlap},setpts=PTS-STARTPTS[head];[tail][head]blend=all_expr='A*(1-N/${overlap})+B*N/${overlap}':shortest=1[blend];[mid][blend]concat=n=2:v=1:a=0[out]" \
+            -map '[out]' -an -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -r 30 -movflags +faststart "$dst"
+          test -s "$dst"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
