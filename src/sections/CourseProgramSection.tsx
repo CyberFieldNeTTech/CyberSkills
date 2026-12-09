@@ -35,9 +35,12 @@ const topicY=[[98,206,314,422,507],[109,194,279,387,495],[144,229,314,399,484],[
 const systemBoxes=[[44,58,468,564],[55,35,446,611],[55,58,446,564],[85,58,387,564],[55,58,446,564],[85,58,387,564]];
 const cq=(n:number)=>n/556*100+'cqw';
 
-function ModuleCard({index}:{index:number}){
+function ModuleCard({index,visible}:{index:number;visible:boolean}){
   const {t}=useTranslation();
   const [shown,setShown]=useState(false);
+  const [topicsHover,setTopicsHover]=useState(false);
+  const [topicsFocus,setTopicsFocus]=useState(false);
+  const frontActive=visible&&!shown;
   const cardRef=useRef<HTMLElement>(null);
   const toggle=useDossierMotion(cardRef,shown,setShown);
   const key='curriculum.modules.'+(index+1);
@@ -50,15 +53,15 @@ function ModuleCard({index}:{index:number}){
 
     <div className="module-card__face module-card__front" hidden={shown} aria-hidden={shown}>
       <img className={"module-card__art art-"+index} src={backgroundArt[index]} alt="" aria-hidden="true"/>
-      <span className="module-card__code">{label}</span>
+      <span className="module-card__code">{frontActive?<HeroDecode text={label} active step={9} scrambleTime={65} interval={30} highlight={false}/>:label}</span>
       
-      <div className="module-card__copy"><h3>{title}</h3><p>{t(key+'.description')}</p></div>
+      <div className={'module-card__copy'+(frontActive?' is-copy-active':'')}><h3>{frontActive?<HeroDecode text={title} active delay={100} step={11} scrambleTime={85} interval={35} highlight={false} wordWrap/>:title}</h3><p className="module-card__description">{t(key+'.description').split('\n').map((line,i)=><span className="module-card__description-mask" key={i}><span style={{'--line-delay':`${350+i*130}ms`} as CSSProperties}>{line}</span></span>)}</p></div>
     </div>
     <div className="module-card__face module-card__back" hidden={!shown} aria-hidden={!shown}>
       <span className="module-card__system" aria-hidden="true">{system}</span>
       <div className="module-card__topics">{Array.isArray(list)&&list.map((topic,i)=><div key={i} style={{'--topic-y':cq(topicY[index][i])} as CSSProperties}><span><HeroDecode text={'TOPIC : '+pad(i+1)} active={shown} delay={i*45} step={12} scrambleTime={65} highlight={false}/></span><p>{topic}</p></div>)}</div>
     </div>
-    <button type="button" className={'module-card__control'+(shown?' is-return':'')} aria-expanded={shown} aria-label={title+' — '+t(shown?'curriculum.back':'curriculum.view')} onClick={()=>toggle(!shown)} onKeyDown={e=>{if(e.key==='Escape'&&shown)toggle(false)}}>{!shown&&view}</button>
+    <button type="button" className={'module-card__control'+(shown?' is-return':'')} aria-expanded={shown} aria-label={title+' — '+t(shown?'curriculum.back':'curriculum.view')} onPointerEnter={()=>setTopicsHover(true)} onPointerLeave={()=>setTopicsHover(false)} onFocus={()=>setTopicsFocus(true)} onBlur={()=>setTopicsFocus(false)} onClick={()=>{setTopicsHover(false);toggle(!shown);}} onKeyDown={e=>{if(e.key==='Escape'&&shown)toggle(false)}}>{!shown&&((topicsHover||topicsFocus)?<HeroDecode text={view} active step={10} scrambleTime={65} interval={30} highlight={false}/>:view)}</button>
     {(Object.keys(corners) as (keyof typeof corners)[]).map(pos=><img key={pos} className={'module-card__corner corner-'+pos} src={(index===5?accentCorners:corners)[pos]} alt="" aria-hidden="true"/>)}
   </article>
 }
@@ -86,7 +89,7 @@ export default function CourseProgramSection(){
     </header>
     <div ref={stageRef} className="curriculum__stage" aria-live="polite">
       <div className="curriculum__illustration" key={'art'+index}><div ref={hudRef} className="curriculum__hud" aria-hidden="true" dangerouslySetInnerHTML={{__html:mainArt[index]}}/></div>
-      <div className="curriculum__item" key={index}><ModuleCard index={index}/></div>
+      <div className="curriculum__item" key={index}><ModuleCard index={index} visible={visible}/></div>
     </div>
     <footer className="curriculum__footer"><div className="curriculum__system" aria-hidden="true">{'COURSE  : CYBER SKILLS\nMODULES : 006\nLEVEL   : BEGINNER\nFORMAT  : ONLINE\nACCESS  : ENABLED\nSTATUS  : READY'}</div><button className="curriculum__booking" type="button" aria-disabled="true" title={t('bookingHint')} onPointerEnter={()=>setBookingHover(true)} onPointerLeave={()=>setBookingHover(false)}><img src={bookingArt} alt="" width="48" height="48"/>{bookingHover?<HeroDecode text={t('booking')} active step={22} scrambleTime={100} highlight={false}/>:t('booking')}</button></footer>
   </section>

@@ -88,3 +88,19 @@
 .curriculum__pagination button:hover,.curriculum__pagination button:focus-visible,.curriculum__browse:hover,.curriculum__browse:focus-visible {color:#DB7053;opacity:1;}
 .curriculum__pagination button:focus-visible,.curriculum__browse:focus-visible {outline:1px solid #DB7053;outline-offset:4px;}
 @media(prefers-reduced-motion:reduce){.curriculum__pagination button,.curriculum__browse{transition:none;}}
+
+/* Module text is revealed once per entry, without changing layout or type metrics. */
+.curriculum .module-card__copy .hero-decode__word {display:inline-block;white-space:nowrap;}
+.curriculum .module-card__description-mask {display:block;overflow:hidden;}
+.curriculum .module-card__description-mask > span {display:block;}
+@media (prefers-reduced-motion:no-preference) {
+  .curriculum .module-card__copy.is-copy-active h3 {animation:module-title-in 450ms cubic-bezier(.22,1,.36,1) 100ms both;}
+  .curriculum .module-card__copy.is-copy-active .module-card__description-mask > span {animation:module-line-in 350ms cubic-bezier(.22,1,.36,1) var(--line-delay,350ms) both;}
+  .curriculum .module-card:not(.is-back):has(.is-copy-active) .module-card__corner {animation:module-corner-activate 520ms ease 90ms both;}
+  .curriculum__transition-ghost .module-card__copy.is-copy-active h3,
+  .curriculum__transition-ghost .module-card__description-mask > span,
+  .curriculum__transition-ghost .module-card__corner {animation:none!important;}
+}
+@keyframes module-title-in {from{opacity:0;transform:translateY(.42em);}to{opacity:1;transform:translateY(0);}}
+@keyframes module-line-in {from{opacity:0;transform:translateY(105%);}to{opacity:1;transform:translateY(0);}}
+@keyframes module-corner-activate {0%,100%{opacity:1;}35%{opacity:.42;}65%{opacity:1;}}
