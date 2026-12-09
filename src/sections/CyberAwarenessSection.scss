@@ -8,7 +8,6 @@
   --awareness-scale: .58;
   --awareness-radius: 30px;
   --awareness-copy-opacity: 0;
-  --awareness-copy-shift: 22px;
   --awareness-panel-visibility: hidden;
   position: sticky;
   top: 0;
@@ -32,7 +31,7 @@
     will-change: transform;
     backface-visibility: hidden;
   }
-  &__background, &__video {
+  &__video {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -90,7 +89,6 @@
   }
 }
 
-.cyber-awareness__video { opacity:0; z-index:1; }
 @media (min-width:1101px) and (max-width:1550px) {
   .cyber-awareness__card { transform: none; will-change: opacity; }
 }
@@ -100,8 +98,6 @@
     --awareness-scale:1 !important;
     --awareness-radius:0px !important;
     --awareness-copy-opacity:1 !important;
-    --awareness-copy-shift:0px !important;
     --awareness-panel-visibility:visible !important;
   }
-  .cyber-awareness__video { display:none; }
 }
