@@ -70,8 +70,15 @@
   .curriculum__footer {justify-content:flex-end;}
   .curriculum__booking img {width:34px;height:34px;}
 }
+
+
+.curriculum__hud,.curriculum__hud > svg {display:block;width:100%;height:auto;}
+.curriculum__hud {transform-origin:center;}
+.curriculum__header .hero-decode__word {display:inline-block;white-space:nowrap;}
+.curriculum__pagination button:first-child {min-width:3ch;text-align:left;}
 @media(prefers-reduced-motion:no-preference){
- .curriculum__illustration,.curriculum__item {animation:curriculum-appear 420ms ease both;}
- .module-card__back:not([hidden]),.module-card__front:not([hidden]) {animation:curriculum-appear 280ms ease both;}
+ .module-card__art {animation:curriculum-background-drift 12s ease-in-out infinite;}
+ .curriculum__booking img {transition:transform .35s ease;}
+ .curriculum__booking:hover img {transform:rotate(90deg);}
 }
-@keyframes curriculum-appear {from{opacity:0;}to{opacity:1;}}
+@keyframes curriculum-background-drift {0%,100%{transform:translate(0,0);}50%{transform:translate(5px,-5px);}}

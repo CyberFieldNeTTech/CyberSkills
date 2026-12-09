@@ -1,11 +1,11 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import module1Art from '../assets/curriculum/module1.svg';
-import module2Art from '../assets/curriculum/module2.svg';
-import module3Art from '../assets/curriculum/module3.svg';
-import module4Art from '../assets/curriculum/module4.svg';
-import module5Art from '../assets/curriculum/module5.svg';
-import module6Art from '../assets/curriculum/module6.svg';
+import module1Art from '../assets/curriculum/module1.svg?raw';
+import module2Art from '../assets/curriculum/module2.svg?raw';
+import module3Art from '../assets/curriculum/module3.svg?raw';
+import module4Art from '../assets/curriculum/module4.svg?raw';
+import module5Art from '../assets/curriculum/module5.svg?raw';
+import module6Art from '../assets/curriculum/module6.svg?raw';
 import background1Art from '../assets/curriculum/background1.svg';
 import background2Art from '../assets/curriculum/background2.svg';
 import background3Art from '../assets/curriculum/background3.svg';
@@ -21,6 +21,8 @@ import accentBrArt from '../assets/curriculum/accentBr.svg';
 import accentTrArt from '../assets/curriculum/accentTr.svg';
 import accentBlArt from '../assets/curriculum/accentBl.svg';
 import accentTlArt from '../assets/curriculum/accentTl.svg';
+import HeroDecode from '../components/HeroDecode';
+import { useCurriculumHud, useDossierMotion, useCurriculumTransition } from './curriculumMotion';
 import './CourseProgramSection.scss';
 const tones=['dark','light','light','dark','light','accent'];
 const corners = {tl:tlArt,tr:trArt,bl:blArt,br:brArt} as const;
@@ -36,13 +38,15 @@ const cq=(n:number)=>n/556*100+'cqw';
 function ModuleCard({index}:{index:number}){
   const {t}=useTranslation();
   const [shown,setShown]=useState(false);
+  const cardRef=useRef<HTMLElement>(null);
+  const toggle=useDossierMotion(cardRef,shown,setShown);
   const key='curriculum.modules.'+(index+1);
   const title=t(key+'.title');
   const label='MODULE : '+pad(index+1);
   const view=t('curriculum.view');
   const list=t(key+'.topics',{returnObjects:true}) as string[];
   const system=['MODULE : '+pad(index+1),'TOPIC  : '+topics[index],'LEVEL  : '+['BEGINNER','BEGINNER','FOUNDATION','BASIC','MID','PRACTICE'][index],'STATUS : READY','SYSTEM : '+(index===2?'CONNECTED':'ACTIVE'),'ACCESS : '+(index===3?'VERIFIED':'GRANTED'),'MODE   : '+['LEARNING','PROTECTION','NETWORK','ANALYZE','DEFEND','SIMULATE'][index],'TYPE   : '+['FOUNDATION','PERSONAL','INFRA','INFO','BUSINESS','FINAL'][index],'DATA   : '+['PROTECTED','ENCRYPTED','SECURED','SECURE','SECURE','VERIFIED'][index],'SCAN   : '+(index<3?'COMPLETE':'DONE'),'SECURE : '+(index<3?'ENABLED':'ON'),'CODE   : CFN-'+pad(index+1)].join('\n');
-  return <article className={'module-card tone-'+tones[index]+(shown?' is-back':'')} data-cursor-theme={tones[index]==='dark'?'dark':'light'} style={{'--system-x':cq(systemBoxes[index][0]),'--system-y':cq(systemBoxes[index][1]),'--system-w':cq(systemBoxes[index][2]),'--system-h':cq(systemBoxes[index][3])} as CSSProperties}>
+  return <article ref={cardRef} className={'module-card tone-'+tones[index]+(shown?' is-back':'')} data-cursor-theme={tones[index]==='dark'?'dark':'light'} style={{'--system-x':cq(systemBoxes[index][0]),'--system-y':cq(systemBoxes[index][1]),'--system-w':cq(systemBoxes[index][2]),'--system-h':cq(systemBoxes[index][3])} as CSSProperties}>
 
     <div className="module-card__face module-card__front" hidden={shown} aria-hidden={shown}>
       <img className={"module-card__art art-"+index} src={backgroundArt[index]} alt="" aria-hidden="true"/>
@@ -52,9 +56,9 @@ function ModuleCard({index}:{index:number}){
     </div>
     <div className="module-card__face module-card__back" hidden={!shown} aria-hidden={!shown}>
       <span className="module-card__system" aria-hidden="true">{system}</span>
-      <div className="module-card__topics">{Array.isArray(list)&&list.map((topic,i)=><div key={i} style={{'--topic-y':cq(topicY[index][i])} as CSSProperties}><span>TOPIC : {pad(i+1)}</span><p>{topic}</p></div>)}</div>
+      <div className="module-card__topics">{Array.isArray(list)&&list.map((topic,i)=><div key={i} style={{'--topic-y':cq(topicY[index][i])} as CSSProperties}><span><HeroDecode text={'TOPIC : '+pad(i+1)} active={shown} delay={i*85} step={18} scrambleTime={90} highlight={false}/></span><p>{topic}</p></div>)}</div>
     </div>
-    <button type="button" className={'module-card__control'+(shown?' is-return':'')} aria-expanded={shown} aria-label={title+' — '+t(shown?'curriculum.back':'curriculum.view')} onClick={()=>setShown(value=>!value)} onKeyDown={e=>{if(e.key==='Escape')setShown(false)}}>{!shown&&view}</button>
+    <button type="button" className={'module-card__control'+(shown?' is-return':'')} aria-expanded={shown} aria-label={title+' — '+t(shown?'curriculum.back':'curriculum.view')} onClick={()=>toggle(!shown)} onKeyDown={e=>{if(e.key==='Escape'&&shown)toggle(false)}}>{!shown&&view}</button>
     {(Object.keys(corners) as (keyof typeof corners)[]).map(pos=><img key={pos} className={'module-card__corner corner-'+pos} src={(index===5?accentCorners:corners)[pos]} alt="" aria-hidden="true"/>)}
   </article>
 }
@@ -63,15 +67,27 @@ function ModuleCard({index}:{index:number}){
 export default function CourseProgramSection(){
   const {t}=useTranslation();
   const [index,setIndex]=useState(0);
-  const go=(direction:number)=>setIndex(i=>(i+direction+6)%6);
-  return <section id="curriculum" className="curriculum" data-cursor-theme="light">
-    <header className="curriculum__header"><h2>{t('curriculum.title').toLocaleLowerCase().replace(/^./u,c=>c.toLocaleUpperCase())}</h2>
-      <div className="curriculum__navigation"><div className="curriculum__pagination"><button type="button" onClick={()=>go(-1)} aria-label={t('curriculum.previous')}>{pad(index+1)}</button><span>/</span><button type="button" onClick={()=>go(1)} aria-label={t('curriculum.next')}>006</button></div><button type="button" className="curriculum__browse" onClick={()=>go(1)}>{t('curriculum.hint')}</button></div>
+  const sectionRef=useRef<HTMLElement>(null);
+  const stageRef=useRef<HTMLDivElement>(null);
+  const hudRef=useRef<HTMLDivElement>(null);
+  const [visible,setVisible]=useState(false);
+  const [bookingHover,setBookingHover]=useState(false);
+  useEffect(()=>{
+    const node=sectionRef.current;
+    if(!node||!('IntersectionObserver' in window)){setVisible(true);return;}
+    const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting)setVisible(true);},{threshold:.15});
+    observer.observe(node);return ()=>observer.disconnect();
+  },[]);
+  useCurriculumHud(hudRef,index);
+  const go=useCurriculumTransition(stageRef,index,setIndex);
+  return <section ref={sectionRef} id="curriculum" className="curriculum" data-cursor-theme="light">
+    <header className="curriculum__header"><h2><HeroDecode text={t('curriculum.title').toLocaleLowerCase().replace(/^./u,c=>c.toLocaleUpperCase())} active={visible} wordWrap step={40}/></h2>
+      <div className="curriculum__navigation"><div className="curriculum__pagination"><button type="button" onClick={()=>go(-1)} aria-label={t('curriculum.previous')}><HeroDecode key={index} text={pad(index+1)} active={visible} step={45} scrambleTime={100} highlight={false}/></button><span>/</span><button type="button" onClick={()=>go(1)} aria-label={t('curriculum.next')}>006</button></div><button type="button" className="curriculum__browse" onClick={()=>go(1)}>{t('curriculum.hint')}</button></div>
     </header>
-    <div className="curriculum__stage" aria-live="polite">
-      <div className="curriculum__illustration" key={'art'+index}><img src={mainArt[index]} alt="" width="560" height="560"/></div>
+    <div ref={stageRef} className="curriculum__stage" aria-live="polite">
+      <div className="curriculum__illustration" key={'art'+index}><div ref={hudRef} className="curriculum__hud" aria-hidden="true" dangerouslySetInnerHTML={{__html:mainArt[index]}}/></div>
       <div className="curriculum__item" key={index}><ModuleCard index={index}/></div>
     </div>
-    <footer className="curriculum__footer"><div className="curriculum__system" aria-hidden="true">{'COURSE  : CYBER SKILLS\nMODULES : 006\nLEVEL   : BEGINNER\nFORMAT  : ONLINE\nACCESS  : ENABLED\nSTATUS  : READY'}</div><button className="curriculum__booking" type="button" aria-disabled="true" title={t('bookingHint')}><img src={bookingArt} alt="" width="48" height="48"/>{t('booking')}</button></footer>
+    <footer className="curriculum__footer"><div className="curriculum__system" aria-hidden="true">{'COURSE  : CYBER SKILLS\nMODULES : 006\nLEVEL   : BEGINNER\nFORMAT  : ONLINE\nACCESS  : ENABLED\nSTATUS  : READY'}</div><button className="curriculum__booking" type="button" aria-disabled="true" title={t('bookingHint')} onPointerEnter={()=>setBookingHover(true)} onPointerLeave={()=>setBookingHover(false)}><img src={bookingArt} alt="" width="48" height="48"/>{bookingHover?<HeroDecode text={t('booking')} active step={22} scrambleTime={100} highlight={false}/>:t('booking')}</button></footer>
   </section>
 }
