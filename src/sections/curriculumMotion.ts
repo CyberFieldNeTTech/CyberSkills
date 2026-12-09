@@ -114,8 +114,6 @@ export function useCurriculumTransition(ref:RefObject<HTMLDivElement|null>,index
   const transition=useRef<gsap.core.Timeline|null>(null);
   const pendingGhost=useRef<HTMLElement|null>(null);
   const directionRef=useRef(1);
-  const cornerX=(_i:number,el:HTMLElement)=>el.classList.contains('corner-tl')||el.classList.contains('corner-bl')?-1:1;
-  const cornerY=(_i:number,el:HTMLElement)=>el.classList.contains('corner-tl')||el.classList.contains('corner-tr')?-1:1;
   const discard=(node:HTMLElement|null)=>{
     node?.remove();
     if(pendingGhost.current===node)pendingGhost.current=null;
@@ -131,23 +129,17 @@ export function useCurriculumTransition(ref:RefObject<HTMLDivElement|null>,index
     const width=item.offsetWidth,height=item.offsetHeight;
     const offset=Math.min(width*.09,42);
     const depth=Math.min(height*.055,37);
-    const spread=Math.max(3,Math.min(width*.017,10));
     const hud=stage.querySelector('.curriculum__hud');
     const art=item.querySelector('.module-card__art-layer');
-    const corners=item.querySelectorAll<HTMLElement>('.module-card__corner');
-    const oldCorners=ghost.querySelectorAll<HTMLElement>('.module-card__corner');
     const tl=gsap.timeline({onComplete:()=>{discard(ghost);busy.current=false;}});
     transition.current=tl;
     // The incoming panel is fully opaque. A diagonal, shallow depth motion
     // docks it over the outgoing panel without a mask, flip or incoming fade.
     gsap.set(item,{zIndex:4,pointerEvents:'none'});
-    tl.fromTo(item,{x:direction*offset,y:depth,scale:.925,transformOrigin:'50% 50%'},{x:0,y:0,scale:1,duration:.86,ease:'power3.out',clearProps:'transform,transformOrigin,zIndex,pointerEvents'},0);
-    tl.to(ghost,{x:-direction*offset*.8,y:-depth*.48,scale:.955,duration:.68,ease:'sine.inOut'},0);
+    tl.fromTo(item,{x:direction*offset,y:depth,scale:1,transformOrigin:'50% 50%'},{x:0,y:0,scale:1,duration:.86,ease:'sine.inOut',clearProps:'transform,transformOrigin,zIndex,pointerEvents'},0);
+    tl.to(ghost,{x:-direction*offset*.8,y:-depth*.48,scale:1,duration:.68,ease:'sine.inOut'},0);
     tl.to(ghost,{opacity:0,duration:.34,ease:'sine.inOut'},.27);
-    // Each corner follows its own diagonal, at full visibility, with
-    // continuous easing instead of an opacity pulse or abrupt reset.
-    tl.to(oldCorners,{x:(i:number,el:HTMLElement)=>cornerX(i,el)*spread,y:(i:number,el:HTMLElement)=>cornerY(i,el)*spread,duration:.46,ease:'sine.inOut'},0);
-    tl.fromTo(corners,{x:(i:number,el:HTMLElement)=>cornerX(i,el)*spread,y:(i:number,el:HTMLElement)=>cornerY(i,el)*spread},{x:0,y:0,duration:.68,ease:'sine.inOut',clearProps:'transform'},.12);
+    // Corners stay attached to their own panel; no competing local transforms.
     if(art)tl.fromTo(art,{opacity:.4,scale:.96},{opacity:1,scale:1,duration:.7,ease:'power2.out',clearProps:'transform,opacity'},.08);
     if(hud)tl.fromTo(hud,{opacity:.78,scale:.97,rotation:-2*direction},{opacity:1,scale:1,rotation:0,duration:.7,ease:'power2.out',clearProps:'transform,opacity'},0);
     return ()=>{tl.kill();discard(ghost);};
@@ -167,6 +159,7 @@ export function useCurriculumTransition(ref:RefObject<HTMLDivElement|null>,index
     ghost.setAttribute('aria-hidden','true');
     ghost.setAttribute('inert','');
     ghost.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+    ghost.querySelectorAll<HTMLElement>('.module-card__corner').forEach(el=>{el.style.transform='none';el.style.opacity='1';el.style.visibility='hidden';});
     Object.assign(ghost.style,{position:'absolute',left:(box.left-bounds.left)+'px',top:(box.top-bounds.top)+'px',width:box.width+'px',height:box.height+'px',margin:'0',zIndex:'3',pointerEvents:'none',transform:'none',opacity:'1'});
     stage.appendChild(ghost);
     pendingGhost.current=ghost;
