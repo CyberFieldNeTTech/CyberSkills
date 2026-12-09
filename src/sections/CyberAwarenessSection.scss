@@ -8,7 +8,7 @@
   background: #E3E9EA;
   color: #172B36;
   font-family: 'Fira Code', monospace;
-  &__background {
+  &__background, &__video {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -49,7 +49,7 @@
       line-height: 1;
       letter-spacing: -.02em;
       overflow-wrap: break-word;
-      span { color: #DB7053; }
+      span.awareness-accent { color: #DB7053; }
     }
   }
   @media (max-width: 1000px) {
@@ -61,4 +61,29 @@
     min-height: 480px;
     &__card { width: 90%; padding: 36px 6%; p { font-size: clamp(21px, 5.2vw, 30px); line-height: 1.15; } }
   }
+}
+
+/* Keep the poster visible until actual video playback begins. */
+.cyber-awareness__video { opacity:0; transition:opacity .55s ease; z-index:-1; }
+.cyber-awareness__video.is-visible { opacity:1; }
+@media (prefers-reduced-motion:no-preference) {
+  .cyber-awareness.motion-ready:not(.is-active) .cyber-awareness__card::before,
+  .cyber-awareness.motion-ready:not(.is-active) .awareness-phrase { opacity:0; }
+  .cyber-awareness.motion-ready.is-active .cyber-awareness__card::before {
+    animation:awareness-glass-in 1100ms ease 180ms both;
+  }
+  .cyber-awareness.motion-ready.is-active .awareness-phrase {
+    animation:awareness-copy-in 850ms ease both;
+  }
+  .cyber-awareness.motion-ready.is-active .phase-one { animation-delay:850ms; }
+  .cyber-awareness.motion-ready.is-active .phase-two { animation-delay:1850ms; }
+  .cyber-awareness.motion-ready.is-active .phase-three { animation-delay:2950ms; }
+}
+@keyframes awareness-glass-in {
+  from { opacity:0; backdrop-filter:blur(0px); -webkit-backdrop-filter:blur(0px); }
+  to { opacity:1; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+}
+@keyframes awareness-copy-in { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion:reduce) {
+  .cyber-awareness__video { display:none; }
 }
