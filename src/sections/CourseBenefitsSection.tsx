@@ -1,13 +1,47 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import DashboardIcon from '../components/DashboardIcon';
+import gridArt from '../assets/course-benefits/grid.svg';
+import practiceArt from '../assets/course-benefits/practice.svg';
+import lessonsArt from '../assets/course-benefits/lessons.svg';
+import modulesArt from '../assets/course-benefits/modules.svg';
+import accessArt from '../assets/course-benefits/access.svg';
+import communityArt from '../assets/course-benefits/community.svg';
+import casesArt from '../assets/course-benefits/cases.svg';
+import mentorArt from '../assets/course-benefits/mentor.svg';
+import careerArt from '../assets/course-benefits/career.svg';
+import projectArt from '../assets/course-benefits/project.svg';
+import jobsArt from '../assets/course-benefits/jobs.svg';
+import systemArt from '../assets/course-benefits/system.svg';
+import cornerArt from '../assets/course-benefits/corner.svg';
+import lineArt from '../assets/course-benefits/line.svg';
+import statLineArt from '../assets/course-benefits/statLine.svg';
+import statAccentArt from '../assets/course-benefits/statAccent.svg';
 import './CourseBenefitsSection.scss';
 
 const tiles = [
-  ['practice', 'dark'], ['cases', 'light'],
-  ['career', 'dark'], ['jobs', 'accent'], ['project', 'dark'],
-  ['mentor', 'dark'], ['community', 'light'],
+  ['community','light','003','COMMUNITY',communityArt],
+  ['mentor','dark','004','MENTORING',mentorArt],
+  ['project','dark','005','PROJECT',projectArt],
+  ['practice','dark','007','CASES',practiceArt],
+  ['cases','light','007','CASES',casesArt],
+  ['career','dark','009','CAREER',careerArt],
+  ['jobs','accent','010','VACANCIES',jobsArt],
 ] as const;
+const stats = [
+  ['lessons','001','TRAINING',50,lessonsArt],
+  ['modules','002','MODULES',6,modulesArt],
+  ['access','008','ACCESS',1,accessArt],
+] as const;
+
+function TechHeader({id,type}: {id:string;type:string}) {
+  return <><span className="course-benefits__meta" aria-hidden="true">{'DATA : '+id+'\nTYPE : '+type}</span><span className="course-benefits__slashes" aria-hidden="true">///</span></>;
+}
+function Indicators({practice=false}: {practice?:boolean}) {
+  return <div className={'course-benefits__indicator'+(practice?' is-practice':'')} aria-hidden="true">
+    <span className="course-benefits__indicator-line"><img src={practice?lineArt:statLineArt} alt=""/>{!practice&&<img src={statAccentArt} alt=""/>}</span>
+    <span className="course-benefits__indicator-dots">{Array.from({length:practice?5:3},(_,i)=><i key={i}/>)}</span>
+  </div>;
+}
 
 export default function CourseBenefitsSection() {
   const { t } = useTranslation();
@@ -71,25 +105,31 @@ export default function CourseBenefitsSection() {
   return (
     <section ref={section} id="course-benefits" aria-label={t('benefits.label')} data-cursor-theme="light"
       className={'course-benefits' + (revealReady ? ' reveal-ready' : '') + (active ? ' is-active' : '')}>
+      <div className="course-benefits__tech course-benefits__tech--top" aria-hidden="true">{'TRAINING SYSTEM\n[ CF-NET / CORE ]\nMODULE : OVERVIEW'}</div>
       <div ref={grid} className="course-benefits__grid">
-        <div className="course-benefits__lines" aria-hidden="true">
-          {[0, 1, 2].map(n => <span key={'h'+n} className={'course-benefits__line course-benefits__line--h line-h-'+n} />)}
-          {[0, 1, 2, 3, 4, 5, 6].map(n => <span key={'v'+n} className={'course-benefits__line course-benefits__line--v line-v-'+n} />)}
-        </div>
-        <div className="course-benefits__stat course-benefits__stat--lessons">
-          <span className="course-benefits__stat-label" aria-hidden="true">{t('benefits.lessons')}</span><span className="course-benefits__number" aria-hidden="true">{String(Math.round(50 * progress)).padStart(2, '0')}</span><span className="course-benefits__sr">50 {t('benefits.lessons')}</span>
-        </div>
-        <div className="course-benefits__stat course-benefits__stat--modules">
-          <span className="course-benefits__stat-label" aria-hidden="true">{t('benefits.modules')}</span><span className="course-benefits__number" aria-hidden="true">{String(Math.round(6 * progress)).padStart(2, '0')}</span><span className="course-benefits__sr">6 {t('benefits.modules')}</span>
-        </div>
-        <div className="course-benefits__system course-benefits__art" aria-hidden="true"><DashboardIcon name="system" /></div>
-        <div className="course-benefits__stat tile--access">
-          <span className="course-benefits__stat-label" aria-hidden="true">{t('benefits.access')}</span>
-          <span className="course-benefits__number-row" aria-hidden="true"><span className="course-benefits__number">{String(Math.floor(progress + .000001)).padStart(2, '0')}</span><span>{t('benefits.year')}</span></span>
-          <span className="course-benefits__sr">{t('benefits.access')} 1 {t('benefits.year')}</span>
-        </div>
-        {tiles.map(([name, tone]) => <div key={name} className={'course-benefits__tile tile--' + name + ' tile--' + tone}><span>{t('benefits.' + name)}</span><span className="course-benefits__art" aria-hidden="true"><DashboardIcon name={name} /></span></div>)}
+        <img className="course-benefits__lines" src={gridArt} alt="" aria-hidden="true"/>
+        {stats.map(([name,id,type,value,art])=><div key={name} className={'course-benefits__stat tile--'+name}>
+          <TechHeader id={id} type={type}/>
+          <span className="course-benefits__stat-label" aria-hidden="true">{t('benefits.'+name)}</span>
+          <div className="course-benefits__number-frame" aria-hidden="true">
+            {[0,1,2,3].map(i=><img key={i} className={'course-benefits__corner corner-'+i} src={cornerArt} alt=""/>)}
+            <span className="course-benefits__number">{progress>=1?<img src={art} alt=""/>:String(name==='access'?Math.floor(progress+.000001):Math.round(value*progress)).padStart(2,'0')}</span>
+            {name==='access'&&<span className="course-benefits__year">{t('benefits.year')}</span>}
+          </div>
+          <span className="course-benefits__sr">{value} {t('benefits.'+name)} {name==='access'?t('benefits.year'):''}</span>
+          <Indicators/>
+        </div>)}
+        <div className="course-benefits__system course-benefits__art" aria-hidden="true"><img src={systemArt} alt=""/></div>
+        {tiles.map(([name,tone,id,type,art])=><div key={name} className={'course-benefits__tile tile--'+name+' tile--'+tone}>
+          <TechHeader id={id} type={type}/>
+          <span className="course-benefits__tile-label">{t('benefits.'+name)}</span>
+          <span className="course-benefits__art" aria-hidden="true"><img src={art} alt=""/></span>
+          {name==='practice'&&<Indicators practice/>}
+        </div>)}
       </div>
+      <div className="course-benefits__tech course-benefits__tech--format" aria-hidden="true">{'COURSE FORMAT\n[ 010 BENEFITS ]'}</div>
+      <div className="course-benefits__tech course-benefits__tech--practice" aria-hidden="true">{'PRACTICE\nCASES\nSUPPORT'}</div>
+      <div className="course-benefits__tech course-benefits__tech--access" aria-hidden="true">{'ACCESS\n1 YEAR\nCAREER'}</div>
     </section>
   );
 }
