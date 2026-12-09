@@ -54,8 +54,8 @@
     isolation: isolate;
     visibility: var(--awareness-panel-visibility);
     opacity: var(--awareness-copy-opacity);
-    transform: translate3d(0,var(--awareness-copy-shift),0);
-    will-change: opacity, transform;
+    will-change: opacity;
+    contain: paint;
     backface-visibility: hidden;
     &::before {
       content: '';
