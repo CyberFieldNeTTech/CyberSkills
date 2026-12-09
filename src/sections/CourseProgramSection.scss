@@ -23,9 +23,10 @@
 .module-card.tone-accent {--card-bg:#DB7053;--card-text:#E3E9EA;--card-tech:#172B36;}
 .module-card__face {position:absolute;inset:0;}
 .module-card__face[hidden]{display:none;}
-.module-card__art {position:absolute;left:0;top:23.021583cqw;width:100%;height:auto;pointer-events:none;z-index:-1;}
-.module-card__art.art-1,.module-card__art.art-2,.module-card__art.art-5 {top:0;}
-.module-card__art.art-4 {top:32.374101cqw;}
+.module-card__art-layer {position:absolute;left:0;top:23.021583cqw;width:100%;height:auto;pointer-events:none;z-index:-1;transform-origin:70% 70%;}
+.module-card__art {display:block;width:100%;height:auto;}
+.module-card__art-layer.art-1,.module-card__art-layer.art-2,.module-card__art-layer.art-5 {top:0;}
+.module-card__art-layer.art-4 {top:32.374101cqw;}
 .module-card__code {position:absolute;top:7.553957cqw;left:10.791367cqw;color:var(--card-tech);font:400 2.517986cqw/1.3 var(--font-pixel);letter-spacing:-.06em;}
 .module-card__control {position:absolute;z-index:5;right:10.791367cqw;top:7.194245cqw;border:0;background:none;color:var(--card-tech);font:500 2.877698cqw/1.3 var(--font-main);letter-spacing:-.03em;padding:0;cursor:pointer;}
 .module-card.tone-accent .module-card__code {left:12.589928cqw;}
@@ -83,7 +84,6 @@
 }
 @keyframes curriculum-background-drift {0%,100%{transform:translate(0,0);}50%{transform:translate(5px,-5px);}}
 
-.curriculum__transition-ghost {pointer-events:none;user-select:none;}
 .curriculum__pagination button,.curriculum__browse {transition:color .2s ease,opacity .2s ease;}
 .curriculum__pagination button:hover,.curriculum__pagination button:focus-visible,.curriculum__browse:hover,.curriculum__browse:focus-visible {color:#DB7053;opacity:1;}
 .curriculum__pagination button:focus-visible,.curriculum__browse:focus-visible {outline:1px solid #DB7053;outline-offset:4px;}
@@ -94,13 +94,8 @@
 .curriculum .module-card__description-mask {display:block;overflow:hidden;}
 .curriculum .module-card__description-mask > span {display:block;}
 @media (prefers-reduced-motion:no-preference) {
-  .curriculum .module-card__copy.is-copy-active h3 {animation:module-title-in 450ms cubic-bezier(.22,1,.36,1) 100ms both;}
-  .curriculum .module-card__copy.is-copy-active .module-card__description-mask > span {animation:module-line-in 350ms cubic-bezier(.22,1,.36,1) var(--line-delay,350ms) both;}
-  .curriculum .module-card:not(.is-back):has(.is-copy-active) .module-card__corner {animation:module-corner-activate 520ms ease 90ms both;}
-  .curriculum__transition-ghost .module-card__copy.is-copy-active h3,
-  .curriculum__transition-ghost .module-card__description-mask > span,
-  .curriculum__transition-ghost .module-card__corner {animation:none!important;}
+  .curriculum .module-card__copy.is-copy-active h3 {animation:module-title-in 700ms cubic-bezier(.22,1,.36,1) 150ms both;}
+  .curriculum .module-card__copy.is-copy-active .module-card__description-mask > span {animation:module-line-in 500ms cubic-bezier(.22,1,.36,1) var(--line-delay,850ms) both;}
 }
 @keyframes module-title-in {from{opacity:0;transform:translateY(.42em);}to{opacity:1;transform:translateY(0);}}
 @keyframes module-line-in {from{opacity:0;transform:translateY(105%);}to{opacity:1;transform:translateY(0);}}
-@keyframes module-corner-activate {0%,100%{opacity:1;}35%{opacity:.42;}65%{opacity:1;}}

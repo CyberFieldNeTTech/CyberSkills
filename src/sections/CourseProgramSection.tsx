@@ -52,10 +52,10 @@ function ModuleCard({index,visible}:{index:number;visible:boolean}){
   return <article ref={cardRef} className={'module-card tone-'+tones[index]+(shown?' is-back':'')} data-cursor-theme={tones[index]==='dark'?'dark':'light'} style={{'--system-x':cq(systemBoxes[index][0]),'--system-y':cq(systemBoxes[index][1]),'--system-w':cq(systemBoxes[index][2]),'--system-h':cq(systemBoxes[index][3])} as CSSProperties}>
 
     <div className="module-card__face module-card__front" hidden={shown} aria-hidden={shown}>
-      <img className={"module-card__art art-"+index} src={backgroundArt[index]} alt="" aria-hidden="true"/>
-      <span className="module-card__code">{frontActive?<HeroDecode text={label} active step={9} scrambleTime={65} interval={30} highlight={false}/>:label}</span>
+      <div className={"module-card__art-layer art-"+index} aria-hidden="true"><img className="module-card__art" src={backgroundArt[index]} alt=""/></div>
+      <span className="module-card__code">{frontActive?<HeroDecode text={label} active step={15} scrambleTime={100} interval={40} highlight={false}/>:label}</span>
       
-      <div className={'module-card__copy'+(frontActive?' is-copy-active':'')}><h3>{frontActive?<HeroDecode text={title} active delay={100} step={11} scrambleTime={85} interval={35} highlight={false} wordWrap/>:title}</h3><p className="module-card__description">{t(key+'.description').split('\n').map((line,i)=><span className="module-card__description-mask" key={i}><span style={{'--line-delay':`${350+i*130}ms`} as CSSProperties}>{line}</span></span>)}</p></div>
+      <div className={'module-card__copy'+(frontActive?' is-copy-active':'')}><h3>{frontActive?<HeroDecode text={title} active delay={150} step={45} scrambleTime={250} interval={55} highlight={false} wordWrap/>:title}</h3><p className="module-card__description">{t(key+'.description').split('\n').map((line,i)=><span className="module-card__description-mask" key={i}><span style={{'--line-delay':`${850+i*180}ms`} as CSSProperties}>{line}</span></span>)}</p></div>
     </div>
     <div className="module-card__face module-card__back" hidden={!shown} aria-hidden={!shown}>
       <span className="module-card__system" aria-hidden="true">{system}</span>

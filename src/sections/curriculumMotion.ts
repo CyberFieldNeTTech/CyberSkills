@@ -111,39 +111,55 @@ export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number
 
 export function useCurriculumTransition(ref:RefObject<HTMLDivElement|null>,index:number,setIndex:Dispatch<SetStateAction<number>>){
   const busy=useRef(false);
-  const ghosts=useRef<HTMLElement[]>([]);
-  const clearGhosts=()=>{ghosts.current.forEach(n=>n.remove());ghosts.current=[];};
+  const transition=useRef<gsap.core.Timeline|null>(null);
+  const previousColor=useRef('');
+  const cornerX=(i:number)=>i===0||i===2?-6:6;
+  const cornerY=(i:number)=>i<2?-6:6;
   useLayoutEffect(()=>{
     const stage=ref.current;
-    if(!stage||reduce()){clearGhosts();busy.current=false;return;}
+    if(!stage||reduce()){busy.current=false;return;}
     if(!busy.current)return;
-    const art=stage.querySelector('.curriculum__hud'),card=stage.querySelector('.curriculum__item');
-    const tl=gsap.timeline({onComplete:()=>{clearGhosts();busy.current=false;}});
-    if(art)tl.fromTo(art,{scale:.96,opacity:0,rotation:-3},{scale:1,opacity:1,rotation:0,duration:.46,ease:'power2.out'},0);
-    if(card)tl.fromTo(card,{opacity:0},{opacity:1,duration:.38,ease:'sine.inOut'},0);
-    tl.to(ghosts.current,{opacity:0,duration:.46,ease:'sine.inOut'},0);
-    return ()=>{tl.kill();clearGhosts();};
+    const card=stage.querySelector<HTMLElement>('.module-card');
+    const hud=stage.querySelector('.curriculum__hud');
+    const art=stage.querySelector('.module-card__art-layer');
+    const corners=stage.querySelectorAll('.module-card__corner');
+    const code=stage.querySelector('.module-card__code');
+    const control=stage.querySelector('.module-card__control');
+    const tl=gsap.timeline({onComplete:()=>{busy.current=false;}});
+    transition.current=tl;
+    // Keep the entire card shell at full opacity and fixed geometry.
+    if(card){
+      const target=getComputedStyle(card).backgroundColor;
+      tl.fromTo(card,{backgroundColor:previousColor.current||target},{backgroundColor:target,duration:.6,ease:'sine.inOut',clearProps:'backgroundColor'},0);
+    }
+    if(hud)tl.fromTo(hud,{opacity:.78,scale:.97,rotation:-2},{opacity:1,scale:1,rotation:0,duration:.7,ease:'power2.out',clearProps:'transform,opacity'},0);
+    if(art)tl.fromTo(art,{opacity:.22,scale:.94},{opacity:1,scale:1,duration:.7,ease:'power3.out',clearProps:'transform,opacity'},.04);
+    tl.fromTo(corners,{x:cornerX,y:cornerY,opacity:.65},{x:0,y:0,opacity:1,duration:.5,stagger:.025,ease:'power2.out',clearProps:'transform,opacity'},.03);
+    if(code&&control)tl.fromTo([code,control],{opacity:0},{opacity:1,duration:.28,clearProps:'opacity'},.08);
+    return ()=>{tl.kill();};
   },[index,ref]);
-  useEffect(()=>()=>{clearGhosts();},[]);
+  useEffect(()=>()=>{transition.current?.kill();},[]);
   return (direction:number)=>{
     if(busy.current)return;
     const stage=ref.current;
     if(!stage||reduce()){setIndex(i=>(i+direction+6)%6);return;}
+    const card=stage.querySelector<HTMLElement>('.module-card');
+    if(!card){setIndex(i=>(i+direction+6)%6);return;}
     busy.current=true;
-    const bounds=stage.getBoundingClientRect();
-    const nodes=stage.querySelectorAll<HTMLElement>('.curriculum__illustration,.curriculum__item');
-    nodes.forEach((node,i)=>{
-      const clone=node.cloneNode(true) as HTMLElement,b=node.getBoundingClientRect();
-      clone.classList.add('curriculum__transition-ghost');
-      clone.setAttribute('aria-hidden','true');clone.setAttribute('inert','');
-      // Keep SVG clip references unique while outgoing and incoming illustrations overlap.
-      const ids=new Map<string,string>();
-      clone.querySelectorAll('[id]').forEach((el,j)=>{const id=el.id;const next='curriculum-ghost-'+i+'-'+j;ids.set(id,next);el.id=next;});
-      clone.querySelectorAll('*').forEach(el=>{Array.from(el.attributes).forEach(attr=>{let value=attr.value;ids.forEach((next,id)=>{value=value.split('url(#'+id+')').join('url(#'+next+')');if(value==='#'+id)value='#'+next;});if(value!==attr.value)el.setAttribute(attr.name,value);});});
-      Object.assign(clone.style,{position:'absolute',left:(b.left-bounds.left)+'px',top:(b.top-bounds.top)+'px',width:b.width+'px',height:b.height+'px',margin:'0',zIndex:'3',pointerEvents:'none'});
-      stage.appendChild(clone);ghosts.current.push(clone);
-    });
-    setIndex(i=>(i+direction+6)%6);
+    previousColor.current=getComputedStyle(card).backgroundColor;
+    const hud=stage.querySelector('.curriculum__hud');
+    const art=stage.querySelector('.module-card__art-layer');
+    const copy=card.querySelector('.module-card__face:not([hidden])');
+    const corners=card.querySelectorAll('.module-card__corner');
+    const control=card.querySelector('.module-card__control');
+    const tl=gsap.timeline({onComplete:()=>setIndex(i=>(i+direction+6)%6)});
+    transition.current=tl;
+    const text=copy?.querySelectorAll('.module-card__copy,.module-card__code,.module-card__topics,.module-card__system');
+    if(text?.length)tl.to(text,{opacity:0,duration:.22,ease:'sine.inOut'},0);
+    if(control)tl.to(control,{opacity:0,duration:.22},0);
+    if(art)tl.to(art,{opacity:.22,scale:.94,duration:.3,ease:'power2.inOut'},0);
+    if(hud)tl.to(hud,{opacity:.78,scale:.97,rotation:2,duration:.3,ease:'power2.inOut'},0);
+    tl.to(corners,{x:cornerX,y:cornerY,opacity:.65,duration:.23,stagger:.015,ease:'power2.out'},0);
   };
 }
 
