@@ -18,7 +18,7 @@ export default function CyberAwarenessSection() {
     const clamp = (v: number) => Math.min(1, Math.max(0, v));
     const ease = (v: number) => { const t = clamp(v); return t*t*(3-2*t); };
     let front = 0, started = false, running = false, disposed = false;
-    let frame = 0, pending = false, blending = false, generation = 0;
+    let frame = 0, scrollFrame = 0, pending = false, blending = false, generation = 0;
     let blendStart = 0, blendDuration = 900;
     const pause = () => players.forEach(p => p.pause());
     const rewind = (p: HTMLVideoElement) => { try { p.currentTime = 0; } catch { /* metadata not yet available */ } };
@@ -41,14 +41,15 @@ export default function CyberAwarenessSection() {
       const intersection = Math.max(0, Math.min(bounds.bottom, window.innerHeight)-Math.max(bounds.top,0));
       const progress = media.matches ? 1 : clamp(-rect.top / Math.max(1,node.offsetHeight-window.innerHeight));
       const photo = ease(progress / .73);
-      const copy = desktop.matches ? ease((progress-.76)/.2) : ease((progress-.65)/.3);
+      const copy = ease((progress-.76)/.2);
       scene.style.setProperty('--awareness-scale',(.58+photo*.42).toFixed(6));
       scene.style.setProperty('--awareness-radius',(desktop.matches ? progress>=.76 : photo>.995) ? '0px' : '30px');
       scene.style.setProperty('--awareness-copy-opacity',copy.toFixed(4));
-      scene.style.setProperty('--awareness-copy-shift',desktop.matches?'0px':((1-copy)*22).toFixed(2)+'px');
+      scene.style.setProperty('--awareness-copy-shift','0px');
       scene.style.setProperty('--awareness-panel-visibility',copy<.002?'hidden':'visible');
       if (media.matches) { if (started) reset(); return; }
-      if (intersection <= 0) { if (started) reset(); return; }
+      // Scale only the static first frame. Decode video once the canvas is full size.
+      if (intersection <= 0 || progress < .76) { if (started) reset(); return; }
       if (!started && !document.hidden) {
         started = true; running = true; begin();
       } else if (started) {
@@ -65,7 +66,6 @@ export default function CyberAwarenessSection() {
     };
     const tick = () => {
       if (disposed) return;
-      measure();
       if (running && started) {
         const current = players[front], next = players[1-front];
         if (!pending && !blending && Number.isFinite(current.duration) && current.duration-current.currentTime <= .95) {
@@ -95,8 +95,24 @@ export default function CyberAwarenessSection() {
       }
       frame = requestAnimationFrame(tick);
     };
+    const schedule = () => {
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(() => { scrollFrame = 0; measure(); });
+    };
     measure(); frame = requestAnimationFrame(tick);
-    return () => { disposed = true; generation++; cancelAnimationFrame(frame); pause(); };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    document.addEventListener('visibilitychange', schedule);
+    media.addEventListener('change', schedule);
+    desktop.addEventListener('change', schedule);
+    return () => {
+      disposed = true; generation++;
+      cancelAnimationFrame(frame); cancelAnimationFrame(scrollFrame); pause();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      document.removeEventListener('visibilitychange', schedule);
+      media.removeEventListener('change', schedule);
+      desktop.removeEventListener('change', schedule);
+    };
   }, []);
 
   const base = import.meta.env.BASE_URL;
