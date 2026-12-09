@@ -112,3 +112,17 @@
 }
 @keyframes benefits-grid-reveal { from { opacity:0;clip-path:inset(0 100% 100% 0); } to { opacity:1;clip-path:inset(0); } }
 @keyframes benefits-activate { from { opacity:0; } to { opacity:1; } }
+
+/* Original SVGs retain their native viewBox; motion uses their internal paths. */
+.course-benefits {
+  &__art > svg { display:block; width:100%; height:auto; }
+  &__art > svg > g:first-of-type { opacity:.6; }
+  .dashboard-pulse { pointer-events:none; opacity:0; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .course-benefits.reveal-ready.is-active {
+    .course-benefits__system { animation-delay:650ms; }
+    .course-benefits__stat { animation-delay:1450ms; }
+    .course-benefits__stat.tile--access { animation-delay:1650ms; }
+  }
+}

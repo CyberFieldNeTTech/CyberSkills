@@ -1,21 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import gridArt from '../assets/course-benefits/grid.svg';
-import practiceArt from '../assets/course-benefits/practice.svg';
+import practiceArt from '../assets/course-benefits/practice.svg?raw';
 import lessonsArt from '../assets/course-benefits/lessons.svg';
 import modulesArt from '../assets/course-benefits/modules.svg';
 import accessArt from '../assets/course-benefits/access.svg';
-import communityArt from '../assets/course-benefits/community.svg';
-import casesArt from '../assets/course-benefits/cases.svg';
-import mentorArt from '../assets/course-benefits/mentor.svg';
-import careerArt from '../assets/course-benefits/career.svg';
-import projectArt from '../assets/course-benefits/project.svg';
-import jobsArt from '../assets/course-benefits/jobs.svg';
-import systemArt from '../assets/course-benefits/system.svg';
+import communityArt from '../assets/course-benefits/community.svg?raw';
+import casesArt from '../assets/course-benefits/cases.svg?raw';
+import mentorArt from '../assets/course-benefits/mentor.svg?raw';
+import careerArt from '../assets/course-benefits/career.svg?raw';
+import projectArt from '../assets/course-benefits/project.svg?raw';
+import jobsArt from '../assets/course-benefits/jobs.svg?raw';
+import systemArt from '../assets/course-benefits/system.svg?raw';
 import cornerArt from '../assets/course-benefits/corner.svg';
 import lineArt from '../assets/course-benefits/line.svg';
 import statLineArt from '../assets/course-benefits/statLine.svg';
 import statAccentArt from '../assets/course-benefits/statAccent.svg';
+import { startDashboardMotion } from './courseBenefitsMotion';
 import './CourseBenefitsSection.scss';
 
 const tiles = [
@@ -76,7 +77,7 @@ export default function CourseBenefitsSection() {
       if (!entry.isIntersecting || started || entry.intersectionRect.height < visibleHeight * 0.7) return;
       started = true;
       setActive(true);
-      const start = performance.now() + 700;
+      const start = performance.now() + 1850;
       const tick = (now: number) => {
         const p = Math.max(0, Math.min(1, (now - start) / 2000));
         setProgress(1 - Math.pow(1 - p, 3));
@@ -102,6 +103,11 @@ export default function CourseBenefitsSection() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!grid.current || (revealReady && !active)) return;
+    return startDashboardMotion(grid.current);
+  }, [active, revealReady]);
+
   return (
     <section ref={section} id="course-benefits" aria-label={t('benefits.label')} data-cursor-theme="light"
       className={'course-benefits' + (revealReady ? ' reveal-ready' : '') + (active ? ' is-active' : '')}>
@@ -119,11 +125,11 @@ export default function CourseBenefitsSection() {
           <span className="course-benefits__sr">{value} {t('benefits.'+name)} {name==='access'?t('benefits.year'):''}</span>
           <Indicators/>
         </div>)}
-        <div className="course-benefits__system course-benefits__art" aria-hidden="true"><img src={systemArt} alt=""/></div>
+        <div className="course-benefits__system course-benefits__art" data-art="system" aria-hidden="true" dangerouslySetInnerHTML={{__html:systemArt}}/>
         {tiles.map(([name,tone,id,type,art])=><div key={name} className={'course-benefits__tile tile--'+name+' tile--'+tone}>
           <TechHeader id={id} type={type}/>
           <span className="course-benefits__tile-label">{t('benefits.'+name)}</span>
-          <span className="course-benefits__art" aria-hidden="true"><img src={art} alt=""/></span>
+          <span className="course-benefits__art" data-art={name} aria-hidden="true" dangerouslySetInnerHTML={{__html:art}}/>
           {name==='practice'&&<Indicators practice/>}
         </div>)}
       </div>
