@@ -7,7 +7,7 @@
   aspect-ratio: 1920 / 1002;
   background: #E3E9EA;
   color: #172B36;
-  font-family: var(--font-main);
+  font-family: 'Fira Code', monospace;
   &__background {
     position: absolute;
     inset: 0;
@@ -35,8 +35,8 @@
       z-index: -1;
       border-radius: inherit;
       background: rgba(227,233,234,.7);
-      backdrop-filter: blur(7px);
-      -webkit-backdrop-filter: blur(7px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
     p {
       margin: 0;
@@ -45,6 +45,7 @@
       text-align: center;
       font-size: 2.5vw;
       font-weight: 500;
+      font-style: normal;
       line-height: 1;
       letter-spacing: -.02em;
       overflow-wrap: break-word;
