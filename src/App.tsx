@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useLayoutEffect, useRef } from 'react';
 import HeroSection from './sections/HeroSection';
 import WhyThisCourseSection from './sections/WhyThisCourseSection';
 import CourseBenefitsSection from './sections/CourseBenefitsSection';
@@ -10,6 +10,27 @@ import CustomCursor from './components/CustomCursor';
 import useSmoothScroll from './hooks/useSmoothScroll';
 
 export default function App() {
+  const mainRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const main = mainRef.current;
+    const second = main?.querySelector<HTMLElement>('.why-course');
+    const hero = main?.querySelector<HTMLElement>('.hero');
+    if (!main || !second || !hero) return;
+    const alignGrid = () => {
+      const start = second.getBoundingClientRect().top - main.getBoundingClientRect().top;
+      main.style.setProperty('--site-grid-start', start + 'px');
+    };
+    alignGrid();
+    const observer = new ResizeObserver(alignGrid);
+    observer.observe(hero);
+    observer.observe(second);
+    observer.observe(main);
+    window.addEventListener('resize', alignGrid);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', alignGrid);
+    };
+  }, []);
   const [loading, setLoading] = useState(true);
   useSmoothScroll(!loading);
   const [videoReady, setVideoReady] = useState(false);
@@ -26,7 +47,7 @@ export default function App() {
     <>
       {loading && <Preloader ready={videoReady} onReveal={startVideo} onComplete={complete} />}
       <CustomCursor enabled={!loading} />
-      <main inert={loading}>
+      <main ref={mainRef} inert={loading}>
         <div className="intro-overlap">
           <HeroSection active={videoActive} brandActive={!loading} onVideoReady={ready} />
           <WhyThisCourseSection />
