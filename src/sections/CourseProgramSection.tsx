@@ -22,6 +22,7 @@ import accentTrArt from '../assets/curriculum/accentTr.svg';
 import accentBlArt from '../assets/curriculum/accentBl.svg';
 import accentTlArt from '../assets/curriculum/accentTl.svg';
 import HeroDecode from '../components/HeroDecode';
+import TextType from '../components/TextType';
 import { useCurriculumHud, useDossierMotion, useCurriculumTransition } from './curriculumMotion';
 import './CourseProgramSection.scss';
 const tones=['dark','light','light','dark','light','accent'];
@@ -55,7 +56,7 @@ function ModuleCard({index,visible}:{index:number;visible:boolean}){
       <div className={"module-card__art-layer art-"+index} aria-hidden="true"><img className="module-card__art" src={backgroundArt[index]} alt=""/></div>
       <span className="module-card__code">{frontActive?<HeroDecode text={label} active step={15} scrambleTime={100} interval={40} highlight={false}/>:label}</span>
       
-      <div className={'module-card__copy'+(frontActive?' is-copy-active':'')}><h3>{frontActive?<HeroDecode text={title} active delay={150} step={45} scrambleTime={250} interval={55} highlight={false} wordWrap/>:title}</h3><p className="module-card__description">{t(key+'.description').split('\n').map((line,i)=><span className="module-card__description-mask" key={i}><span style={{'--line-delay':`${850+i*180}ms`} as CSSProperties}>{line}</span></span>)}</p></div>
+      <div className="module-card__copy"><h3>{frontActive?<TextType text={title} active={frontActive} typingSpeed={20} initialDelay={150}/>:title}</h3><p className="module-card__description">{frontActive?<TextType text={t(key+'.description')} active={frontActive} typingSpeed={20} initialDelay={150+Array.from(title).length*20+300}/>:t(key+'.description')}</p></div>
     </div>
     <div className="module-card__face module-card__back" hidden={!shown} aria-hidden={!shown}>
       <span className="module-card__system" aria-hidden="true">{system}</span>
