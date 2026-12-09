@@ -56,7 +56,7 @@ function ModuleCard({index}:{index:number}){
     </div>
     <div className="module-card__face module-card__back" hidden={!shown} aria-hidden={!shown}>
       <span className="module-card__system" aria-hidden="true">{system}</span>
-      <div className="module-card__topics">{Array.isArray(list)&&list.map((topic,i)=><div key={i} style={{'--topic-y':cq(topicY[index][i])} as CSSProperties}><span><HeroDecode text={'TOPIC : '+pad(i+1)} active={shown} delay={i*85} step={18} scrambleTime={90} highlight={false}/></span><p>{topic}</p></div>)}</div>
+      <div className="module-card__topics">{Array.isArray(list)&&list.map((topic,i)=><div key={i} style={{'--topic-y':cq(topicY[index][i])} as CSSProperties}><span><HeroDecode text={'TOPIC : '+pad(i+1)} active={shown} delay={i*45} step={12} scrambleTime={65} highlight={false}/></span><p>{topic}</p></div>)}</div>
     </div>
     <button type="button" className={'module-card__control'+(shown?' is-return':'')} aria-expanded={shown} aria-label={title+' — '+t(shown?'curriculum.back':'curriculum.view')} onClick={()=>toggle(!shown)} onKeyDown={e=>{if(e.key==='Escape'&&shown)toggle(false)}}>{!shown&&view}</button>
     {(Object.keys(corners) as (keyof typeof corners)[]).map(pos=><img key={pos} className={'module-card__corner corner-'+pos} src={(index===5?accentCorners:corners)[pos]} alt="" aria-hidden="true"/>)}

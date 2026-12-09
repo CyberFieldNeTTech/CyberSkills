@@ -82,3 +82,9 @@
  .curriculum__booking:hover img {transform:rotate(90deg);}
 }
 @keyframes curriculum-background-drift {0%,100%{transform:translate(0,0);}50%{transform:translate(5px,-5px);}}
+
+.curriculum__transition-ghost {pointer-events:none;user-select:none;}
+.curriculum__pagination button,.curriculum__browse {transition:color .2s ease,opacity .2s ease;}
+.curriculum__pagination button:hover,.curriculum__pagination button:focus-visible,.curriculum__browse:hover,.curriculum__browse:focus-visible {color:#DB7053;opacity:1;}
+.curriculum__pagination button:focus-visible,.curriculum__browse:focus-visible {outline:1px solid #DB7053;outline-offset:4px;}
+@media(prefers-reduced-motion:reduce){.curriculum__pagination button,.curriculum__browse{transition:none;}}
