@@ -8,7 +8,8 @@
   --awareness-scale: .58;
   --awareness-radius: 30px;
   --awareness-copy-opacity: 0;
-  --awareness-panel-visibility: hidden;
+  --awareness-panel-visibility: visible;
+  --awareness-copy-shift: 22px;
   position: sticky;
   top: 0;
   isolation: isolate;
@@ -53,7 +54,8 @@
     isolation: isolate;
     visibility: var(--awareness-panel-visibility);
     opacity: var(--awareness-copy-opacity);
-    will-change: opacity;
+    transform: translate3d(0,var(--awareness-copy-shift),0);
+    will-change: opacity, transform;
     contain: paint;
     backface-visibility: hidden;
     &::before {
@@ -90,7 +92,7 @@
 }
 
 @media (min-width:1101px) and (max-width:1550px) {
-  .cyber-awareness__card { transform: none; will-change: opacity; }
+  .cyber-awareness__card { transform: translate3d(0,0,0); will-change: opacity; }
 }
 @media (prefers-reduced-motion:reduce) {
   .cyber-awareness-scroll { height:100svh; }
@@ -98,6 +100,7 @@
     --awareness-scale:1 !important;
     --awareness-radius:0px !important;
     --awareness-copy-opacity:1 !important;
+    --awareness-copy-shift:0px !important;
     --awareness-panel-visibility:visible !important;
   }
 }
