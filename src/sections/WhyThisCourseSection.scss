@@ -313,3 +313,44 @@
   .why-course__art svg * { animation: none !important; }
   .why-course__art { transition: none; }
 }
+
+/* Complete five-group technical column from Figma, node 337:1049. */
+.why-course {
+  &__system-column { display: none; }
+  &__system { position: static; opacity: .2; width: max-content; white-space: nowrap; }
+  &__brand-label, &__course-label { opacity: .15; }
+  @media (min-width: 1101px) {
+    &__layout { align-content: start; }
+    &__system-column {
+      grid-area: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      justify-self: start;
+      align-self: stretch;
+      position: relative;
+      left: 43.166667%;
+      width: max-content;
+      pointer-events: none;
+    }
+    &__cards { width: min(37.291667vw, 716px); gap: clamp(12px, 1.25vw, 24px); }
+    &__card { min-height: 0; aspect-ratio: 346 / 468; }
+    &__card-title { font-size: clamp(14px, 1.041667vw, 20px); }
+    &__description { font-size: clamp(13px, .9375vw, 18px); }
+    &__icon { transform: translate(-50%, -50%) scale(1); }
+    &__brand-label, &__course-label { top: calc(21.875vw - var(--section-padding-y)); }
+    &__logo { align-self: end; }
+  }
+  @media (min-width: 1551px) and (max-width: 1750px) { &__icon { transform: translate(-50%, -50%) scale(.87); } }
+  @media (min-width: 1101px) and (max-width: 1550px) {
+    &__system-column { left: 43.166667%; }
+    &__system { font-size: 11px; }
+    &__card-title { bottom: 40px; }
+    &__description { bottom: 42px; }
+    &__icon { transform: translate(-50%, -50%) scale(.72); }
+  }
+  @media (min-width: 701px) and (max-width: 1100px) {
+    &__system-column { display: none; }
+  }
+}
+@keyframes why-tech-reveal { from { opacity: 0; } to { opacity: .15; } }

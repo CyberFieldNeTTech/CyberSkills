@@ -97,8 +97,22 @@ export default function WhyThisCourseSection() {
         <h2 ref={titleRef} className="why-course__title" id="why-course-title"><HeroDecode text={t('whyCourse.title')} active={titleActive} step={55} scrambleTime={200} interval={60} highlight={true} wordWrap /></h2>
         <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true">CyberField NeT</div>
         <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true">The Grand Cyber Skills</div>
-        <div className={'why-course__system why-course__system--top' + (revealed.has('system-top') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="system-top" aria-hidden="true"><span>NODE : 024</span><span>MODE : SECURE</span><span>ACCESS : FULL</span><span>STATUS : READY</span></div>
-        <div className={'why-course__system why-course__system--bottom' + (revealed.has('system-bottom') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="system-bottom" aria-hidden="true"><span>CF-NET</span><span>AUTH : VERIFIED</span><span>LEVEL : 03</span></div>
+        <div className="why-course__system-column" aria-hidden="true">
+          {[
+            ['NODE : 024', 'MODE : SECURE', 'ACCESS : FULL', 'STATUS : READY'],
+            ['SYSTEM : CF-NET', 'MODULE : LEARNING', 'STATUS : ONLINE'],
+            ['// KNOWLEDGE', '// PRACTICE', '// EXPERIENCE'],
+            ['TRAINING PROTOCOL', '[ 001 — 003 ]', 'INITIALIZED'],
+            ['CF-NET', 'AUTH : VERIFIED', 'LEVEL : 03'],
+          ].map((lines, index) => {
+            const id = 'system-' + index;
+            return (
+              <div key={id} className={'why-course__system' + (revealed.has(id) ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id={id}>
+                {lines.map(line => <span key={line}>{line}</span>)}
+              </div>
+            );
+          })}
+        </div>
         <CourseHudLogo key={replay} />
         <div className="why-course__cards">
           {cards.map((name) => {
