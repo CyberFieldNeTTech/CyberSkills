@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { MenuPlus, ButtonPlus } from '../components/PlusIcons';
+import { MenuPlus } from '../components/PlusIcons';
+import bookingArt from '../assets/curriculum/booking.svg';
 import './HeroSection.scss';
 import HeroDecode from '../components/HeroDecode';
 import { useTranslation } from 'react-i18next';
@@ -55,7 +56,7 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
           <div className="hero__card hero__card--security"><p>{t('security')}</p></div>
           <div className="hero__card hero__card--course"><p>{isEnglish ? <>{t('courseTail')}<br/><strong>{t('course')}</strong></> : <><strong>{t('course')}</strong> {t('courseTail')}</>}</p></div>
         </div>
-        <button className="hero__booking" type="button" aria-disabled="true" aria-label={t('booking')}><ButtonPlus/><span className="hero__booking-label">{t('booking')}</span></button>
+        <button className="hero__booking booking-cta" type="button" aria-disabled="true" aria-label={t('booking')}><img className="booking-cta__icon" src={bookingArt} alt="" width="48" height="48"/><span className="hero__booking-label booking-cta__label">{t('booking')}</span></button>
         </div>
       </div>
       <button className="hero__motion" type="button" aria-label={paused ? t('play') : t('pause')} onClick={toggleVideo}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true" focusable="false">{paused ? <path d="M5 2.5 13 8 5 13.5Z" /> : <path d="M5.5 2.5v11m5-11v11" />}</svg></button>
