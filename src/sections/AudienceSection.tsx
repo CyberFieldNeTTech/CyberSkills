@@ -1,14 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import HeroDecode from '../components/HeroDecode';
-import AudienceIcon from '../components/AudienceIcon';
+import beginnerArt from '../assets/audience/beginner.svg';
+import careerArt from '../assets/audience/career.svg';
+import youngArt from '../assets/audience/young.svg';
+import militaryArt from '../assets/audience/military.svg';
+import entrepreneurArt from '../assets/audience/entrepreneur.svg';
+import beginnerActiveArt from '../assets/audience/beginnerActive.svg';
+import careerActiveArt from '../assets/audience/careerActive.svg';
+import youngActiveArt from '../assets/audience/youngActive.svg';
+import militaryActiveArt from '../assets/audience/militaryActive.svg';
+import entrepreneurActiveArt from '../assets/audience/entrepreneurActive.svg';
+import lineArt from '../assets/audience/line.svg';
+import lineSmallArt from '../assets/audience/lineSmall.svg';
+import lineActiveArt from '../assets/audience/lineActive.svg';
 import TextType from '../components/TextType';
 import './AudienceSection.scss';
 
 const profiles = [
-  ['beginner', 'LEVEL : 01'], ['career', 'MODE : AUTO'],
-  ['young', 'LEVEL : 03'], ['military', 'MODE : SECURE'],
-  ['entrepreneur', 'ACCESS : FULL'],
+  ['beginner','001','START',beginnerArt,beginnerActiveArt],
+  ['career','002','CHANGE',careerArt,careerActiveArt],
+  ['young','003','GROWTH',youngArt,youngActiveArt],
+  ['military','004','DEFENSE',militaryArt,militaryActiveArt],
+  ['entrepreneur','005','BUSINESS',entrepreneurArt,entrepreneurActiveArt],
 ] as const;
 type Profile = typeof profiles[number][0];
 
@@ -161,13 +175,13 @@ export default function AudienceSection() {
   }, []);
   return (
     <section ref={sectionRef} className={'audience' + (maskReady ? ' mask-ready' : '')} id="audience" aria-labelledby="audience-title" data-cursor-theme="light">
-      <h2 className="audience__heading" id="audience-title" data-audience-decode="heading"><HeroDecode text={t('audience.title').toUpperCase()} active={decoded.has('heading')} step={Math.floor(1050 / Math.max(1, t('audience.title').length - 1))} scrambleTime={200} interval={60} wordWrap /></h2>
+      <h2 className="audience__heading" id="audience-title" data-audience-decode="heading"><HeroDecode text={t('audience.title')} active={decoded.has('heading')} step={Math.floor(1050 / Math.max(1, t('audience.title').length - 1))} scrambleTime={200} interval={60} wordWrap /></h2>
       <div className={'audience__cards' + (active ? ' has-active' : '')}
         onPointerLeave={() => setHovered(null)}
         onKeyDown={event => {
           if (event.key === 'Escape') { setHovered(null); setSelected(null); }
         }}>
-        {profiles.map(([name, label]) => {
+        {profiles.map(([name, number, kind, art, activeArt]) => {
           const expanded = active === name;
           const title = t('audience.' + name + '.title');
           const description = t('audience.' + name + '.description');
@@ -189,10 +203,18 @@ export default function AudienceSection() {
                   setSelected(value => value === name ? null : name);
                 }
               }}>
-              <span className="audience__icon"><AudienceIcon name={name} /></span>
-              <span className="audience__system" data-audience-decode={name} aria-hidden="true"><HeroDecode key={expanded ? 'expanded' : 'default'} text={label} active={(!maskReady || revealedCards.has(name)) && (decoded.has(name) || expanded)} delay={expanded ? 0 : 150} step={Math.floor((expanded ? 600 : 750) / Math.max(1, label.length - 1))} scrambleTime={expanded ? 300 : 450} interval={70} highlight={false} noiseColor="inherit" /></span>
+              <span className="audience__system" aria-hidden="true">{'PROFILE : '+number+'\nTYPE : '+kind}</span>
+              <span className="audience__slashes" aria-hidden="true">///</span>
+              <span className="audience__icon" aria-hidden="true">
+                <img className="audience__icon-default" src={art} alt=""/>
+                <img className="audience__icon-active" src={activeArt} alt=""/>
+              </span>
+              <span className="audience__footer" aria-hidden="true">
+                <span className="audience__line"><img className="line-normal" src={lineArt} alt=""/><img className="line-small" src={lineSmallArt} alt=""/><img className="line-active" src={lineActiveArt} alt=""/></span>
+                <span className="audience__dots"><i/><i/><i/></span>
+              </span>
               <span className="audience__card-title" aria-hidden="true">{title}</span>
-              <span className="audience__description" id={'audience-desc-' + name} aria-hidden={!expanded}><TextType key={description + String(expanded)} text={description} active={expanded} typingSpeed={20} initialDelay={650} /></span>
+              <span className="audience__description" id={'audience-desc-' + name} aria-hidden={!expanded}><TextType key={description + String(expanded)} text={description} active={expanded} typingSpeed={20} initialDelay={450} /></span>
             </button>
           );
         })}
