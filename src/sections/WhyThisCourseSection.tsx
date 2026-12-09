@@ -6,6 +6,7 @@ import practiceGraphic from '../assets/why-course/practice.svg?raw';
 import interviewGraphic from '../assets/why-course/interview.svg?raw';
 import methodsGraphic from '../assets/why-course/methods.svg?raw';
 import CourseHudLogo from '../components/CourseHudLogo';
+import { buildBenefitMotion } from './benefitMotion';
 import './WhyThisCourseSection.scss';
 
 const cards = ['practice', 'interview', 'methods'] as const;
@@ -25,6 +26,38 @@ export default function WhyThisCourseSection() {
   const [replay, setReplay] = useState(0);
   const [revealReady, setRevealReady] = useState(false);
   const [visibleCards, setVisibleCards] = useState<Set<string>>(() => new Set());
+  const motions = useRef(new Map<string, NonNullable<ReturnType<typeof buildBenefitMotion>>>());
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const clear = () => { motions.current.forEach(m => m.dispose()); motions.current.clear(); };
+    const setup = () => {
+      clear();
+      if (preference.matches) return;
+      for (const name of cards) {
+        const svg = section.querySelector<SVGSVGElement>('.why-course__card--' + name + ' .why-course__art svg');
+        if (!svg) continue;
+        const motion = buildBenefitMotion(svg, name);
+        if (!motion) continue;
+        motions.current.set(name, motion);
+        const card = svg.closest('.why-course__card');
+        motion.timeline.timeScale(card?.classList.contains('is-active') ? 1.35 : 1);
+        if (!('IntersectionObserver' in window) || card?.classList.contains('is-visible')) motion.timeline.play();
+      }
+    };
+    setup();
+    preference.addEventListener('change', setup);
+    return () => { preference.removeEventListener('change', setup); clear(); };
+  }, []);
+
+  useEffect(() => {
+    motions.current.forEach((motion, name) => {
+      motion.timeline.timeScale(selected === name || hovered === name || focused === name ? 1.35 : 1);
+      motion.timeline.paused(revealReady && !visibleCards.has(name));
+    });
+  }, [selected, hovered, focused, revealReady, visibleCards]);
 
   useEffect(() => {
     const section = sectionRef.current;

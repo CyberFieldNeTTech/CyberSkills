@@ -2,7 +2,6 @@
 <g class="why-art-root">
 <path d="M39.375 73.125V39.375H61.875M208.125 39.375H230.625V73.125M39.375 200.25V230.625H61.875M208.125 230.625H230.625V200.25" stroke-width="0.65" stroke="#607986"/>
 <path class="why-art-signal" style="--phase: 0.00s" d="M58.5 130.5V81L85.5 54H195.75L214.875 73.125V126M58.5 144V199.125L76.5 216H189M214.875 144V190.125" stroke-width="0.85" stroke="#607986"/>
-<path class="why-art-travel" d="M58.5 130.5V81L85.5 54H195.75L214.875 73.125V126" pathLength="100" stroke-width="1.2"/>
 <path class="why-art-signal" style="--phase: -0.35s" d="M51.75 94.5C51.75 83.162 56.254 72.2884 64.2712 64.2712C72.2884 56.254 83.162 51.75 94.5 51.75" stroke-width="1.7" stroke="#DB7053"/>
 <path class="why-art-signal" style="--phase: -0.70s" d="M217.125 182.25C217.125 191.798 213.332 200.955 206.581 207.706C199.83 214.457 190.673 218.25 181.125 218.25" stroke-width="1.7" stroke="#DB7053"/>
 <path d="M66.375 108V82.125L81 68.625H105.75M164.25 68.625H189L207 85.5V108M66.375 163.125V195.75L82.125 207H105.75M164.25 207H192.375L207 192.375V163.125" stroke-width="1.8" stroke="#172B36"/>

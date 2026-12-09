@@ -286,67 +286,16 @@
   @media (max-width: 480px) { &__card { min-height: 420px; } &__icon { transform: translate(-50%, -50%); } }
 }
 
-/* Calm HUD motion: static original geometry, restrained contour activation. */
+/* GSAP controls the internal SVG choreography; original art stays static underneath. */
 .why-course {
-  &__art { display: block; width: 270px; height: 270px; opacity: .5; transition: opacity 450ms ease; }
+  &__art { display: block; width: 270px; height: 270px; opacity: .6; transition: opacity 450ms ease; }
   &__art > svg { display: block; }
-  &__card {
-    --art-cell-cycle: 7.2s;
-    --art-chevron-cycle: 6s;
-    --art-ring-cycle: 24s;
-    --art-signal-cycle: 9s;
-    --art-rest-opacity: .84;
-    --art-pulse-opacity: .55;
-  }
-  &__card.is-active, &__card:focus-visible {
-    --art-cell-cycle: 4.8s;
-    --art-chevron-cycle: 4s;
-    --art-ring-cycle: 16s;
-    --art-signal-cycle: 5.5s;
-    --art-rest-opacity: .68;
-    --art-pulse-opacity: .85;
-    .why-course__art { opacity: .7; }
-  }
-  .why-art-cell, .why-art-chevron { fill: none; }
-  .why-art-cell {
-    animation: why-art-contour var(--art-cell-cycle) ease-in-out infinite;
-    animation-delay: calc(var(--sequence, 0) * var(--art-cell-cycle) * .17);
-  }
-  .why-art-chevron {
-    animation: why-art-contour var(--art-chevron-cycle) ease-in-out infinite;
-    animation-delay: calc(var(--sequence, 0) * var(--art-chevron-cycle) * .21);
-  }
-  .why-art-ring {
-    transform-box: view-box;
-    transform-origin: 135px 136.125px;
-    animation: why-art-ring var(--art-ring-cycle) linear infinite;
-  }
-  .why-art-travel {
-    fill: none;
-    stroke: #DB7053;
-    stroke-linecap: round;
-    stroke-dasharray: 6 94;
-    opacity: 0;
-    animation: why-art-travel var(--art-signal-cycle) linear infinite;
-    pointer-events: none;
-  }
-  &.reveal-ready &__card:not(.is-visible) &__art svg * { animation-play-state: paused; }
-}
-@keyframes why-art-contour {
-  0%, 28%, 100% { opacity: var(--art-rest-opacity); }
-  13% { opacity: 1; }
-}
-@keyframes why-art-ring { to { transform: rotate(360deg); } }
-@keyframes why-art-travel {
-  0% { stroke-dashoffset: 6; opacity: 0; }
-  9% { opacity: var(--art-pulse-opacity); }
-  88% { opacity: var(--art-pulse-opacity); }
-  100% { stroke-dashoffset: -100; opacity: 0; }
+  &__card.is-active &__art, &__card:focus-visible &__art { opacity: .85; }
+  .why-motion-overlay { opacity: 0; pointer-events: none; fill: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .why-course__art svg * { animation: none !important; }
   .why-course__art { transition: none; }
-  .why-course .why-art-travel { display: none; }
+  .why-course .why-motion-overlay { display: none; }
 }
 
 /* Complete five-group technical column from Figma, node 337:1049. */
