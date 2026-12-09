@@ -20,7 +20,14 @@ jobs:
           node-version: '22'
       - run: npm install
       - run: npm run build
+      - name: Restore processed awareness video
+        id: awareness-cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/awareness/awareness-video.mp4
+          key: awareness-loop-v1-${{ runner.os }}-${{ hashFiles('public/videos/awareness-video.mp4') }}
       - name: Smooth awareness video loop
+        if: steps.awareness-cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -29,7 +36,8 @@ jobs:
             sudo apt-get install -y ffmpeg
           fi
           src=public/videos/awareness-video.mp4
-          dst=dist/videos/awareness-video.mp4
+          mkdir -p .cache/awareness
+          dst=.cache/awareness/awareness-video.mp4
           duration=$(ffprobe -v error -select_streams v:0 -show_entries stream=duration -of csv=p=0 "$src")
           if [[ ! "$duration" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
             duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$src")
@@ -45,6 +53,12 @@ jobs:
             -filter_complex "[0:v]fps=30,setsar=1,format=yuv420p,split=3[m][t][h];[m]trim=start_frame=${overlap}:end_frame=${tail},setpts=PTS-STARTPTS[mid];[t]trim=start_frame=${tail}:end_frame=${frames},setpts=PTS-STARTPTS[tail];[h]trim=start_frame=0:end_frame=${overlap},setpts=PTS-STARTPTS[head];[tail][head]blend=all_expr='A*(1-N/${overlap})+B*N/${overlap}':shortest=1[blend];[mid][blend]concat=n=2:v=1:a=0[out]" \
             -map '[out]' -an -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -r 30 -movflags +faststart "$dst"
           test -s "$dst"
+      - name: Copy processed video into site
+        shell: bash
+        run: |
+          test -s .cache/awareness/awareness-video.mp4
+          mkdir -p dist/videos
+          cp .cache/awareness/awareness-video.mp4 dist/videos/awareness-video.mp4
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
