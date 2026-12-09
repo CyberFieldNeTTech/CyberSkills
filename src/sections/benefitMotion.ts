@@ -49,54 +49,57 @@ export function buildBenefitMotion(svg: SVGSVGElement, name: Name) {
   };
   ctx.add(() => {
     if (name === 'practice') {
-      // The four original cells physically separate, then lock together.
+      // A synchronized processor cycle: intake, expansion, processing, lock, output.
+      // Every moving original element returns to its exact starting geometry.
       const cells = all('.why-art-cell').sort((a,b) => Number(a.style.getPropertyValue('--sequence')) - Number(b.style.getPropertyValue('--sequence')));
-      const offsets = [[-7,-7],[7,-7],[-7,7],[7,7]];
-      cells.forEach((p,i) => {
-        const [x,y] = offsets[i] ?? [0,0];
-        const at = .18 + i * .12;
-        timeline.to(p, { x, y, duration: .85, ease: 'power2.inOut' }, at);
-        timeline.to(p, { x: 0, y: 0, duration: .7, ease: 'power3.inOut' }, 2.15 + i*.12);
-      });
-      // Move the existing inner frame in opposite directions, preserving its shape.
+      const offsets = [[-9,-9],[9,-9],[-9,9],[9,9]];
       const innerFrame = path('M87.75 118.125');
       const middleFrame = path('M66.375 108');
-      if(innerFrame) {
-        timeline.to(innerFrame, { x: -5, y: 3, duration: 1.05, ease: 'sine.inOut' }, .15);
-        timeline.to(innerFrame, { x: 5, y: -3, duration: 1.3, ease: 'sine.inOut' }, 1.2);
-        timeline.to(innerFrame, { x: 0, y: 0, duration: .9, ease: 'sine.inOut' }, 2.5);
-      }
-      if(middleFrame) {
-        timeline.to(middleFrame, { x: 5, y: -3, duration: 1.05, ease: 'sine.inOut' }, .15);
-        timeline.to(middleFrame, { x: -5, y: 3, duration: 1.3, ease: 'sine.inOut' }, 1.2);
-        timeline.to(middleFrame, { x: 0, y: 0, duration: .9, ease: 'sine.inOut' }, 2.5);
-      }
-      // Opposed orange corner arcs slide around the module and return.
-      const arcA = path('M51.75 94.5');
-      const arcB = path('M217.125 182.25');
-      if(arcA) {
-        timeline.to(arcA, { x: 15, y: -5, duration: 1.3, ease: 'sine.inOut' }, 0);
-        timeline.to(arcA, { x: 0, y: 0, duration: 1.65, ease: 'sine.inOut' }, 1.65);
-      }
-      if(arcB) {
-        timeline.to(arcB, { x: -15, y: 5, duration: 1.3, ease: 'sine.inOut' }, 0);
-        timeline.to(arcB, { x: 0, y: 0, duration: 1.65, ease: 'sine.inOut' }, 1.65);
-      }
-      travel('M58.5 130.5V81L85.5 54H195.75L214.875 73.125V126', 0, 2.05, 2.5, .28);
-      travel('M117.5625 135V137.25H152.4375V139.5', 3.05, .72, 2.2, .4);
-      travel('M135 119.8125V154.6875', 3.35, .65, 2.2, .4);
-      // The actual lower-right meter fills progressively, then drains.
-      const meter = paths.filter(p => /^M(199\.125|205\.875|212\.625|219\.375|226\.125|232\.875|239\.625) /.test(p.getAttribute('d') || ''));
-      meter.forEach((p,i) => {
-        const color = p.getAttribute('fill') || DARK;
-        const at = 2.95 + i*.065;
-        timeline.to(p, { fill: ACCENT, opacity: 1, duration: .13 }, at);
-        timeline.to(p, { fill: color, duration: .22 }, 4.65 + (meter.length-1-i)*.045);
+      const highlight = path('M94.5 123.75');
+      const frames = [innerFrame, middleFrame, highlight].filter((p): p is SVGPathElement => Boolean(p));
+      const center = '135 137.25';
+      frames.forEach((p,i) => {
+        const expansion = i === 1 ? 1.055 : 1.095;
+        timeline.to(p, { svgOrigin: center, scale: expansion, duration: 1.15, ease: 'sine.inOut' }, .3 + i*.12);
+        timeline.to(p, { scale: 1, duration: 1.45, ease: 'sine.inOut' }, 2.0);
       });
-      activate(paths.filter(p => /^M11\.25 (186\.75|199\.125|211\.5)/.test(p.getAttribute('d') || '')), 4.05, .18, .4);
-      travel('M214.875 144V190.125', 4.1, .7, 2.2, .33);
-      travel('M58.5 144V199.125L76.5 216H189', 4.1, 1.25, 2.4, .26);
-      timeline.to({}, { duration: .4 }, 5.5);
+      // Data reaches the processor from the left and above before the cells expand.
+      travel('M18 137.25H61.875', 0, .85, 2.2, .4);
+      travel('M135 16.875V84.375', .1, .95, 2.2, .32);
+      travel('M58.5 130.5V81L85.5 54H195.75L214.875 73.125V126', 0, 2.6, 2.4, .26);
+      cells.forEach((p,i) => {
+        const [x,y] = offsets[i] ?? [0,0];
+        const at = .75 + i*.18;
+        timeline.to(p, { x, y, duration: 1.0, ease: 'sine.inOut' }, at);
+        timeline.to(p, { strokeWidth: 2.65, duration: .35, ease: 'sine.inOut' }, at+.38);
+        timeline.to(p, { strokeWidth: 1.8, duration: .8, ease: 'sine.inOut' }, at+.85);
+        timeline.to(p, { x: 0, y: 0, duration: 1.15, ease: 'sine.inOut' }, 2.2);
+      });
+      // Two visible processing pulses cross the module as the cells reunite.
+      travel('M108 137.25H162', 2.46, .74, 2.1, .38);
+      travel('M135 108V166', 2.72, .74, 2.1, .38);
+      const meter = paths.filter(p => /^M(199\.125|205\.875|212\.625|219\.375|226\.125|232\.875|239\.625) /.test(p.getAttribute('d') || ''));
+      const columns = new Map<number,SVGPathElement[]>();
+      meter.forEach(p => {
+        const x = Number((p.getAttribute('d') || '').match(/^M([\d.]+)/)?.[1]);
+        if (!Number.isFinite(x)) return;
+        const col = columns.get(x) || [];
+        col.push(p); columns.set(x,col);
+      });
+      Array.from(columns.entries()).sort((a,b)=>a[0]-b[0]).forEach(([x,parts],i) => {
+        const at = 1.45+i*.22;
+        parts.forEach(p => {
+          const color = p.getAttribute('fill') || DARK;
+          timeline.to(p, { svgOrigin: (x-2.25)+' 232.088', scaleY: 1.65+(i%3)*.2, fill: ACCENT, duration: .38, ease: 'sine.inOut' }, at);
+          timeline.to(p, { scaleY: 1, fill: color, duration: .8, ease: 'sine.inOut' }, 4.65+i*.07);
+        });
+      });
+      activate(paths.filter(p => /^M11\.25 (186\.75|199\.125|211\.5)/.test(p.getAttribute('d') || '')), 3.25, .16, .45);
+      // Output follows the new diagonal and the original right / lower axes.
+      travel('M58.5 144V199.125L76.5 216H189L215 190V144', 3.4, 2.15, 2.4, .23);
+      travel('M202.5 137.25H249.75', 4.15, 1.1, 2.2, .38);
+      travel('M135 192.375V245.25', 4.28, 1.0, 2.2, .38);
+      timeline.to({}, { duration: .15 }, 5.85);
     } else if (name === 'interview') {
       const ring = root.querySelector('.why-art-ring');
       if (ring) timeline.to(ring, { svgOrigin: '135 136.125', rotation: 90, duration: 6.4, ease: 'none' }, 0);
@@ -113,33 +116,44 @@ export function buildBenefitMotion(svg: SVGSVGElement, name: Name) {
       activate(paths.filter(p => /^M(124\.875|129\.375|133\.875|138\.375|142\.875) 220\.5/.test(p.getAttribute('d') || '')), 4.4, .12);
       timeline.to({}, {duration: .1}, 6.3);
     } else {
-      // The incoming data converges before a physical wave travels through the arrows.
-      travel('M14.625 112.5H54L77.625 136.125H97.875', 0, 1.25, 2.7, .35);
-      travel('M14.625 159.75H54L77.625 136.125', .12, 1.13, 2.7, .35);
+      // Three continuous forward-only waves, each made from the exact source contour.
+      // The originals remain in place; the moving contour vanishes before resetting.
+      const cycle = 6;
       const arrows = all('.why-art-chevron');
       const accentDetail = path('M146.25 92.25');
       arrows.forEach((p,i) => {
-        const targets = i === 2 && accentDetail ? [p, accentDetail] : [p];
-        const at = .95 + i * .48;
-        // The entire original chevron moves, rather than a highlight alone.
-        timeline.to(targets, { x: 11, duration: .65, ease: 'power2.inOut' }, at);
-        timeline.to(targets, { x: 0, duration: .85, ease: 'sine.inOut' }, at+.65);
-        const color = p.getAttribute('stroke') || DARK;
-        timeline.to(p, { stroke: ACCENT, strokeWidth: i === 2 ? 3.2 : 2.25, duration: .3 }, at);
-        timeline.to(p, { stroke: color, strokeWidth: i === 2 ? 2.2 : 1.4, duration: .6 }, at+.9);
+        const outline = overlay(p.getAttribute('d') || '', i===2 ? 3.0 : 2.25);
+        const detail = i===2 && accentDetail ? overlay(accentDetail.getAttribute('d') || '', 1.15) : null;
+        const targets = detail ? [outline, detail] : [outline];
+        const originalColor = p.getAttribute('stroke') || DARK;
+        // Two coherent pulses per cycle, travelling left to right with stagger.
+        [0.55,3.55].forEach(start => {
+          const at = start+i*.38;
+          timeline.set(targets, { x: -7, opacity: 0 }, at);
+          timeline.to(targets, { x: 15, duration: 1.12, ease: 'none' }, at);
+          timeline.to(targets, { opacity: 1, duration: .22, ease: 'sine.out' }, at);
+          timeline.to(targets, { opacity: 0, duration: .42, ease: 'sine.in' }, at+.70);
+          timeline.to(p, { stroke: ACCENT, duration: .25, ease: 'sine.inOut' }, at+.12);
+          timeline.to(p, { stroke: originalColor, duration: .55, ease: 'sine.inOut' }, at+.57);
+        });
       });
-      // Two existing frame accents move in opposing directions.
+      // Input and output pulses are locked to the same three-second rhythm.
+      [0,3].forEach(at => {
+        travel('M14.625 112.5H54L77.625 136.125H97.875', at, .95, 2.5, .36);
+        travel('M14.625 159.75H54L77.625 136.125', at+.08, .87, 2.5, .36);
+        travel('M218.25 136.125H257.625', at+1.85, .86, 2.4, .4);
+      });
+      // The surrounding frame breathes independently without sliding the whole icon.
       const frame = path('M47.25 86.625');
       const outerFrame = path('M33.75 88.875');
-      if(frame) {
-        timeline.to(frame, { x: 7, duration: .95, ease: 'sine.inOut' }, 2.4);
-        timeline.to(frame, { x: 0, duration: 1.05, ease: 'sine.inOut' }, 3.35);
-      }
-      if(outerFrame) {
-        timeline.to(outerFrame, { x: -5, duration: .95, ease: 'sine.inOut' }, 2.4);
-        timeline.to(outerFrame, { x: 0, duration: 1.05, ease: 'sine.inOut' }, 3.35);
-      }
-      // Group the original meter blocks by column; grow each column from its baseline.
+      const frameMotion: [SVGPathElement | undefined, number][] = [[frame,1.055],[outerFrame,1.035]];
+      frameMotion.forEach(([p,scale],i) => {
+        if (!p) return;
+        timeline.to(p, { svgOrigin: '135 136.125', scale, duration: 1.5, ease: 'sine.inOut' }, i*.15);
+        timeline.to(p, { scale: 1, duration: 1.5, ease: 'sine.inOut' }, 1.5+i*.15);
+        timeline.to(p, { scale, duration: 1.35, ease: 'sine.inOut' }, 3.15+i*.15);
+        timeline.to(p, { scale: 1, duration: 1.35-i*.15, ease: 'sine.inOut' }, 4.65+i*.15);
+      });
       const meter = paths.filter(p => /^M(213\.75|219\.375|225|230\.625|236\.25|241\.875|247\.5) /.test(p.getAttribute('d') || '') && p.getAttribute('fill') === '#607986');
       const columns = new Map<number,SVGPathElement[]>();
       meter.forEach(p => {
@@ -149,14 +163,16 @@ export function buildBenefitMotion(svg: SVGSVGElement, name: Name) {
         col.push(p); columns.set(x,col);
       });
       Array.from(columns.entries()).sort((a,b)=>a[0]-b[0]).forEach(([x,parts],i)=>{
-        const at = 2.55 + i*.12;
-        timeline.to(parts, { svgOrigin: (x-1.125)+' 222.975', scaleY: 2.0+(i%3)*.35, fill: ACCENT, duration: .42, ease: 'power2.out' }, at);
-        timeline.to(parts, { scaleY: 1, fill: '#607986', duration: .65, ease: 'sine.inOut' }, at+.65);
+        [1.35,4.35].forEach(start => {
+          const at = start+i*.09;
+          timeline.to(parts, { svgOrigin: (x-1.125)+' 222.975', scaleY: 1.8+(i%3)*.35, fill: ACCENT, duration: .32, ease: 'sine.inOut' }, at);
+          timeline.to(parts, { scaleY: 1, fill: '#607986', duration: .64, ease: 'sine.inOut' }, at+.4);
+        });
       });
-      travel('M33.75 88.875L56.25 66.375H101.25', 3.6, .9, 2.2, .33);
-      travel('M156.375 66.375H187.875L230.625 110.25V131.625', 3.85, 1.05, 2.3, .32);
-      travel('M230.625 146.25V160.875L187.875 203.625H156.375', 4.15, 1.1, 2.3, .32);
-      timeline.to({}, {duration: .55}, 5.35);
+      travel('M33.75 88.875L56.25 66.375H101.25', .3, 1.1, 1.9, .3);
+      travel('M156.375 66.375H187.875L230.625 110.25V131.625', 2.1, 1.2, 2.15, .3);
+      travel('M230.625 146.25V160.875L187.875 203.625H156.375', 4.65, 1.25, 2.15, .3);
+      timeline.to({}, { duration: .01 }, cycle-.01);
     }
   });
   return { timeline, dispose() { timeline.kill(); ctx.revert(); created.forEach(p => p.remove()); } };
