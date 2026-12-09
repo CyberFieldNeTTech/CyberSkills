@@ -169,7 +169,7 @@ function startGridSignals(grid:HTMLElement){
         p.setAttribute('opacity',String(.88*Math.pow(1-j/pieces.length,1.5)));
       });
     };
-    tl.fromTo(state,{distance:0},{distance:length+tail,duration:(length+tail)/230,ease:'none',immediateRender:false,onUpdate:draw},i*4.5);
+    tl.fromTo(state,{distance:0},{distance:length+tail,duration:(length+tail)/95,ease:'none',immediateRender:false,onUpdate:draw},i*10);
   });
   tl.to({}, {duration:2.5});
   let visible=false;
