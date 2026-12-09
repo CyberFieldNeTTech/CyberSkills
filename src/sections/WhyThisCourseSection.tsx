@@ -2,11 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import HeroDecode from '../components/HeroDecode';
 import TextType from '../components/TextType';
 import { useTranslation } from 'react-i18next';
-import BenefitIcon from '../components/BenefitIcon';
+import practiceGraphic from '../assets/why-course/practice.svg';
+import interviewGraphic from '../assets/why-course/interview.svg';
+import methodsGraphic from '../assets/why-course/methods.svg';
 import CourseHudLogo from '../components/CourseHudLogo';
 import './WhyThisCourseSection.scss';
 
 const cards = ['practice', 'interview', 'methods'] as const;
+const graphics = { practice: practiceGraphic, interview: interviewGraphic, methods: methodsGraphic };
+const meta = { practice: ['001', 'PRACTICE', 'HANDS-ON'], interview: ['002', 'INTERVIEW', 'PREPARATION'], methods: ['003', 'METHODS', 'UP-TO-DATE'] } as const;
 
 export default function WhyThisCourseSection() {
   const { t } = useTranslation();
@@ -110,15 +114,13 @@ export default function WhyThisCourseSection() {
                 onBlur={() => setFocused(value => value === name ? null : value)}
                 onClick={() => setSelected(value => value === name ? null : name)}
                 onKeyDown={e => { if (e.key === 'Escape') { setSelected(null); setHovered(null); setFocused(null); } }}>
-                <span className="why-course__action" aria-hidden="true">
-                  <svg width="44" height="44" viewBox="0 0 44 44" fill="none" focusable="false">
-                    <circle cx="22" cy="22" r="22" fill="#607986" />
-                    <path d="M17.2929 25.7782C16.9024 26.1688 16.9024 26.8019 17.2929 27.1925C17.6834 27.583 18.3166 27.583 18.7071 27.1925L18 26.4854L17.2929 25.7782ZM18 26.4854L18.7071 27.1925L27.1924 18.7072L26.4853 18.0001L25.7782 17.293L17.2929 25.7782L18 26.4854ZM27.4853 18.0001C27.4853 17.4478 27.0376 17.0001 26.4853 17.0001L17.4853 17.0001C16.933 17.0001 16.4853 17.4478 16.4853 18.0001C16.4853 18.5524 16.933 19.0001 17.4853 19.0001L25.4853 19.0001L25.4853 27.0001C25.4853 27.5524 25.933 28.0001 26.4853 28.0001C27.0376 28.0001 27.4853 27.5524 27.4853 27.0001L27.4853 18.0001Z" fill="#E3E9EA"/>
-                  </svg>
-                </span>
+                <span className="why-course__card-meta" aria-hidden="true">{`BENEFIT : ${meta[name][0]}\nTYPE    : ${meta[name][1]}\nMODE    : ${meta[name][2]}`}</span>
+                <span className="why-course__slashes why-course__slashes--top" aria-hidden="true">///</span>
+                <span className="why-course__slashes why-course__slashes--bottom" aria-hidden="true">///</span>
+                <span className="why-course__card-line" aria-hidden="true" />
                 <span className="why-course__card-content">
                   <span className="why-course__icon" aria-hidden="true">
-                    <BenefitIcon name={name} />
+                    <img src={graphics[name]} width={270} height={270} alt="" />
                   </span>
                   <span className="why-course__card-title" aria-hidden="true">{title}</span>
                   <span className="why-course__description" id={'why-course-' + name}><TextType key={description + String(active)} text={description} active={active} typingSpeed={20} initialDelay={350} /></span>
