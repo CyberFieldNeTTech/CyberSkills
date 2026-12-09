@@ -50,3 +50,32 @@ main { background: #F1F6F4; }
 main > .audience,
 main > .curriculum,
 main > .cyber-awareness-scroll { margin-top: 200px; }
+
+/* Continuous 80px technical grid: the origin is the top of section two. */
+main {
+  --site-grid-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M80 0H0V80' fill='none' stroke='%23AFC3CC' stroke-width='1' opacity='.3'/%3E%3C/svg%3E");
+  background-color: #F1F6F4;
+  background-image: var(--site-grid-tile);
+  background-repeat: repeat;
+  background-size: 80px 80px;
+  background-position: 0 var(--site-grid-start, 0px);
+}
+.intro-overlap > .why-course {
+  background-color: #F1F6F4;
+  background-image: var(--site-grid-tile);
+  background-repeat: repeat;
+  background-size: 80px 80px;
+  background-position: 0 0;
+}
+main > .course-benefits,
+main > .audience,
+main > .curriculum,
+main > .cyber-awareness-scroll,
+main > .cyber-awareness-scroll > .cyber-awareness {
+  background: transparent;
+}
+/* Retire the old large dashboard grid and its old-coordinate signal layer. */
+main .course-benefits__grid > .course-benefits__lines,
+main .course-benefits__grid > svg {
+  display: none;
+}
