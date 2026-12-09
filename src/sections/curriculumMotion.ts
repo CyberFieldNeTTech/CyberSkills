@@ -12,98 +12,110 @@ export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number
     if(!host||!svg||reduce())return;
     const paths=Array.from(svg.querySelectorAll<SVGPathElement>('path')).filter(p=>!p.closest('defs'));
     const ctx=gsap.context(()=>{
-      const loop=gsap.timeline({repeat:-1,paused:true});
+      const boot=gsap.timeline({paused:true});
+      const loop=gsap.timeline({paused:true,repeat:-1});
+      const extra:SVGElement[]=[];
+      const coreStart=index===0?204:196;
+      const coreEnd=[225,224,216,224,222,223][index];
+      const core=paths.slice(coreStart,coreEnd);
+      const outer=paths.slice(0,coreStart);
+      // The original artwork is never scaled, distorted or thickened.
+      boot.fromTo(outer,{opacity:.12},{opacity:1,duration:.48,stagger:{amount:.55},ease:'power2.out'},0);
+      boot.fromTo(core,{opacity:0},{opacity:1,duration:.42,stagger:{amount:.34},ease:'power2.out'},.52);
+      const labels=paths.slice(coreEnd).filter(p=>p.hasAttribute('fill')&&!p.hasAttribute('stroke'));
+      boot.fromTo(labels,{opacity:0},{opacity:1,duration:.16,stagger:.07,ease:'steps(4)'},.86);
+      boot.to({}, {duration:.01},1.49);
+      const glow=(n:number,at:number,duration=.75)=>{
+        const p=paths[n];if(!p)return;
+        loop.to(p,{opacity:.48,duration:duration*.4,ease:'sine.inOut'},at);
+        loop.to(p,{opacity:1,duration:duration*.6,ease:'sine.inOut'},at+duration*.4);
+      };
+      // Signals follow the exact source path, with no change to its geometry.
+      const signal=(n:number,at:number,duration:number,reverse=false)=>{
+        const source=paths[n];if(!source)return;
+        const length=source.getTotalLength();if(length<1)return;
+        const dot=document.createElementNS(NS,'circle');
+        dot.setAttribute('r','2.3');dot.setAttribute('fill',accent);dot.setAttribute('opacity','0');dot.setAttribute('pointer-events','none');
+        source.parentNode?.appendChild(dot);extra.push(dot);
+        const state={v:reverse?length:0};
+        const render=()=>{const p=source.getPointAtLength(state.v);dot.setAttribute('cx',String(p.x));dot.setAttribute('cy',String(p.y));};
+        render();
+        loop.fromTo(state,{v:reverse?length:0},{v:reverse?0:length,duration,ease:'none',immediateRender:false,onUpdate:render},at);
+        loop.to(dot,{opacity:1,duration:.15},at);
+        loop.to(dot,{opacity:0,duration:.18},at+duration-.18);
+      };
+      // Quiet outer motion, limited to the independent ring arcs.
       const rings=paths.slice(156,158);
       const inner=paths.slice(index===0?202:194,index===0?204:196);
-      // The calibration scale and technical typography remain stationary.
-      const rotate=(ps:SVGPathElement[],angle:number,duration:number)=>{if(ps.length){loop.to(ps,{svgOrigin:origin,rotation:angle*.28,duration:duration/2,ease:'sine.inOut'},0);loop.to(ps,{rotation:0,duration:duration/2,ease:'sine.inOut'},duration/2);}};
-      const pulse=(p:SVGPathElement|undefined,at:number,scale=2.15)=>{
-        if(!p)return;
-        loop.to(p,{transformOrigin:'50% 50%',scale:1+(scale-1)*1.6,duration:.28,ease:'sine.out'},at);
-        loop.to(p,{scale:1,duration:.65,ease:'sine.inOut'},at+.28);
-      };
-      const highlight=(p:SVGPathElement|undefined,at:number)=>{
-        if(!p)return;
-        const w=Number(p.getAttribute('stroke-width')||1);
-        loop.to(p,{strokeWidth:w+3.1,duration:.35,ease:'sine.out'},at);
-        loop.to(p,{strokeWidth:w,duration:.7,ease:'sine.inOut'},at+.35);
-      };
-      const extra:SVGElement[]=[];
-      const travel=(d:string,at:number,duration:number)=>{
-        const route=document.createElementNS(NS,'path');
-        route.setAttribute('d',d);route.setAttribute('fill','none');route.setAttribute('stroke','none');svg.appendChild(route);
-        const dot=document.createElementNS(NS,'circle');dot.setAttribute('r','5.2');dot.setAttribute('fill',accent);dot.setAttribute('opacity','0');svg.appendChild(dot);extra.push(route,dot);
-        const length=route.getTotalLength(),state={v:0};
-        loop.set(dot,{opacity:0},at);
-        loop.to(dot,{opacity:1,duration:.15},at);
-        loop.fromTo(state,{v:0},{v:length,duration,ease:'none',immediateRender:false,onUpdate:()=>{const p=route.getPointAtLength(state.v);dot.setAttribute('cx',String(p.x));dot.setAttribute('cy',String(p.y));}},at);
-        loop.to(dot,{opacity:0,duration:.2},at+duration-.2);
-      };
-      // Short bright segments travel on the original stroked paths, not on invented geometry.
-      const trace=(p:SVGPathElement|undefined,at:number,duration:number)=>{
-        if(!p||!p.hasAttribute('stroke'))return;
-        const d=p.getAttribute('d');if(!d)return;
-        const line=document.createElementNS(NS,'path');
-        line.setAttribute('d',d);line.setAttribute('fill','none');line.setAttribute('stroke',accent);line.setAttribute('stroke-width','3.6');line.setAttribute('stroke-linecap','round');line.setAttribute('opacity','0');
-        svg.appendChild(line);extra.push(line);
-        const length=line.getTotalLength();if(length<1)return;
-        const segment=Math.min(35,length*.45);
-        loop.set(line,{strokeDasharray:segment+' '+(length+segment),strokeDashoffset:segment,opacity:1},at);
-        loop.to(line,{strokeDashoffset:-length,duration,ease:'none'},at);
-        loop.set(line,{opacity:0},at+duration);
-      };
+      if(rings.length)loop.to(rings,{svgOrigin:origin,rotation:360,duration:16,ease:'none'},0);
+      if(inner.length)loop.to(inner,{svgOrigin:origin,rotation:-360,duration:16,ease:'none'},0);
       switch(index){
         case 0:
-          rotate(rings,360,12);rotate(inner,-360,12);
-          [0,4,8].forEach(t=>{pulse(paths[223],t+.2,1.35);highlight(paths[224],t+.55);trace(paths[224],t+.2,.65);trace(paths[225],t+1.25,.65);trace(paths[230],t+2,.65);travel('M280 280L280 145L184.085 184.085',t+.7,1.2);pulse(paths[227],t+1.9);pulse(paths[232],t+2.2);});
+          [0,8].forEach(t=>{
+            glow(223,t+.1);glow(224,t+.5);glow(218,t+.9);glow(216,t+1.3);
+            [204,206,208,210,212,214].forEach((n,j)=>{signal(n,t+1.8+j*.55,.55);glow(n+1,t+2.25+j*.55);});
+          });
           break;
         case 1:
-          rotate(rings,-360,12);rotate(inner,360,12);
-          [0,6].forEach(t=>{
-            [202,205,208,211,214,217].forEach((n,j)=>{const p=paths[n];if(!p)return;loop.to(p,{svgOrigin:origin,scale:1.22,duration:.6,ease:'sine.inOut'},t+j*.16);loop.to(p,{scale:1,duration:.8,ease:'sine.inOut'},t+1.4+j*.12);highlight(p,t+j*.22+.5);trace(p,t+j*.19+.35,.65);});
-            [221,222,223].forEach((n,j)=>pulse(paths[n],t+2.4+j*.28));pulse(paths[220],t+3.4,1.8);
+          [0,8].forEach(t=>{
+            [218,198,197,196].forEach((n,j)=>glow(n,t+.35+j*.55,1));
+            [200,203,206,209,212,215].forEach((n,j)=>{signal(n,t+2.6+j*.4,.65);glow(n+1,t+3+j*.4);glow(n+2,t+3.1+j*.4);});
           });
           break;
         case 2:
-          rotate(rings,360,12);rotate(inner,-360,12);
-          [0,4,8].forEach(t=>{
-            travel('M214.044 280L247.645 220.266L345.955 280L313.6 327.289L214.044 280',t,3.2);
-            [206,208,212,210].forEach((n,j)=>pulse(paths[n],t+j*.8,1.65));
-            [201,202,203,204].forEach((n,j)=>{highlight(paths[n],t+j*.8);trace(paths[n],t+j*.8,.75);});
+          [0,8].forEach(t=>{
+            signal(205,t+.5,4.4);
+            const route=paths[205];
+            if(route){
+              const points=[[214.044,280],[247.645,220.266],[345.955,280],[313.6,327.289]];
+              const lengths=points.map((p,j)=>Math.hypot(points[(j+1)%4][0]-p[0],points[(j+1)%4][1]-p[1]));
+              let passed=0;const total=lengths.reduce((sum,v)=>sum+v,0);
+              [206,208,212,210].forEach((n,j)=>{glow(n,t+.5+4.4*passed/total,.65);passed+=lengths[j];});
+            }
           });
           break;
         case 3:{
-          rotate(rings,360,12);rotate(inner,-360,12);
-          const beam=document.createElementNS(NS,'path');beam.setAttribute('d','M280 280L280 73A207 207 0 0 1 338 81Z');beam.setAttribute('fill',accent);beam.setAttribute('fill-opacity','.13');beam.setAttribute('stroke',accent);beam.setAttribute('stroke-width','0.65');beam.setAttribute('stroke-opacity','.85');svg.appendChild(beam);extra.push(beam);
-          loop.to(beam,{svgOrigin:origin,rotation:720,duration:12,ease:'none'},0);
-          [0,6].forEach(t=>{[214,218,216,220].forEach((n,j)=>{const p=paths[n];if(!p)return;const b=p.getBBox();const angle=(Math.atan2(b.x+b.width/2-280,280-b.y-b.height/2)*180/Math.PI+360)%360;pulse(p,t+angle/60,1.45);});pulse(paths[222],t+.1,1.3);trace(paths[211],t+.15,1.1);trace(paths[212],t+1.2,.55);});
+          const beam=document.createElementNS(NS,'path');
+          beam.setAttribute('d','M280 280L280 173A107 107 0 0 1 312 178Z');
+          beam.setAttribute('fill',accent);beam.setAttribute('fill-opacity','.11');beam.setAttribute('stroke','none');beam.setAttribute('opacity','0');beam.setAttribute('pointer-events','none');
+          paths[196]?.parentNode?.insertBefore(beam,paths[196]);extra.push(beam);
+          [0,8].forEach(t=>{
+            loop.fromTo(beam,{rotation:0,opacity:0},{svgOrigin:origin,rotation:360,opacity:1,duration:4,ease:'none',immediateRender:false},t);
+            loop.to(beam,{opacity:0,duration:.25},t+4);
+            [214,218,216,220].forEach((n,j)=>glow(n,t+.5+j, .65));
+            loop.fromTo([paths[211],paths[212]],{opacity:.15},{opacity:1,duration:.55,ease:'power2.out',immediateRender:false},t+4.2);
+          });
           break;
         }
         case 4:
-          [0,6].forEach(t=>{
-            [rings,inner,paths.slice(200,211)].forEach((ps,j)=>{loop.to(ps,{svgOrigin:origin,scale:1.06+j*.075,duration:1.05,ease:'sine.inOut'},t+j*.18);loop.to(ps,{scale:1,duration:1.15,ease:'sine.inOut'},t+2.15+j*.12);});
-            [200,204,208].forEach((n,j)=>{highlight(paths[n],t+1+j*.35);trace(paths[n],t+1+j*.35,.7);});
-            [[280,207.822],[342.508,316.089],[217.492,316.089]].forEach(([x,y],j)=>travel('M'+x+' '+y+'L280 280',t+2+j*.25,1.2));
-            pulse(paths[220],t+3.6,1.8);highlight(paths[219],t+3.6);
+          [0,8].forEach(t=>{
+            [196,197,198].forEach((n,j)=>glow(n,t+.3+j*.5,1.1));
+            [199,203,207].forEach((n,j)=>{signal(n,t+2+j*.45,1,true);glow(n+1,t+2+j*.45);glow(n+2,t+2.7+j*.45);});
+            glow(219,t+3.9);glow(220,t+4.2);
           });
           break;
         case 5:
-          rotate(rings,360,12);rotate(inner,-360,12);
-          [0,6].forEach(t=>{
-            [224,280,336].forEach((y,j)=>{travel('M185.423 280L245 280L245 '+y+'H362.134',t+j*.4,1.75);highlight(paths[203+j*6],t+1+j*.4);trace(paths[203+j*6],t+.85+j*.4,.65);pulse(paths[205+j*6],t+1.65+j*.4);});
-            pulse(paths[220],t+.1,1.6);highlight(paths[222],t+3.2);
-            loop.to(rings,{svgOrigin:origin,scale:1.045,duration:.6,ease:'sine.inOut'},t+3.5);
-            loop.to(rings,{scale:1,duration:.85,ease:'sine.inOut'},t+4.1);
+          [0,8].forEach(t=>{
+            glow(220,t+.1);
+            [201,207,213].forEach((n,j)=>{
+              const start=t+.6+j*.95;
+              signal(n,start,1.65);glow(n+2,start+1.1,.55);glow(n+4,start+1.65,.85);
+            });
           });
           break;
       }
-      loop.to({}, {duration:.01},11.99);
-      let visible=false;
-      const sync=()=>loop.paused(!visible||document.hidden);
+      loop.to({}, {duration:.01},15.99);
+      let visible=false,booted=false;
+      boot.eventCallback('onComplete',()=>{booted=true;loop.paused(!visible||document.hidden);});
+      const sync=()=>{
+        const paused=!visible||document.hidden;
+        if(!booted)boot.paused(paused);
+        else loop.paused(paused);
+      };
       const observer='IntersectionObserver' in window?new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync();},{threshold:.08}):null;
       if(observer)observer.observe(host);else{visible=true;sync();}
       document.addEventListener('visibilitychange',sync);
-      return ()=>{observer?.disconnect();document.removeEventListener('visibilitychange',sync);loop.kill();extra.forEach(e=>e.remove());};
+      return ()=>{observer?.disconnect();document.removeEventListener('visibilitychange',sync);boot.kill();loop.kill();extra.forEach(e=>e.remove());};
     },host);
     return ()=>ctx.revert();
   },[ref,index]);
