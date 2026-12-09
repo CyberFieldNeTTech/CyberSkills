@@ -1,20 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import HeroDecode from '../components/HeroDecode';
-import beginnerArt from '../assets/audience/beginner.svg';
-import careerArt from '../assets/audience/career.svg';
-import youngArt from '../assets/audience/young.svg';
-import militaryArt from '../assets/audience/military.svg';
-import entrepreneurArt from '../assets/audience/entrepreneur.svg';
-import beginnerActiveArt from '../assets/audience/beginnerActive.svg';
-import careerActiveArt from '../assets/audience/careerActive.svg';
-import youngActiveArt from '../assets/audience/youngActive.svg';
-import militaryActiveArt from '../assets/audience/militaryActive.svg';
-import entrepreneurActiveArt from '../assets/audience/entrepreneurActive.svg';
+import beginnerArt from '../assets/audience/beginner.svg?raw';
+import careerArt from '../assets/audience/career.svg?raw';
+import youngArt from '../assets/audience/young.svg?raw';
+import militaryArt from '../assets/audience/military.svg?raw';
+import entrepreneurArt from '../assets/audience/entrepreneur.svg?raw';
+import beginnerActiveArt from '../assets/audience/beginnerActive.svg?raw';
+import careerActiveArt from '../assets/audience/careerActive.svg?raw';
+import youngActiveArt from '../assets/audience/youngActive.svg?raw';
+import militaryActiveArt from '../assets/audience/militaryActive.svg?raw';
+import entrepreneurActiveArt from '../assets/audience/entrepreneurActive.svg?raw';
 import lineArt from '../assets/audience/line.svg';
 import lineSmallArt from '../assets/audience/lineSmall.svg';
 import lineActiveArt from '../assets/audience/lineActive.svg';
 import TextType from '../components/TextType';
+import { createAudienceMotion } from './audienceMotion';
 import './AudienceSection.scss';
 
 const profiles = [
@@ -159,20 +160,16 @@ export default function AudienceSection() {
     return () => { observer.disconnect(); labelObserver.disconnect(); boundary.disconnect(); };
   }, []);
 
+  const motion = useRef<ReturnType<typeof createAudienceMotion> | null>(null);
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-    const icons = Array.from(section.querySelectorAll<HTMLElement>('.audience__icon'));
-    if (!('IntersectionObserver' in window)) {
-      icons.forEach(icon => icon.classList.add('is-visible'));
-      return;
-    }
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => entry.target.classList.toggle('is-visible', entry.isIntersecting));
-    }, { threshold: 0 });
-    icons.forEach(icon => observer.observe(icon));
-    return () => observer.disconnect();
+    if (!sectionRef.current) return;
+    const controller = createAudienceMotion(sectionRef.current);
+    motion.current = controller;
+    return () => { controller.dispose(); motion.current = null; };
   }, []);
+  useEffect(() => {
+    motion.current?.update(active, maskReady, revealedCards);
+  }, [active, maskReady, revealedCards]);
   return (
     <section ref={sectionRef} className={'audience' + (maskReady ? ' mask-ready' : '')} id="audience" aria-labelledby="audience-title" data-cursor-theme="light">
       <h2 className="audience__heading" id="audience-title" data-audience-decode="heading"><HeroDecode text={t('audience.title')} active={decoded.has('heading')} step={Math.floor(1050 / Math.max(1, t('audience.title').length - 1))} scrambleTime={200} interval={60} wordWrap /></h2>
@@ -206,8 +203,8 @@ export default function AudienceSection() {
               <span className="audience__system" aria-hidden="true">{'PROFILE : '+number+'\nTYPE : '+kind}</span>
               <span className="audience__slashes" aria-hidden="true">///</span>
               <span className="audience__icon" aria-hidden="true">
-                <img className="audience__icon-default" src={art} alt=""/>
-                <img className="audience__icon-active" src={activeArt} alt=""/>
+                <span className="audience__icon-default audience__art" dangerouslySetInnerHTML={{__html:art}}/>
+                <span className="audience__icon-active audience__art" dangerouslySetInnerHTML={{__html:activeArt}}/>
               </span>
               <span className="audience__footer" aria-hidden="true">
                 <span className="audience__line"><img className="line-normal" src={lineArt} alt=""/><img className="line-small" src={lineSmallArt} alt=""/><img className="line-active" src={lineActiveArt} alt=""/></span>

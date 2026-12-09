@@ -15,7 +15,7 @@
   &__system {position:absolute;top:var(--card-padding);left:var(--card-padding);color:#607986;font:400 calc(14 * var(--u))/1.3 var(--font-pixel);letter-spacing:-.06em;white-space:pre;}
   &__slashes {position:absolute;top:var(--card-padding);right:var(--card-padding);color:#607986;font-size:calc(16 * var(--u));font-weight:400;line-height:1.3;letter-spacing:-.02em;}
   &__icon {position:absolute;top:calc(180 * var(--u));left:50%;transform:translateX(-50%);width:calc(360 * var(--u));height:calc(260 * var(--u));pointer-events:none;}
-  &__icon img {position:absolute;top:0;left:50%;transform:translateX(-50%);display:block;height:auto;transition:opacity 350ms ease;}
+  &__icon .audience__art {position:absolute;top:0;left:50%;transform:translateX(-50%);display:block;height:auto;transition:opacity 350ms ease;}
   &__icon-default {width:calc(240 * var(--u));opacity:1;}
   &__icon-active {width:calc(360 * var(--u));opacity:0;}
   &__card.is-active &__icon-default {opacity:0;}
@@ -83,3 +83,12 @@
 }
 @keyframes audience-mask-reveal {from{clip-path:inset(100% 0 0 0);}to{clip-path:inset(0);}}
 @media(prefers-reduced-motion:reduce){.audience *{transition:none!important;animation:none!important;}}
+
+.audience__art > svg {display:block;width:100%;height:auto;}
+.audience__art .audience-motion-signal {pointer-events:none;opacity:0;}
+.audience__line {overflow:hidden;}
+.audience__line::after {content:"";position:absolute;inset:0 auto 0 0;width:22%;background:#DB7053;opacity:0;pointer-events:none;}
+@media(prefers-reduced-motion:no-preference) {
+  .audience__card.is-active .audience__line::after {animation:audience-line-flow 3.8s linear .55s infinite;}
+}
+@keyframes audience-line-flow {0%{transform:translateX(-100%);opacity:0;}12%{opacity:1;}78%{opacity:1;}100%{transform:translateX(460%);opacity:0;}}
