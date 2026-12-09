@@ -79,15 +79,24 @@ function scenario(art: HTMLElement, name: string, expanded: boolean) {
       tl.to(scan,{y:-136*sy,duration:2.6,ease:'none'},.1);
       tl.to(scan,{opacity:0,duration:.3},2.4);
     }else if(name==='military'){
-      paths.slice(65,71).forEach((p,i)=>{
-        if(i===1)return;
-        const [x,y]=center(p);
-        move(p,(x-cx)*.32,(y-cy)*.32,.25,1.2);
-        signal([[cx,cy],[x,y]],1.65+i*.16,.85);
+      // Defense Core: three original concentric contours, rigid geometry.
+      // Figma exports the same radii in both states; never stretch the hexagons.
+      const rings=paths.filter(p=>p.hasAttribute('stroke') &&
+        /^M(?:120|180) (?:46|67|88|56|77|98)L/.test(p.getAttribute('d')||''));
+      const core=paths.find(p=>p.getAttribute('fill')===ACCENT);
+      const origin=cx+' '+cy;
+      rings.forEach((p,i)=>{
+        const angle=(i===1?-60:60);
+        tl.to(p,{svgOrigin:origin,rotation:angle,duration:6,ease:'none'},0);
+        const original=Number(p.getAttribute('stroke-width')||1.15);
+        const at=.6+i*.6;
+        tl.to(p,{strokeWidth:original+(expanded?.65:.3),duration:.5,ease:'sine.inOut'},at);
+        tl.to(p,{strokeWidth:original,duration:.85,ease:'sine.inOut'},at+.5);
       });
-      tl.to(paths[66],{svgOrigin:cx+' '+cy,scale:1.15,duration:1.2,ease:'sine.inOut'},.25);
-      tl.to(paths[66],{scale:1,duration:1.15,ease:'sine.inOut'},3.55);
-      tl.to(paths[72],{svgOrigin:cx+' '+cy,rotation:360,duration:6,ease:'none'},0);
+      if(core){
+        tl.to(core,{svgOrigin:origin,scale:expanded?1.28:1.12,duration:.65,ease:'sine.inOut'},1.8);
+        tl.to(core,{scale:1,duration:.85,ease:'sine.inOut'},2.45);
+      }
     }else if(name==='entrepreneur'){
       paths.slice(65,69).forEach((p,i)=>{
         move(p,0,(1.5-i)*17*sy,.25+i*.12,1.3);
