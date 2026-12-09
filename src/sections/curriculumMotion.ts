@@ -25,86 +25,92 @@ export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number
       const labels=paths.slice(coreEnd).filter(p=>p.hasAttribute('fill')&&!p.hasAttribute('stroke'));
       boot.fromTo(labels,{opacity:0},{opacity:1,duration:.16,stagger:.07,ease:'steps(4)'},.86);
       boot.to({}, {duration:.01},1.49);
-      const glow=(n:number,at:number,duration=.75)=>{
+      // Keep the source artwork stationary and at its original stroke width.
+      const glow=(n:number,at:number,duration=2)=>{
         const p=paths[n];if(!p)return;
-        loop.to(p,{opacity:.48,duration:duration*.4,ease:'sine.inOut'},at);
-        loop.to(p,{opacity:1,duration:duration*.6,ease:'sine.inOut'},at+duration*.4);
+        const attr=p.getAttribute('stroke')&&p.getAttribute('stroke')!=='none'?'stroke':'fill';
+        const base=p.getAttribute(attr);if(!base||base==='none')return;
+        if(base.toUpperCase()===accent){
+          loop.to(p,{opacity:.78,duration:duration*.5,ease:'sine.inOut'},at);
+          loop.to(p,{opacity:1,duration:duration*.5,ease:'sine.inOut'},at+duration*.5);
+        }else{
+          loop.to(p,{[attr]:accent,duration:duration*.5,ease:'sine.inOut'},at);
+          loop.to(p,{[attr]:base,duration:duration*.5,ease:'sine.inOut'},at+duration*.5);
+        }
       };
-      // Signals follow the exact source path, with no change to its geometry.
+      // A soft tapered signal sampled directly from the original path.
+      // No extra dots, invented routes, resizing or changes to source strokes.
       const signal=(n:number,at:number,duration:number,reverse=false)=>{
         const source=paths[n];if(!source)return;
         const length=source.getTotalLength();if(length<1)return;
-        const dot=document.createElementNS(NS,'circle');
-        dot.setAttribute('r','2.3');dot.setAttribute('fill',accent);dot.setAttribute('opacity','0');dot.setAttribute('pointer-events','none');
-        source.parentNode?.appendChild(dot);extra.push(dot);
-        const state={v:reverse?length:0};
-        const render=()=>{const p=source.getPointAtLength(state.v);dot.setAttribute('cx',String(p.x));dot.setAttribute('cy',String(p.y));};
-        render();
-        loop.fromTo(state,{v:reverse?length:0},{v:reverse?0:length,duration,ease:'none',immediateRender:false,onUpdate:render},at);
-        loop.to(dot,{opacity:1,duration:.15},at);
-        loop.to(dot,{opacity:0,duration:.18},at+duration-.18);
+        const tail=Math.min(34,length*.32);
+        const stroke=Math.max(.85,Number(source.getAttribute('stroke-width'))||1);
+        const pieces=Array.from({length:10},()=>{
+          const p=document.createElementNS(NS,'path');
+          p.setAttribute('fill','none');p.setAttribute('stroke',accent);p.setAttribute('stroke-width',String(stroke));
+          p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');p.setAttribute('opacity','0');p.setAttribute('pointer-events','none');
+          source.parentNode?.appendChild(p);extra.push(p);return p;
+        });
+        const state={distance:0};
+        const draw=()=>{
+          const fade=Math.min(1,state.distance/(tail*.7),Math.max(0,(length+tail-state.distance)/(tail*.7)));
+          pieces.forEach((p,j)=>{
+            const end=state.distance-j*tail/pieces.length,start=end-tail/pieces.length-.25;
+            if(end<=0||start>=length){p.setAttribute('opacity','0');return;}
+            const a=Math.max(0,start),b=Math.min(length,end),steps=Math.max(2,Math.ceil((b-a)/.45));
+            let d='';
+            for(let k=0;k<=steps;k++){
+              const v=a+(b-a)*k/steps,q=source.getPointAtLength(reverse?length-v:v);
+              d+=(k?'L':'M')+q.x+' '+q.y;
+            }
+            p.setAttribute('d',d);p.setAttribute('opacity',String(.85*fade*Math.pow(1-j/pieces.length,1.35)));
+          });
+        };
+        loop.fromTo(state,{distance:0},{distance:length+tail,duration,ease:'none',immediateRender:false,onUpdate:draw},at);
       };
-      // Quiet outer motion, limited to the independent ring arcs.
+      // Slow independent ring motion; keep calibration marks and all core geometry fixed.
       const rings=paths.slice(156,158);
       const inner=paths.slice(index===0?202:194,index===0?204:196);
-      if(rings.length)loop.to(rings,{svgOrigin:origin,rotation:360,duration:16,ease:'none'},0);
-      if(inner.length)loop.to(inner,{svgOrigin:origin,rotation:-360,duration:16,ease:'none'},0);
-      switch(index){
-        case 0:
-          [0,8].forEach(t=>{
-            glow(223,t+.1);glow(224,t+.5);glow(218,t+.9);glow(216,t+1.3);
-            [204,206,208,210,212,214].forEach((n,j)=>{signal(n,t+1.8+j*.55,.55);glow(n+1,t+2.25+j*.55);});
-          });
-          break;
-        case 1:
-          [0,8].forEach(t=>{
-            [218,198,197,196].forEach((n,j)=>glow(n,t+.35+j*.55,1));
-            [200,203,206,209,212,215].forEach((n,j)=>{signal(n,t+2.6+j*.4,.65);glow(n+1,t+3+j*.4);glow(n+2,t+3.1+j*.4);});
-          });
-          break;
-        case 2:
-          [0,8].forEach(t=>{
-            signal(205,t+.5,4.4);
-            const route=paths[205];
-            if(route){
-              const points=[[214.044,280],[247.645,220.266],[345.955,280],[313.6,327.289]];
-              const lengths=points.map((p,j)=>Math.hypot(points[(j+1)%4][0]-p[0],points[(j+1)%4][1]-p[1]));
-              let passed=0;const total=lengths.reduce((sum,v)=>sum+v,0);
-              [206,208,212,210].forEach((n,j)=>{glow(n,t+.5+4.4*passed/total,.65);passed+=lengths[j];});
+      if(rings.length)loop.to(rings,{svgOrigin:origin,rotation:360,duration:40,ease:'none'},0);
+      if(inner.length)loop.to(inner,{svgOrigin:origin,rotation:-360,duration:40,ease:'none'},0);
+      // Three short active phases, separated by generous idle intervals.
+      [1,14.3,27.6].forEach(t=>{
+        switch(index){
+          case 0:
+            [223,224,218,216].forEach((n,j)=>glow(n,t+j*.65,2.4));
+            break;
+          case 1:
+            [218,198,197,196].forEach((n,j)=>signal(n,t+j*.75,3.8));
+            break;
+          case 2:
+            signal(205,t,6.8);
+            break;
+          case 3:
+            // Reveal the scan and target with a low-contrast, smoothly faded beam.
+            {
+              const beam=document.createElementNS(NS,'path');
+              beam.setAttribute('d','M280 280L280 173A107 107 0 0 1 312 178Z');
+              beam.setAttribute('fill',accent);beam.setAttribute('fill-opacity','.075');beam.setAttribute('stroke','none');beam.setAttribute('opacity','0');beam.setAttribute('pointer-events','none');
+              paths[196]?.parentNode?.insertBefore(beam,paths[196]);extra.push(beam);
+              loop.fromTo(beam,{rotation:0},{svgOrigin:origin,rotation:360,duration:6,ease:'none',immediateRender:false},t);
+              loop.to(beam,{opacity:1,duration:1.2,ease:'sine.inOut'},t);
+              loop.to(beam,{opacity:0,duration:1.2,ease:'sine.inOut'},t+4.8);
+              glow(214,t+1.1,2.2);signal(211,t+2,2.2);glow(212,t+3.8,2);
             }
-          });
-          break;
-        case 3:{
-          const beam=document.createElementNS(NS,'path');
-          beam.setAttribute('d','M280 280L280 173A107 107 0 0 1 312 178Z');
-          beam.setAttribute('fill',accent);beam.setAttribute('fill-opacity','.11');beam.setAttribute('stroke','none');beam.setAttribute('opacity','0');beam.setAttribute('pointer-events','none');
-          paths[196]?.parentNode?.insertBefore(beam,paths[196]);extra.push(beam);
-          [0,8].forEach(t=>{
-            loop.fromTo(beam,{rotation:0,opacity:0},{svgOrigin:origin,rotation:360,opacity:1,duration:4,ease:'none',immediateRender:false},t);
-            loop.to(beam,{opacity:0,duration:.25},t+4);
-            [214,218,216,220].forEach((n,j)=>glow(n,t+.5+j, .65));
-            loop.fromTo([paths[211],paths[212]],{opacity:.15},{opacity:1,duration:.55,ease:'power2.out',immediateRender:false},t+4.2);
-          });
-          break;
-        }
-        case 4:
-          [0,8].forEach(t=>{
-            [196,197,198].forEach((n,j)=>glow(n,t+.3+j*.5,1.1));
-            [199,203,207].forEach((n,j)=>{signal(n,t+2+j*.45,1,true);glow(n+1,t+2+j*.45);glow(n+2,t+2.7+j*.45);});
-            glow(219,t+3.9);glow(220,t+4.2);
-          });
-          break;
-        case 5:
-          [0,8].forEach(t=>{
-            glow(220,t+.1);
+            break;
+          case 4:
+            [196,197,198].forEach((n,j)=>signal(n,t+j*.85,3.6));
+            glow(219,t+4.5,2.2);
+            break;
+          case 5:
             [201,207,213].forEach((n,j)=>{
-              const start=t+.6+j*.95;
-              signal(n,start,1.65);glow(n+2,start+1.1,.55);glow(n+4,start+1.65,.85);
+              const start=t+j*1.05;
+              signal(n,start,3.4);glow(n+2,start+2.3,1.8);glow(n+4,start+3.1,2);
             });
-          });
-          break;
-      }
-      loop.to({}, {duration:.01},15.99);
+            break;
+        }
+      });
+      loop.to({}, {duration:.01},39.99);
       let visible=false,booted=false;
       boot.eventCallback('onComplete',()=>{booted=true;loop.paused(!visible||document.hidden);});
       const sync=()=>{
