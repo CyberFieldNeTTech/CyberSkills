@@ -186,7 +186,8 @@ export function startDashboardMotion(grid: HTMLElement) {
   const setup=()=>{
     dispose();
     if(media.matches)return;
-    const stopGridSignals=startGridSignals(grid);
+    const lines=grid.querySelector<HTMLElement>('.course-benefits__lines');
+    const stopGridSignals=lines && getComputedStyle(lines).display !== 'none' ? startGridSignals(grid) : ()=>{};
     const records=Array.from(grid.querySelectorAll<HTMLElement>('[data-art]')).map(art=>({art,m:build(art)}));
     const visible=new Set<Element>();
     const observer='IntersectionObserver' in window ? new IntersectionObserver(entries=>{
