@@ -15,7 +15,7 @@ export default function CyberAwarenessSection() {
     const node = section.current, player = video.current;
     if (!node || !player) return;
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let visible = false, ended = false, disposed = false;
+    let visible = false, started = false, ended = false, disposed = false;
     const sync = () => {
       if (disposed) return;
       if (media.matches) {
@@ -23,27 +23,51 @@ export default function CyberAwarenessSection() {
       }
       setMotionReady(true);
       if (!visible || document.hidden) { player.pause(); return; }
-      setActive(true);
+      if (!started) {
+        started = true;
+        setActive(true);
+      }
       if (!ended && !player.error) {
         player.muted = true;
         void player.play().catch(() => { if (!disposed) setPlaying(false); });
       }
     };
     const finish = () => { ended = true; };
-    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const measure = () => {
+      const rect = node.getBoundingClientRect();
+      const available = Math.min(rect.height, window.innerHeight);
+      const intersection = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
+      // Use the visible portion of the smaller of the section and viewport.
+      // Reset only after leaving completely to avoid restarting around the threshold.
+      if (intersection <= 0) {
+        visible = false;
+        if (started) {
+          started = false; ended = false;
+          player.pause(); player.currentTime = 0;
+          setActive(false); setPlaying(false);
+        }
+      } else {
+        visible = available > 0 && intersection >= available * .7;
+      }
       sync();
-    }, { threshold: .2 }) : null;
-    if (observer) observer.observe(node); else visible = true;
+    };
+    let frame = 0;
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; measure(); });
+    };
     player.addEventListener('ended', finish);
-    media.addEventListener('change', sync);
-    document.addEventListener('visibilitychange', sync);
-    sync();
+    media.addEventListener('change', measure);
+    document.addEventListener('visibilitychange', measure);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    measure();
     return () => {
-      disposed = true; observer?.disconnect(); player.pause();
+      disposed = true; cancelAnimationFrame(frame); player.pause();
       player.removeEventListener('ended', finish);
-      media.removeEventListener('change', sync);
-      document.removeEventListener('visibilitychange', sync);
+      media.removeEventListener('change', measure);
+      document.removeEventListener('visibilitychange', measure);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
     };
   }, []);
 
@@ -54,7 +78,7 @@ export default function CyberAwarenessSection() {
       <video ref={video} className={'cyber-awareness__video'+(playing&&!failed?' is-visible':'')} src={base+'videos/awareness-video.mp4'} poster={base+'images/img.webp'} muted playsInline preload="metadata" aria-hidden="true" tabIndex={-1}
         onPlaying={()=>setPlaying(true)} onError={()=>{setFailed(true);setPlaying(false);}} />
       <div className="cyber-awareness__card">
-        <p><span className="awareness-phrase awareness-accent phase-one">{t('awareness.accentStart')}</span><span className="awareness-phrase phase-one">{t('awareness.first')}</span><span className="awareness-phrase awareness-accent phase-two">{t('awareness.accentEnd')}</span><span className="awareness-phrase phase-three">{t('awareness.last')}</span></p>
+        <p><span className="awareness-accent">{t('awareness.accentStart')}</span><span className="phase-one">{t('awareness.first')}</span><span className="awareness-accent">{t('awareness.accentEnd')}</span><span className="phase-three">{t('awareness.last')}</span></p>
       </div>
     </section>
   );
