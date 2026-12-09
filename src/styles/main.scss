@@ -24,3 +24,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .intro-overlap > .hero { position: sticky; top: 0; z-index: 0; }
   .intro-overlap > .why-course { position: relative; z-index: 1; }
 }
+
+/* Shared booking CTA interaction: full icon rotation + original hero text color. */
+.booking-cta__icon { display:block; flex:none; transform-origin:center; transition:transform 350ms ease; }
+.booking-cta__label { transition:color 300ms ease; }
+.booking-cta:is(:hover,:focus-visible) .booking-cta__label { color:#172B36; }
+.booking-cta:is(:hover,:focus-visible) .booking-cta__icon { transform:rotate(90deg); }
+.booking-cta:focus-visible { outline:2px solid #172B36; outline-offset:6px; }
+.booking-cta[aria-disabled='true'] { opacity:1; cursor:default; }
+@media (prefers-reduced-motion:reduce) {
+  .booking-cta__icon,.booking-cta__label { transition:none; }
+}
