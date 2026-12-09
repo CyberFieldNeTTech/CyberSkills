@@ -38,13 +38,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 /* Exact inter-section spacing, except the Why / Benefits pair. */
 main { background: #F1F6F4; }
-.intro-overlap > .why-course { position: relative; z-index: 1; }
-.intro-overlap > .why-course::before {
-  content: '';
-  display: block;
-  height: 60px;
-  background: #F1F6F4;
-  pointer-events: none;
+.intro-overlap > .why-course {
+  position: relative;
+  z-index: 1;
+  --section-padding-y: 60px;
+}
+.intro-overlap > .why-course > .why-course__layout {
+  padding-block: 60px;
+  min-height: 0;
 }
 main > .audience,
 main > .curriculum,
