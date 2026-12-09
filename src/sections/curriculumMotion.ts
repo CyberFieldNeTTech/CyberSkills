@@ -59,43 +59,24 @@ export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number
           break;
         case 1:
           rotate(rings,-360,12);rotate(inner,360,12);
-          // Keep the hexagon, its connectors and accent arcs registered.
           [0,6].forEach(t=>{
-            [202,205,208,211,214,217].forEach((n,j)=>{
-              const p=paths[n];if(!p)return;
-              loop.to(p,{opacity:.4,duration:.45,ease:'sine.inOut'},t+j*.2);
-              loop.to(p,{opacity:1,duration:.8,ease:'sine.inOut'},t+j*.2+.45);
-            });
-            [221,222,223].forEach((n,j)=>pulse(paths[n],t+2.4+j*.28,1.12));pulse(paths[220],t+3.4,1.12);
+            [202,205,208,211,214,217].forEach((n,j)=>{const p=paths[n];if(!p)return;loop.to(p,{svgOrigin:origin,scale:1.22,duration:.6,ease:'sine.inOut'},t+j*.16);loop.to(p,{scale:1,duration:.8,ease:'sine.inOut'},t+1.4+j*.12);highlight(p,t+j*.22+.5);trace(p,t+j*.19+.35,.65);});
+            [221,222,223].forEach((n,j)=>pulse(paths[n],t+2.4+j*.28));pulse(paths[220],t+3.4,1.8);
           });
           break;
         case 2:
           rotate(rings,360,12);rotate(inner,-360,12);
-          // The dashed network route is curved in the source artwork.
-          // Do not overlay a straight polygon or thicken the existing arcs.
-          // Keep the entire network and its node markers continuously visible.
           [0,4,8].forEach(t=>{
-            [201,202,203,204].forEach((n,j)=>{
-              const p=paths[n];if(!p)return;
-              loop.to(p,{opacity:.65,duration:.35,ease:'sine.inOut'},t+j*.8);
-              loop.to(p,{opacity:1,duration:.65,ease:'sine.inOut'},t+j*.8+.35);
-            });
+            travel('M214.044 280L247.645 220.266L345.955 280L313.6 327.289L214.044 280',t,3.2);
+            [206,208,212,210].forEach((n,j)=>pulse(paths[n],t+j*.8,1.65));
+            [201,202,203,204].forEach((n,j)=>{highlight(paths[n],t+j*.8);trace(paths[n],t+j*.8,.75);});
           });
           break;
         case 3:{
           rotate(rings,360,12);rotate(inner,-360,12);
-          const beam=document.createElementNS(NS,'path');beam.setAttribute('d','M280 280L280 73A207 207 0 0 1 338 81Z');beam.setAttribute('fill',accent);beam.setAttribute('fill-opacity','.08');beam.setAttribute('stroke','none');beam.setAttribute('pointer-events','none');svg.appendChild(beam);extra.push(beam);
+          const beam=document.createElementNS(NS,'path');beam.setAttribute('d','M280 280L280 73A207 207 0 0 1 338 81Z');beam.setAttribute('fill',accent);beam.setAttribute('fill-opacity','.13');beam.setAttribute('stroke',accent);beam.setAttribute('stroke-width','0.65');beam.setAttribute('stroke-opacity','.85');svg.appendChild(beam);extra.push(beam);
           loop.to(beam,{svgOrigin:origin,rotation:720,duration:12,ease:'none'},0);
-          [0,6].forEach(t=>{
-            [214,218,216,220].forEach(n=>{
-              const p=paths[n];if(!p)return;const b=p.getBBox();const angle=(Math.atan2(b.x+b.width/2-280,280-b.y-b.height/2)*180/Math.PI+360)%360;
-              loop.to(p,{opacity:.35,duration:.25,ease:'sine.inOut'},t+angle/60);
-              loop.to(p,{opacity:1,duration:.3,ease:'sine.inOut'},t+angle/60+.25);
-            });
-            
-            // Keep the original arrowhead and curved shaft free of duplicate strokes.
-            // The arrow remains fully opaque and stationary.
-          });
+          [0,6].forEach(t=>{[214,218,216,220].forEach((n,j)=>{const p=paths[n];if(!p)return;const b=p.getBBox();const angle=(Math.atan2(b.x+b.width/2-280,280-b.y-b.height/2)*180/Math.PI+360)%360;pulse(p,t+angle/60,1.45);});pulse(paths[222],t+.1,1.3);trace(paths[211],t+.15,1.1);trace(paths[212],t+1.2,.55);});
           break;
         }
         case 4:
@@ -108,13 +89,11 @@ export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number
           break;
         case 5:
           rotate(rings,360,12);rotate(inner,-360,12);
-          // Never enlarge terminal dots or overlap the chevrons with moving dots.
           [0,6].forEach(t=>{
-            [203,209,215].forEach((n,j)=>{
-              const arrow=paths[n];if(!arrow)return;
-              loop.to(arrow,{opacity:.55,duration:.4,ease:'sine.inOut'},t+j*.6);
-              loop.to(arrow,{opacity:1,duration:.5,ease:'sine.inOut'},t+j*.6+.4);
-            });
+            [224,280,336].forEach((y,j)=>{travel('M185.423 280L245 280L245 '+y+'H362.134',t+j*.4,1.75);highlight(paths[203+j*6],t+1+j*.4);trace(paths[203+j*6],t+.85+j*.4,.65);pulse(paths[205+j*6],t+1.65+j*.4);});
+            pulse(paths[220],t+.1,1.6);highlight(paths[222],t+3.2);
+            loop.to(rings,{svgOrigin:origin,scale:1.045,duration:.6,ease:'sine.inOut'},t+3.5);
+            loop.to(rings,{scale:1,duration:.85,ease:'sine.inOut'},t+4.1);
           });
           break;
       }
