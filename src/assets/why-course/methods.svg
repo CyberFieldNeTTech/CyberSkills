@@ -3,9 +3,9 @@
 <path d="M33.75 88.875L56.25 66.375H101.25M156.375 66.375H187.875L230.625 110.25V131.625M230.625 146.25V160.875L187.875 203.625H156.375M101.25 203.625H56.25L39.375 185.625H25.875" stroke-width="0.9" stroke="#607986"/>
 <path d="M47.25 86.625L60.75 72H85.5M202.5 74.25L220.5 92.25M202.5 196.875L220.5 178.875" stroke-width="1.6" stroke="#AFC3CC"/>
 <path d="M24.75 68.625V56.25H38.25M135 31.5V70.875M128.25 59.625H172.125M135 196.875V232.875M126 203.625H141.75M218.25 136.125H257.625" stroke-width="0.65" stroke="#607986"/>
-<path class="why-art-chevron" style="--phase: 0.00s" d="M66.375 99H76.5L115.875 136.125L76.5 173.25H66.375L105.75 136.125L66.375 99Z" stroke-width="1.4" stroke="#607986"/>
-<path class="why-art-chevron" style="--phase: -0.40s" d="M109.125 99H119.25L158.625 136.125L119.25 173.25H109.125L148.5 136.125L109.125 99Z" stroke-width="1.4" stroke="#607986"/>
-<path class="why-art-chevron" style="--phase: -0.80s" d="M146.25 87.75H156.375L209.25 136.125L156.375 184.5H146.25L199.125 136.125L146.25 87.75Z" stroke-width="2.2" stroke="#DB7053"/>
+<path class="why-art-chevron" style="--sequence: 0" d="M66.375 99H76.5L115.875 136.125L76.5 173.25H66.375L105.75 136.125L66.375 99Z" stroke-width="1.4" stroke="#607986"/>
+<path class="why-art-chevron" style="--sequence: 1" d="M109.125 99H119.25L158.625 136.125L119.25 173.25H109.125L148.5 136.125L109.125 99Z" stroke-width="1.4" stroke="#607986"/>
+<path class="why-art-chevron" style="--sequence: 2" d="M146.25 87.75H156.375L209.25 136.125L156.375 184.5H146.25L199.125 136.125L146.25 87.75Z" stroke-width="2.2" stroke="#DB7053"/>
 <path class="why-art-signal" style="--phase: 0.00s" d="M146.25 92.25L192.375 136.125L146.25 180" stroke-width="0.65" stroke="#DB7053"/>
 <path class="why-art-signal" style="--phase: -0.30s" d="M14.625 112.5H54L77.625 136.125M77.625 136.125H97.875M77.625 136.125L54 159.75H14.625" stroke-width="0.95" stroke="#607986"/>
 <path class="why-art-signal" style="--phase: -0.60s" d="M14.0625 112.5C14.0625 114.053 12.8033 115.312 11.25 115.312C9.6967 115.312 8.4375 114.053 8.4375 112.5C8.4375 110.947 9.6967 109.688 11.25 109.688C12.8033 109.688 14.0625 110.947 14.0625 112.5Z" stroke="#172B36"/>
