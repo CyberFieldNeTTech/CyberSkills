@@ -15,16 +15,8 @@ export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number
       const boot=gsap.timeline({paused:true});
       const loop=gsap.timeline({paused:true,repeat:-1});
       const extra:SVGElement[]=[];
-      const coreStart=index===0?204:196;
-      const coreEnd=[225,224,216,224,222,223][index];
-      const core=paths.slice(coreStart,coreEnd);
-      const outer=paths.slice(0,coreStart);
-      // The original artwork is never scaled, distorted or thickened.
-      boot.fromTo(outer,{opacity:.12},{opacity:1,duration:.48,stagger:{amount:.55},ease:'power2.out'},0);
-      boot.fromTo(core,{opacity:0},{opacity:1,duration:.42,stagger:{amount:.34},ease:'power2.out'},.52);
-      const labels=paths.slice(coreEnd).filter(p=>p.hasAttribute('fill')&&!p.hasAttribute('stroke'));
-      boot.fromTo(labels,{opacity:0},{opacity:1,duration:.16,stagger:.07,ease:'steps(4)'},.86);
-      boot.to({}, {duration:.01},1.49);
+      // Keep the incoming SVG fully drawn during the crossfade.
+      boot.to({}, {duration:.01});
       // Keep the source artwork stationary and at its original stroke width.
       const glow=(n:number,at:number,duration=2)=>{
         const p=paths[n];if(!p)return;
@@ -71,10 +63,10 @@ export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number
       // Slow independent ring motion; keep calibration marks and all core geometry fixed.
       const rings=paths.slice(156,158);
       const inner=paths.slice(index===0?202:194,index===0?204:196);
-      if(rings.length)loop.to(rings,{svgOrigin:origin,rotation:360,duration:40,ease:'none'},0);
-      if(inner.length)loop.to(inner,{svgOrigin:origin,rotation:-360,duration:40,ease:'none'},0);
+      if(rings.length)loop.to(rings,{svgOrigin:origin,rotation:360,duration:32,ease:'none'},0);
+      if(inner.length)loop.to(inner,{svgOrigin:origin,rotation:-360,duration:32,ease:'none'},0);
       // Three short active phases, separated by generous idle intervals.
-      [1,14.3,27.6].forEach(t=>{
+      [.4,11,21.6].forEach(t=>{
         switch(index){
           case 0:
             [223,224,218,216].forEach((n,j)=>glow(n,t+j*.65,2.4));
@@ -110,7 +102,7 @@ export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number
             break;
         }
       });
-      loop.to({}, {duration:.01},39.99);
+      loop.to({}, {duration:.01},31.99);
       let visible=false,booted=false;
       boot.eventCallback('onComplete',()=>{booted=true;loop.paused(!visible||document.hidden);});
       const sync=()=>{
