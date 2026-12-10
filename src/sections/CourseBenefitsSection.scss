@@ -80,16 +80,64 @@
   &__tech--access { right:84px; width:56px; top:870px; }
   &__sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   /* Figma 26:609, 1920 × 1002. Spacing is in pixels, with explicit responsive tiers. */
-  @media (min-width:1920px) {
-    &__grid { grid-template-columns:287px repeat(5,286px); grid-template-rows:327px 328px; }
-    &__tile,&__stat { margin:35px 34px 33px; }
-    .tile--lessons { margin-right:35px; }
-    .tile--practice,.tile--cases,.tile--access,.tile--career,.tile--jobs { margin-bottom:34px; }
-    &__corner { width:11px; height:11px; }
-    &__year { top:36px; }
-    &__indicator { bottom:20px; }
+  @media (min-width:1800px) {
+    display:block;
+    height:1002px;
+    min-height:1002px;
+    padding:174px 0 0;
+    &__grid {
+      display:block;
+      width:1717.005px;
+      max-width:none;
+      height:655px;
+      aspect-ratio:auto;
+      margin:0 auto;
+      --unit:1px;
+      --inset:0px;
+    }
+    &__tile,&__stat {
+      position:absolute;
+      width:218px;
+      height:259px;
+      margin:0;
+      border-radius:10px;
+      font-size:18px;
+    }
+    .tile--lessons { left:34px; top:35px; }
+    .tile--modules { left:321px; top:35px; }
+    .tile--community { left:893px; top:35px; }
+    .tile--mentor { left:1179px; top:35px; }
+    .tile--project { left:1465px; top:35px; }
+    .tile--practice { left:34px; top:362px; width:505px; border-radius:20px; }
+    .tile--cases { left:607px; top:362px; }
+    .tile--access { left:893px; top:362px; }
+    .tile--career { left:1179px; top:362px; }
+    .tile--jobs { left:1465px; top:362px; }
+    &__meta { top:20px; left:20px; font-size:10px; }
+    &__slashes { top:23px; left:169px; right:auto; font-size:16px; }
+    .tile--practice &__slashes { left:456px; }
+    &__tile-label,&__stat-label { top:70px; left:20px; right:auto; }
+    .tile--practice &__tile-label { width:134px; }
+    .tile--community &__tile-label,.tile--cases &__tile-label { width:100px; }
+    .tile--mentor &__tile-label,.tile--project &__tile-label,
+    .tile--career &__tile-label,.tile--jobs &__tile-label { width:109px; }
+    .tile--modules &__stat-label { width:86px; }
+    .tile--access &__stat-label { width:158px; }
+    &__art { left:39px; right:auto; top:119px; margin:0; width:140px; height:140px; }
+    .tile--practice &__art { left:305px; right:auto; width:180px; }
+    &__system { position:absolute; left:641px; top:89px; width:150px; height:150px; }
+    &__number-frame { left:20px; right:auto; top:119px; width:178px; height:67px; }
+    &__corner { width:10px; height:10px; }
+    &__number { left:22px; top:14px; width:58px; height:40px; }
+    &__year { left:84px; top:36px; }
+    &__indicator { left:20px; top:233px; right:auto; bottom:auto; width:178px; height:6px; }
+    &__indicator.is-practice { width:206px; gap:22px; }
+    &__tech--top { left:90px; top:60px; }
+    &__tech--status { right:90px; top:60px; width:126px; }
+    &__tech--format { left:84px; top:850px; bottom:auto; }
+    &__tech--access { right:84px; top:870px; bottom:auto; width:56px; }
   }
-  @media (min-width:1600px) and (max-width:1919px) {
+  @media (min-width:1600px) and (max-width:1799px) {
     min-height:900px; padding-inline:84px;
     &__grid { --unit:.85px; --inset:29px; }
     &__tech--format { top:auto; bottom:90px; }
@@ -154,7 +202,8 @@
 /* Original SVGs retain their native viewBox; motion uses their internal paths. */
 .course-benefits {
   &__art > svg { display:block; width:100%; height:auto; }
-  &__art > svg > g:first-of-type { opacity:.4; }
+  &__art > svg { opacity:.4; }
+  &__art > svg > g:first-of-type { opacity:1; }
   .dashboard-pulse { pointer-events:none; opacity:0; }
 }
 @media (prefers-reduced-motion:no-preference) {
