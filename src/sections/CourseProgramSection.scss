@@ -178,21 +178,18 @@
   .curriculum .module-card__topics > div:nth-child(3) {animation-delay:280ms;}
   .curriculum .module-card__topics > div:nth-child(4) {animation-delay:380ms;}
   .curriculum .module-card__topics > div:nth-child(5) {animation-delay:480ms;}
-  .curriculum.phase-out .module-card__face,
-  .curriculum.phase-out .module-card__control {animation:curriculum-reload-out 280ms ease-in both;}
-  .curriculum.phase-in .module-card__face:not([hidden]),
-  .curriculum.phase-in .module-card__control {animation:curriculum-reload-in 600ms ease-out both;}
+  .curriculum.phase-in .module-card__face:not([hidden]) {animation:curriculum-face-in 350ms ease-out both;}
+  .curriculum .module-card__art {animation:curriculum-art-breathe 16s ease-in-out infinite;}
+  .curriculum.is-initialized .curriculum__hud--current {animation:curriculum-hud-in 600ms ease-out both;}
   .curriculum.phase-in .curriculum__hud--outgoing {animation:curriculum-hud-out 600ms ease-in-out both;}
   .curriculum.phase-in .curriculum__hud--current {animation:curriculum-hud-in 600ms ease-in-out both;}
-  .curriculum.phase-out .module-card__control,
   .curriculum.phase-in .module-card__control {pointer-events:none;}
 }
 @keyframes curriculum-corner-init {from{opacity:0;}to{opacity:1;}}
 @keyframes curriculum-label-init {from{filter:opacity(0);}to{filter:opacity(1);}}
 @keyframes curriculum-face-in {from{opacity:0;}to{opacity:1;}}
 @keyframes curriculum-topic-in {from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
-@keyframes curriculum-reload-out {from{opacity:1;transform:translateY(0);}to{opacity:0;transform:translateY(-8px);}}
-@keyframes curriculum-reload-in {from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+@keyframes curriculum-art-breathe {0%,100%{transform:translate(0,0);}50%{transform:translate(3px,-3px);}}
 @keyframes curriculum-hud-out {from{opacity:1;}to{opacity:0;}}
 @keyframes curriculum-hud-in {from{opacity:0;}to{opacity:1;}}
 @media (prefers-reduced-motion:reduce) {
