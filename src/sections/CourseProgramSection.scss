@@ -153,14 +153,19 @@
   .curriculum__pagination button,.curriculum__browse {transition:color 250ms ease,opacity 250ms ease;}
   .curriculum .module-card {transition:background-color 600ms ease-in-out,color 350ms ease;}
   .curriculum .module-card__corner {transform:none;}
-  .curriculum:not(.is-initialized) .module-card {background-color:transparent;}
+  .curriculum:not(.is-initialized) .module-card {background-color:transparent;transition:none;}
+  .curriculum:not(.heading-ready) .curriculum__navigation,.curriculum:not(.heading-ready) .curriculum__booking {visibility:hidden;}
+  .curriculum.heading-ready .curriculum__navigation {animation:curriculum-face-in 650ms ease-out both;}
+  .curriculum.heading-ready .curriculum__booking {animation:curriculum-face-in 650ms ease-out 450ms both;}
   .curriculum:not(.is-initialized) .module-card__corner,
   .curriculum:not(.is-initialized) .module-card__face,
   .curriculum:not(.is-initialized) .module-card__control,
   .curriculum:not(.is-initialized) .curriculum__matrix,
-  .curriculum:not(.is-initialized) .curriculum__system,
-  .curriculum:not(.is-initialized) .curriculum__illustration {visibility:hidden;}
-  .curriculum.is-initialized .module-card__corner {animation:curriculum-corner-init 280ms ease-out both;}
+  .curriculum:not(.is-initialized) .curriculum__system {visibility:hidden;}
+  .curriculum:not(.hud-ready) .curriculum__illustration {visibility:hidden;}
+  .curriculum.is-initialized .module-card__corner {animation:curriculum-corner-init 400ms ease-out both;}
+  .curriculum.is-initialized .module-card {transition:background-color 800ms cubic-bezier(.22,1,.36,1),color 350ms ease;}
+  .curriculum.is-initialized .module-card__front:not([hidden]) {animation:curriculum-face-in 650ms ease-out 180ms both;}
   .curriculum.is-initialized .curriculum__matrix,
   .curriculum.is-initialized .curriculum__system {animation:curriculum-label-init 480ms ease-out both;}
   .curriculum__matrix--core {animation-delay:110ms!important;}
@@ -180,9 +185,11 @@
   .curriculum .module-card__topics > div:nth-child(5) {animation-delay:480ms;}
   .curriculum.phase-in .module-card__face:not([hidden]) {animation:curriculum-face-in 350ms ease-out both;}
   .curriculum .module-card__art {animation:curriculum-art-breathe 16s ease-in-out infinite;}
-  .curriculum.is-initialized .curriculum__hud--current {animation:curriculum-hud-in 600ms ease-out both;}
+  .curriculum.hud-ready .curriculum__hud--current {animation:none;}
   .curriculum.phase-in .curriculum__hud--outgoing {animation:curriculum-hud-out 600ms ease-in-out both;}
-  .curriculum.phase-in .curriculum__hud--current {animation:curriculum-hud-in 600ms ease-in-out both;}
+  .curriculum.hud-ready.phase-in .curriculum__hud--current {animation:curriculum-hud-in 600ms ease-in-out both;}
+  .curriculum.is-initialized.phase-in .module-card {transition:background-color 600ms ease-in-out,color 350ms ease;}
+  .curriculum.is-initialized.phase-in .module-card__front:not([hidden]) {animation:curriculum-face-in 350ms ease-out both;}
   .curriculum.phase-in .module-card__control {pointer-events:none;}
 }
 @keyframes curriculum-corner-init {from{opacity:0;}to{opacity:1;}}
