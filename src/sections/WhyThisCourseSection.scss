@@ -338,3 +338,26 @@
   }
 }
 @keyframes why-tech-reveal { from { opacity: 0; } to { opacity: .15; } }
+
+/* Figma 3:8791 — exact desktop reference positions, with existing responsive layout. */
+.why-course {
+  &__brand-label, &__course-label, &__system { white-space: pre; }
+  &__card--interview .why-course__art,
+  &__card--methods .why-course__art { opacity: .4; }
+  &__card.is-active .why-course__art,
+  &__card:focus-visible .why-course__art { opacity: .85; }
+  @media (min-width: 1301px) {
+    &__brand-label { left: calc(23 / 1800 * 100%); top: calc(40.2% - 44px); }
+    &__course-label { left: calc(353 / 1800 * 100%); top: calc(40.5% - 44px); }
+    &__system-column { left: calc(751 / 1800 * 100%); display: block; }
+    &__system-column > .why-course__system { position: absolute; left: 0; }
+    &__system-column > .why-course__system:nth-child(1) { top: 0; }
+    &__system-column > .why-course__system:nth-child(2) { top: 27.1875%; }
+    &__system-column > .why-course__system:nth-child(3) { top: 48.4375%; }
+    &__system-column > .why-course__system:nth-child(4) { top: 71.5625%; }
+    &__system-column > .why-course__system:nth-child(5) { bottom: 0; }
+  }
+  @media (min-width: 1551px) {
+    &__card-title { bottom: 44px; }
+  }
+}
