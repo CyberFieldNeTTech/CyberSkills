@@ -1,6 +1,6 @@
 .audience {
   background:#F1F6F4;color:#172B36;font-family:var(--font-main);
-  position:relative;min-height:1022px;padding:60px 102px 136px;
+  position:relative;min-height:1022px;padding:60px 0 136px;
   --u:1px;
   --gap:calc(24 * var(--u));--card-padding:calc(30 * var(--u));
   &__heading {margin:0 0 calc(80 * var(--u));font-size:72px;font-weight:500;line-height:1;letter-spacing:-.05em;text-align:center;text-wrap:balance;}
@@ -60,13 +60,14 @@
     height:1022px;
     min-height:1022px;
     &__heading { position:absolute; top:60px; left:0; right:0; margin:0; font-size:72px; line-height:72px; letter-spacing:-3.6px; }
-    &__cards { position:absolute; top:212px; left:102px; right:102px; width:auto; margin:0; gap:24px; }
+    &__cards { position:absolute; top:212px; left:102px; right:auto; width:1716px; margin:0; gap:24px; }
     &__card { height:674px; }
+    &__tech--right {left:1774px;right:auto;}
     &__slashes { right:30px; }
     &__cards:not(.has-active) &__slashes { left:265px; right:auto; }
   }
   @media(min-width:1101px) and (max-width:1799px) {
-    padding-inline:102px;
+    &__cards {margin-left:102px;margin-right:102px;}
   }
   @media(max-width:1300px) {
     &__heading { font-size:48px; }
