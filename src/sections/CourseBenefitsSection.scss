@@ -73,7 +73,7 @@
   &__indicator-dots i:first-child { background:#DB7053; }
   &__indicator.is-practice { right:auto; gap:calc(22 * var(--unit)); }
   &__indicator.is-practice &__indicator-line { width:calc(140 * var(--unit)); }
-  &__tech { position:absolute; font:400 12px/1.3 var(--font-pixel); letter-spacing:-.06em; color:#172B36; opacity:.2; white-space:pre; pointer-events:none; }
+  &__tech { position:absolute; grid-area:auto; margin:0; font:400 12px/1.3 var(--font-pixel); letter-spacing:-.06em; color:#172B36; opacity:.2; white-space:pre; pointer-events:none; }
   &__tech--top { left:90px; top:60px; }
   &__tech--status { right:90px; width:126px; top:60px; }
   &__tech--format { left:84px; top:850px; }
@@ -135,13 +135,14 @@
     &__tech--top { left:90px; top:60px; }
     &__tech--status { left:1704px; right:auto; top:60px; width:max-content; }
     &__tech--format { left:84px; top:850px; bottom:auto; }
-    &__tech--access { left:1780px; right:auto; top:870px; bottom:auto; width:max-content; }
+    &__tech--access { right:84px; left:auto; top:870px; bottom:auto; width:56px; }
   }
   @media (min-width:1600px) and (max-width:1799px) {
     min-height:900px; padding-inline:84px;
     &__grid { --unit:.85px; --inset:29px; }
-    &__tech--format { top:auto; bottom:90px; }
-    &__tech--access { top:auto; bottom:70px; }
+    &__tech--format { left:84px; top:850px; bottom:auto; }
+    &__tech--access { right:84px; top:870px; bottom:auto; }
+    min-height:1002px;
   }
   @media (min-width:1300px) and (max-width:1599px) {
     min-height:760px; padding-inline:68px;
