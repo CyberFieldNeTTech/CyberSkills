@@ -132,11 +132,11 @@ export default function WhyThisCourseSection() {
         <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true">{'The\nGrand\nCyber\nSkills'}</div>
         <div className="why-course__system-column" aria-hidden="true">
           {[
-            ['NODE :    024', ' ', 'MODE :    SECURE', 'ACCESS :  FULL', 'STATUS :  READY'],
-            ['SYSTEM : CF-NET', 'MODULE : LEARNING', 'STATUS : ONLINE'],
-            ['//       KNOWLEDGE', '//       PRACTICE', '//       EXPERIENCE'],
-            ['TRAINING PROTOCOL', '[ 001 —  003 ]', 'INITIALIZED'],
-            ['CF-NET', 'AUTH :   VERIFIED', 'LEVEL :  03'],
+            ['NODE :     024', '\u00a0', 'MODE :     SECURE', 'ACCESS :   FULL', 'STATUS :   READY'],
+            ['SYSTEM :   CF-NET', 'MODULE :   LEARNING', 'STATUS :   ONLINE'],
+            ['//         KNOWLEDGE', '//         PRACTICE', '\u00a0', '//         EXPERIENCE'],
+            ['TRAINING   PROTOCOL', '[ 001 —    003 ]', 'INITIALIZED'],
+            ['CF-NET', 'AUTH :     VERIFIED', 'LEVEL :    03'],
           ].map((lines, index) => {
             const id = 'system-' + index;
             return (
