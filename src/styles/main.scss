@@ -51,11 +51,11 @@ main > .audience { margin-top: 0; }
 main > .curriculum,
 main > .cyber-awareness-scroll { margin-top: 160px; }
 
-/* Figma 483:495: 1740 × 18, at x84 / y71 inside the 160px gap. */
+/* Figma 483:495: annotation row only, no extra gap after section three. */
 main > .section-transition {
   position: relative;
-  height: 160px;
-  min-height: 160px;
+  height: 18px;
+  min-height: 18px;
   margin: 0;
   padding: 0;
   background: transparent;
@@ -63,7 +63,7 @@ main > .section-transition {
 }
 .section-transition__frame {
   position: absolute;
-  top: 71px;
+  top: 0;
   left: 84px;
   right: 96px;
   height: 18px;
