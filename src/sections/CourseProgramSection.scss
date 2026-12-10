@@ -156,7 +156,7 @@
   padding:0;
   overflow:hidden;
   background:transparent;
-  --portal-scale:1;
+  --portal-next-opacity:0;
   --portal-hud-opacity:1;
   --portal-card-opacity:0;
   --portal-hud-visibility:visible;
@@ -182,9 +182,8 @@
   width:380px;height:380px;
   opacity:var(--portal-hud-opacity);
   visibility:var(--portal-hud-visibility);
-  transform:scale(var(--portal-scale));
-  transform-origin:center;
-  will-change:transform,opacity;
+  transform:none;
+  will-change:auto;
 }
 .curriculum-scroll .curriculum__item:not(.curriculum__assembly-ghost) {
   position:absolute;
@@ -251,4 +250,26 @@
   .curriculum-scroll .curriculum__illustration {visibility:hidden!important;}
   .curriculum-scroll .curriculum__item {visibility:visible!important;opacity:1!important;}
   .curriculum-scroll * {animation:none!important;transition:none!important;}
+}
+
+/* Full-viewport vector camera. Only the SVG viewBox changes during approach. */
+.curriculum-scroll .curriculum__illustration {
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  pointer-events:none;
+}
+.curriculum-scroll .curriculum__illustration .curriculum__hud,
+.curriculum-scroll .curriculum__illustration .curriculum__hud > svg {
+  display:block;
+  width:100%;
+  height:100%;
+}
+.curriculum-scroll .curriculum__illustration--next {
+  opacity:var(--portal-next-opacity);
+  visibility:visible;
+}
+@media(prefers-reduced-motion:reduce){
+  .curriculum-scroll .curriculum__illustration--next {display:none;}
 }
