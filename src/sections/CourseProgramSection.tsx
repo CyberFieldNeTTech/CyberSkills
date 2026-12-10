@@ -23,6 +23,7 @@ import accentBlArt from '../assets/curriculum/accentBl.svg';
 import accentTlArt from '../assets/curriculum/accentTl.svg';
 import HeroDecode from '../components/HeroDecode';
 import TextType from '../components/TextType';
+import { useCurriculumHud } from './curriculumMotion';
 import './CourseProgramSection.scss';
 const tones=['dark','light','light','dark','light','accent'];
 const corners = {tl:tlArt,tr:trArt,bl:blArt,br:brArt} as const;
@@ -52,11 +53,11 @@ function ModuleCard({index,active}:{index:number;active:boolean}){
       <div className={"module-card__art-layer art-"+index} aria-hidden="true"><img className="module-card__art" src={backgroundArt[index]} alt=""/></div>
       <span className="module-card__code">{label}</span>
       
-      <div className="module-card__copy"><h3><TextType key={title+String(!shown)} text={title} active={active&&!shown} typingSpeed={20} initialDelay={450}/></h3><p className="module-card__description"><TextType key={key+String(!shown)} text={t(key+'.description')} active={active&&!shown} typingSpeed={20} initialDelay={450+Array.from(title).length*20}/></p></div>
+      <div className="module-card__copy"><h3><HeroDecode key={title+String(!shown)} text={title} active={active&&!shown} step={Math.floor(1050 / Math.max(1,title.length-1))} scrambleTime={200} interval={60} wordWrap/></h3><p className="module-card__description"><TextType key={key+String(!shown)} text={t(key+'.description')} active={active&&!shown} typingSpeed={20} initialDelay={450}/></p></div>
     </div>
     <div key={'back-'+index} className="module-card__face module-card__back" hidden={!shown} aria-hidden={!shown}>
       <span className="module-card__system" aria-hidden="true">{system}</span>
-      <div className="module-card__topics">{Array.isArray(list)&&list.map((topic,i)=><div key={i} style={{'--topic-y':cq(topicY[index][i])} as CSSProperties}><span>{shown?<HeroDecode text={'TOPIC : '+pad(i+1)} active delay={i*100+100} step={25} scrambleTime={130} interval={45} highlight={false}/>:('TOPIC : '+pad(i+1))}</span><p><TextType key={topic+String(shown)} text={topic} active={active&&shown} typingSpeed={20} initialDelay={450+i*100}/></p></div>)}</div>
+      <div className="module-card__topics">{Array.isArray(list)&&list.map((topic,i)=><div key={i} style={{'--topic-y':cq(topicY[index][i])} as CSSProperties}><span>{shown?<HeroDecode text={'TOPIC : '+pad(i+1)} active delay={i*100+100} step={25} scrambleTime={130} interval={45} highlight={false}/>:('TOPIC : '+pad(i+1))}</span><p><TextType key={topic+String(shown)} text={topic} active={active&&shown} typingSpeed={20} initialDelay={450+i*170}/></p></div>)}</div>
     </div>
     <button type="button" className={'module-card__control'+(shown?' is-return':'')} aria-expanded={shown} aria-label={title+' — '+t(shown?'curriculum.back':'curriculum.view')} onClick={()=>setShown(!shown)} onKeyDown={e=>{if(e.key==='Escape'&&shown)setShown(false)}}>{!shown&&view}</button>
     {(Object.keys(corners) as (keyof typeof corners)[]).map(pos=><img key={pos} className={'module-card__corner corner-'+pos} src={(index===5?accentCorners:corners)[pos]} alt="" aria-hidden="true"/>)}
@@ -68,6 +69,7 @@ export default function CourseProgramSection(){
   const {t}=useTranslation();
   const [index,setIndex]=useState(0);
   const sectionRef=useRef<HTMLElement>(null);
+  const hudRef=useRef<HTMLDivElement>(null);
   const timer=useRef<number|undefined>(undefined);
   const busy=useRef(false);
   const [active,setActive]=useState(false);
@@ -80,21 +82,20 @@ export default function CourseProgramSection(){
     observer.observe(node);return ()=>observer.disconnect();
   },[]);
   useEffect(()=>()=>{window.clearTimeout(timer.current);busy.current=false;},[]);
+  useCurriculumHud(hudRef,index);
   const go=(direction:number)=>{
     if(busy.current)return;
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){setIndex(i=>(i+direction+6)%6);return;}
-    busy.current=true;setPhase('out');
-    timer.current=window.setTimeout(()=>{
-      setPrevious(index);setIndex(i=>(i+direction+6)%6);setPhase('in');
-      timer.current=window.setTimeout(()=>{setPrevious(null);setPhase('idle');busy.current=false;},650);
-    },280);
+    busy.current=true;
+    setPrevious(index);setIndex(i=>(i+direction+6)%6);setPhase('in');
+    timer.current=window.setTimeout(()=>{setPrevious(null);setPhase('idle');busy.current=false;},650);
   };
   return <section ref={sectionRef} id="curriculum" className={'curriculum curriculum--'+(index+1)+(active?' is-initialized':'')+' phase-'+phase} data-cursor-theme="light">
     <header className="curriculum__header"><h2><HeroDecode text={t('curriculum.title').toLocaleLowerCase().replace(/^./u,c=>c.toLocaleUpperCase())} active={active} step={45} scrambleTime={180} interval={55} highlight={false} wordWrap/></h2>
       <div className="curriculum__navigation"><div className="curriculum__pagination"><button type="button" onClick={()=>go(-1)} aria-label={t('curriculum.previous')}>{pad(index+1)}</button><span>/</span><button type="button" onClick={()=>go(1)} aria-label={t('curriculum.next')}>006</button></div><button type="button" className="curriculum__browse" onClick={()=>go(1)}>{t('curriculum.hint')}</button></div>
     </header>
     <div className="curriculum__stage" aria-live="polite">
-      <div className="curriculum__illustration" aria-hidden="true">{previous!==null&&<div key={'old-'+previous} className="curriculum__hud curriculum__hud--outgoing" dangerouslySetInnerHTML={{__html:mainArt[previous]}}/>}<div key={'art'+index} className="curriculum__hud curriculum__hud--current" dangerouslySetInnerHTML={{__html:mainArt[index]}}/></div>
+      <div className="curriculum__illustration" aria-hidden="true">{previous!==null&&<div key={'old-'+previous} className="curriculum__hud curriculum__hud--outgoing" dangerouslySetInnerHTML={{__html:mainArt[previous]}}/>}<div key={'art'+index} ref={hudRef} className="curriculum__hud curriculum__hud--current" dangerouslySetInnerHTML={{__html:mainArt[index]}}/></div>
       <div className="curriculum__item"><ModuleCard index={index} active={active}/></div>
     </div>
     <span className="curriculum__matrix curriculum__matrix--label" aria-hidden="true">LEARNING    MATRIX</span>
