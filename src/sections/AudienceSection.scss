@@ -48,19 +48,26 @@
     color:#172B36;
     opacity:.2;
     white-space:pre-wrap;
-    overflow-wrap:break-word;
+    overflow-wrap:normal;
     pointer-events:none;
   }
   &__tech--left { left:86px;width:75px; }
   &__tech--right { right:86px;width:60px; }
-  @media(min-width:1920px) {
-    &__cards { width:1716px;margin-inline:auto; }
-    &__tech--right { left:1774px;right:auto; }
-    &__slashes { right:auto;left:265px; }
-    &__card.is-active &__slashes,
-    &__cards.has-active &__slashes { left:auto;right:30px; }
+  /* Figma 34:691: the fixed desktop composition is 1716px wide.
+     Keep all five cards at their native size whenever the composition fits. */
+  @media(min-width:1800px) {
+    padding:0;
+    height:1022px;
+    min-height:1022px;
+    &__heading { position:absolute; top:60px; left:0; right:0; margin:0; font-size:72px; line-height:72px; letter-spacing:-3.6px; }
+    &__cards { position:absolute; top:212px; left:0; right:0; width:1716px; margin:0 auto; gap:24px; }
+    &__card { height:674px; }
+    &__tech--left { left:86px; }
+    &__tech--right { right:86px; }
+    &__slashes { right:30px; }
+    &__cards:not(.has-active) &__slashes { left:265px; right:auto; }
   }
-  @media(min-width:1101px) and (max-width:1919px) {
+  @media(min-width:1101px) and (max-width:1799px) {
     padding-inline:60px;
     &__tech--left { left:44px; }
     &__tech--right { right:44px; }
