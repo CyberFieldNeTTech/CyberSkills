@@ -84,14 +84,17 @@
     display:block;
     height:1002px;
     min-height:1002px;
-    padding:174px 0 0;
+    padding:0;
     &__grid {
       display:block;
       width:1717.005px;
       max-width:none;
       height:655px;
       aspect-ratio:auto;
-      margin:0 auto;
+      position:absolute;
+      left:101px;
+      top:174px;
+      margin:0;
       --unit:1px;
       --inset:0px;
     }
@@ -132,10 +135,10 @@
     &__year { left:84px; top:36px; }
     &__indicator { left:20px; top:233px; right:auto; bottom:auto; width:178px; height:6px; }
     &__indicator.is-practice { width:206px; gap:22px; }
-    &__tech--top { left:90px; top:60px; }
-    &__tech--status { left:1704px; right:auto; top:60px; width:max-content; }
+    &__tech--top { left:90px; top:70px; }
+    &__tech--status { left:1704px; right:auto; top:78px; width:max-content; }
     &__tech--format { left:84px; top:850px; bottom:auto; }
-    &__tech--access { right:84px; left:auto; top:870px; bottom:auto; width:56px; }
+    &__tech--access { left:1780px; right:auto; top:870px; bottom:auto; width:max-content; }
   }
   @media (min-width:1600px) and (max-width:1799px) {
     min-height:900px; padding-inline:84px;
@@ -215,31 +218,3 @@
   }
 }
 
-/* Anchor footer annotations to the actual card grid, not the section's
-   independently sized outer box. Figma: grid ends at y829; labels y850/870. */
-.course-benefits__grid > .course-benefits__tech--format,
-.course-benefits__grid > .course-benefits__tech--access {
-  position:absolute;
-  grid-area:auto;
-  bottom:auto;
-  margin:0;
-}
-.course-benefits__grid > .course-benefits__tech--format {
-  left:0;
-  right:auto;
-  top:calc(100% + 21px);
-}
-.course-benefits__grid > .course-benefits__tech--access {
-  left:auto;
-  right:0;
-  width:56px;
-  top:calc(100% + 41px);
-}
-@media (min-width:1800px) {
-  .course-benefits__grid > .course-benefits__tech--format { left:-17px; top:676px; }
-  .course-benefits__grid > .course-benefits__tech--access { right:-17px; top:696px; }
-}
-@media (max-width:1000px) {
-  .course-benefits__grid > .course-benefits__tech--format { top:calc(100% + 12px); }
-  .course-benefits__grid > .course-benefits__tech--access { top:calc(100% + 12px); }
-}
