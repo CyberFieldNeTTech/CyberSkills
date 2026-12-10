@@ -81,13 +81,6 @@
 .curriculum__pagination button:focus-visible,.curriculum__browse:focus-visible {outline:1px solid #DB7053;outline-offset:4px;}
 .curriculum__item {position:relative;}
 
-/* Static fifth section: also override shared booking CTA motion. */
-.curriculum, .curriculum *, .curriculum *::before, .curriculum *::after {
-  animation:none !important;
-  transition:none !important;
-}
-.curriculum .booking-cta__icon {transform:none !important;}
-
 /* Figma 49:1297. Outer elements use independent pixel coordinates. */
 .curriculum__matrix {display:none;}
 @media (min-width:651px) {
@@ -143,4 +136,57 @@
   .module-card .corner-tr {top:28px;right:28px;}
   .module-card .corner-bl {bottom:28px;left:28px;}
   .module-card .corner-br {bottom:28px;right:28px;}
+}
+
+/* System initialization and fixed-position reload. No geometry changes. */
+.curriculum__scanline {position:absolute;z-index:6;left:2px;right:2px;top:0;height:1px;background:#DB7053;opacity:0;pointer-events:none;}
+@media (prefers-reduced-motion:no-preference) {
+  .curriculum .booking-cta__icon {transition:transform 350ms ease;}
+  .curriculum .booking-cta__label {transition:color 300ms ease;}
+  .curriculum__pagination button,.curriculum__browse {transition:color 250ms ease,opacity 250ms ease;}
+  .curriculum:not(.is-initialized) .module-card {background:transparent;}
+  .curriculum:not(.is-initialized) .module-card__corner,
+  .curriculum:not(.is-initialized) .module-card__face,
+  .curriculum:not(.is-initialized) .module-card__control,
+  .curriculum:not(.is-initialized) .curriculum__matrix,
+  .curriculum:not(.is-initialized) .curriculum__system {visibility:hidden;}
+  .curriculum.is-initialized .module-card {animation:curriculum-panel-init 650ms cubic-bezier(.22,1,.36,1) 220ms both;}
+  .curriculum.is-initialized .module-card__corner {animation:curriculum-corner-init 280ms ease-out both;}
+  .curriculum.is-initialized .curriculum__matrix,
+  .curriculum.is-initialized .curriculum__system {animation:curriculum-label-init 480ms ease-out both;}
+  .curriculum__matrix--core {animation-delay:110ms!important;}
+  .curriculum__system--1 {animation-delay:0ms!important;}
+  .curriculum__system--2 {animation-delay:85ms!important;}
+  .curriculum__system--3 {animation-delay:170ms!important;}
+  .curriculum__system--4 {animation-delay:255ms!important;}
+  .curriculum__system--5 {animation-delay:340ms!important;}
+  .curriculum__system--6 {animation-delay:425ms!important;}
+  .curriculum .module-card__front:not([hidden]) {animation:curriculum-face-in 480ms ease-out both;}
+  .curriculum .module-card__back:not([hidden]) {animation:curriculum-face-in 300ms ease-out both;}
+  .curriculum .module-card__back:not([hidden]) .module-card__topics > div {animation:curriculum-topic-in 420ms cubic-bezier(.22,1,.36,1) both;}
+  .curriculum .module-card__topics > div:nth-child(1) {animation-delay:80ms;}
+  .curriculum .module-card__topics > div:nth-child(2) {animation-delay:180ms;}
+  .curriculum .module-card__topics > div:nth-child(3) {animation-delay:280ms;}
+  .curriculum .module-card__topics > div:nth-child(4) {animation-delay:380ms;}
+  .curriculum .module-card__topics > div:nth-child(5) {animation-delay:480ms;}
+  .curriculum.phase-out .module-card__face,
+  .curriculum.phase-out .module-card__control,
+  .curriculum.phase-out .curriculum__hud {animation:curriculum-reload-out 280ms ease-in both;}
+  .curriculum.phase-in .module-card__face:not([hidden]),
+  .curriculum.phase-in .module-card__control {animation:curriculum-reload-in 620ms ease-out both;}
+  .curriculum.phase-in .curriculum__scanline {animation:curriculum-scan 620ms ease-in-out both;}
+  .curriculum.phase-out .module-card__control,
+  .curriculum.phase-in .module-card__control {pointer-events:none;}
+}
+@keyframes curriculum-panel-init {from{background:transparent;}to{background:var(--card-bg);}}
+@keyframes curriculum-corner-init {from{opacity:0;}to{opacity:1;}}
+@keyframes curriculum-label-init {from{visibility:visible;filter:opacity(0);}to{visibility:visible;filter:opacity(1);}}
+@keyframes curriculum-face-in {from{opacity:0;}to{opacity:1;}}
+@keyframes curriculum-topic-in {from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:translateY(0);}}
+@keyframes curriculum-reload-out {from{opacity:1;}to{opacity:0;}}
+@keyframes curriculum-reload-in {0%,15%{opacity:0;}100%{opacity:1;}}
+@keyframes curriculum-scan {0%{top:0;opacity:0;}15%{opacity:.85;}85%{opacity:.85;}100%{top:calc(100% - 1px);opacity:0;}}
+@media (prefers-reduced-motion:reduce) {
+  .curriculum,.curriculum *, .curriculum *::before,.curriculum *::after {animation:none!important;transition:none!important;}
+  .curriculum .booking-cta__icon {transform:none!important;}
 }
