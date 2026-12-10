@@ -214,3 +214,32 @@
     .course-benefits__stat.tile--access { animation-delay:1650ms; }
   }
 }
+
+/* Anchor footer annotations to the actual card grid, not the section's
+   independently sized outer box. Figma: grid ends at y829; labels y850/870. */
+.course-benefits__grid > .course-benefits__tech--format,
+.course-benefits__grid > .course-benefits__tech--access {
+  position:absolute;
+  grid-area:auto;
+  bottom:auto;
+  margin:0;
+}
+.course-benefits__grid > .course-benefits__tech--format {
+  left:0;
+  right:auto;
+  top:calc(100% + 21px);
+}
+.course-benefits__grid > .course-benefits__tech--access {
+  left:auto;
+  right:0;
+  width:56px;
+  top:calc(100% + 41px);
+}
+@media (min-width:1800px) {
+  .course-benefits__grid > .course-benefits__tech--format { left:-17px; top:676px; }
+  .course-benefits__grid > .course-benefits__tech--access { right:-17px; top:696px; }
+}
+@media (max-width:1000px) {
+  .course-benefits__grid > .course-benefits__tech--format { top:calc(100% + 12px); }
+  .course-benefits__grid > .course-benefits__tech--access { top:calc(100% + 12px); }
+}
