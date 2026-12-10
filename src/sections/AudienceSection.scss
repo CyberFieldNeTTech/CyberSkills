@@ -68,9 +68,9 @@
     &__cards:not(.has-active) &__slashes { left:265px; right:auto; }
   }
   @media(min-width:1101px) and (max-width:1799px) {
-    padding-inline:60px;
-    &__tech--left { left:44px; }
-    &__tech--right { right:44px; }
+    padding-inline:102px;
+    &__tech--left { left:86px; }
+    &__tech--right { right:86px; }
   }
   @media(max-width:1300px) {
     &__heading { font-size:48px; }
