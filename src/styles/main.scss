@@ -47,9 +47,53 @@ main { background: #F1F6F4; }
   padding-block: 60px;
   min-height: 0;
 }
-main > .audience,
+main > .audience { margin-top: 0; }
 main > .curriculum,
-main > .cyber-awareness-scroll { margin-top: 200px; }
+main > .cyber-awareness-scroll { margin-top: 160px; }
+
+/* Figma 483:495: 1740 × 18, at x84 / y71 inside the 160px gap. */
+main > .section-transition {
+  position: relative;
+  height: 160px;
+  min-height: 160px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  pointer-events: none;
+}
+.section-transition__frame {
+  position: absolute;
+  top: 71px;
+  left: 84px;
+  right: 96px;
+  height: 18px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 15.6px;
+  letter-spacing: -0.72px;
+  color: #172B36;
+}
+.section-transition__frame > span {
+  position: absolute;
+  top: 0;
+  opacity: .2;
+  white-space: pre;
+}
+.section-transition__left { left: 0; width: 140px; }
+.section-transition__center { left: 0; right: 0; width: 133px; margin-inline: auto; }
+.section-transition__right { right: 7px; width: 140px; }
+@media (min-width: 1920px) {
+  .section-transition__frame { width: 1740px; right: auto; }
+  .section-transition__center { left: 805px; right: auto; margin: 0; }
+}
+@media (max-width: 700px) {
+  .section-transition__frame { left: 16px; right: 16px; }
+  .section-transition__left, .section-transition__center, .section-transition__right { position: static; width: auto; margin: 0; }
+  .section-transition__frame { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+}
+
 
 /* Continuous 80px technical grid: the origin is the top of section two. */
 main {
