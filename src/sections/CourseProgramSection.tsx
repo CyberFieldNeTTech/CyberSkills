@@ -71,51 +71,78 @@ export default function CourseProgramSection(){
   const [hudReady,setHudReady]=useState(false);
   const [cardReady,setCardReady]=useState(false);
   const [reduced,setReduced]=useState(false);
+  const [nextVisible,setNextVisible]=useState(false);
+  const nextHudRef=useRef<HTMLDivElement>(null);
+  const geometryRef=useRef({width:560,height:560,zoom:1,nextZoom:1});
   const sectionRef=useRef<HTMLElement>(null);
   const sceneRef=useRef<HTMLDivElement>(null);
   const hudRef=useRef<HTMLDivElement>(null);
   const indexRef=useRef(0);
   const clamp=(v:number)=>Math.max(0,Math.min(1,v));
   const ease=(v:number)=>{const p=clamp(v);return p*p*(3-2*p);};
+  const paintVector=(host:HTMLDivElement|null,width:number,height:number,zoom:number)=>{
+    const svg=host?.querySelector('svg');
+    if(!svg)return;
+    const base=Math.min(380,width-48);
+    const units=560/(Math.max(1,base)*zoom);
+    const w=width*units,h=height*units;
+    svg.setAttribute('viewBox',`${280-w/2} ${280-h/2} ${w} ${h}`);
+  };
   useLayoutEffect(()=>{
     const section=sectionRef.current,scene=sceneRef.current;
     if(!section||!scene)return;
     const media=window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame=0;
-    const update=()=>{
+    let frame=0,current=0,last=0,initialized=false;
+    const update=(now:number)=>{
       frame=0;
       const rect=section.getBoundingClientRect();
       const bounds=scene.getBoundingClientRect();
       const visible=bounds.bottom>0&&bounds.top<window.innerHeight;
       setHeadingReady(visible||rect.top<0);
-      if(media.matches){
-        setHudReady(false);setCardReady(true);return;
-      }
+      if(media.matches){initialized=false;setHudReady(false);setCardReady(true);setNextVisible(false);return;}
       const travel=Math.max(1,section.offsetHeight-scene.offsetHeight);
-      const total=clamp(-rect.top/travel)*6;
-      const i=Math.min(5,Math.floor(total));
-      const p=total-i;
+      const target=clamp(-rect.top/travel)*6;
+      const dt=last?Math.min(50,now-last):16.7;
+      last=now;
+      if(!initialized||!visible){current=target;initialized=true;}
+      else current+=(target-current)*(1-Math.exp(-dt/105));
+      if(Math.abs(target-current)<.0008)current=target;
+      const i=Math.min(5,Math.floor(current)),p=current-i;
       if(indexRef.current!==i){indexRef.current=i;setIndex(i);}
-      const zoom=ease((p-.12)/.40);
-      const hudAlpha=1-ease((p-.30)/.22);
-      const exit=i===5?0:ease((p-.86)/.13);
-      const cardAlpha=ease((p-.40)/.16)*(1-exit);
-      scene.style.setProperty('--portal-scale',Math.exp(zoom*2.7).toFixed(5));
+      // Controlled optical approach; no CSS scaling of a rasterized SVG layer.
+      const zoom=Math.exp(Math.log(4.6)*ease((p-.08)/.48));
+      const hudAlpha=1-ease((p-.32)/.22);
+      const enter=ease((p-.47)/.16);
+      const leave=i===5?0:ease((p-.81)/.19);
+      const cardAlpha=enter*(1-leave);
+      const nextAlpha=i===5?0:ease((p-.81)/.19);
+      const width=scene.clientWidth,height=scene.clientHeight;
+      geometryRef.current={width,height,zoom,nextZoom:1};
+      paintVector(hudRef.current,width,height,zoom);
+      paintVector(nextHudRef.current,width,height,1);
       scene.style.setProperty('--portal-hud-opacity',hudAlpha.toFixed(5));
       scene.style.setProperty('--portal-card-opacity',cardAlpha.toFixed(5));
+      scene.style.setProperty('--portal-next-opacity',nextAlpha.toFixed(5));
       scene.style.setProperty('--portal-hud-visibility',hudAlpha<.002?'hidden':'visible');
       scene.style.setProperty('--portal-card-visibility',cardAlpha<.002?'hidden':'visible');
       setHudReady(visible&&hudAlpha>.02);
       setCardReady(cardAlpha>.75);
+      setNextVisible(nextAlpha>.002);
+      if(visible&&current!==target)frame=requestAnimationFrame(update);
     };
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
     const mode=()=>{setReduced(media.matches);schedule();};
-    mode();update();
+    mode();
     window.addEventListener('scroll',schedule,{passive:true});
     window.addEventListener('resize',schedule);
     media.addEventListener('change',mode);
     return ()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);media.removeEventListener('change',mode);};
   },[]);
+  useLayoutEffect(()=>{
+    const g=geometryRef.current;
+    paintVector(hudRef.current,g.width,g.height,g.zoom);
+    paintVector(nextHudRef.current,g.width,g.height,g.nextZoom);
+  },[index,nextVisible]);
   useCurriculumHud(hudRef,index,hudReady);
   const go=(direction:number)=>{
     const next=(index+direction+6)%6;
@@ -133,6 +160,7 @@ export default function CourseProgramSection(){
     </header>
     <div className="curriculum__stage">
       <div className="curriculum__illustration" aria-hidden="true"><div key={'art'+index} ref={hudRef} className="curriculum__hud" dangerouslySetInnerHTML={{__html:mainArt[index]}}/></div>
+      {nextVisible&&index<5&&<div className="curriculum__illustration curriculum__illustration--next" aria-hidden="true"><div key={'next'+index} ref={nextHudRef} className="curriculum__hud" dangerouslySetInnerHTML={{__html:mainArt[index+1]}}/></div>}
       <div className="curriculum__item" inert={!cardReady}><ModuleCard key={index} index={index} active={cardReady}/></div>
     </div>
     <span className="curriculum__matrix curriculum__matrix--label" aria-hidden="true">LEARNING    MATRIX</span>
