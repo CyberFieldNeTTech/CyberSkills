@@ -128,15 +128,15 @@ export default function WhyThisCourseSection() {
     <section ref={sectionRef} className={'why-course' + (revealReady ? ' reveal-ready' : '')} id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
       <div className="why-course__layout">
         <h2 ref={titleRef} className="why-course__title" id="why-course-title"><HeroDecode text={t('whyCourse.title')} active={titleActive} step={55} scrambleTime={200} interval={60} highlight={true} wordWrap /></h2>
-        <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true">CyberField NeT</div>
-        <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true">The Grand Cyber Skills</div>
+        <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true">{'Cyber\nField\nNeT'}</div>
+        <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true">{'The\nGrand\nCyber\nSkills'}</div>
         <div className="why-course__system-column" aria-hidden="true">
           {[
-            ['NODE : 024', 'MODE : SECURE', 'ACCESS : FULL', 'STATUS : READY'],
+            ['NODE :    024', ' ', 'MODE :    SECURE', 'ACCESS :  FULL', 'STATUS :  READY'],
             ['SYSTEM : CF-NET', 'MODULE : LEARNING', 'STATUS : ONLINE'],
-            ['// KNOWLEDGE', '// PRACTICE', '// EXPERIENCE'],
-            ['TRAINING PROTOCOL', '[ 001 — 003 ]', 'INITIALIZED'],
-            ['CF-NET', 'AUTH : VERIFIED', 'LEVEL : 03'],
+            ['//       KNOWLEDGE', '//       PRACTICE', '//       EXPERIENCE'],
+            ['TRAINING PROTOCOL', '[ 001 —  003 ]', 'INITIALIZED'],
+            ['CF-NET', 'AUTH :   VERIFIED', 'LEVEL :  03'],
           ].map((lines, index) => {
             const id = 'system-' + index;
             return (
