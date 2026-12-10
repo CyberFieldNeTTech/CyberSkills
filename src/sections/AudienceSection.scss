@@ -60,17 +60,13 @@
     height:1022px;
     min-height:1022px;
     &__heading { position:absolute; top:60px; left:0; right:0; margin:0; font-size:72px; line-height:72px; letter-spacing:-3.6px; }
-    &__cards { position:absolute; top:212px; left:0; right:0; width:1716px; margin:0 auto; gap:24px; }
+    &__cards { position:absolute; top:212px; left:102px; right:102px; width:auto; margin:0; gap:24px; }
     &__card { height:674px; }
-    &__tech--left { left:86px; }
-    &__tech--right { right:86px; }
     &__slashes { right:30px; }
     &__cards:not(.has-active) &__slashes { left:265px; right:auto; }
   }
   @media(min-width:1101px) and (max-width:1799px) {
     padding-inline:102px;
-    &__tech--left { left:86px; }
-    &__tech--right { right:86px; }
   }
   @media(max-width:1300px) {
     &__heading { font-size:48px; }
