@@ -6,12 +6,12 @@ const NS='http://www.w3.org/2000/svg';
 const origin='280 280';
 const accent='#DB7053';
 
-export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number,ready:boolean){
+export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number,ready:boolean,continuous=false){
   const entered=useRef(false);
   useLayoutEffect(()=>{
     const host=ref.current,svg=host?.querySelector('svg');
     if(!host||!svg||reduce())return;
-    if(!ready){entered.current=false;return;}
+    if(!ready&&!continuous){entered.current=false;return;}
     const initialize=!entered.current;
     entered.current=true;
     const paths=Array.from(svg.querySelectorAll<SVGPathElement>('path')).filter(p=>!p.closest('defs'));
@@ -22,7 +22,7 @@ export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number
     const ctx=gsap.context(()=>{
       const start=index===0?204:196;
       const end=[225,224,216,224,222,223][index];
-      if(initialize){
+      if(!continuous&&initialize){
         const core=paths.slice(start,end);
         const outer=paths.slice(0,start);
         // Activate the existing central geometry first, then expand radially.
@@ -30,7 +30,7 @@ export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number
         boot.fromTo(core.sort((a,b)=>radius(a)-radius(b)),{opacity:0},{opacity:1,duration:.4,stagger:{amount:.35},ease:'power2.out'},0);
         boot.fromTo(outer.sort((a,b)=>radius(a)-radius(b)),{opacity:0},{opacity:1,duration:.45,stagger:{amount:.65},ease:'power2.out'},.25);
         boot.fromTo(paths.slice(end),{opacity:0},{opacity:1,duration:.45,stagger:{amount:.22},ease:'power2.out'},.85);
-      }else{
+      }else if(!continuous){
         // During pagination keep the shared perimeter fully visible.
         boot.fromTo(paths.slice(start,end),{opacity:.15},{opacity:1,duration:.48,stagger:{amount:.14},ease:'power2.out'},0);
       }
@@ -96,14 +96,14 @@ export function useCurriculumHud(ref:RefObject<HTMLDivElement|null>,index:number
       }
       loop.to({}, {duration:.01},5.99);
     },host);
-    let visible=false,booted=false;
+    let visible=false,booted=continuous;
     const sync=()=>{const paused=!visible||document.hidden;boot.paused(paused||booted);loop.paused(paused||!booted);rings.paused(paused||!booted);};
     boot.eventCallback('onComplete',()=>{booted=true;sync();});
     const observer='IntersectionObserver' in window?new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync();},{threshold:.08}):null;
     if(observer)observer.observe(host);else{visible=true;sync();}
     document.addEventListener('visibilitychange',sync);
     return ()=>{observer?.disconnect();document.removeEventListener('visibilitychange',sync);ctx.revert();boot.kill();loop.kill();rings.kill();extra.forEach(e=>e.remove());};
-  },[ref,index,ready]);
+  },[ref,index,continuous?true:ready,continuous]);
 }
 
 export function useCurriculumTransition(ref:RefObject<HTMLDivElement|null>,index:number,setIndex:Dispatch<SetStateAction<number>>){
