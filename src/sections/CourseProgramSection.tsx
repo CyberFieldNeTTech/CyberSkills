@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import module1Art from '../assets/curriculum/module1.svg?raw';
 import module2Art from '../assets/curriculum/module2.svg?raw';
@@ -39,7 +39,6 @@ const cq=(n:number)=>n/556*100+'cqw';
 function ModuleCard({index,active}:{index:number;active:boolean}){
   const {t}=useTranslation();
   const [shown,setShown]=useState(false);
-  useEffect(()=>setShown(false),[index]);
   const key='curriculum.modules.'+(index+1);
   const title=t(key+'.title');
   const label='MODULE : '+pad(index+1);
@@ -68,58 +67,77 @@ function ModuleCard({index,active}:{index:number;active:boolean}){
 export default function CourseProgramSection(){
   const {t}=useTranslation();
   const [index,setIndex]=useState(0);
-  const sectionRef=useRef<HTMLElement>(null);
-  const hudRef=useRef<HTMLDivElement>(null);
-  const timer=useRef<number|undefined>(undefined);
-  const busy=useRef(false);
   const [headingReady,setHeadingReady]=useState(false);
-  const [active,setActive]=useState(false);
   const [hudReady,setHudReady]=useState(false);
-  const [phase,setPhase]=useState<'idle'|'out'|'in'>('idle');
-  const [previous,setPrevious]=useState<number|null>(null);
-  useEffect(()=>{
-    const node=sectionRef.current;
-    if(!node)return;
-    const heading=node.querySelector('h2');
-    const card=node.querySelector('.curriculum__item');
-    const art=node.querySelector('.curriculum__illustration');
+  const [cardReady,setCardReady]=useState(false);
+  const [reduced,setReduced]=useState(false);
+  const sectionRef=useRef<HTMLElement>(null);
+  const sceneRef=useRef<HTMLDivElement>(null);
+  const hudRef=useRef<HTMLDivElement>(null);
+  const indexRef=useRef(0);
+  const clamp=(v:number)=>Math.max(0,Math.min(1,v));
+  const ease=(v:number)=>{const p=clamp(v);return p*p*(3-2*p);};
+  useLayoutEffect(()=>{
+    const section=sectionRef.current,scene=sceneRef.current;
+    if(!section||!scene)return;
+    const media=window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame=0;
-    const visible=(el:Element|null,fraction:number)=>{
-      if(!el)return false;
-      const rect=el.getBoundingClientRect();
-      return Math.max(0,Math.min(rect.bottom,window.innerHeight)-Math.max(rect.top,0))>=Math.min(rect.height,window.innerHeight)*fraction;
-    };
-    const check=()=>{
+    const update=()=>{
       frame=0;
-      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){setHeadingReady(true);setActive(true);setHudReady(true);return;}
-      if(node.getBoundingClientRect().top>=window.innerHeight){setHeadingReady(false);setActive(false);setHudReady(false);return;}
-      if(visible(heading,.8))setHeadingReady(true);
-      if(visible(card,.4))setActive(true);
-      if(visible(art,.5))setHudReady(true);
+      const rect=section.getBoundingClientRect();
+      const bounds=scene.getBoundingClientRect();
+      const visible=bounds.bottom>0&&bounds.top<window.innerHeight;
+      setHeadingReady(visible||rect.top<0);
+      if(media.matches){
+        setHudReady(false);setCardReady(true);return;
+      }
+      const travel=Math.max(1,section.offsetHeight-scene.offsetHeight);
+      const total=clamp(-rect.top/travel)*6;
+      const i=Math.min(5,Math.floor(total));
+      const p=total-i;
+      if(indexRef.current!==i){indexRef.current=i;setIndex(i);}
+      const zoom=ease((p-.12)/.40);
+      const hudAlpha=1-ease((p-.30)/.22);
+      const exit=i===5?0:ease((p-.86)/.13);
+      const cardAlpha=ease((p-.40)/.16)*(1-exit);
+      scene.style.setProperty('--portal-scale',Math.exp(zoom*2.7).toFixed(5));
+      scene.style.setProperty('--portal-hud-opacity',hudAlpha.toFixed(5));
+      scene.style.setProperty('--portal-card-opacity',cardAlpha.toFixed(5));
+      scene.style.setProperty('--portal-hud-visibility',hudAlpha<.002?'hidden':'visible');
+      scene.style.setProperty('--portal-card-visibility',cardAlpha<.002?'hidden':'visible');
+      setHudReady(visible&&hudAlpha>.02);
+      setCardReady(cardAlpha>.75);
     };
-    const schedule=()=>{if(!frame)frame=requestAnimationFrame(check);};
-    window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);check();
-    return ()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);};
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
+    const mode=()=>{setReduced(media.matches);schedule();};
+    mode();update();
+    window.addEventListener('scroll',schedule,{passive:true});
+    window.addEventListener('resize',schedule);
+    media.addEventListener('change',mode);
+    return ()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);media.removeEventListener('change',mode);};
   },[]);
-  useEffect(()=>()=>{window.clearTimeout(timer.current);busy.current=false;},[]);
   useCurriculumHud(hudRef,index,hudReady);
   const go=(direction:number)=>{
-    if(busy.current)return;
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){setIndex(i=>(i+direction+6)%6);return;}
-    busy.current=true;
-    setPrevious(index);setIndex(i=>(i+direction+6)%6);setPhase('in');
-    timer.current=window.setTimeout(()=>{setPrevious(null);setPhase('idle');busy.current=false;},650);
+    const next=(index+direction+6)%6;
+    if(reduced){indexRef.current=next;setIndex(next);return;}
+    const section=sectionRef.current,scene=sceneRef.current;
+    if(!section||!scene)return;
+    const start=window.scrollY+section.getBoundingClientRect().top;
+    const travel=Math.max(1,section.offsetHeight-scene.offsetHeight);
+    window.scrollTo({top:start+travel*(next+.02)/6,behavior:'smooth'});
   };
-  return <section ref={sectionRef} id="curriculum" className={'curriculum curriculum--'+(index+1)+(active?' is-initialized':'')+(headingReady?' heading-ready':'')+(hudReady?' hud-ready':'')+' phase-'+phase} data-cursor-theme="light">
+  return <section ref={sectionRef} id="curriculum" className={'curriculum-scroll'+(reduced?' is-reduced':'')} data-cursor-theme="light">
+    <div ref={sceneRef} className={'curriculum curriculum--'+(index+1)+(headingReady?' heading-ready':'')+(cardReady?' card-ready':'')}>
     <header className="curriculum__header"><h2><HeroDecode text={t('curriculum.title').toLocaleLowerCase().replace(/^./u,c=>c.toLocaleUpperCase())} active={headingReady} step={45} scrambleTime={180} interval={55} highlight={false} wordWrap/></h2>
       <div className="curriculum__navigation"><div className="curriculum__pagination"><button type="button" onClick={()=>go(-1)} aria-label={t('curriculum.previous')}>{pad(index+1)}</button><span>/</span><button type="button" onClick={()=>go(1)} aria-label={t('curriculum.next')}>006</button></div><button type="button" className="curriculum__browse" onClick={()=>go(1)}>{t('curriculum.hint')}</button></div>
     </header>
-    <div className="curriculum__stage" aria-live="polite">
-      <div className="curriculum__illustration" aria-hidden="true">{previous!==null&&<div key={'old-'+previous} className="curriculum__hud curriculum__hud--outgoing" dangerouslySetInnerHTML={{__html:mainArt[previous]}}/>}<div key={'art'+index} ref={hudRef} className="curriculum__hud curriculum__hud--current" dangerouslySetInnerHTML={{__html:mainArt[index]}}/></div>
-      <div className="curriculum__item"><ModuleCard index={index} active={active}/></div>
+    <div className="curriculum__stage">
+      <div className="curriculum__illustration" aria-hidden="true"><div key={'art'+index} ref={hudRef} className="curriculum__hud" dangerouslySetInnerHTML={{__html:mainArt[index]}}/></div>
+      <div className="curriculum__item" inert={!cardReady}><ModuleCard key={index} index={index} active={cardReady}/></div>
     </div>
     <span className="curriculum__matrix curriculum__matrix--label" aria-hidden="true">LEARNING    MATRIX</span>
     <span className="curriculum__matrix curriculum__matrix--core" aria-hidden="true">[ CORE /    001–006 ]</span>
     <footer className="curriculum__footer"><span className="curriculum__system curriculum__system--1" aria-hidden="true">COURSE  : CYBER SKILLS</span><span className="curriculum__system curriculum__system--2" aria-hidden="true">MODULES : 006</span><span className="curriculum__system curriculum__system--3" aria-hidden="true">LEVEL   : BEGINNER</span><span className="curriculum__system curriculum__system--4" aria-hidden="true">FORMAT  : ONLINE</span><span className="curriculum__system curriculum__system--5" aria-hidden="true">ACCESS  : ENABLED</span><span className="curriculum__system curriculum__system--6" aria-hidden="true">STATUS  : READY</span><button className="curriculum__booking booking-cta" type="button" aria-disabled="true" title={t('bookingHint')}><img className="booking-cta__icon" src={bookingArt} alt="" width="48" height="48"/><span className="booking-cta__label">{t('booking')}</span></button></footer>
+    </div>
   </section>
 }
