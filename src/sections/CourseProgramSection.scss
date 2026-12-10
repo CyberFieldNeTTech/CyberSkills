@@ -129,25 +129,16 @@
   .curriculum__browse {position:absolute;left:8px;top:52px;margin:0;font-size:16px;letter-spacing:-.48px;}
   .curriculum__stage {position:absolute;left:0;top:200px;width:1860px;height:680px;display:block;}
   .curriculum__item:not(.curriculum__assembly-ghost) {position:absolute;left:1304px;top:0;width:556px;height:680px;}
-  .curriculum__illustration {left:384px;top:60px;width:560px;height:560px;}
-  .curriculum--1 .curriculum__illustration {left:464px;top:120px;opacity:.7;}
-  .curriculum--2 .curriculum__illustration {opacity:.7;}
+  .curriculum__illustration {left:464px;top:120px;width:560px;height:560px;opacity:.7;}
   .curriculum__footer {position:absolute;inset:0;display:block;margin:0;pointer-events:none;}
-  .curriculum__footer > .curriculum__system {position:absolute;left:60px;font-size:12px;line-height:15.6px;letter-spacing:-.72px;opacity:.2;}
-  .curriculum__footer > .curriculum__system--1 {top:912.0px;}
-  .curriculum__footer > .curriculum__system--2 {top:927.6px;}
-  .curriculum__footer > .curriculum__system--3 {top:943.2px;}
-  .curriculum__footer > .curriculum__system--4 {top:958.8px;}
-  .curriculum__footer > .curriculum__system--5 {top:974.4px;}
-  .curriculum__footer > .curriculum__system--6 {top:990.0px;}
-  .curriculum--1 .curriculum__footer > .curriculum__system {left:95px;opacity:.25;}
-  .curriculum--1 .curriculum__footer > .curriculum__system--1 {top:848.0px;}
-  .curriculum--1 .curriculum__footer > .curriculum__system--2 {top:863.6px;}
-  .curriculum--1 .curriculum__footer > .curriculum__system--3 {top:879.2px;}
-  .curriculum--1 .curriculum__footer > .curriculum__system--4 {top:894.8px;}
-  .curriculum--1 .curriculum__footer > .curriculum__system--5 {top:910.4px;}
-  .curriculum--1 .curriculum__footer > .curriculum__system--6 {top:926.0px;}
-  .curriculum--1 .curriculum__matrix {display:block;position:absolute;left:90px;white-space:pre;font:400 12px/15.6px var(--font-pixel);letter-spacing:-.72px;opacity:.2;pointer-events:none;}
+  .curriculum__footer > .curriculum__system {position:absolute;left:95px;font-size:12px;line-height:15.6px;letter-spacing:-.72px;opacity:.25;}
+  .curriculum__footer > .curriculum__system--1 {top:848.0px;}
+  .curriculum__footer > .curriculum__system--2 {top:863.6px;}
+  .curriculum__footer > .curriculum__system--3 {top:879.2px;}
+  .curriculum__footer > .curriculum__system--4 {top:894.8px;}
+  .curriculum__footer > .curriculum__system--5 {top:910.4px;}
+  .curriculum__footer > .curriculum__system--6 {top:926.0px;}
+  .curriculum .curriculum__matrix {display:block;position:absolute;left:90px;white-space:pre;font:400 12px/15.6px var(--font-pixel);letter-spacing:-.72px;opacity:.2;pointer-events:none;}
   .curriculum__matrix--label {top:271px;}
   .curriculum__matrix--core {top:286.6px;}
   .curriculum__booking {position:absolute;left:1382px;top:972px;width:478px;height:48px;margin:0;pointer-events:auto;}
