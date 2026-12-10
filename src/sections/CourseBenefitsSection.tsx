@@ -132,7 +132,8 @@ export default function CourseBenefitsSection() {
   return (
     <section ref={section} id="course-benefits" aria-label={t('benefits.label')} data-cursor-theme="light"
       className={'course-benefits' + (revealReady ? ' reveal-ready' : '') + (active ? ' is-active' : '')}>
-      <div className="course-benefits__tech course-benefits__tech--top" aria-hidden="true">{'TRAINING SYSTEM\n[ CF-NET / CORE ]\nMODULE : OVERVIEW'}</div>
+      <div className="course-benefits__tech course-benefits__tech--top" aria-hidden="true">{'TRAINING   SYSTEM\n[ CF-NET / CORE ]\nMODULE :   OVERVIEW'}</div>
+      <div className="course-benefits__tech course-benefits__tech--status" aria-hidden="true">{'STATUS : READY\nACCESS : ENABLED'}</div>
       <div ref={grid} className="course-benefits__grid">
         <img className="course-benefits__lines" src={gridArt} alt="" aria-hidden="true"/>
         {stats.map(([name,id,type,value])=><div key={name} className={'course-benefits__stat tile--'+name}>
@@ -154,9 +155,8 @@ export default function CourseBenefitsSection() {
           {name==='practice'&&<Indicators practice/>}
         </div>)}
       </div>
-      <div className="course-benefits__tech course-benefits__tech--format" aria-hidden="true">{'COURSE FORMAT\n[ 010 BENEFITS ]'}</div>
-      <div className="course-benefits__tech course-benefits__tech--practice" aria-hidden="true">{'PRACTICE\nCASES\nSUPPORT'}</div>
-      <div className="course-benefits__tech course-benefits__tech--access" aria-hidden="true">{'ACCESS\n1 YEAR\nCAREER'}</div>
+      <div className="course-benefits__tech course-benefits__tech--format" aria-hidden="true">{'COURSE\nFORMAT\n[ 010\nBENEFITS ]'}</div>
+      <div className="course-benefits__tech course-benefits__tech--access" aria-hidden="true">{'ACCESS\n\u00a0\n1 YEAR\nCAREER'}</div>
     </section>
   );
 }
