@@ -132,8 +132,11 @@ export default function CourseBenefitsSection() {
   return (
     <section ref={section} id="course-benefits" aria-label={t('benefits.label')} data-cursor-theme="light"
       className={'course-benefits' + (revealReady ? ' reveal-ready' : '') + (active ? ' is-active' : '')}>
-      <div className="course-benefits__tech course-benefits__tech--top" aria-hidden="true">{'TRAINING   SYSTEM\n[ CF-NET / CORE ]\nMODULE :   OVERVIEW'}</div>
-      <div className="course-benefits__tech course-benefits__tech--status" aria-hidden="true">{'STATUS : READY\nACCESS : ENABLED'}</div>
+      <span className="course-benefits__tech course-benefits__tech--top course-benefits__tech--top-1" aria-hidden="true">TRAINING   SYSTEM</span>
+      <span className="course-benefits__tech course-benefits__tech--top course-benefits__tech--top-2" aria-hidden="true">[ CF-NET / CORE ]</span>
+      <span className="course-benefits__tech course-benefits__tech--top course-benefits__tech--top-3" aria-hidden="true">MODULE :   OVERVIEW</span>
+      <span className="course-benefits__tech course-benefits__tech--status course-benefits__tech--status-1" aria-hidden="true">STATUS : READY</span>
+      <span className="course-benefits__tech course-benefits__tech--status course-benefits__tech--status-2" aria-hidden="true">ACCESS : ENABLED</span>
       <div ref={grid} className="course-benefits__grid">
         <img className="course-benefits__lines" src={gridArt} alt="" aria-hidden="true"/>
         {stats.map(([name,id,type,value])=><div key={name} className={'course-benefits__stat tile--'+name}>
@@ -155,8 +158,13 @@ export default function CourseBenefitsSection() {
           {name==='practice'&&<Indicators practice/>}
         </div>)}
       </div>
-      <div className="course-benefits__tech course-benefits__tech--format" aria-hidden="true">{'COURSE\nFORMAT\n[ 010\nBENEFITS ]'}</div>
-      <div className="course-benefits__tech course-benefits__tech--access" aria-hidden="true">{'ACCESS\n\u00a0\n1 YEAR\nCAREER'}</div>
+      <span className="course-benefits__tech course-benefits__tech--format course-benefits__tech--format-1" aria-hidden="true">COURSE</span>
+      <span className="course-benefits__tech course-benefits__tech--format course-benefits__tech--format-2" aria-hidden="true">FORMAT</span>
+      <span className="course-benefits__tech course-benefits__tech--format course-benefits__tech--format-3" aria-hidden="true">[ 010</span>
+      <span className="course-benefits__tech course-benefits__tech--format course-benefits__tech--format-4" aria-hidden="true">BENEFITS ]</span>
+      <span className="course-benefits__tech course-benefits__tech--access course-benefits__tech--access-1" aria-hidden="true">ACCESS</span>
+      <span className="course-benefits__tech course-benefits__tech--access course-benefits__tech--access-3" aria-hidden="true">1 YEAR</span>
+      <span className="course-benefits__tech course-benefits__tech--access course-benefits__tech--access-4" aria-hidden="true">CAREER</span>
     </section>
   );
 }
