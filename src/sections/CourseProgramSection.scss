@@ -104,3 +104,16 @@
 .curriculum__assembly-ghost .module-card__copy h3,
 .curriculum__assembly-ghost .module-card__description-mask > span,
 .curriculum__assembly-ghost .module-card__art {animation:none!important;}
+
+/* Figma 49:1297: independent positions of the outer elements. */
+@media (min-width: 1800px) {
+  .curriculum {--u:1px;height:1080px;min-height:1080px;padding:0;}
+  .curriculum__header {position:absolute;inset:0;pointer-events:none;height:auto;display:block;}
+  .curriculum__header h2 {position:absolute;left:60px;top:100px;}
+  .curriculum__navigation {position:absolute;left:1669px;top:100px;pointer-events:auto;}
+  .curriculum__stage {position:absolute;left:0;top:200px;width:1860px;height:680px;}
+  .curriculum__illustration {left:464px;top:120px;}
+  .curriculum__footer {position:absolute;inset:0;display:block;margin:0;pointer-events:none;}
+  .curriculum__system {position:absolute;left:95px;top:848px;opacity:.25;font-size:12px;}
+  .curriculum__booking {position:absolute;left:1382px;top:972px;pointer-events:auto;}
+}
