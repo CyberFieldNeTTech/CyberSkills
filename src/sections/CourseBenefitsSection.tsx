@@ -154,9 +154,9 @@ export default function CourseBenefitsSection() {
           <span className="course-benefits__art" data-art={name} aria-hidden="true" dangerouslySetInnerHTML={{__html:art}}/>
           {name==='practice'&&<Indicators practice/>}
         </div>)}
+        <div className="course-benefits__tech course-benefits__tech--format" aria-hidden="true">{'COURSE\nFORMAT\n[ 010\nBENEFITS ]'}</div>
+        <div className="course-benefits__tech course-benefits__tech--access" aria-hidden="true">{'ACCESS\n\u00a0\n1 YEAR\nCAREER'}</div>
       </div>
-      <div className="course-benefits__tech course-benefits__tech--format" aria-hidden="true">{'COURSE\nFORMAT\n[ 010\nBENEFITS ]'}</div>
-      <div className="course-benefits__tech course-benefits__tech--access" aria-hidden="true">{'ACCESS\n\u00a0\n1 YEAR\nCAREER'}</div>
     </section>
   );
 }
