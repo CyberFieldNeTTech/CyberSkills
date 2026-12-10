@@ -172,6 +172,8 @@ export default function AudienceSection() {
   }, [active, maskReady, revealedCards]);
   return (
     <section ref={sectionRef} className={'audience' + (maskReady ? ' mask-ready' : '')} id="audience" aria-labelledby="audience-title" data-cursor-theme="light">
+      <div className="audience__tech audience__tech--left" aria-hidden="true">{'PROFILE SYSTEM\n\u00a0\n[ CF-NET / 005 ]'}</div>
+      <div className="audience__tech audience__tech--right" aria-hidden="true">{'LEVEL : ANY\n\u00a0\nACCESS : OPEN'}</div>
       <h2 className="audience__heading" id="audience-title" data-audience-decode="heading"><HeroDecode text={t('audience.title')} active={decoded.has('heading')} step={Math.floor(1050 / Math.max(1, t('audience.title').length - 1))} scrambleTime={200} interval={60} wordWrap /></h2>
       <div className={'audience__cards' + (active ? ' has-active' : '')}
         onPointerLeave={() => setHovered(null)}
