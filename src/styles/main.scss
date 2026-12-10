@@ -79,3 +79,14 @@ main .course-benefits__grid > .course-benefits__lines,
 main .course-benefits__grid > svg {
   display: none;
 }
+
+/* Shared size for decorative section annotations only.
+   Card metadata, controls, pagination and logo typography remain unchanged. */
+:root { --font-size-system-info: 12px; }
+main .why-course__brand-label,
+main .why-course__course-label,
+main .why-course__system,
+main .course-benefits__tech,
+main .curriculum__system {
+  font-size: var(--font-size-system-info);
+}
