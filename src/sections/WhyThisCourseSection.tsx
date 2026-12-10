@@ -130,8 +130,8 @@ export default function WhyThisCourseSection() {
         <h2 ref={titleRef} className="why-course__title" id="why-course-title"><HeroDecode text={t('whyCourse.title')} active={titleActive} step={55} scrambleTime={200} interval={60} highlight={true} wordWrap /></h2>
         <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true">{'Cyber\nField\nNeT'}</div>
         <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true">{'The\nGrand\nCyber\nSkills'}</div>
-        <div className="why-course__system-column" aria-hidden="true">
-          {[
+        <>{
+          [
             ['NODE :     024', '\u00a0', 'MODE :     SECURE', 'ACCESS :   FULL', 'STATUS :   READY'],
             ['SYSTEM :   CF-NET', 'MODULE :   LEARNING', 'STATUS :   ONLINE'],
             ['//         KNOWLEDGE', '//         PRACTICE', '\u00a0', '//         EXPERIENCE'],
@@ -140,12 +140,12 @@ export default function WhyThisCourseSection() {
           ].map((lines, index) => {
             const id = 'system-' + index;
             return (
-              <div key={id} className={'why-course__system' + (revealed.has(id) ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id={id}>
+              <div key={id} className={'why-course__system why-course__system--' + (index + 1) + (revealed.has(id) ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id={id}>
                 {lines.map(line => <span key={line}>{line}</span>)}
               </div>
             );
-          })}
-        </div>
+          })
+        }</>
         <CourseHudLogo key={replay} />
         <div className="why-course__cards">
           {cards.map((name) => {
