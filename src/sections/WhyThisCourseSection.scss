@@ -346,7 +346,7 @@
   &__card--methods .why-course__art { opacity: .4; }
   &__card.is-active .why-course__art,
   &__card:focus-visible .why-course__art { opacity: .85; }
-  @media (min-width: 1101px) {
+  @media (min-width: 1101px) and (max-width: 1919px) {
     // All coordinates use the full section box, not a grid item's track.
     &__brand-label, &__course-label, &__system-column {
       position: absolute;
@@ -374,6 +374,35 @@
     &__system-column > .why-course__system:nth-child(3) { top: 48.611111111%; }
     &__system-column > .why-course__system:nth-child(4) { top: 69.166666667%; }
     &__system-column > .why-course__system:nth-child(5) { top: 89.444444444%; }
+  }
+  @media (min-width: 1920px) {
+    // All coordinates use the full section box, not a grid item's track.
+    &__brand-label, &__course-label, &__system-column {
+      position: absolute;
+      grid-area: auto;
+      margin: 0;
+      align-self: auto;
+      justify-self: auto;
+    }
+    &__brand-label { left: 83px; top: 402px; }
+    &__course-label { left: 413px; top: 405px; }
+    &__system-column {
+      display: block;
+      inset: 0;
+      width: auto;
+      min-width: 0;
+    }
+    &__system-column > .why-course__system {
+      position: absolute;
+      left: 811px;
+      bottom: auto;
+      margin: 0;
+    }
+    &__system-column > .why-course__system:nth-child(1) { top: 60px; }
+    &__system-column > .why-course__system:nth-child(2) { top: 321px; }
+    &__system-column > .why-course__system:nth-child(3) { top: 525px; }
+    &__system-column > .why-course__system:nth-child(4) { top: 747px; }
+    &__system-column > .why-course__system:nth-child(5) { top: 966px; }
   }
   @media (min-width: 1551px) {
     &__card-title { bottom: 44px; }
