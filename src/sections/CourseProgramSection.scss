@@ -105,39 +105,69 @@
 .curriculum__assembly-ghost .module-card__description-mask > span,
 .curriculum__assembly-ghost .module-card__art {animation:none!important;}
 
-/* Figma 49:1297: independent positions of the outer elements. */
-@media (min-width: 1800px) {
-  .curriculum {--u:1px;height:1080px;min-height:1080px;padding:0;}
-  .curriculum__header {position:absolute;inset:0;pointer-events:none;height:auto;display:block;}
-  .curriculum__header h2 {position:absolute;left:60px;top:100px;}
-  .curriculum__navigation {position:absolute;left:1669px;top:100px;pointer-events:auto;}
-  .curriculum__stage {position:absolute;left:0;top:200px;width:1860px;height:680px;}
-  .curriculum__illustration {left:464px;top:120px;}
-  .curriculum__footer {position:absolute;inset:0;display:block;margin:0;pointer-events:none;}
-  .curriculum__system {position:absolute;left:95px;top:848px;opacity:.25;font-size:12px;}
-  .curriculum__booking {position:absolute;left:1382px;top:972px;pointer-events:auto;}
-}
 
-/* Independent footer annotation lines, no common text container. */
+/* Figma 49:1297. Outer elements use independent pixel coordinates. */
+.curriculum__matrix {display:none;}
 @media (min-width:651px) {
-  .curriculum__footer {position:relative;}
+  .curriculum__footer {position:relative;min-height:96px;}
   .curriculum__footer > .curriculum__system {position:absolute;left:0;top:auto;bottom:auto;}
-  .curriculum__footer > .curriculum__system--1 {top:0px;}
+  .curriculum__footer > .curriculum__system--1 {top:0.0px;}
   .curriculum__footer > .curriculum__system--2 {top:15.6px;}
   .curriculum__footer > .curriculum__system--3 {top:31.2px;}
   .curriculum__footer > .curriculum__system--4 {top:46.8px;}
   .curriculum__footer > .curriculum__system--5 {top:62.4px;}
-  .curriculum__footer > .curriculum__system--6 {top:78px;}
+  .curriculum__footer > .curriculum__system--6 {top:78.0px;}
   .curriculum__booking {margin-left:auto;}
 }
 @media (min-width:1800px) {
-  .curriculum__footer {position:absolute;inset:0;}
-  .curriculum__footer > .curriculum__system {left:95px;}
-  .curriculum__footer > .curriculum__system--1 {top:848px;}
-  .curriculum__footer > .curriculum__system--2 {top:863.6px;}
-  .curriculum__footer > .curriculum__system--3 {top:879.2px;}
-  .curriculum__footer > .curriculum__system--4 {top:894.8px;}
-  .curriculum__footer > .curriculum__system--5 {top:910.4px;}
-  .curriculum__footer > .curriculum__system--6 {top:926px;}
-  .curriculum__booking {margin-left:0;}
+  main > .curriculum {margin-top:160px;}
+  .curriculum {--u:1px;height:1080px;min-height:1080px;padding:0;}
+  .curriculum__header {position:absolute;inset:0;pointer-events:none;height:auto;display:block;}
+  .curriculum__header h2 {position:absolute;left:60px;top:100px;width:558px;font-size:72px;line-height:72px;letter-spacing:-3.6px;}
+  .curriculum__navigation {position:absolute;left:1669px;top:100px;width:191px;pointer-events:auto;}
+  .curriculum__pagination {height:31px;gap:32px;justify-content:center;font-size:24px;letter-spacing:-.48px;}
+  .curriculum__browse {position:absolute;left:8px;top:52px;margin:0;font-size:16px;letter-spacing:-.48px;}
+  .curriculum__stage {position:absolute;left:0;top:200px;width:1860px;height:680px;display:block;}
+  .curriculum__item:not(.curriculum__assembly-ghost) {position:absolute;left:1304px;top:0;width:556px;height:680px;}
+  .curriculum__illustration {left:384px;top:60px;width:560px;height:560px;}
+  .curriculum--1 .curriculum__illustration {left:464px;top:120px;opacity:.7;}
+  .curriculum--2 .curriculum__illustration {opacity:.7;}
+  .curriculum__footer {position:absolute;inset:0;display:block;margin:0;pointer-events:none;}
+  .curriculum__footer > .curriculum__system {position:absolute;left:60px;font-size:12px;line-height:15.6px;letter-spacing:-.72px;opacity:.2;}
+  .curriculum__footer > .curriculum__system--1 {top:912.0px;}
+  .curriculum__footer > .curriculum__system--2 {top:927.6px;}
+  .curriculum__footer > .curriculum__system--3 {top:943.2px;}
+  .curriculum__footer > .curriculum__system--4 {top:958.8px;}
+  .curriculum__footer > .curriculum__system--5 {top:974.4px;}
+  .curriculum__footer > .curriculum__system--6 {top:990.0px;}
+  .curriculum--1 .curriculum__footer > .curriculum__system {left:95px;opacity:.25;}
+  .curriculum--1 .curriculum__footer > .curriculum__system--1 {top:848.0px;}
+  .curriculum--1 .curriculum__footer > .curriculum__system--2 {top:863.6px;}
+  .curriculum--1 .curriculum__footer > .curriculum__system--3 {top:879.2px;}
+  .curriculum--1 .curriculum__footer > .curriculum__system--4 {top:894.8px;}
+  .curriculum--1 .curriculum__footer > .curriculum__system--5 {top:910.4px;}
+  .curriculum--1 .curriculum__footer > .curriculum__system--6 {top:926.0px;}
+  .curriculum--1 .curriculum__matrix {display:block;position:absolute;left:90px;white-space:pre;font:400 12px/15.6px var(--font-pixel);letter-spacing:-.72px;opacity:.2;pointer-events:none;}
+  .curriculum__matrix--label {top:271px;}
+  .curriculum__matrix--core {top:286.6px;}
+  .curriculum__booking {position:absolute;left:1382px;top:972px;width:478px;height:48px;margin:0;pointer-events:auto;}
+  .curriculum__booking .booking-cta__label {padding:8px;}
+  .module-card {width:556px;height:680px;border-radius:20px;}
+  .module-card__code {left:60px;top:42px;font-size:12px;letter-spacing:-.72px;}
+  .module-card--1 .module-card__code {top:40px;}
+  .module-card--6 .module-card__code {left:70px;}
+  .module-card__control:not(.is-return) {left:349px;right:auto;top:40px;font-size:16px;letter-spacing:-.48px;white-space:nowrap;}
+  .module-card--6 .module-card__control:not(.is-return) {left:339px;right:auto;}
+  .module-card__copy {left:60px;top:548px;right:auto;width:436px;}
+  .module-card h3 {font-size:26px;line-height:26px;letter-spacing:-1.56px;margin:0 0 20px;}
+  .module-card p {font-size:18px;line-height:23.4px;letter-spacing:-.54px;}
+  .module-card__topics > div {left:70px;right:auto;width:416px;}
+  .module-card__topics span {font-size:12px;line-height:15.6px;letter-spacing:-.72px;margin-bottom:12px;}
+  .module-card__system {font-size:36px;line-height:46.8px;letter-spacing:-.72px;}
+  .module-card--2 .module-card__system {white-space:pre-wrap;}
+  .module-card .module-card__corner {width:34px;height:34px;}
+  .module-card .corner-tl {top:28px;left:28px;}
+  .module-card .corner-tr {top:28px;right:28px;}
+  .module-card .corner-bl {bottom:28px;left:28px;}
+  .module-card .corner-br {bottom:28px;right:28px;}
 }
