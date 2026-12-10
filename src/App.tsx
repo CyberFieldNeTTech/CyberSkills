@@ -53,6 +53,13 @@ export default function App() {
           <WhyThisCourseSection />
         </div>
         <CourseBenefitsSection />
+        <div className="section-transition" aria-hidden="true">
+          <div className="section-transition__frame">
+            <span className="section-transition__left">{'USER       PROFILE'}</span>
+            <span className="section-transition__center">{'SCAN :     COMPLETE'}</span>
+            <span className="section-transition__right">{'STATUS  :   VERIFIED'}</span>
+          </div>
+        </div>
         <AudienceSection />
         <CourseProgramSection />
         <CyberAwarenessSection />
