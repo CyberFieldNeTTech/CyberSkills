@@ -408,3 +408,20 @@
     &__card-title { bottom: 44px; }
   }
 }
+
+/* Independent desktop coordinates, no section-wide horizontal inset. */
+@media (min-width: 1800px) {
+  .why-course > .why-course__layout {display:block;position:relative;height:1080px;min-height:1080px;padding-inline:0;}
+  .why-course__title {position:absolute;left:60px;top:60px;font-size:72px;}
+  .why-course__logo {position:absolute;left:60px;top:780px;bottom:auto;}
+  .why-course__cards {position:absolute;left:1144px;right:auto;top:60px;width:716px;gap:24px;}
+  .why-course__card {height:468px;}
+  .why-course__brand-label {left:83px;top:402px;}
+  .why-course__course-label {left:413px;top:405px;}
+  .why-course__system-column > .why-course__system {left:811px;}
+  .why-course__system-column > .why-course__system:nth-child(1){top:60px;}
+  .why-course__system-column > .why-course__system:nth-child(2){top:321px;}
+  .why-course__system-column > .why-course__system:nth-child(3){top:525px;}
+  .why-course__system-column > .why-course__system:nth-child(4){top:747px;}
+  .why-course__system-column > .why-course__system:nth-child(5){top:966px;}
+}
