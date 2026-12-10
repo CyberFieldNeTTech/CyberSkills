@@ -72,17 +72,37 @@ export default function CourseProgramSection(){
   const hudRef=useRef<HTMLDivElement>(null);
   const timer=useRef<number|undefined>(undefined);
   const busy=useRef(false);
+  const [headingReady,setHeadingReady]=useState(false);
   const [active,setActive]=useState(false);
+  const [hudReady,setHudReady]=useState(false);
   const [phase,setPhase]=useState<'idle'|'out'|'in'>('idle');
   const [previous,setPrevious]=useState<number|null>(null);
   useEffect(()=>{
     const node=sectionRef.current;
-    if(!node||!('IntersectionObserver' in window)){setActive(true);return;}
-    const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){setActive(true);observer.disconnect();}},{threshold:.12});
-    observer.observe(node);return ()=>observer.disconnect();
+    if(!node)return;
+    const heading=node.querySelector('h2');
+    const card=node.querySelector('.curriculum__item');
+    const art=node.querySelector('.curriculum__illustration');
+    let frame=0;
+    const visible=(el:Element|null,fraction:number)=>{
+      if(!el)return false;
+      const rect=el.getBoundingClientRect();
+      return Math.max(0,Math.min(rect.bottom,window.innerHeight)-Math.max(rect.top,0))>=Math.min(rect.height,window.innerHeight)*fraction;
+    };
+    const check=()=>{
+      frame=0;
+      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){setHeadingReady(true);setActive(true);setHudReady(true);return;}
+      if(node.getBoundingClientRect().top>=window.innerHeight){setHeadingReady(false);setActive(false);setHudReady(false);return;}
+      if(visible(heading,.8))setHeadingReady(true);
+      if(visible(card,.4))setActive(true);
+      if(visible(art,.5))setHudReady(true);
+    };
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(check);};
+    window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);check();
+    return ()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);};
   },[]);
   useEffect(()=>()=>{window.clearTimeout(timer.current);busy.current=false;},[]);
-  useCurriculumHud(hudRef,index);
+  useCurriculumHud(hudRef,index,hudReady);
   const go=(direction:number)=>{
     if(busy.current)return;
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){setIndex(i=>(i+direction+6)%6);return;}
@@ -90,8 +110,8 @@ export default function CourseProgramSection(){
     setPrevious(index);setIndex(i=>(i+direction+6)%6);setPhase('in');
     timer.current=window.setTimeout(()=>{setPrevious(null);setPhase('idle');busy.current=false;},650);
   };
-  return <section ref={sectionRef} id="curriculum" className={'curriculum curriculum--'+(index+1)+(active?' is-initialized':'')+' phase-'+phase} data-cursor-theme="light">
-    <header className="curriculum__header"><h2><HeroDecode text={t('curriculum.title').toLocaleLowerCase().replace(/^./u,c=>c.toLocaleUpperCase())} active={active} step={45} scrambleTime={180} interval={55} highlight={false} wordWrap/></h2>
+  return <section ref={sectionRef} id="curriculum" className={'curriculum curriculum--'+(index+1)+(active?' is-initialized':'')+(headingReady?' heading-ready':'')+(hudReady?' hud-ready':'')+' phase-'+phase} data-cursor-theme="light">
+    <header className="curriculum__header"><h2><HeroDecode text={t('curriculum.title').toLocaleLowerCase().replace(/^./u,c=>c.toLocaleUpperCase())} active={headingReady} step={45} scrambleTime={180} interval={55} highlight={false} wordWrap/></h2>
       <div className="curriculum__navigation"><div className="curriculum__pagination"><button type="button" onClick={()=>go(-1)} aria-label={t('curriculum.previous')}>{pad(index+1)}</button><span>/</span><button type="button" onClick={()=>go(1)} aria-label={t('curriculum.next')}>006</button></div><button type="button" className="curriculum__browse" onClick={()=>go(1)}>{t('curriculum.hint')}</button></div>
     </header>
     <div className="curriculum__stage" aria-live="polite">
