@@ -218,3 +218,18 @@
   }
 }
 
+
+/* Every annotation line is a separate positioned element. */
+.course-benefits__tech--top-1 { transform:translateY(0px); }
+.course-benefits__tech--top-2 { transform:translateY(15.6px); }
+.course-benefits__tech--top-3 { transform:translateY(31.2px); }
+.course-benefits__tech--status-1 { transform:translateY(0px); }
+.course-benefits__tech--status-2 { transform:translateY(15.6px); }
+.course-benefits__tech--format-1 { transform:translateY(0px); }
+.course-benefits__tech--format-2 { transform:translateY(15.6px); }
+.course-benefits__tech--format-3 { transform:translateY(31.2px); }
+.course-benefits__tech--format-4 { transform:translateY(46.8px); }
+.course-benefits__tech--access-1 { transform:translateY(0px); }
+.course-benefits__tech--access-2 { transform:translateY(15.6px); }
+.course-benefits__tech--access-3 { transform:translateY(31.2px); }
+.course-benefits__tech--access-4 { transform:translateY(46.8px); }
