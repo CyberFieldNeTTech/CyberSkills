@@ -425,3 +425,14 @@
   .why-course__system-column > .why-course__system:nth-child(4){top:747px;}
   .why-course__system-column > .why-course__system:nth-child(5){top:966px;}
 }
+
+/* Five independent technical annotations, directly positioned in the section. */
+.why-course__layout > .why-course__system {display:none;}
+@media (min-width:1101px) {
+  .why-course__layout > .why-course__system {display:block;position:absolute;left:811px;bottom:auto;margin:0;grid-area:auto;}
+  .why-course__layout > .why-course__system--1 {top:60px;}
+  .why-course__layout > .why-course__system--2 {top:321px;}
+  .why-course__layout > .why-course__system--3 {top:525px;}
+  .why-course__layout > .why-course__system--4 {top:747px;}
+  .why-course__layout > .why-course__system--5 {top:966px;}
+}
