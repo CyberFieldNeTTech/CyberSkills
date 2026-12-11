@@ -91,7 +91,7 @@ export default function CourseProgramSection(){
     };
     measure();
     const readScroll=()=>clamp((window.scrollY-sectionStart)/travel)*2.78;
-    let current=readScroll(),last=0,frame=0,disposed=false,visible=false,interacted=false,mask=-1,heading=false;
+    let current=readScroll(),last=0,frame=0,disposed=false,visible=false,interacted=false,mask=0,heading=false;
     let unmountEngine:(()=>void)|undefined;let loadingEngine=false;
     const timeline=(i:number):PortalState=>{
       if(media.matches){const stage=Math.min(2,Math.floor(current+.11));return {local:1,exit:0,alpha:i===stage?1:0,visible:i===stage};}
@@ -99,25 +99,34 @@ export default function CourseProgramSection(){
       return {local:clamp(x/.78),exit,alpha,visible:alpha>.0001};
     };
     const paint=()=>{
-      let nextMask=0;
+      let nextMask=mask;
       parts.forEach(({layer,fallback,card,second,depth},i)=>{
         const state=timeline(i),q=state.local,flight=ease(q/.66);
-        layer.style.opacity=String(state.alpha);layer.style.visibility=state.visible?'visible':'hidden';layer.style.zIndex=String(i+1);
+        const layerAlpha=String(state.alpha);if(layer.style.opacity!==layerAlpha)layer.style.opacity=layerAlpha;
+        const layerVisibility=state.visible?'visible':'hidden';if(layer.style.visibility!==layerVisibility)layer.style.visibility=layerVisibility;
+        const order=String(i+1);if(layer.style.zIndex!==order)layer.style.zIndex=order;
         const a=ease((q-.24)/.28),b=ease((q-.42)/.28),spreadA=ease((q-.39)/.25),spreadB=ease((q-.52)/.25);
         const cards=[{node:card,enter:a,spread:spreadA,sign:-1,start:.24},{node:second,enter:b,spread:spreadB,sign:1,start:.42}];
         cards.forEach(({node,enter,spread,sign,start},j)=>{
           const scale=enter>=.9999?1:Math.exp(Math.log(.12)*(1-enter));
           const offset=sign*(span*.5*spread+state.exit*(narrow?sceneHeight*.38:sceneWidth*.38));
           const alpha=ease((q-start)/.15);
-          const x=(sceneWidth-cardWidth)/2+(narrow?0:offset);
-          const y=(sceneHeight-cardHeight)/2+(narrow?offset:0);
           const snap=(v:number)=>Math.round(v*devicePixelRatio)/devicePixelRatio;
-          const transform='translate3d('+(snap(x)-sceneWidth/2)+'px,'+(snap(y)-sceneHeight/2)+'px,0) scale('+scale+')';
+          const x=snap((sceneWidth-cardWidth)/2+(narrow?0:offset));
+          const y=snap((sceneHeight-cardHeight)/2+(narrow?offset:0));
+          const resting=scale===1&&spread>=.9999&&state.exit===0;
+          // Fully revealed cards use ordinary layout, not a resampled GPU scale layer.
+          const left=(resting?x:0)+'px',top=(resting?y:0)+'px';
+          const transform=resting?'none':'translate3d('+x+'px,'+y+'px,0) scale('+scale+')';
+          if(node.style.left!==left)node.style.left=left;
+          if(node.style.top!==top)node.style.top=top;
           if(node.style.transform!==transform)node.style.transform=transform;
+          const hint=resting?'auto':'transform';
+          if(node.style.willChange!==hint)node.style.willChange=hint;
           const opacity=String(alpha);if(node.style.opacity!==opacity)node.style.opacity=opacity;
           const inert=!state.visible||state.exit>.05||enter<.98;if(node.inert!==inert)node.inert=inert;
-          // Start typing before emergence; retain completed text until the card leaves.
-          if(state.visible&&(q>=start-.07||((mask&(1<<(i*2+j)))!==0&&alpha>.001)))nextMask|=1<<(i*2+j);
+          // One-shot typing: never reset printed characters during reverse scroll or small scroll fluctuations.
+          if(state.visible&&q>=start-.07)nextMask|=1<<(i*2+j);
         });
         depth.textContent=(flight*100).toFixed(2);
         if(layer.dataset.ready!=='true'){
