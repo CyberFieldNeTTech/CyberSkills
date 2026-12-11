@@ -22,7 +22,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .intro-overlap { position: relative; isolation: isolate; }
 @media (min-width: 701px) and (min-height: 740px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .intro-overlap > .hero { position: relative; z-index: 0; }
-  .intro-overlap > .why-course { position: relative; z-index: 1; }
 }
 
 /* Shared booking CTA interaction: full icon rotation + original hero text color. */
@@ -48,7 +47,6 @@ main { background: #F1F6F4; }
   min-height: 0;
 }
 main > .audience { margin-top: 0; }
-main > .curriculum,
 main > .cyber-awareness-scroll { margin-top: 160px; }
 
 /* Figma 519:534 — three independent text layers. */
@@ -105,7 +103,6 @@ main {
 }
 main > .course-benefits,
 main > .audience,
-main > .curriculum,
 main > .cyber-awareness-scroll,
 main > .cyber-awareness-scroll > .cyber-awareness {
   background: transparent;
@@ -127,7 +124,7 @@ main .curriculum__system {
   font-size: var(--font-size-system-info);
 }
 
-/* Camera flight: stable section coordinates and a continuous technical grid. */
+/* Stable section coordinates and continuous technical grid. */
 main { position:relative; overflow-x:clip; }
 @media (min-width:1001px) and (prefers-reduced-motion:no-preference) {
   main > .course-benefits {
