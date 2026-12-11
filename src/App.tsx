@@ -17,7 +17,8 @@ export default function App() {
     const hero = main?.querySelector<HTMLElement>('.hero');
     if (!main || !second || !hero) return;
     const alignGrid = () => {
-      const start = second.getBoundingClientRect().top - main.getBoundingClientRect().top;
+      const intro = second.parentElement;
+      const start = intro ? intro.getBoundingClientRect().top - main.getBoundingClientRect().top + second.offsetTop : hero.offsetHeight;
       main.style.setProperty('--site-grid-start', start + 'px');
     };
     alignGrid();
@@ -29,6 +30,67 @@ export default function App() {
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', alignGrid);
+    };
+  }, []);
+  // Softer forward camera flight from the video hero into section 02.
+  useLayoutEffect(() => {
+    const main=mainRef.current;
+    const intro=main?.querySelector<HTMLElement>('.intro-overlap');
+    const hero=intro?.querySelector<HTMLElement>('.hero');
+    const next=intro?.querySelector<HTMLElement>('.why-course');
+    if(!main||!intro||!hero||!next)return;
+    const media=window.matchMedia('(min-width:1001px) and (prefers-reduced-motion:no-preference)');
+    let frame=0,boundary=0,range=1,nextHeight=0,sticky=false,last=-1,engaged=false;
+    const smooth=(v:number)=>{const x=Math.max(0,Math.min(1,v));return x*x*(3-2*x);};
+    const clear=()=>{
+      if(!engaged)return;
+      for(const node of [hero,next]){
+        for(const prop of ['transform','transform-origin','opacity','will-change','pointer-events','z-index'])node.style.removeProperty(prop);
+      }
+      engaged=false;
+    };
+    const update=()=>{
+      frame=0;
+      if(!media.matches){clear();last=-1;return;}
+      const p=Math.max(0,Math.min(1,(window.scrollY-boundary+range)/range));
+      if(p===last)return;
+      last=p;
+      if(p<=0||p>=1){clear();return;}
+      engaged=true;
+      const e=smooth(p);
+      const heroScale=1+.72*e;
+      const nextScale=.46+.54*e;
+      const heroShift=sticky?0:range*p;
+      const nextShift=-range*(1-p)+(window.innerHeight-nextHeight)*.5*(1-e);
+      hero.style.transformOrigin='50% 50%';
+      hero.style.transform='translate3d(0,'+heroShift.toFixed(2)+'px,0) scale('+heroScale.toFixed(5)+')';
+      hero.style.opacity=String(1-smooth((p-.24)/.54));
+      hero.style.zIndex='2';
+      hero.style.willChange='transform,opacity';
+      next.style.transformOrigin='50% 50%';
+      next.style.transform='translate3d(0,'+nextShift.toFixed(2)+'px,0) scale('+nextScale.toFixed(5)+')';
+      next.style.opacity=String(smooth(p/.52));
+      next.style.zIndex='1';
+      next.style.willChange='transform,opacity';
+      hero.style.pointerEvents='none';next.style.pointerEvents='none';
+    };
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
+    const measure=()=>{
+      boundary=window.scrollY+intro.getBoundingClientRect().top+next.offsetTop;
+      range=Math.max(1,Math.min(window.innerHeight,hero.offsetHeight));
+      nextHeight=next.offsetHeight;
+      sticky=getComputedStyle(hero).position==='sticky';
+      last=-1;schedule();
+    };
+    const observer=new ResizeObserver(measure);
+    observer.observe(intro);observer.observe(hero);observer.observe(next);
+    window.addEventListener('scroll',schedule,{passive:true});
+    window.addEventListener('resize',measure);
+    media.addEventListener('change',measure);
+    measure();
+    return()=>{
+      cancelAnimationFrame(frame);observer.disconnect();clear();
+      window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);
     };
   }, []);
   // A single continuous camera move through two real section surfaces.
