@@ -63,6 +63,7 @@ export default function App() {
       iris.style.display='none';
       hero.style.removeProperty('visibility');hero.style.removeProperty('opacity');
       next.style.removeProperty('visibility');
+      next.style.removeProperty('transform');
       if(phase!== (landed?2:0)){phase=landed?2:0;signal(landed);}
       if(!landed)delete next.dataset.irisPending;
     };
@@ -93,11 +94,14 @@ export default function App() {
       iris.style.opacity='1';
       iris.style.transform='none';
       if(p>=.72){
-        const bottom=p*100*(1-state.alpha);
-        iris.style.clipPath='inset(0 0 '+bottom+'% 0)';
+        // Align the destination with the viewport during the opaque handoff,
+        // then reveal from the top so the heading is the first visible element.
+        const offset=Math.max(0,end-window.scrollY);
+        next.style.transform='translateY('+(-Math.round(offset))+'px)';
+        iris.style.clipPath='inset('+((1-state.alpha)*100)+'% 0 0 0)';
         hero.style.visibility='visible';
         hero.style.opacity='0';
-      }else hero.style.removeProperty('opacity');
+      }else {hero.style.removeProperty('opacity');next.style.removeProperty('transform');}
     };
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
     const measure=()=>{
