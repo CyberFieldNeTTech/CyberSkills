@@ -161,12 +161,12 @@ if(detailMode){
 }
 
 const isCoral=p=>{const f=p.getAttribute('fill')||p.closest('[fill]')?.getAttribute('fill')||'';const m=f.match(/^#([0-9a-f]{6})$/i);if(!m)return false;const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return r>g+18&&r>b+18;};
-const vectorMode=mode!=='texture';
+const vectorMode=!approvedMode&&mode!=='texture';
 const coral=paths.filter(isCoral);
 const ownOpacity=p=>Number(p.getAttribute('opacity')||p.closest('g[opacity]')?.getAttribute('opacity')||1);
 const strong=p=>cleanMode||isCoral(p)||ownOpacity(p)>=.20;
-const vectorDoc=doc.cloneNode(true);
-Array.from(vectorDoc.querySelectorAll('path')).filter(p=>!strong(p)||(approvedMode&&isCoral(p))).forEach(p=>p.remove());
+const vectorDoc=vectorMode?doc.cloneNode(true):null;
+Array.from(vectorDoc?.querySelectorAll('path')??[]).filter(p=>!strong(p)||(approvedMode&&isCoral(p))).forEach(p=>p.remove());
 const baseDoc=doc.cloneNode(true),accentDoc=doc.cloneNode(true);
 Array.from(baseDoc.querySelectorAll('path')).filter(p=>vectorMode?strong(p):isCoral(p)).forEach(p=>p.remove());
 Array.from(accentDoc.querySelectorAll('path')).filter(p=>!isCoral(p)).forEach(p=>p.remove());
@@ -178,7 +178,7 @@ const portal=new T.Group();scene.add(portal);scene.fog=null;
 const bands=[{lo:0,hi:.25,z:-5.5},{lo:.25,hi:.43,z:-3.6},{lo:.43,hi:.64,z:-1.9},{lo:.64,hi:.82,z:-.8},{lo:.82,hi:1.5,z:0}];
 const layers=[],signals=[],signalClocks=[],movingArcs=[],idleArchitecture=[],idleLines=[];
 function bandTexture(source,band){const c=document.createElement('canvas');c.width=c.height=N;const ctx=c.getContext('2d');ctx.drawImage(source,0,0);ctx.globalCompositeOperation='destination-in';const radius=N/2;const g=ctx.createRadialGradient(radius,radius,0,radius,radius,radius*1.5);const f=.025,at=x=>Math.max(0,Math.min(1,x/1.5));g.addColorStop(0,band.lo===0?'#fff':'transparent');if(band.lo>0){g.addColorStop(at(band.lo-f),'transparent');g.addColorStop(at(band.lo+f),'#fff');}if(band.hi<1.5){g.addColorStop(at(band.hi-f),'#fff');g.addColorStop(at(band.hi+f),'transparent');g.addColorStop(1,'transparent');}else g.addColorStop(1,'#fff');ctx.fillStyle=g;ctx.fillRect(0,0,N,N);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
-for(const band of bands){await yieldFrame();if(disposed)return;const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));mesh.renderOrder=order;group.add(mesh);return mesh;};if(base){const m=make(base,10+layers.length*(vectorMode?100:2));if(approvedMode)idleArchitecture.push({mesh:m,band:layers.length});}if(accent){const i=layers.length;const a=make(accent,approvedMode?90+i*100:11+i*2);signals.push(a);if(approvedMode){a.userData.baseOpacity=1;}}layers.push(group);}
+for(const band of bands){await yieldFrame();if(disposed)return;const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));mesh.renderOrder=order;group.add(mesh);return mesh;};if(base){const m=make(base,10+layers.length*(vectorMode?100:2));if(approvedMode){idleArchitecture.push({mesh:m,band:layers.length});if(layers.length<3)idleLines.push({mesh:m,opacity:1,phase:layers.length*.6});}}if(accent){const i=layers.length;const a=make(accent,11+i*2);signals.push(a);if(approvedMode){a.userData.baseOpacity=1;}}layers.push(group);}
 // High-contrast traced contours become actual triangle geometry; low-opacity shading remains a texture.
 if(vectorMode){
  const {SVGLoader}=await import('three/addons/loaders/SVGLoader.js');
@@ -285,7 +285,7 @@ if(approvedMode){
   const material=new T.MeshBasicMaterial({color:0xDB7053,opacity:.94,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false});
   const mesh=new T.Mesh(geometry,material);
   // Draw before dark architecture in its depth band, rather than overlaying all foreground elements.
-  mesh.renderOrder=10+i*100+.5;
+  mesh.renderOrder=10+i*2+.5;
   mesh.userData.baseOpacity=.94;
   mesh.userData.angularSpeed=motion.speed;
   mesh.userData.direction=motion.direction;
@@ -333,7 +333,7 @@ function animateIdle(t,p){
 let startZ=9,progress=0,last=0,raf=0,arcTime=0,revealTime=null;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
 function draw(now){if(disposed)return;raf=requestAnimationFrame(draw);const state=timeline(stage);const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||!state.visible)return;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode)animateIdle(arcTime,p);renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
-if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
+if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;for(const group of layers){for(const mesh of group.children){if(mesh.material?.map){await yieldFrame();if(disposed)return;renderer.initTexture(mesh.material.map);}}}}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
 }catch(e){if(disposed)return;layer.dataset.ready='error';delete el.dataset.loading;if(requestedMode==='approved')fallback.style.display='block';err.hidden=false;err.textContent='WebGL: '+String(e);}
 
 }
@@ -492,8 +492,8 @@ const vectorMode=!approvedMode&&mode!=='texture';
 const coral=paths.filter(isCoral);
 const ownOpacity=p=>Number(p.getAttribute('opacity')||p.closest('g[opacity]')?.getAttribute('opacity')||1);
 const strong=p=>cleanMode||isCoral(p)||ownOpacity(p)>=.20;
-const vectorDoc=doc.cloneNode(true);
-Array.from(vectorDoc.querySelectorAll('path')).filter(p=>!strong(p)||(approvedMode&&isCoral(p))).forEach(p=>p.remove());
+const vectorDoc=vectorMode?doc.cloneNode(true):null;
+Array.from(vectorDoc?.querySelectorAll('path')??[]).filter(p=>!strong(p)||(approvedMode&&isCoral(p))).forEach(p=>p.remove());
 const baseDoc=doc.cloneNode(true),accentDoc=doc.cloneNode(true);
 Array.from(baseDoc.querySelectorAll('path')).filter(p=>!p.closest('defs')&&(vectorMode?strong(p):isCoral(p))).forEach(p=>p.remove());
 Array.from(accentDoc.querySelectorAll('path')).filter(p=>!p.closest('defs')&&!isCoral(p)).forEach(p=>p.remove());if(approvedMode){accentDoc.querySelector('#module-labels')?.remove();const defs=accentDoc.querySelector('defs');if(defs){/* original clip definition stays in base */} }
@@ -656,7 +656,7 @@ function animateIdle(t,p){
 let startZ=9,progress=0,last=0,raf=0,arcTime=0,revealTime=null;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
 function draw(now){if(disposed)return;raf=requestAnimationFrame(draw);const state=timeline(stage);const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||!state.visible)return;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode){animateIdle(arcTime,p);for(const g of signals)g.material.opacity=media.matches?1:1-.09*(.5+.5*Math.sin(arcTime*1.1));}renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
-if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
+if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;for(const group of layers){for(const mesh of group.children){if(mesh.material?.map){await yieldFrame();if(disposed)return;renderer.initTexture(mesh.material.map);}}}}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
 }catch(e){if(disposed)return;layer.dataset.ready='error';delete el.dataset.loading;if(requestedMode==='approved')fallback.style.display='block';err.hidden=false;err.textContent='WebGL: '+String(e);}
 
 }
@@ -815,8 +815,8 @@ const vectorMode=!approvedMode&&mode!=='texture';
 const coral=paths.filter(isCoral);
 const ownOpacity=p=>Number(p.getAttribute('opacity')||p.closest('g[opacity]')?.getAttribute('opacity')||1);
 const strong=p=>cleanMode||isCoral(p)||ownOpacity(p)>=.20;
-const vectorDoc=doc.cloneNode(true);
-Array.from(vectorDoc.querySelectorAll('path')).filter(p=>!strong(p)||(approvedMode&&isCoral(p))).forEach(p=>p.remove());
+const vectorDoc=vectorMode?doc.cloneNode(true):null;
+Array.from(vectorDoc?.querySelectorAll('path')??[]).filter(p=>!strong(p)||(approvedMode&&isCoral(p))).forEach(p=>p.remove());
 const baseDoc=doc.cloneNode(true),accentDoc=doc.cloneNode(true);
 Array.from(baseDoc.querySelectorAll('path')).filter(p=>!p.closest('defs')&&(vectorMode?strong(p):isCoral(p))).forEach(p=>p.remove());
 Array.from(accentDoc.querySelectorAll('path')).filter(p=>!p.closest('defs')&&!isCoral(p)).forEach(p=>p.remove());if(approvedMode){accentDoc.querySelector('#module-labels')?.remove();const defs=accentDoc.querySelector('defs');if(defs){/* original clip definition stays in base */} }
@@ -979,7 +979,7 @@ function animateIdle(t,p){
 let startZ=9,progress=0,last=0,raf=0,arcTime=0,revealTime=null;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
 function draw(now){if(disposed)return;raf=requestAnimationFrame(draw);const state=timeline(stage);const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||!state.visible)return;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode){animateIdle(arcTime,p);for(const g of signals)g.material.opacity=media.matches?1:1-.09*(.5+.5*Math.sin(arcTime*1.1));}renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
-if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
+if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;for(const group of layers){for(const mesh of group.children){if(mesh.material?.map){await yieldFrame();if(disposed)return;renderer.initTexture(mesh.material.map);}}}}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
 }catch(e){if(disposed)return;layer.dataset.ready='error';delete el.dataset.loading;if(requestedMode==='approved')fallback.style.display='block';err.hidden=false;err.textContent='WebGL: '+String(e);}
 
 }
