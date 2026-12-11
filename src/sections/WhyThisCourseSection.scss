@@ -436,3 +436,50 @@
   .why-course__layout > .why-course__system--4 {top:747px;}
   .why-course__layout > .why-course__system--5 {top:966px;}
 }
+
+// Figma 3:8791 / 546:11365 — revised 1920 × 1002 composition.
+.why-course {
+  &__card { aspect-ratio: 346 / 438; }
+  &__icon { top: calc(50% - 24px); }
+  &__card.is-active &__art, &__card:focus-visible &__art { opacity: .4; }
+  &__description { bottom: auto; top: 79.452055%; }
+  &__card--practice &__description { max-width: 264px; }
+  &__card--interview &__description, &__card--methods &__description { max-width: 306px; }
+  &__card--interview:not(.is-active):not(:focus-visible) &__art { opacity: 0; }
+}
+@media (min-width:1101px) {
+  .intro-overlap > .why-course > .why-course__layout {
+    --figma-unit: min(1px, calc(100vw / 1920));
+    display:block;position:relative;
+    height:calc(1002 * var(--figma-unit));min-height:0;padding:0;
+    max-width:1920px;margin-inline:auto;
+  }
+  .why-course__title {position:absolute;left:calc(60 * var(--figma-unit));top:calc(60 * var(--figma-unit));font-size:calc(72 * var(--figma-unit));font-weight:500;line-height:1;letter-spacing:-.05em;white-space:nowrap;}
+  .why-course__cards {position:absolute;left:calc(1158 * var(--figma-unit));right:auto;top:calc(60 * var(--figma-unit));width:calc(702 * var(--figma-unit));gap:calc(10 * var(--figma-unit));}
+  .why-course__card {height:calc(438 * var(--figma-unit));min-height:0;aspect-ratio:auto;border-radius:calc(20 * var(--figma-unit));}
+  .why-course__icon {top:calc(50% - 24 * var(--figma-unit));transform:translate(-50%,-50%) scale(1);width:calc(270 * var(--figma-unit));height:calc(270 * var(--figma-unit));}
+  .why-course__art {width:100%;height:100%;}
+  .why-course__art > svg {width:100%;height:100%;}
+  .why-course__card-meta {left:calc(20 * var(--figma-unit));top:calc(20 * var(--figma-unit));font-size:calc(10 * var(--figma-unit));}
+  .why-course__slashes {right:calc(20 * var(--figma-unit));font-size:calc(16 * var(--figma-unit));}
+  .why-course__slashes--top {top:calc(20 * var(--figma-unit));}
+  .why-course__slashes--bottom {top:calc(397 * var(--figma-unit));bottom:auto;}
+  .why-course__card-line {left:calc(20 * var(--figma-unit));top:calc(408 * var(--figma-unit));width:calc(260 * var(--figma-unit));right:auto;bottom:auto;}
+  .why-course__card-title {top:calc(368 * var(--figma-unit));left:calc(20 * var(--figma-unit));width:calc(276 * var(--figma-unit));right:auto;bottom:auto;font-size:calc(20 * var(--figma-unit));}
+  .why-course__description {top:calc(348 * var(--figma-unit));left:calc(20 * var(--figma-unit));right:auto;bottom:auto;width:calc(306 * var(--figma-unit));max-width:none;font-size:calc(18 * var(--figma-unit));}
+  .why-course__card--practice .why-course__description {width:calc(264 * var(--figma-unit));max-width:none;}
+  .why-course__brand-label,.why-course__course-label {position:absolute;top:calc(334 * var(--figma-unit));}
+  .why-course__brand-label {left:calc(104 * var(--figma-unit));}
+  .why-course__course-label {left:calc(421 * var(--figma-unit));}
+  .why-course__layout > .why-course__system {left:calc(816 * var(--figma-unit));opacity:.2;}
+  .why-course__layout > .why-course__system--1 {left:calc(1220 * var(--figma-unit));top:calc(60 * var(--figma-unit));}
+  .why-course__layout > .why-course__system--2 {top:calc(60 * var(--figma-unit));}
+  .why-course__layout > .why-course__system--3 {top:calc(334 * var(--figma-unit));}
+  .why-course__layout > .why-course__system--4 {top:calc(624 * var(--figma-unit));}
+  .why-course__layout > .why-course__system--5 {top:calc(898 * var(--figma-unit));}
+  .why-course__logo {position:absolute;left:calc(60 * var(--figma-unit));top:calc(706 * var(--figma-unit));bottom:auto;transform-origin:top left;width:calc(369 * var(--figma-unit));height:calc(240 * var(--figma-unit));}
+  .why-course__logo .course-hud__graphic {width:calc(240 * var(--figma-unit));height:calc(240 * var(--figma-unit));}
+  .why-course__logo-text {left:calc(123 * var(--figma-unit));top:calc(94 * var(--figma-unit));}
+  .why-course__logo .course-hud__title-small {font-size:calc(22 * var(--figma-unit));}
+  .why-course__logo .course-hud__title-large {font-size:calc(36 * var(--figma-unit));}
+}
