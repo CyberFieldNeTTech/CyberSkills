@@ -92,7 +92,7 @@ export default function CourseProgramSection(){
     measure();
     const readScroll=()=>clamp((window.scrollY-sectionStart)/travel)*2.78;
     let current=readScroll(),last=0,frame=0,disposed=false,visible=false,interacted=false,mask=0,heading=false;
-    let unmountEngine:(()=>void)|undefined;let loadingEngine=false;
+    let unmountEngine:(()=>void)|undefined;let loadingEngine=false,engineFailed=false;
     const timeline=(i:number):PortalState=>{
       if(media.matches){const stage=Math.min(2,Math.floor(current+.11));return {local:1,exit:0,alpha:i===stage?1:0,visible:i===stage};}
       const x=current-i,incoming=i===0?1:ease((x+.22)/.22),exit=i===2?0:ease((x-.78)/.22),alpha=incoming*(1-exit);
@@ -140,15 +140,14 @@ export default function CourseProgramSection(){
     const onScroll=()=>{if(!interacted)restore();};
     const interaction=()=>{interacted=true;};
     const startEngine=()=>{
-      if(disposed||unmountEngine||loadingEngine||media.matches)return;
+      if(disposed||unmountEngine||loadingEngine||engineFailed||media.matches)return;
       loadingEngine=true;
-      const url=portalBase+'journey-engine.js';
-      void import(/* @vite-ignore */ url).then(module=>{
+      void import('../portal-3d/journey-engine.js').then(module=>{
         if(!disposed&&!unmountEngine&&!media.matches)unmountEngine=module.mountPortalJourney(layers,(i:number)=>{
           const state=timeline(i);
           return {...state,visible:state.visible&&visible};
         });
-      }).catch(error=>console.warn('Portal WebGL unavailable; SVG fallback retained',error)).finally(()=>{loadingEngine=false;});
+      }).catch(error=>{engineFailed=true;if(!disposed)console.warn('Portal WebGL unavailable; SVG fallback retained',error);}).finally(()=>{loadingEngine=false;});
     };
     const mode=()=>{
       scene.classList.toggle('journey-reduced',media.matches);
