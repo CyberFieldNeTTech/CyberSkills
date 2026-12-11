@@ -51,7 +51,7 @@ function ModuleCard({index,active}:{index:number;active:boolean}){
       <div className={"module-card__art-layer art-"+index} aria-hidden="true"><img className="module-card__art" src={backgroundArt[index]} alt=""/></div>
       <span className="module-card__code">{label}</span>
       
-      <div className="module-card__copy"><h3><TextType key={title+String(!shown)} text={title} active={active&&!shown} typingSpeed={20} initialDelay={450}/></h3><p className="module-card__description"><TextType key={key+String(!shown)} text={t(key+'.description')} active={active&&!shown} typingSpeed={20} initialDelay={450}/></p></div>
+      <div className="module-card__copy"><h3><TextType key={title+String(!shown)} text={title} active={active&&!shown} typingSpeed={20} initialDelay={80}/></h3><p className="module-card__description"><TextType key={key+String(!shown)} text={t(key+'.description')} active={active&&!shown} typingSpeed={20} initialDelay={80}/></p></div>
     </div>
     <div key={'back-'+index} className="module-card__face module-card__back" hidden={!shown} aria-hidden={!shown}>
       <span className="module-card__system" aria-hidden="true">{system}</span>
@@ -79,7 +79,7 @@ export default function CourseProgramSection(){
   const sceneRef=useRef<HTMLDivElement>(null);
   const indexRef=useRef(0);
   const clamp=(v:number)=>Math.max(0,Math.min(1,v));
-  const ease=(v:number)=>{const p=clamp(v);return p*p*(3-2*p);};
+  const ease=(v:number)=>{const p=clamp(v);return p*p*p*(p*(p*6-15)+10);};
   useLayoutEffect(()=>{
     const section=sectionRef.current,scene=sceneRef.current;
     if(!section||!scene)return;
@@ -88,14 +88,14 @@ export default function CourseProgramSection(){
     const vectors=layers.map(layer=>layer.querySelector('img'));
     const card=scene.querySelector<HTMLDivElement>('.curriculum__item');
     let frame=0,current=0,last=0,initialized=false;
-    let viewportWidth=0,viewportHeight=0,base=380;
+    let viewportWidth=0,viewportHeight=0,base=560;
     const measure=()=>{
       viewportWidth=scene.clientWidth;viewportHeight=scene.clientHeight;
-      base=Math.min(380,Math.max(1,viewportWidth-48));
+      base=Math.min(560,Math.max(1,viewportWidth-48),Math.max(1,viewportHeight-140));
       // Set the large SVG viewport once, then animate only its compositor transform.
-      const renderSize=base*4;
-      vectors.forEach(svg=>{if(!svg)return;Object.assign(svg.style,{width:renderSize+'px',height:renderSize+'px',left:(viewportWidth-renderSize)/2+'px',top:(viewportHeight-renderSize)/2+'px',transformOrigin:'center center',transform:'scale(0.25)',transition:'none'});});
-      if(card){card.style.transformOrigin='center center';card.style.transition='none';}
+      const renderSize=base*3;
+      vectors.forEach(svg=>{if(!svg)return;Object.assign(svg.style,{width:renderSize+'px',height:renderSize+'px',left:(viewportWidth-renderSize)/2+'px',top:(viewportHeight-renderSize)/2+'px',transformOrigin:'center center',transform:'scale(0.3333333333)',filter:'contrast(1.12)',transition:'none'});});
+      if(card){card.style.transformOrigin='center center';card.style.transition='none';card.style.zIndex='2';}
     };
     measure();
     const update=(now:number)=>{
@@ -115,26 +115,31 @@ export default function CourseProgramSection(){
       const dt=last?Math.min(50,now-last):16.7;
       last=now;
       if(!initialized||!visible){current=target;initialized=true;}
-      else current+=(target-current)*(1-Math.exp(-dt/240));
+      else current+=(target-current)*(1-Math.exp(-dt/210));
       if(Math.abs(target-current)<.0006)current=target;
       const i=Math.min(5,Math.floor(current)),p=current-i;
       if(indexRef.current!==i){indexRef.current=i;setIndex(i);}
-      // One continuous approach: portal expands as the card emerges from its center.
-      const camera=ease((p-.015)/.74);
-      const zoom=Math.exp(Math.log(11)*camera);
-      const hudAlpha=1-ease((p-.43)/.33);
-      const emerge=ease((p-.32)/.18);
-      const approach=ease((p-.32)/.43);
-      const cardScale=Math.exp(Math.log(.055)*(1-approach));
-      const leave=i===5?0:ease((p-.88)/.12);
-      const cardAlpha=emerge*(1-leave);
+      // Perspective projection: distance decreases continuously before the card docks.
+      // Six subtly different approach depths; identical endpoints at each chapter.
+      const depths=[9.4,8.8,10.2,9.1,9.8,10.5];
+      const flight=ease((p-.025)/.70);
+      const zoom=1/(1-flight*(1-1/depths[i]));
+      const hudAlpha=1-ease((p-.50)/.25);
+      const emerge=ease((p-.24)/.16);
+      const approach=ease((p-.24)/.40);
+      const inbound=.065/(1-approach*(1-.065));
+      // Leave enough stationary scroll distance for reading; retreat only at the end.
+      const leave=i===5?0:ease((p-.78)/.22);
+      const outbound=1/(1+leave*8);
+      const cardScale=inbound*outbound;
+      const cardAlpha=emerge*(1-ease((leave-.35)/.65));
       layers.forEach((layer,j)=>{
-        const local=j===i?zoom:1;
-        const alpha=j===i?hudAlpha:j===i+1?leave:0;
+        const local=j===i?zoom:.72+.28*leave;
+        const alpha=j===i?hudAlpha:j===i+1?ease((leave-.12)/.88):0;
         const svg=vectors[j];
         if(alpha>.0001&&svg){
           svg.style.willChange='transform';
-          svg.style.transform='translate3d(0,0,0) scale('+(local/4)+')';
+          svg.style.transform='translate3d(0,0,0) scale('+(local/3)+')';
         }
         if(svg&&alpha<=.0001)svg.style.willChange='auto';
         layer.style.opacity=alpha.toFixed(5);
@@ -146,9 +151,9 @@ export default function CourseProgramSection(){
         card.style.transform='translate3d(0,0,0) scale('+cardScale+')';
         card.style.willChange=cardAlpha>.002?'transform, opacity':'auto';
       }
-      setCardReady(p>=.75&&cardAlpha>.95);
+      setCardReady(p>=.64&&(i===5||p<.78));
       // Keep the text intact during the outgoing fade; restart only in the next module.
-      setTextReady(p>=.75);
+      setTextReady(p>=.43);
       if(visible&&current!==target)frame=requestAnimationFrame(update);
     };
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
@@ -167,7 +172,7 @@ export default function CourseProgramSection(){
     if(!section||!scene)return;
     const start=window.scrollY+section.getBoundingClientRect().top;
     const travel=Math.max(1,section.offsetHeight-scene.offsetHeight);
-    window.scrollTo({top:start+travel*(next+.02)/6,behavior:'smooth'});
+    window.scrollTo({top:start+travel*(next+.67)/6,behavior:'smooth'});
   };
   return <section ref={sectionRef} id="curriculum" className={'curriculum-scroll'+(reduced?' is-reduced':'')} data-cursor-theme="light">
     <div ref={sceneRef} className={'curriculum curriculum--'+(index+1)+(headingReady?' heading-ready':'')+(cardReady?' card-ready':'')}>
