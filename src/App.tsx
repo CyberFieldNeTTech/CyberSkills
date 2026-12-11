@@ -41,7 +41,7 @@ export default function App() {
     const next=intro?.querySelector<HTMLElement>('.why-course');
     if(!main||!intro||!hero||!next)return;
     const media=window.matchMedia('(min-width:1001px) and (min-height:740px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
-    let frame=0,start=0,end=1,w=0,h=0,last=-1,engaged=false;
+    let frame=0,start=0,end=1,w=0,h=0,panelHeight=0,last=-1,engaged=false;
     const smooth=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
     const clear=()=>{
       if(!engaged)return;
@@ -63,10 +63,12 @@ export default function App() {
       // Keep the next panel in its natural reading position during the opening.
       const offset=Math.max(0,end-window.scrollY);
       next.style.transform='translateY('+(-offset).toFixed(2)+'px)';
-      const e=smooth(p);
-      const radius=e*Math.hypot(w*.5,h*.5)*1.12;
-      // The portal opens radially into the continuous site grid.
-      next.style.clipPath='circle('+radius.toFixed(2)+'px at 50% '+(h*.5).toFixed(2)+'px)';
+      const e=smooth(Math.max(0,(p-.08)/.84));
+      // Match the actual video vanishing point on the right, and cover every
+      // corner of the live panel before releasing the clipping mask.
+      const cx=w*.75,cy=h*.50;
+      const radius=e*(Math.hypot(Math.max(cx,w-cx),Math.max(cy,panelHeight-cy))+4);
+      next.style.clipPath=e>=1?'none':'circle('+radius.toFixed(2)+'px at '+cx.toFixed(2)+'px '+cy.toFixed(2)+'px)';
       next.style.willChange='clip-path,transform';
       next.style.pointerEvents='none';
       hero.style.pointerEvents='none';
@@ -74,8 +76,9 @@ export default function App() {
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
     const measure=()=>{
       const top=window.scrollY+intro.getBoundingClientRect().top;
-      end=top+next.offsetTop;h=window.innerHeight;w=intro.clientWidth;
-      start=end-Math.min(h*.78,hero.offsetHeight*.78);
+      end=top+next.offsetTop;h=window.innerHeight;w=intro.clientWidth;panelHeight=next.offsetHeight;
+      // Start before the natural section edge can enter the viewport.
+      start=end-h;
       last=-1;schedule();
     };
     const observer=new ResizeObserver(measure);observer.observe(intro);observer.observe(hero);observer.observe(next);
