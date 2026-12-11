@@ -273,3 +273,26 @@
 @media(prefers-reduced-motion:reduce){
   .curriculum-scroll .curriculum__illustration--next {display:none;}
 }
+
+/* Three approved WebGL portals, two persistent interactive cards per portal. */
+.curriculum-journey {height:760svh;}
+.curriculum-journey > .curriculum {
+  --journey-card-width:min(556px,calc((100vw - 100px)/2),calc((100svh - 180px)*.817647));
+}
+.curriculum-journey .curriculum__journey-layer {position:absolute;inset:0;pointer-events:none;}
+.curriculum-journey .curriculum__journey-layer canvas {position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;}
+.curriculum-journey .fallback {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 48px),calc(100svh - 130px));height:auto;pointer-events:none;}
+.curriculum-journey .curriculum__pair-card {position:absolute;left:50%;top:50%;width:var(--journey-card-width);transform:translate(-50%,-50%) scale(.12);transform-origin:center;opacity:0;z-index:2;pointer-events:auto;}
+.curriculum-journey .curriculum__pair-card[inert] {pointer-events:none;}
+.curriculum-journey .curriculum__pair-card .module-card {width:100%;height:auto;}
+.curriculum-journey .curriculum__portal-error {display:none;}
+.curriculum-journey .curriculum__header,.curriculum-journey .curriculum__footer {z-index:10;}
+.curriculum-journey .curriculum__matrix {z-index:9;}
+@media(max-width:650px){
+  .curriculum-journey > .curriculum {--journey-card-width:min(280px,calc(100vw - 40px),calc((100svh - 190px)*.4088));}
+  .curriculum-journey .module-card {border-radius:10px;}
+}
+@media(prefers-reduced-motion:reduce){
+  .curriculum-journey {height:100svh;min-height:520px;}
+  .curriculum-journey .fallback,.curriculum-journey canvas {display:none!important;}
+}
