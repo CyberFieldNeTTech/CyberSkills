@@ -26,11 +26,41 @@ const cleanMode=mode==="clean";
 if(cleanMode)document.querySelector("header .tech").textContent="[ CLEAN / VECTOR / V3 ]";
 if(refinedMode)document.querySelector("header .tech").textContent="[ ORIGINAL / REFINED / V4 ]";
 if(detailMode)document.querySelector("header .tech").textContent="[ ORIGINAL / SINGLE ARC / V6 ]";
-if(approvedMode)document.querySelector("header .tech").textContent="[ APPROVED / MOVING ARCS / V10 ]";
+if(approvedMode)document.querySelector("header .tech").textContent="[ APPROVED / INDEPENDENT ARCS / V11 ]";
 const response=await fetch(approvedMode?approvedSource:cleanMode?"./portal-clean.svg?v=3":source);if(!response.ok)throw new Error('Portal SVG '+response.status);
 const xml=await response.text();
 const doc=new DOMParser().parseFromString(xml,'image/svg+xml');
 if(doc.querySelector('parsererror'))throw new Error('Invalid SVG');
+const arcSpecs=[
+ {r:324,a:-2.536,b:-2.076,w:3.1},
+ {r:455.6,a:-2.876,b:-2.525,w:3.5},
+ {r:467.8,a:-.428,b:-.325,w:3.0},
+ {r:162.2,a:-2.241,b:-1.442,w:2.4},
+ {r:201.4,a:-.858,b:-.413,w:2.8},
+ {r:286.2,a:2.62,b:2.831,w:2.8},
+ {r:415.1,a:.478,b:.915,w:3.4},
+ {r:488.9,a:1.772,b:2.112,w:3.6},
+ {r:499,a:-1.428,b:-1.007,w:3.4}
+];
+if(approvedMode){
+ const coralGroup=doc.querySelector('#coral');
+ if(!coralGroup)throw new Error('Original coral group missing');
+ let removed=0;
+ for(const p of Array.from(coralGroup.querySelectorAll('path'))){
+  const pts=Array.from((p.getAttribute('d')||'').matchAll(/[ML](-?[0-9.]+) (-?[0-9.]+)/g),m=>[+m[1]-627,+m[2]-627]);
+  if(pts.length<3)continue;
+  const hit=arcSpecs.some(a=>{
+   // Match the narrow annular segment in the actual source coordinates.
+   // Keep leader lines, square markers and other independent technical symbols.
+   let inside=0;
+   for(const [x,y] of pts){const rr=Math.hypot(x,y),theta=Math.atan2(y,x);if(Math.abs(rr-a.r)<12&&theta>=a.a-.035&&theta<=a.b+.035)inside++;}
+   return inside/pts.length>.93;
+  });
+  if(hit){p.remove();removed++;}
+ }
+ if(!removed)throw new Error('No source arc contours matched');
+ console.info('Replaced source arc fragments:',removed);
+}
 if(approvedMode){
  for(const g of Array.from(doc.querySelectorAll('g[opacity]'))){
   const children=Array.from(g.children);
@@ -147,7 +177,7 @@ const portal=new T.Group();scene.add(portal);scene.fog=null;
 const bands=[{lo:0,hi:.25,z:-5.5},{lo:.25,hi:.43,z:-3.6},{lo:.43,hi:.64,z:-1.9},{lo:.64,hi:.82,z:-.8},{lo:.82,hi:1.5,z:0}];
 const layers=[],signals=[],signalClocks=[],movingArcs=[];
 function bandTexture(source,band){const c=document.createElement('canvas');c.width=c.height=N;const ctx=c.getContext('2d');ctx.drawImage(source,0,0);ctx.globalCompositeOperation='destination-in';const radius=N/2;const g=ctx.createRadialGradient(radius,radius,0,radius,radius,radius*1.5);const f=.025,at=x=>Math.max(0,Math.min(1,x/1.5));g.addColorStop(0,band.lo===0?'#fff':'transparent');if(band.lo>0){g.addColorStop(at(band.lo-f),'transparent');g.addColorStop(at(band.lo+f),'#fff');}if(band.hi<1.5){g.addColorStop(at(band.hi-f),'#fff');g.addColorStop(at(band.hi+f),'transparent');g.addColorStop(1,'transparent');}else g.addColorStop(1,'#fff');ctx.fillStyle=g;ctx.fillRect(0,0,N,N);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
-for(const band of bands){const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));mesh.renderOrder=order;group.add(mesh);return mesh;};if(base)make(base,10+layers.length*(vectorMode?100:2));if(accent){const i=layers.length;const a=make(accent,approvedMode?90+i*100:11+i*2);signals.push(a);if(approvedMode){a.userData.baseOpacity=1;a.userData.angularSpeed=[.20,.26,.23,.29,.24][i];a.userData.direction=i%2===0?1:-1;movingArcs.push(a);}}layers.push(group);}
+for(const band of bands){const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));mesh.renderOrder=order;group.add(mesh);return mesh;};if(base)make(base,10+layers.length*(vectorMode?100:2));if(accent){const i=layers.length;const a=make(accent,approvedMode?90+i*100:11+i*2);signals.push(a);if(approvedMode){a.userData.baseOpacity=1;}}layers.push(group);}
 // High-contrast traced contours become actual triangle geometry; low-opacity shading remains a texture.
 if(vectorMode){
  const {SVGLoader}=await import('three/addons/loaders/SVGLoader.js');
@@ -219,7 +249,24 @@ if(vectorMode){
  }
  }
 }
-if(approvedMode&&movingArcs.length!==bands.length)throw new Error('Orange depth layers missing');
+if(approvedMode){
+ const speeds=[.20,.26,.23,.29,.24];
+ for(let k=0;k<arcSpecs.length;k++){
+  const a=arcSpecs[k],normalized=a.r/627;
+  let i=bands.findIndex(b=>normalized>=b.lo&&normalized<b.hi);if(i<0)i=bands.length-1;
+  // RingGeometry is continuous, unmasked and retains uniform width for the full rotation.
+  const geometry=new T.RingGeometry((a.r-a.w/2)/1254,(a.r+a.w/2)/1254,192,1,-a.b,a.b-a.a);
+  const material=new T.MeshBasicMaterial({color:0xDB7053,opacity:.94,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false});
+  const mesh=new T.Mesh(geometry,material);
+  // Draw before dark architecture in its depth band, rather than overlaying all foreground elements.
+  mesh.renderOrder=10+i*100+.5;
+  mesh.userData.baseOpacity=.94;
+  mesh.userData.angularSpeed=speeds[i]*(.90+(k%3)*.10);
+  mesh.userData.direction=k%2===0?1:-1;
+  layers[i].add(mesh);movingArcs.push(mesh);
+ }
+ if(movingArcs.length!==arcSpecs.length)throw new Error('Independent arc count mismatch');
+}
 let startZ=9,progress=0,last=0,raf=0,arcTime=0;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
 function draw(now){raf=requestAnimationFrame(draw);const rect=el.parentElement.getBoundingClientRect();const target=clamp(-rect.top/Math.max(1,el.parentElement.offsetHeight-el.clientHeight));const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||rect.bottom<=0||rect.top>=innerHeight)return;progress=media.matches?target:progress+(target-progress)*(1-Math.exp(-dt/180));const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade);const enter=ease((p-.24)/.42);const scale=Math.exp(Math.log(.12)*(1-enter));card.style.transform='translate(-50%,-50%) scale('+ (media.matches?1:scale)+')';card.style.opacity=String(media.matches?1:ease((p-.24)/.15));depth.textContent=(flight*100).toFixed(2);if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});renderer.render(scene,camera);fallback.style.display='none';}
