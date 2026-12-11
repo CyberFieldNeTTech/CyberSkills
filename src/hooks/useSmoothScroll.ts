@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, type RefObject } from 'react';
+
+export type ScrollGate = { end: number | null; locked: boolean };
 
 // Smooth mouse-wheel motion only. Touch, keyboard, scrollbars and anchor navigation remain native.
-export default function useSmoothScroll(enabled: boolean) {
+export default function useSmoothScroll(enabled: boolean, gate: RefObject<ScrollGate>) {
   useEffect(() => {
     if (!enabled) return;
     const media = window.matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)');
@@ -18,10 +20,16 @@ export default function useSmoothScroll(enabled: boolean) {
       target = position = written = window.scrollY;
     };
     const max = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const constrain = (value: number) => {
+      const bounded = Math.min(max(), Math.max(0, value));
+      const end = gate.current.end;
+      return end !== null && window.scrollY <= end + 1 && bounded > window.scrollY ? Math.min(bounded, end) : bounded;
+    };
     const tick = (now: number) => {
+      if (gate.current.locked) { stop(); return; }
       const dt = last ? Math.min(now - last, 50) : 16.7;
       last = now;
-      target = Math.min(max(), Math.max(0, target));
+      target = constrain(target);
       position += (target - position) * (1 - Math.exp(-dt / 180));
       if (Math.abs(target - position) < 1) {
         window.scrollTo({ top: target, behavior: 'instant' });
@@ -33,7 +41,7 @@ export default function useSmoothScroll(enabled: boolean) {
       frame = requestAnimationFrame(tick);
     };
     const wheel = (event: WheelEvent) => {
-      if (document.documentElement.dataset.portalLock === 'true') { stop(); if(event.cancelable)event.preventDefault(); return; }
+      if (gate.current.locked && !event.ctrlKey && !event.metaKey) { stop(); if(event.cancelable)event.preventDefault(); return; }
       if (!media.matches || event.defaultPrevented || !event.cancelable || event.ctrlKey || event.metaKey ||
         event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) ||
         document.querySelector('dialog[open]') || document.body.style.overflow === 'hidden') {
@@ -54,7 +62,7 @@ export default function useSmoothScroll(enabled: boolean) {
         target = position = written = window.scrollY;
       }
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
-      target = Math.min(max(), Math.max(0, target + delta));
+      target = constrain(target + delta);
       event.preventDefault();
       if (!frame) frame = requestAnimationFrame(tick);
     };
@@ -62,7 +70,6 @@ export default function useSmoothScroll(enabled: boolean) {
     const key = (event: KeyboardEvent) => {
       if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) stop();
     };
-    window.addEventListener('portal:stop-scroll', stop);
     window.addEventListener('wheel', wheel, { passive: false });
     window.addEventListener('scroll', scroll, { passive: true });
     window.addEventListener('keydown', key);
@@ -73,7 +80,6 @@ export default function useSmoothScroll(enabled: boolean) {
     media.addEventListener('change', stop);
     return () => {
       stop();
-      window.removeEventListener('portal:stop-scroll', stop);
       window.removeEventListener('wheel', wheel);
       window.removeEventListener('scroll', scroll);
       window.removeEventListener('keydown', key);
@@ -83,5 +89,5 @@ export default function useSmoothScroll(enabled: boolean) {
       window.removeEventListener('blur', stop);
       media.removeEventListener('change', stop);
     };
-  }, [enabled]);
+  }, [enabled, gate]);
 }
