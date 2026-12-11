@@ -60,7 +60,9 @@ export default function App() {
       if(ready){delete next.dataset.irisPending;next.dispatchEvent(new Event('iris:landed'));}
       else {next.dataset.irisPending='true';next.dispatchEvent(new Event('iris:reset'));}
     };
+    let fade: gsap.core.Tween | null=null;
     const clear=(landed:boolean)=>{
+      fade?.kill();fade=null;
       iris.style.display='none';
       hero.style.removeProperty('visibility');hero.style.removeProperty('opacity');
       next.style.removeProperty('visibility');
@@ -72,14 +74,25 @@ export default function App() {
     };
     const update=()=>{
       frame=0;
-      if(!media.matches){iris.style.display='none';hero.style.removeProperty('visibility');hero.style.removeProperty('opacity');next.style.removeProperty('visibility');next.style.removeProperty('top');delete next.dataset.irisPending;phase=-1;titleExposed=false;last=-1;return;}
+      if(!media.matches){fade?.kill();fade=null;iris.style.display='none';hero.style.removeProperty('visibility');hero.style.removeProperty('opacity');next.style.removeProperty('visibility');next.style.removeProperty('top');delete next.dataset.irisPending;phase=-1;titleExposed=false;last=-1;return;}
       const p=Math.max(0,Math.min(1,(window.scrollY-start)/Math.max(1,end-start)));
       if(p===last)return;last=p;
       if(p<=0){clear(false);return;}
-      if(p>=1){clear(true);return;}
+      if(p>=1){
+        if(phase===2)return;
+        phase=2;
+        hero.style.removeProperty('visibility');hero.style.removeProperty('opacity');
+        next.style.removeProperty('visibility');
+        iris.style.display='block';iris.style.clipPath='none';iris.style.opacity='1';label.style.opacity='0';
+        fade?.kill();
+        fade=gsap.to(iris,{opacity:0,duration:.32,ease:'power1.out',onComplete:()=>{
+          fade=null;iris.style.display='none';exposeTitle();signal(true);
+        }});
+        return;
+      }
+      if(fade){fade.kill();fade=null;}
       if(phase===0 || phase===-1){phase=1;signal(false);}
-      if(p>=.72 && phase===1){phase=3;signal(true);}
-      else if(p<.66 && phase===3){phase=1;}
+      
       timeline.progress(p,true);
       const x=cx+(width/2-cx)*state.center,y=cy+(height/2-cy)*state.center;
       label.style.left=x+'px';label.style.top=y+'px';
@@ -90,31 +103,19 @@ export default function App() {
       const locked=Math.floor(state.decode*brand.length);
       const noiseTick=Math.floor(p*90);
       label.textContent=Array.from(brand,(c,i)=>c===' '||i<locked?c:chars[(i*17+noiseTick*11)%chars.length]).join('');
-      // Keep the hero opaque until the solid iris completely covers it.
+      // SYSTEM BOOT: the actual section stays in normal document flow.
+      // Keep the opaque cover until its natural top reaches the viewport.
       hero.style.visibility=p>=.66?'hidden':'visible';
       next.style.visibility=p>=.66?'visible':'hidden';
-      // Reveal the destination only when its natural top has reached the viewport.
       iris.style.opacity='1';
       iris.style.transform='none';
-      if(p>=.72){
-        // Align the destination with the viewport during the opaque handoff,
-        // then reveal from the top so the heading is the first visible element.
-        // Cancel natural scroll displacement without rounding or transforming text.
-        const offset=Math.max(0,end-window.scrollY);
-        next.style.top=(-offset)+'px';
-        const opened=(1-state.alpha)*height;
-        iris.style.clipPath='inset('+((1-state.alpha)*100)+'% 0 0 0)';
-        const heading=next.querySelector<HTMLElement>('.why-course__title');
-        if(heading && opened>=heading.getBoundingClientRect().top+2)exposeTitle();
-        hero.style.visibility='visible';
-        hero.style.opacity='0';
-      }else {hero.style.removeProperty('opacity');next.style.removeProperty('transform');next.style.removeProperty('top');}
+      if(p>=.66)iris.style.clipPath='none';
     };
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
     const measure=()=>{
       const top=window.scrollY+intro.getBoundingClientRect().top;
       // offsetTop includes the temporary relative top displacement; remove it from the measurement.
-      end=top+next.offsetTop-(parseFloat(next.style.top)||0);const h=window.innerHeight,w=intro.clientWidth;width=w;height=h;
+      end=top+next.offsetTop;const h=window.innerHeight,w=intro.clientWidth;width=w;height=h;
       start=end-h;const k=Math.max(w/1920,h/1002);
       cx=w/2+505*k;cy=h/2-29*k;base=187*k;
       maxRadius=Math.hypot(Math.max(cx,w-cx),Math.max(cy,h-cy))+12;
