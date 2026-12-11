@@ -65,7 +65,9 @@ function ModuleCard({index,active}:{index:number;active:boolean}){
 
 // Persistent, isolated SVG resources preserve the approved vector artwork and avoid ID collisions.
 function PortalHud({index}:{index:number}){
-  return <div className="curriculum__illustration curriculum__portal-vector" data-portal-index={index} aria-hidden="true" style={{opacity:0,visibility:'hidden'}}><img src={mainArt[index]} alt="" decoding="async" draggable={false} style={{position:'absolute',display:'block',width:380,height:380,maxWidth:'none',maxHeight:'none',pointerEvents:'none'}}/></div>;
+  return <div className="curriculum__illustration curriculum__portal-vector" data-portal-index={index} aria-hidden="true" style={{opacity:0,visibility:'hidden'}}>
+    {['far','near'].map(depth=><img key={depth} data-depth={depth} src={mainArt[index]} alt="" decoding="async" draggable={false} style={{position:'absolute',display:'block',width:560,height:560,maxWidth:'none',maxHeight:'none',pointerEvents:'none',maskImage:depth==='far'?'radial-gradient(circle closest-side, #000 0%, #000 38%, transparent 58%)':'radial-gradient(circle closest-side, transparent 30%, #000 54%)'}}/>)}
+  </div>;
 }
 
 export default function CourseProgramSection(){
@@ -85,7 +87,7 @@ export default function CourseProgramSection(){
     if(!section||!scene)return;
     const media=window.matchMedia('(prefers-reduced-motion: reduce)');
     const layers=Array.from(scene.querySelectorAll<HTMLDivElement>('.curriculum__portal-vector'));
-    const vectors=layers.map(layer=>layer.querySelector('img'));
+    const vectors=layers.map(layer=>Array.from(layer.querySelectorAll<HTMLImageElement>('img[data-depth]')));
     const card=scene.querySelector<HTMLDivElement>('.curriculum__item');
     let frame=0,current=0,last=0,initialized=false;
     let viewportWidth=0,viewportHeight=0,base=560;
@@ -93,8 +95,8 @@ export default function CourseProgramSection(){
       viewportWidth=scene.clientWidth;viewportHeight=scene.clientHeight;
       base=Math.min(560,Math.max(1,viewportWidth-48),Math.max(1,viewportHeight-140));
       // Set the large SVG viewport once, then animate only its compositor transform.
-      const renderSize=base*3;
-      vectors.forEach(svg=>{if(!svg)return;Object.assign(svg.style,{width:renderSize+'px',height:renderSize+'px',left:(viewportWidth-renderSize)/2+'px',top:(viewportHeight-renderSize)/2+'px',transformOrigin:'center center',transform:'scale(0.3333333333)',filter:'contrast(1.12)',transition:'none'});});
+      const renderSize=base*2;
+      vectors.flat().forEach(svg=>{Object.assign(svg.style,{width:renderSize+'px',height:renderSize+'px',left:(viewportWidth-renderSize)/2+'px',top:(viewportHeight-renderSize)/2+'px',transformOrigin:'center center',transform:'scale(0.5)',filter:'contrast(1.12)',transition:'none'});});
       if(card){card.style.transformOrigin='center center';card.style.transition='none';card.style.zIndex='2';}
     };
     measure();
@@ -119,31 +121,38 @@ export default function CourseProgramSection(){
       if(Math.abs(target-current)<.0006)current=target;
       const i=Math.min(5,Math.floor(current)),p=current-i;
       if(indexRef.current!==i){indexRef.current=i;setIndex(i);}
-      // Perspective projection: distance decreases continuously before the card docks.
-      // Six subtly different approach depths; identical endpoints at each chapter.
-      const depths=[9.4,8.8,10.2,9.1,9.8,10.5];
-      const flight=ease((p-.025)/.70);
-      const zoom=1/(1-flight*(1-1/depths[i]));
-      const hudAlpha=1-ease((p-.50)/.25);
-      const emerge=ease((p-.24)/.16);
-      const approach=ease((p-.24)/.40);
-      const inbound=.065/(1-approach*(1-.065));
-      // Leave enough stationary scroll distance for reading; retreat only at the end.
-      const leave=i===5?0:ease((p-.78)/.22);
-      const outbound=1/(1+leave*8);
+      // Optical depth bands from the same approved SVG. No card masks or raster exports.
+      // Broad, restrained approach rather than a late perspective acceleration.
+      const depths=[4.3,4.0,4.5,4.2,4.4,4.6];
+      const flight=ease((p-.025)/.56);
+      const zoom=Math.exp(Math.log(depths[i])*flight);
+      const hudAlpha=1-ease((p-.40)/.23);
+      const emerge=ease((p-.23)/.17);
+      const approach=ease((p-.23)/.32);
+      const inbound=Math.exp(Math.log(.16)*(1-approach));
+      const leave=i===5?0:ease((p-.83)/.17);
+      const outbound=1-.32*leave;
       const cardScale=inbound*outbound;
-      const cardAlpha=emerge*(1-ease((leave-.35)/.65));
+      const cardAlpha=emerge*(1-leave);
       layers.forEach((layer,j)=>{
-        const local=j===i?zoom:.72+.28*leave;
-        const alpha=j===i?hudAlpha:j===i+1?ease((leave-.12)/.88):0;
-        const svg=vectors[j];
-        if(alpha>.0001&&svg){
-          svg.style.willChange='transform';
-          svg.style.transform='translate3d(0,0,0) scale('+(local/3)+')';
-        }
-        if(svg&&alpha<=.0001)svg.style.willChange='auto';
+        const local=j===i?zoom:.94+.06*leave;
+        const alpha=j===i?hudAlpha:j===i+1?leave:0;
+        const images=vectors[j];
+        const shown=alpha>.0001;
+        images.forEach(svg=>{
+          if(shown){
+            // Outer and inner radial regions travel at slightly different rates.
+            // At rest use the unmasked original, so the exact artwork is preserved.
+            const separation=j===i?Math.sin(Math.PI*flight)*.10:0;
+            const far=svg.dataset.depth==='far';
+            svg.style.willChange='transform';
+            svg.style.opacity=far?(separation>0.0001?'1':'0'):'1';
+            svg.style.maskImage=far?'radial-gradient(circle closest-side, #000 0%, #000 40%, transparent 61%)':separation>0.0001?'radial-gradient(circle closest-side, transparent 30%, #000 51%)':'none';
+            svg.style.transform='translate3d(0,0,0) scale('+(local*(far?1-separation:1+separation)/2)+')';
+          }else svg.style.willChange='auto';
+        });
         layer.style.opacity=alpha.toFixed(5);
-        layer.style.visibility=alpha>.0001?'visible':'hidden';
+        layer.style.visibility=shown?'visible':'hidden';
       });
       scene.style.setProperty('--portal-card-opacity',cardAlpha.toFixed(5));
       scene.style.setProperty('--portal-card-visibility',cardAlpha<.002?'hidden':'visible');
@@ -151,9 +160,9 @@ export default function CourseProgramSection(){
         card.style.transform='translate3d(0,0,0) scale('+cardScale+')';
         card.style.willChange=cardAlpha>.002?'transform, opacity':'auto';
       }
-      setCardReady(p>=.64&&(i===5||p<.78));
+      setCardReady(p>=.55&&(i===5||p<.83));
       // Keep the text intact during the outgoing fade; restart only in the next module.
-      setTextReady(p>=.43);
+      setTextReady(p>=.34);
       if(visible&&current!==target)frame=requestAnimationFrame(update);
     };
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
@@ -172,7 +181,7 @@ export default function CourseProgramSection(){
     if(!section||!scene)return;
     const start=window.scrollY+section.getBoundingClientRect().top;
     const travel=Math.max(1,section.offsetHeight-scene.offsetHeight);
-    window.scrollTo({top:start+travel*(next+.67)/6,behavior:'smooth'});
+    window.scrollTo({top:start+travel*(next+.62)/6,behavior:'smooth'});
   };
   return <section ref={sectionRef} id="curriculum" className={'curriculum-scroll'+(reduced?' is-reduced':'')} data-cursor-theme="light">
     <div ref={sceneRef} className={'curriculum curriculum--'+(index+1)+(headingReady?' heading-ready':'')+(cardReady?' card-ready':'')}>
