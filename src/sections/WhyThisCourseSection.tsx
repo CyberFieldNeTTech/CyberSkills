@@ -70,32 +70,19 @@ export default function WhyThisCourseSection() {
     let entered = false;
     let portalRevealed = false;
     let titleStarted = false;
-    let titleFrame = 0;
     let bootTimer = 0;
     const startTitle = () => {
       if (titleStarted) return;
       titleStarted = true;
       setTitleActive(true);
     };
-    const checkTitle = () => {
-      titleFrame = 0;
-      if (titleStarted || section.dataset.irisPending === 'true') return;
-      const rect = title.getBoundingClientRect();
-      if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
-      const iris = document.querySelector<HTMLElement>('.intro-iris');
-      // Desktop portal owns the exact exposure event; normal scroll uses intersection.
-      if (iris?.style.display === 'block') return;
-      startTitle();
-    };
-    const scheduleTitle = () => { if (!titleFrame) titleFrame = requestAnimationFrame(checkTitle); };
-    window.addEventListener('scroll', scheduleTitle, { passive: true });
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting || section.dataset.irisPending === 'true') return;
         const target = entry.target as HTMLElement;
         const threshold = target === title ? 0.35 : target.dataset.reveal === 'tech' ? 0.8 : 0.3;
         if (entry.intersectionRatio < threshold) return;
-        if (target === title) scheduleTitle();
+        if (target === title) startTitle();
         else if (target.dataset.revealId) {
           const id = target.dataset.revealId;
           setRevealed(previous => new Set(previous).add(id));
@@ -108,7 +95,7 @@ export default function WhyThisCourseSection() {
       elements.forEach(element => observer.observe(element));
     };
     const onLanding = () => {
-      if (portalRevealed) { scheduleTitle(); return; }
+      if (portalRevealed) return;
       portalRevealed = true;
       observer.disconnect();
       startTitle();
@@ -128,7 +115,6 @@ export default function WhyThisCourseSection() {
       setReplay(value => value + 1);
       observeAll();
     };
-    section.addEventListener('iris:title-visible',startTitle);
     section.addEventListener('iris:reset',onReset);
     section.addEventListener('iris:landed',onLanding);
     const boundary = new IntersectionObserver(([entry]) => {
@@ -165,10 +151,7 @@ export default function WhyThisCourseSection() {
     boundary.observe(section);
     return () => {
       window.clearTimeout(bootTimer);
-      cancelAnimationFrame(titleFrame);
-      window.removeEventListener('scroll', scheduleTitle);
       section.removeEventListener('iris:landed',onLanding);
-      section.removeEventListener('iris:title-visible',startTitle);
       section.removeEventListener('iris:reset',onReset);
       observer.disconnect();
       boundary.disconnect();
@@ -179,7 +162,7 @@ export default function WhyThisCourseSection() {
   return (
     <section ref={sectionRef} className={'why-course' + (revealReady ? ' reveal-ready' : '')} id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
       <div className="why-course__layout">
-        <h2 ref={titleRef} className="why-course__title" id="why-course-title"><TextType key={replay} text={t('whyCourse.title')} active={titleActive} typingSpeed={65} initialDelay={0} /></h2>
+        <h2 ref={titleRef} className="why-course__title" id="why-course-title"><TextType text={t('whyCourse.title')} active={titleActive} typingSpeed={65} initialDelay={0} /></h2>
         <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true">{'Cyber\nField\nNeT'}</div>
         <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true">{'The\nGrand\nCyber\nSkills'}</div>
         <>{
