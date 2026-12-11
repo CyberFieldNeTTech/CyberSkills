@@ -22,7 +22,7 @@ const refinedMode=mode==="refined";
 const cleanMode=mode==="clean";
 if(cleanMode)document.querySelector("header .tech").textContent="[ CLEAN / VECTOR / V3 ]";
 if(refinedMode)document.querySelector("header .tech").textContent="[ ORIGINAL / REFINED / V4 ]";
-if(detailMode)document.querySelector("header .tech").textContent="[ ORIGINAL / DETAIL / V5 ]";
+if(detailMode)document.querySelector("header .tech").textContent="[ ORIGINAL / SINGLE ARC / V6 ]";
 const response=await fetch(cleanMode?"./portal-clean.svg?v=3":source);if(!response.ok)throw new Error('Portal SVG '+response.status);
 const xml=await response.text();
 const doc=new DOMParser().parseFromString(xml,'image/svg+xml');
@@ -82,9 +82,7 @@ if(detailMode){
  // reconstructed from the measured original endpoints. Do not edit coral or other sectors.
  const root=doc.documentElement, ns=root.namespaceURI;
  const targets=[
-  {x0:252,y0:217,x1:366,y1:325,d:'M254 324 Q300 267 364 219',w:2.6},
-  {x0:246,y0:238,x1:349,y1:342,d:'M248 340 Q288 290 332 251',w:2.0},
-  {x0:379,y0:345,x1:494,y1:447,d:'M380 446 Q425 381 491 348',w:1.55}
+  {x0:244,y0:216,x1:367,y1:344,d:'M248 340 Q295 270 364 219',w:2.8}
  ];
  // Remove only connected tonal contours matching the measured detail bounds.
  let removed=0;
@@ -97,7 +95,7 @@ if(detailMode){
    if(coords.length<5)return true;
    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
    for(const [x,y] of coords){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
-   const hit=targets.some(t=>x0>=t.x0-3&&y0>=t.y0-3&&x1<=t.x1+3&&y1<=t.y1+3&&x1-x0>55&&y1-y0>55);
+   const hit=targets.some(t=>x0>=t.x0-3&&y0>=t.y0-3&&x1<=t.x1+3&&y1<=t.y1+3&&x1-x0>48&&y1-y0>48);
    if(hit)removed++;return !hit;
   });
   p.setAttribute('d',kept.join(''));
@@ -111,7 +109,7 @@ if(detailMode){
    const dx=2*v*(cx-x0)+2*u*(x1-cx),dy=2*v*(cy-y0)+2*u*(y1-cy),len=Math.hypot(dx,dy),nx=-dy/len*t.w/2,ny=dx/len*t.w/2;
    left.push([x+nx,y+ny]);right.push([x-nx,y-ny]);
   }
-  const p=doc.createElementNS(ns,'path');p.setAttribute('id','detail-clean-'+i);p.setAttribute('fill','#172B36');p.setAttribute('opacity',i===2?'.64':'.84');p.setAttribute('d','M'+left.concat(right.reverse()).map(v=>v.map(n=>n.toFixed(3)).join(' ')).join('L')+'Z');root.appendChild(p);
+  const p=doc.createElementNS(ns,'path');p.setAttribute('id','detail-clean-'+i);p.setAttribute('fill','#172B36');p.setAttribute('opacity','.90');p.setAttribute('d','M'+left.concat(right.reverse()).map(v=>v.map(n=>n.toFixed(3)).join(' ')).join('L')+'Z');root.appendChild(p);
  }
  console.info('Targeted contour replacement:',removed);
 }
