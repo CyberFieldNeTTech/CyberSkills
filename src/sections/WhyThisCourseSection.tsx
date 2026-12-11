@@ -192,7 +192,7 @@ export default function WhyThisCourseSection() {
             const active = selected === name || hovered === name || focused === name;
             const title = t('whyCourse.' + name + '.title');
             const rawDescription = t('whyCourse.' + name + '.description');
-            const description = /^[a-z]/i.test(rawDescription.trim()) ? (name === 'practice' ? 'Practise real-world attacks\nand cyber defence.' : rawDescription.replace(/\s*\n\s*/g, ' ')) : rawDescription;
+            const description = /^[a-z]/i.test(rawDescription.trim()) ? (name === 'practice' ? 'Practise real attacks\nand cyber defence.' : rawDescription.replace(/\s*\n\s*/g, ' ')) : rawDescription;
             return (
               <button key={name} type="button" data-reveal="card" data-reveal-id={name} className={'why-course__card why-course__card--' + name + (active ? ' is-active' : '') + (revealed.has(name) ? ' is-revealed' : '') + (visibleCards.has(name) ? ' is-visible' : '')}
                 aria-label={title} aria-expanded={active} aria-describedby={'why-course-' + name}
