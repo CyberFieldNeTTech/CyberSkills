@@ -84,7 +84,16 @@ export default function CourseProgramSection(){
       second:layer.querySelector<HTMLDivElement>('[data-role="card2"]')!,
       depth:layer.querySelector<HTMLElement>('[data-role="depth"]')!
     }));
-    const readScroll=()=>clamp(-section.getBoundingClientRect().top/Math.max(1,section.offsetHeight-scene.offsetHeight))*2.78;
+    let sectionStart=0,travel=1,sceneWidth=0,sceneHeight=0,narrow=false,span=0;
+    const measure=()=>{
+      sectionStart=window.scrollY+section.getBoundingClientRect().top;
+      sceneWidth=scene.clientWidth;sceneHeight=scene.clientHeight;
+      travel=Math.max(1,section.offsetHeight-sceneHeight);
+      narrow=window.innerWidth<=650;
+      span=(narrow?parts[0].card.offsetHeight:parts[0].card.offsetWidth)+(narrow?12:32);
+    };
+    measure();
+    const readScroll=()=>clamp((window.scrollY-sectionStart)/travel)*2.78;
     let current=readScroll(),last=0,frame=0,disposed=false,visible=false,interacted=false,mask=-1,heading=false;
     let unmountEngine:(()=>void)|undefined;let loadingEngine=false;
     const timeline=(i:number):PortalState=>{
@@ -93,17 +102,15 @@ export default function CourseProgramSection(){
       return {local:clamp(x/.78),exit,alpha,visible:alpha>.0001};
     };
     const paint=()=>{
-      const narrow=window.innerWidth<=650,gap=narrow?12:32;
       let nextMask=0;
       parts.forEach(({layer,fallback,card,second,depth},i)=>{
         const state=timeline(i),q=state.local,flight=ease(q/.66);
         layer.style.opacity=String(state.alpha);layer.style.visibility=state.visible?'visible':'hidden';layer.style.zIndex=String(i+1);
-        const span=(narrow?card.offsetHeight:card.offsetWidth)+gap;
         const a=ease((q-.24)/.28),b=ease((q-.42)/.28),spreadA=ease((q-.39)/.25),spreadB=ease((q-.52)/.25);
         const cards=[{node:card,enter:a,spread:spreadA,sign:-1,start:.24},{node:second,enter:b,spread:spreadB,sign:1,start:.42}];
         cards.forEach(({node,enter,spread,sign,start},j)=>{
           const scale=Math.exp(Math.log(.12)*(1-enter));
-          const offset=sign*(span*.5*spread+state.exit*(narrow?scene.clientHeight*.38:scene.clientWidth*.38));
+          const offset=sign*(span*.5*spread+state.exit*(narrow?sceneHeight*.38:sceneWidth*.38));
           const alpha=ease((q-start)/.15);
           node.style.transform='translate(-50%,-50%) translate3d('+(narrow?0:offset)+'px,'+(narrow?offset:0)+'px,0) scale('+scale+')';
           node.style.opacity=String(alpha);
@@ -121,7 +128,7 @@ export default function CourseProgramSection(){
       if(indexRef.current!==next){indexRef.current=next;setIndex(next);}
       if(mask!==nextMask){mask=nextMask;setActiveMask(nextMask);}
     };
-    const restore=()=>{current=readScroll();last=0;paint();};
+    const restore=()=>{measure();current=readScroll();last=0;paint();};
     repaint.current=paint;
     const onScroll=()=>{if(!interacted)restore();};
     const interaction=()=>{interacted=true;};
@@ -144,11 +151,11 @@ export default function CourseProgramSection(){
     };
     const tick=(now:number)=>{
       if(disposed)return;
-      const bounds=scene.getBoundingClientRect();
-      visible=bounds.bottom>0&&bounds.top<window.innerHeight;
-      const nextHeading=visible||section.getBoundingClientRect().top<0;
+      const top=sectionStart-window.scrollY;
+      visible=top<window.innerHeight&&top+travel+sceneHeight>0;
+      const nextHeading=visible||top<0;
       if(nextHeading!==heading){heading=nextHeading;setHeadingReady(nextHeading);}
-      if(visible)startEngine();
+      if(top<window.innerHeight*3&&top+travel+sceneHeight>0)startEngine();
       const target=readScroll(),dt=last?Math.min(50,now-last):16;
       last=now;
       const previous=current;
@@ -163,9 +170,10 @@ export default function CourseProgramSection(){
     window.addEventListener('pageshow',restore);
     window.addEventListener('resize',restore);
     media.addEventListener('change',mode);
+    const observer=new ResizeObserver(restore);observer.observe(section);observer.observe(scene);if(section.parentElement)observer.observe(section.parentElement);
     mode();frame=requestAnimationFrame(tick);
     return ()=>{
-      disposed=true;cancelAnimationFrame(frame);unmountEngine?.();repaint.current=()=>{};
+      disposed=true;observer.disconnect();cancelAnimationFrame(frame);unmountEngine?.();repaint.current=()=>{};
       events.forEach(event=>window.removeEventListener(event,interaction));
       window.removeEventListener('scroll',onScroll);window.removeEventListener('pageshow',restore);window.removeEventListener('resize',restore);media.removeEventListener('change',mode);
     };
