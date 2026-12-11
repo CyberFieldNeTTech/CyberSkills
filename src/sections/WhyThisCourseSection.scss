@@ -535,3 +535,10 @@
     max-width: none;
   }
 }
+
+/* Fixed two-line composition: no reflow or per-word typing in the English practice card. */
+.why-course__en-practice-lines { display:block; }
+.why-course__en-practice-lines > span { display:block; white-space:nowrap; }
+@media (max-width:1100px) {
+  .why-course__en-practice-lines > span { white-space:normal; }
+}
