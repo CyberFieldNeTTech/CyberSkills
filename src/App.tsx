@@ -73,7 +73,9 @@ export default function App() {
       if(p===last)return;last=p;
       if(p<=0){clear(false);return;}
       if(p>=1){clear(true);return;}
-      if(phase!==1){phase=1;signal(false);}
+      if(phase!==1 && phase!==3){phase=1;signal(false);}
+      if(p>=.72 && phase===1){phase=3;signal(true);}
+      else if(p<.66 && phase===3){phase=1;signal(false);}
       timeline.progress(p,true);
       const x=cx+(width/2-cx)*state.center,y=cy+(height/2-cy)*state.center;
       label.style.left=x+'px';label.style.top=y+'px';
@@ -127,7 +129,7 @@ export default function App() {
   return (
     <>
       {loading && <Preloader ready={videoReady} onReveal={startVideo} onComplete={complete} />}
-      <CustomCursor enabled={!loading} />
+      <CustomCursor />
       <main ref={mainRef} inert={loading}>
         <div className="intro-overlap">
           <HeroSection active={videoActive} brandActive={!loading} onVideoReady={ready} />
