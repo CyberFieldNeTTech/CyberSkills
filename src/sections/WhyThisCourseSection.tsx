@@ -141,7 +141,7 @@ export default function WhyThisCourseSection() {
         <>{
           [
             ['NODE :     024', '\u00a0', 'MODE :     SECURE', 'ACCESS :   FULL', 'STATUS :   READY'],
-            ['SYSTEM :   CF-NET', 'MODULE :   LEARNING', 'STATUS :   ONLINE'],
+            ['SYSTEM :   CF-NET', '\u00a0', 'MODULE :   LEARNING', 'STATUS :   ONLINE'],
             ['//         KNOWLEDGE', '//         PRACTICE', '\u00a0', '//         EXPERIENCE'],
             ['TRAINING   PROTOCOL', '[ 001 —    003 ]', 'INITIALIZED'],
             ['CF-NET', 'AUTH :     VERIFIED', 'LEVEL :    03'],
