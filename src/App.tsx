@@ -1,3 +1,4 @@
+import gsap from 'gsap';
 import { useState, useCallback, useLayoutEffect, useRef } from 'react';
 import HeroSection from './sections/HeroSection';
 import WhyThisCourseSection from './sections/WhyThisCourseSection';
@@ -32,8 +33,7 @@ export default function App() {
       window.removeEventListener('resize', alignGrid);
     };
   }, []);
-  // Intro iris: the video portal becomes the aperture into the next live section.
-  // Only the section silhouette changes; its text is never scaled or translated.
+  // One reversible scroll timeline. The real section never changes position.
   useLayoutEffect(() => {
     const main=mainRef.current;
     const intro=main?.querySelector<HTMLElement>('.intro-overlap');
@@ -41,92 +41,76 @@ export default function App() {
     const next=intro?.querySelector<HTMLElement>('.why-course');
     const iris=intro?.querySelector<HTMLElement>('.intro-iris');
     const label=iris?.querySelector<HTMLElement>('span');
+    const video=hero?.querySelector<HTMLVideoElement>('video');
     if(!main||!intro||!hero||!next||!iris||!label)return;
     const media=window.matchMedia('(min-width:1001px) and (min-height:740px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
-    let frame=0,start=0,end=1,w=0,h=0,last=-1,engaged=false;
-    const snap=(n:number)=>Math.round(n*window.devicePixelRatio)/window.devicePixelRatio;
-    const smooth=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
-    let landing:Animation|undefined;
-    const clear=()=>{
-      if(!engaged&&!landing)return;
-      landing?.cancel();landing=undefined;
+    const brand='CyberField NeT',chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let frame=0,start=0,end=1,cx=0,cy=0,base=0,maxRadius=0,last=-1,phase=-1;
+    const state={radius:0,alpha:1,logo:0,decode:0};
+    const timeline=gsap.timeline({paused:true})
+      .to(state,{radius:.12,duration:.10,ease:'power2.out'},0)
+      .to(state,{radius:1,duration:.56,ease:'power2.inOut'},.10)
+      .to(state,{logo:1,decode:1,duration:.26,ease:'none'},.16)
+      .to(state,{logo:0,duration:.17,ease:'power2.inOut'},.49)
+      .to(state,{alpha:0,duration:.28,ease:'power2.inOut'},.72);
+    const signal=(ready:boolean)=>{
+      if(ready){delete next.dataset.irisPending;next.dispatchEvent(new Event('iris:landed'));}
+      else {next.dataset.irisPending='true';next.dispatchEvent(new Event('iris:reset'));}
+    };
+    const clear=(landed:boolean)=>{
       iris.style.display='none';
-      delete next.dataset.irisPending;
-      next.style.removeProperty('opacity');
-      next.style.removeProperty('clip-path');
-      next.style.removeProperty('transform');
-      next.style.removeProperty('will-change');
-      next.style.removeProperty('pointer-events');
-      hero.style.removeProperty('pointer-events');
-      hero.style.removeProperty('visibility');
-      intro.classList.remove('iris-engaged');
-      engaged=false;
+      hero.style.removeProperty('visibility');hero.style.removeProperty('opacity');
+      next.style.removeProperty('visibility');
+      if(phase!== (landed?2:0)){phase=landed?2:0;signal(landed);}
+      if(!landed)delete next.dataset.irisPending;
     };
     const update=()=>{
       frame=0;
-      if(!media.matches){clear();last=-1;return;}
+      if(!media.matches){clear(true);last=-1;return;}
       const p=Math.max(0,Math.min(1,(window.scrollY-start)/Math.max(1,end-start)));
       if(p===last)return;last=p;
-      if(p<=0){clear();return;}
-      if(p>=1){
-        if(engaged){
-          engaged=false;
-          next.style.removeProperty('opacity');next.style.removeProperty('pointer-events');
-          hero.style.removeProperty('pointer-events');hero.style.removeProperty('visibility');
-          iris.style.clipPath='none';iris.style.opacity='1';label.style.opacity='0';
-          landing=iris.animate([{opacity:1},{opacity:0}],{duration:380,easing:'ease-out',fill:'forwards'});
-          landing.onfinish=()=>{landing=undefined;iris.style.display='none';delete next.dataset.irisPending;next.dispatchEvent(new Event('iris:landed'));intro.classList.remove('iris-engaged');};
-        }
-        return;
+      if(p<=0){clear(false);return;}
+      if(p>=1){clear(true);return;}
+      if(phase!==1){phase=1;signal(false);}
+      timeline.progress(p,true);
+      // The portal is at its final video frame during the spatial handoff.
+      if(video && Number.isFinite(video.duration) && video.duration>0 && !video.seeking && video.currentTime<video.duration-.15 && p>.08){
+        video.currentTime=Math.max(0,video.duration-.08);
       }
-      if(landing){landing.cancel();landing=undefined;}
-      engaged=true;intro.classList.add('iris-engaged');
-      // Keep the destination opaque and stationary behind the iris. The hero is
-      // removed only under full cover; never crossfade two live text surfaces.
-      // Keep the real section in document flow; the opaque overlay owns the transition.
-      next.dataset.irisPending='true';
-      const k=Math.max(w/1920,h/1002);
-      const cx=snap(w/2+(1465-960)*k),cy=snap(h/2+(472-501)*k);
-      const base=187*k;
-      const maxRadius=Math.hypot(Math.max(cx,w-cx),Math.max(cy,h-cy))+12;
-      // One uninterrupted expansion, with no stationary interval at the base radius.
-      const grow=smooth(p/.69);
-      const seed=smooth(p/.095);
-      const radius=base*seed+(maxRadius-base)*grow;
-      const covered=p>=.69;
-      const reveal=0;
       iris.style.display='block';
-      iris.style.top='0';
-      iris.style.height=h+'px';
-      iris.style.clipPath=covered?'none':'circle('+radius.toFixed(2)+'px at '+cx+'px '+cy+'px)';
-      iris.style.opacity=String(1-reveal);
-      label.style.left=cx+'px';label.style.top=cy+'px';
-      label.style.fontSize=36*k+'px';
-      label.style.opacity=String(smooth((p-.055)/.105)*(1-smooth((p-.38)/.23)));
-      // At the handoff the solid circle already covers the viewport.
-      hero.style.visibility=covered?'hidden':'visible';
-      next.style.clipPath='none';
-      next.style.opacity='1';
-      // A fully opaque iris conceals the natural section edge until the landing.
-      next.style.pointerEvents='none';
-      hero.style.pointerEvents='none';
+      iris.style.clipPath=p>=.66?'none':'circle('+ (state.radius<=.12?base*state.radius/.12:base+(maxRadius-base)*(state.radius-.12)/.88).toFixed(2)+'px at '+cx+'px '+cy+'px)';
+      iris.style.opacity=String(state.alpha);
+      label.style.opacity=String(state.logo);
+      const locked=Math.floor(state.decode*brand.length);
+      const noiseTick=Math.floor(p*90);
+      label.textContent=Array.from(brand,(c,i)=>c===' '||i<locked?c:chars[(i*17+noiseTick*11)%chars.length]).join('');
+      // Keep the hero opaque until the solid iris completely covers it.
+      hero.style.visibility=p>=.66?'hidden':'visible';
+      next.style.visibility=p>=.66?'visible':'hidden';
+      // Reveal the destination only when its natural top has reached the viewport.
+      iris.style.opacity='1';
+      iris.style.transform='none';
+      if(p>=.72){
+        const bottom=p*100*Math.min(1,(p-.72)/.12);
+        iris.style.clipPath='inset(0 0 '+bottom+'% 0)';
+        hero.style.visibility='visible';
+        hero.style.opacity='0';
+      }else hero.style.removeProperty('opacity');
     };
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
     const measure=()=>{
       const top=window.scrollY+intro.getBoundingClientRect().top;
-      end=top+next.offsetTop;h=window.innerHeight;w=intro.clientWidth;
-      // Start before the natural section edge can enter the viewport.
-      start=end-h;
+      end=top+next.offsetTop;const h=window.innerHeight,w=intro.clientWidth;
+      start=end-h;const k=Math.max(w/1920,h/1002);
+      cx=w/2+505*k;cy=h/2-29*k;base=187*k;
+      maxRadius=Math.hypot(Math.max(cx,w-cx),Math.max(cy,h-cy))+12;
+      iris.style.height=h+'px';label.style.left=cx+'px';label.style.top=cy+'px';label.style.fontSize=36*k+'px';
       last=-1;schedule();
     };
     const observer=new ResizeObserver(measure);observer.observe(intro);observer.observe(hero);observer.observe(next);
-    window.addEventListener('scroll',schedule,{passive:true});
-    window.addEventListener('resize',measure);media.addEventListener('change',measure);
+    window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',measure);media.addEventListener('change',measure);
     measure();
-    return()=>{
-      cancelAnimationFrame(frame);observer.disconnect();clear();
-      window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);
-    };
+    return()=>{cancelAnimationFrame(frame);observer.disconnect();timeline.kill();clear(true);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);};
   }, []);
   const [loading, setLoading] = useState(true);
   useSmoothScroll(!loading);
@@ -148,8 +132,8 @@ export default function App() {
         <div className="intro-overlap">
           <HeroSection active={videoActive} brandActive={!loading} onVideoReady={ready} />
           <WhyThisCourseSection />
-          <div className="intro-iris" aria-hidden="true" style={{display:'none',position:'fixed',left:0,right:0,top:0,zIndex:10,background:'#D7E1E5',pointerEvents:'none',overflow:'hidden'}}>
-            <span style={{position:'absolute',transform:'translate(-50%, -50%)',fontFamily:'var(--font-pixel)',fontWeight:400,lineHeight:1.3,letterSpacing:'-.02em',color:'#172B36',whiteSpace:'nowrap'}}>CyberField NeT</span>
+          <div className="intro-iris" aria-hidden="true" style={{display:'none',position:'fixed',left:0,right:0,top:0,zIndex:10,background:'#172B36',pointerEvents:'none',overflow:'hidden'}}>
+            <span style={{position:'absolute',transform:'translate(-50%, -50%)',fontFamily:'var(--font-pixel)',fontWeight:400,lineHeight:1.3,letterSpacing:'-.02em',color:'#DB7053',whiteSpace:'nowrap'}}>CyberField NeT</span>
           </div>
         </div>
         <CourseBenefitsSection />
