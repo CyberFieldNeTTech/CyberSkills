@@ -71,6 +71,7 @@ export default function WhyThisCourseSection() {
     let portalRevealed = false;
     let titleStarted = false;
     let titleFrame = 0;
+    let bootTimer = 0;
     const startTitle = () => {
       if (titleStarted) return;
       titleStarted = true;
@@ -110,10 +111,14 @@ export default function WhyThisCourseSection() {
       if (portalRevealed) { scheduleTitle(); return; }
       portalRevealed = true;
       observer.disconnect();
-      scheduleTitle();
-      setRevealed(new Set(elements.map(element => element.dataset.revealId).filter((id): id is string => !!id)));
+      startTitle();
+      window.clearTimeout(bootTimer);
+      bootTimer = window.setTimeout(() => {
+        setRevealed(new Set(elements.map(element => element.dataset.revealId).filter((id): id is string => !!id)));
+      }, 240);
     };
     const onReset = () => {
+      window.clearTimeout(bootTimer);
       portalRevealed = false;
 
       titleStarted = false;
@@ -159,6 +164,7 @@ export default function WhyThisCourseSection() {
     observeAll();
     boundary.observe(section);
     return () => {
+      window.clearTimeout(bootTimer);
       cancelAnimationFrame(titleFrame);
       window.removeEventListener('scroll', scheduleTitle);
       section.removeEventListener('iris:landed',onLanding);
