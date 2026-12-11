@@ -65,6 +65,8 @@ export default function App() {
       next.style.removeProperty('visibility');
       next.style.removeProperty('transform');
       if(phase!== (landed?2:0)){phase=landed?2:0;signal(landed);}
+      if(landed){next.dataset.decodeProgress='1';next.dispatchEvent(new Event('iris:decode'));}
+      else delete next.dataset.decodeProgress;
       if(!landed)delete next.dataset.irisPending;
     };
     const update=()=>{
@@ -78,6 +80,8 @@ export default function App() {
       if(p>=.72 && phase===1){phase=3;signal(true);}
       else if(p<.66 && phase===3){phase=1;signal(false);}
       timeline.progress(p,true);
+      next.dataset.decodeProgress=String(Math.max(0,Math.min(1,(p-.77)/.19)));
+      next.dispatchEvent(new Event('iris:decode'));
       const x=cx+(width/2-cx)*state.center,y=cy+(height/2-cy)*state.center;
       label.style.left=x+'px';label.style.top=y+'px';
       iris.style.display='block';
