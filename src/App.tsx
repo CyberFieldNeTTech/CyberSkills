@@ -46,6 +46,8 @@ export default function App() {
     let frame=0, end=0, start=0, w=0,h=0,cx=0,cy=0,base=0,maxRadius=0;
     let phase:'ready'|'portal'|'boot'|'done'='ready';
     let fade:gsap.core.Tween|null=null;
+    let lockedY:number|null=null;
+    const unlock=()=>{lockedY=null;delete document.documentElement.dataset.portalLock;};
     const state={radius:0,logo:0,decode:0,center:0};
     const timeline=gsap.timeline({paused:true})
       .to(state,{center:1,duration:.40,ease:'power2.inOut'},.12)
@@ -53,9 +55,9 @@ export default function App() {
       .to(state,{radius:1,duration:.56,ease:'power2.inOut'},.10)
       .to(state,{logo:1,duration:.09,ease:'power1.out'},.30)
       .to(state,{decode:1,duration:.23,ease:'none'},.30)
-      .to(state,{logo:0,duration:.10,ease:'power2.inOut'},.59);
+      .to(state,{logo:0,duration:.10,ease:'power2.inOut'},.69);
     const hide=()=>{
-      fade?.kill();fade=null;
+      fade?.kill();fade=null;unlock();
       iris.style.display='none';
       iris.style.opacity='1';
       next.style.removeProperty('visibility');
@@ -71,11 +73,14 @@ export default function App() {
       next.style.removeProperty('visibility');
       delete next.dataset.irisPending;
       const finish=()=>{
-        fade=null;iris.style.display='none';phase='done';
+        fade=null;iris.style.display='none';phase='done';unlock();
         next.dispatchEvent(new Event('iris:title-visible'));
         next.dispatchEvent(new Event('iris:landed'));
       };
       if(!animate){finish();return;}
+      lockedY=end;document.documentElement.dataset.portalLock='true';
+      window.dispatchEvent(new Event('portal:stop-scroll'));
+      window.scrollTo({top:end,behavior:'instant'});
       iris.style.display='block';iris.style.clipPath='none';
       iris.style.opacity='1';label.style.opacity='0';
       fade=gsap.to(iris,{opacity:0,duration:.22,ease:'power1.out',onComplete:finish});
@@ -83,17 +88,18 @@ export default function App() {
     const update=()=>{
       frame=0;
       if(!media.matches){hide();delete next.dataset.irisPending;phase='ready';return;}
+      if(lockedY!==null){if(Math.abs(window.scrollY-lockedY)>1)window.scrollTo({top:lockedY,behavior:'instant'});return;}
       const y=window.scrollY;
       if(y<=start+1){if(phase!=='ready')reset();return;}
       if(phase==='done'||phase==='boot')return;
       // Direct anchor jumps and fast scrolling must never cover later sections.
-      if(y>=end){boot(phase==='portal' && y-end<48);return;}
+      if(y>=end){boot(phase==='portal' && y-end< h*.6);return;}
       if(phase==='ready'){
         phase='portal';next.dataset.irisPending='true';
         next.dispatchEvent(new Event('iris:reset'));
       }
       const p=Math.max(0,Math.min(1,(y-start)/Math.max(1,end-start)));
-      timeline.progress(Math.min(1,p/.92),true);
+      timeline.progress(Math.min(1,p),true);
       const x=cx+(w/2-cx)*state.center, yy=cy+(h/2-cy)*state.center;
       const radius=state.radius<=.12?base*state.radius/.12:base+(maxRadius-base)*(state.radius-.12)/.88;
       iris.style.display='block';iris.style.opacity='1';
@@ -107,7 +113,7 @@ export default function App() {
     const measure=()=>{
       end=window.scrollY+next.getBoundingClientRect().top;
       h=window.innerHeight;w=intro.clientWidth;
-      start=end-h;
+      start=Math.max(0,end-h);
       const k=Math.max(w/1920,h/1002);
       cx=w/2+505*k;cy=h/2-29*k;base=187*k;
       maxRadius=Math.hypot(Math.max(cx,w-cx),Math.max(cy,h-cy))+12;
