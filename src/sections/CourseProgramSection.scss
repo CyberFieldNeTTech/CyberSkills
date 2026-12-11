@@ -57,7 +57,6 @@
   .curriculum__booking img {width:34px;height:34px;}
 }
 
-
 .curriculum__header .hero-decode__word {display:inline-block;white-space:nowrap;}
 
 /* Figma 49:1297. Outer elements use independent pixel coordinates. */
@@ -112,12 +111,10 @@
   .module-card .corner-br {bottom:28px;right:28px;}
 }
 
-
-
 /* ENTER THE MODULE — one pinned scene, six native-scroll portal cycles. */
 .curriculum-scroll {
   position:relative;
-  height:700svh;
+  height:760svh;
   margin-top:160px;
   background:transparent;
 }
@@ -130,12 +127,6 @@
   padding:0;
   overflow:hidden;
   background:transparent;
-  --portal-next-opacity:0;
-  --portal-hud-opacity:1;
-  --portal-card-opacity:0;
-  --portal-hud-visibility:visible;
-  --portal-card-visibility:hidden;
-  --portal-card-width:min(556px,calc((100svh - 240px) * 556 / 680),calc(100vw - 48px));
 }
 .curriculum-scroll .curriculum__header {
   position:absolute;inset:0;display:block;height:auto;margin:0;pointer-events:none;z-index:3;
@@ -187,7 +178,6 @@
   .curriculum-scroll .curriculum .curriculum__matrix {display:none;}
 }
 @media(max-width:650px){
-  .curriculum-scroll > .curriculum {--portal-card-width:min(556px,calc((100svh - 210px) * 556 / 680),calc(100vw - 40px));}
   .curriculum-scroll .curriculum__header h2 {left:20px;top:24px;font-size:32px;}
   .curriculum-scroll .curriculum__booking {right:20px;bottom:20px;}
 }
@@ -197,9 +187,7 @@
   .curriculum-scroll * {animation:none!important;transition:none!important;}
 }
 
-
 /* Three approved WebGL portals, two persistent interactive cards per portal. */
-.curriculum-journey {height:760svh;}
 .curriculum-journey > .curriculum {
   --journey-card-width:min(556px,calc((100vw - 100px)/2),calc((100svh - 180px)*.817647));
 }
@@ -217,7 +205,6 @@
   .curriculum-journey .module-card {border-radius:10px;}
 }
 @media(prefers-reduced-motion:reduce){
-  .curriculum-journey {height:100svh;min-height:520px;}
   .curriculum-journey .fallback,.curriculum-journey canvas {display:none!important;}
 }
 
