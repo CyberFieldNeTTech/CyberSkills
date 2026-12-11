@@ -80,7 +80,14 @@ export default function WhyThisCourseSection() {
       titleFrame = 0;
       if (titleStarted || section.dataset.irisPending === 'true') return;
       const rect = title.getBoundingClientRect();
-      if (rect.bottom > 0 && rect.top < window.innerHeight) startTitle();
+      if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
+      const iris = document.querySelector<HTMLElement>('.intro-iris');
+      if (iris?.style.display === 'block') {
+        // The top-down mask exposes the heading only after its top edge is uncovered.
+        const match = iris.style.clipPath.match(/^inset\(([\d.]+)%/);
+        if (!match || Number(match[1]) * window.innerHeight / 100 < rect.top + 2) return;
+      }
+      startTitle();
     };
     const scheduleTitle = () => { if (!titleFrame) titleFrame = requestAnimationFrame(checkTitle); };
     window.addEventListener('scroll', scheduleTitle, { passive: true });
@@ -103,10 +110,10 @@ export default function WhyThisCourseSection() {
       elements.forEach(element => observer.observe(element));
     };
     const onLanding = () => {
-      if (portalRevealed) { startTitle(); return; }
+      if (portalRevealed) { scheduleTitle(); return; }
       portalRevealed = true;
       observer.disconnect();
-      startTitle();
+      scheduleTitle();
       setRevealed(new Set(elements.map(element => element.dataset.revealId).filter((id): id is string => !!id)));
     };
     const onReset = () => {
@@ -167,7 +174,7 @@ export default function WhyThisCourseSection() {
   return (
     <section ref={sectionRef} className={'why-course' + (revealReady ? ' reveal-ready' : '')} id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
       <div className="why-course__layout">
-        <h2 ref={titleRef} className="why-course__title" id="why-course-title"><TextType key={replay} text={t('whyCourse.title')} active={titleActive} typingSpeed={45} initialDelay={0} /></h2>
+        <h2 ref={titleRef} className="why-course__title" id="why-course-title"><TextType key={replay} text={t('whyCourse.title')} active={titleActive} typingSpeed={65} initialDelay={0} /></h2>
         <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true">{'Cyber\nField\nNeT'}</div>
         <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true">{'The\nGrand\nCyber\nSkills'}</div>
         <>{
