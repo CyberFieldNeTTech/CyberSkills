@@ -9,9 +9,9 @@
 const el=document.querySelector('#scene'),card=document.querySelector('#card'),depth=document.querySelector('#depth'),err=document.querySelector('#error');
 const fallback=document.querySelector('#clean-fallback');
 const requestedMode=new URLSearchParams(location.search).get('mode')||'approved';
-const approvedSource='./module-02-identity-vault.svg?v=2';
+const approvedSource='./module-02-identity-vault.svg?v=9bae3d4b6536';
 if((new URLSearchParams(location.search).get('mode')||'refined')==='clean')fallback.style.display='block';
-if(requestedMode!=='clean'){fallback.src=requestedMode==='approved'?approvedSource:'https://raw.githubusercontent.com/CyberFieldNeTTech/CyberSkills/main/src/assets/curriculum/module-01-core-gateway.svg';fallback.style.display='block';}
+if(requestedMode!=='clean'){fallback.src=requestedMode==='approved'?approvedSource:'./module-02-identity-vault.svg?v=9bae3d4b6536';fallback.style.display='block';}
 // Approved mode reveals only the ready animated scene, never the mismatched static artwork.
 if(requestedMode==='approved'){fallback.style.display='none';el.dataset.loading='true';}
 try{
@@ -20,7 +20,7 @@ const scene=new T.Scene();scene.fog=new T.Fog('#F1F6F4',10,42);
 const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0,0);el.prepend(renderer.domElement);if(requestedMode==='approved')renderer.domElement.style.visibility='hidden';
 const camera=new T.PerspectiveCamera(42,1,.1,100);
 // Preserve the approved SVG; split its rasterization into complementary depth bands.
-const source='https://raw.githubusercontent.com/CyberFieldNeTTech/CyberSkills/main/src/assets/curriculum/module-01-core-gateway.svg';
+const source='./module-02-identity-vault.svg?v=9bae3d4b6536';
 const mode=new URLSearchParams(location.search).get("mode")||"approved";
 const approvedMode=mode==="approved";
 const detailMode=mode==="detail";
@@ -29,8 +29,8 @@ const cleanMode=mode==="clean";
 if(cleanMode)document.querySelector("header .tech").textContent="[ CLEAN / VECTOR / V3 ]";
 if(refinedMode)document.querySelector("header .tech").textContent="[ ORIGINAL / REFINED / V4 ]";
 if(detailMode)document.querySelector("header .tech").textContent="[ ORIGINAL / SINGLE ARC / V6 ]";
-if(approvedMode)document.querySelector("header .tech").textContent="[ IDENTITY VAULT / PROTOTYPE / V02 ]";
-const response=await fetch(approvedMode?approvedSource:cleanMode?"./portal-clean.svg?v=3":source);if(!response.ok)throw new Error('Portal SVG '+response.status);
+if(approvedMode)document.querySelector("header .tech").textContent="[ IDENTITY VAULT / CORRECTED / V03 ]";
+const response=await fetch(approvedMode?approvedSource:source,{cache:'no-cache'});if(!response.ok)throw new Error('Portal SVG '+response.status);
 const xml=await response.text();
 const doc=new DOMParser().parseFromString(xml,'image/svg+xml');
 if(doc.querySelector('parsererror'))throw new Error('Invalid SVG');
