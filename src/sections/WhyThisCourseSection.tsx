@@ -72,19 +72,16 @@ export default function WhyThisCourseSection() {
     let portalRevealed = false;
     let titleStarted = false;
     let titleFrame = 0;
+    const startTitle = () => {
+      if (titleStarted) return;
+      titleStarted = true;
+      setTitleActive(true);
+    };
     const checkTitle = () => {
       titleFrame = 0;
       if (titleStarted || section.dataset.irisPending === 'true') return;
       const rect = title.getBoundingClientRect();
-      const iris = document.querySelector<HTMLElement>('.intro-iris');
-      if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
-      // The title must be outside the remaining opaque portion of the portal.
-      if (iris?.style.display === 'block') {
-        const clip = iris.style.clipPath.match(/^inset\(0(?:px)? 0(?:px)? ([\d.]+)% 0(?:px)?\)$/);
-        if (!clip || rect.bottom < window.innerHeight * (1 - Number(clip[1]) / 100) + 2) return;
-      }
-      titleStarted = true;
-      setTitleActive(true);
+      if (rect.bottom > 0 && rect.top < window.innerHeight) startTitle();
     };
     const scheduleTitle = () => { if (!titleFrame) titleFrame = requestAnimationFrame(checkTitle); };
     window.addEventListener('scroll', scheduleTitle, { passive: true });
@@ -107,10 +104,10 @@ export default function WhyThisCourseSection() {
       elements.forEach(element => observer.observe(element));
     };
     const onLanding = () => {
-      if (portalRevealed) { scheduleTitle(); return; }
+      if (portalRevealed) { startTitle(); return; }
       portalRevealed = true;
       observer.disconnect();
-      scheduleTitle();
+      startTitle();
       setRevealed(new Set(elements.map(element => element.dataset.revealId).filter((id): id is string => !!id)));
     };
     const onReset = () => {
@@ -131,7 +128,7 @@ export default function WhyThisCourseSection() {
       }
       // Only re-arm when the whole section is below the viewport.
       // Returning from sections further down keeps the content visible.
-      if (entered && entry.boundingClientRect.top >= window.innerHeight - 1) {
+      if (entered && !portalRevealed && entry.boundingClientRect.top >= window.innerHeight - 1) {
         entered = false;
         portalRevealed = false;
         titleStarted = false;
@@ -170,7 +167,7 @@ export default function WhyThisCourseSection() {
   return (
     <section ref={sectionRef} className={'why-course' + (revealReady ? ' reveal-ready' : '')} id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
       <div className="why-course__layout">
-        <h2 ref={titleRef} className="why-course__title" id="why-course-title"><HeroDecode key={replay} text={t('whyCourse.title')} active={titleActive} step={85} scrambleTime={420} interval={45} highlight={true} wordWrap /></h2>
+        <h2 ref={titleRef} className="why-course__title" id="why-course-title"><HeroDecode key={replay} text={t('whyCourse.title')} active={titleActive} step={65} scrambleTime={280} interval={45} highlight={true} wordWrap /></h2>
         <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true">{'Cyber\nField\nNeT'}</div>
         <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true">{'The\nGrand\nCyber\nSkills'}</div>
         <>{
