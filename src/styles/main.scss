@@ -126,3 +126,16 @@ main .course-benefits__tech,
 main .curriculum__system {
   font-size: var(--font-size-system-info);
 }
+
+/* Sector reveal: the incoming surface naturally scrolls over the receding panel. */
+@media (min-width:1001px) and (prefers-reduced-motion:no-preference) {
+  .intro-overlap > .why-course {transform-origin:center bottom;}
+  main > .course-benefits {
+    position:relative;z-index:2;
+    background-color:#F1F6F4;
+    background-image:var(--site-grid-tile);
+    background-repeat:repeat;
+    background-size:80px 80px;
+    background-position:0 var(--sector-grid-offset,0px);
+  }
+}
