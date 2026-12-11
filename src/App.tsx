@@ -41,7 +41,6 @@ export default function App() {
     const next=intro?.querySelector<HTMLElement>('.why-course');
     const iris=intro?.querySelector<HTMLElement>('.intro-iris');
     const label=iris?.querySelector<HTMLElement>('span');
-    const video=hero?.querySelector<HTMLVideoElement>('video');
     if(!main||!intro||!hero||!next||!iris||!label)return;
     const media=window.matchMedia('(min-width:1001px) and (min-height:740px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
     const brand='CyberField NeT',chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -73,10 +72,6 @@ export default function App() {
       if(p>=1){clear(true);return;}
       if(phase!==1){phase=1;signal(false);}
       timeline.progress(p,true);
-      // The portal is at its final video frame during the spatial handoff.
-      if(video && Number.isFinite(video.duration) && video.duration>0 && !video.seeking && video.currentTime<video.duration-.15 && p>.08){
-        video.currentTime=Math.max(0,video.duration-.08);
-      }
       iris.style.display='block';
       iris.style.clipPath=p>=.66?'none':'circle('+ (state.radius<=.12?base*state.radius/.12:base+(maxRadius-base)*(state.radius-.12)/.88).toFixed(2)+'px at '+cx+'px '+cy+'px)';
       iris.style.opacity=String(state.alpha);
