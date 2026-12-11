@@ -71,7 +71,7 @@ export default function WhyThisCourseSection() {
     let entered = false;
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
+        if (!entry.isIntersecting || section.dataset.irisPending === 'true') return;
         const target = entry.target as HTMLElement;
         const threshold = target === title ? 0.35 : target.dataset.reveal === 'tech' ? 0.8 : 0.3;
         if (entry.intersectionRatio < threshold) return;
@@ -87,6 +87,13 @@ export default function WhyThisCourseSection() {
       observer.observe(title);
       elements.forEach(element => observer.observe(element));
     };
+    const onLanding = () => {
+      observer.disconnect();
+      const rect=title.getBoundingClientRect();
+      if(rect.bottom>0 && rect.top<window.innerHeight) setTitleActive(true);
+      observeAll();
+    };
+    section.addEventListener('iris:landed',onLanding);
     const boundary = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         entered = true;
@@ -118,6 +125,7 @@ export default function WhyThisCourseSection() {
     observeAll();
     boundary.observe(section);
     return () => {
+      section.removeEventListener('iris:landed',onLanding);
       observer.disconnect();
       boundary.disconnect();
       visibility.disconnect();
