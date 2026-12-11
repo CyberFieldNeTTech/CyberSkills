@@ -1,0 +1,2 @@
+export interface PortalJourneyState { local: number; exit: number; alpha: number; visible: boolean; }
+export function mountPortalJourney(layers: HTMLDivElement[], timeline: (index: number) => PortalJourneyState): () => void;
