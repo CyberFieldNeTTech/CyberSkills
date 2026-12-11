@@ -6,16 +6,17 @@ type Props = {
   active: boolean;
   typingSpeed?: number;
   initialDelay?: number;
+  initialVisible?: number;
 };
 
 /** One-shot terminal typing. Hidden characters reserve the final line layout. */
-export default function TextType({ text, active, typingSpeed = 15, initialDelay = 650 }: Props) {
+export default function TextType({ text, active, typingSpeed = 15, initialDelay = 650, initialVisible = 0 }: Props) {
   const chars = useMemo(() => Array.from(text), [text]);
   const [count, setCount] = useState(0);
   const [started, setStarted] = useState(false);
 
   useEffect(() => {
-    setCount(0);
+    setCount(initialVisible);
     setStarted(false);
     if (!active) return;
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -28,7 +29,7 @@ export default function TextType({ text, active, typingSpeed = 15, initialDelay 
       setStarted(true);
       const start = performance.now();
       const tick = (now: number) => {
-        const next = Math.min(chars.length, 1 + Math.floor((now - start) / Math.max(1, typingSpeed)));
+        const next = Math.min(chars.length, Math.max(1, initialVisible) + Math.floor((now - start) / Math.max(1, typingSpeed)));
         setCount(next);
         if (next < chars.length) frame = requestAnimationFrame(tick);
       };
@@ -48,7 +49,7 @@ export default function TextType({ text, active, typingSpeed = 15, initialDelay 
       cancelAnimationFrame(frame);
       media.removeEventListener('change', reduce);
     };
-  }, [active, chars, typingSpeed, initialDelay]);
+  }, [active, chars, typingSpeed, initialDelay, initialVisible]);
 
   const cursor = active && started && count < chars.length;
   let caretIndex = count;
@@ -62,7 +63,7 @@ export default function TextType({ text, active, typingSpeed = 15, initialDelay 
           const offset = Array.from(parts.slice(0, index).join('')).length;
           const render = (char: string, i: number) => {
             const position = offset + i;
-            return <span key={position} className={'text-type__char' + (active && position < count ? ' is-typed' : '') + (cursor && position === caretIndex ? ' has-caret' : '')}>{char}</span>;
+            return <span key={position} className={'text-type__char' + (position < Math.max(initialVisible, active ? count : 0) ? ' is-typed' : '') + (cursor && position === caretIndex ? ' has-caret' : '')}>{char}</span>;
           };
           return /^\s+$/.test(part)
             ? Array.from(part, render)
