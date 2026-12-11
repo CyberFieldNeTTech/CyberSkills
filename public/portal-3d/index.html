@@ -26,7 +26,7 @@ const cleanMode=mode==="clean";
 if(cleanMode)document.querySelector("header .tech").textContent="[ CLEAN / VECTOR / V3 ]";
 if(refinedMode)document.querySelector("header .tech").textContent="[ ORIGINAL / REFINED / V4 ]";
 if(detailMode)document.querySelector("header .tech").textContent="[ ORIGINAL / SINGLE ARC / V6 ]";
-if(approvedMode)document.querySelector("header .tech").textContent="[ APPROVED / BALANCED ARCS / V13 ]";
+if(approvedMode)document.querySelector("header .tech").textContent="[ APPROVED / 15 ARCS / V14 ]";
 const response=await fetch(approvedMode?approvedSource:cleanMode?"./portal-clean.svg?v=3":source);if(!response.ok)throw new Error('Portal SVG '+response.status);
 const xml=await response.text();
 const doc=new DOMParser().parseFromString(xml,'image/svg+xml');
@@ -250,17 +250,27 @@ if(vectorMode){
  }
 }
 if(approvedMode){
- // Three balanced radial groups; each retains a fixed 120-degree spacing.
+ // Add six shorter accents on already validated circular rails.
+ // Append only after the source SVG cleanup to preserve its technical markers.
+ arcSpecs.push(
+  {r:201.4,a:0,b:.30,w:2.8},
+  {r:324,a:0,b:.24,w:3.1},
+  {r:415.1,a:0,b:.32,w:3.4},
+  {r:467.8,a:0,b:.28,w:3.0},
+  {r:488.9,a:0,b:.22,w:3.6},
+  {r:499,a:0,b:.35,w:3.4}
+ );
+ // Distribute four, five and six accents uniformly in their respective groups.
  const arcGroups=[
-  {indices:[3,4,5],speed:.26,direction:1,phase:0},
-  {indices:[0,6,1],speed:.23,direction:-1,phase:Math.PI/4.5},
-  {indices:[2,7,8],speed:.20,direction:1,phase:2*Math.PI/4.5}
+  {indices:[3,4,5,9],speed:.26,direction:1,phase:0},
+  {indices:[0,6,1,10,11],speed:.23,direction:-1,phase:Math.PI/4.5},
+  {indices:[2,7,8,12,13,14],speed:.20,direction:1,phase:2*Math.PI/4.5}
  ];
  const arcMotion=new Map();
  for(const group of arcGroups){
   group.indices.forEach((index,slot)=>arcMotion.set(index,{
    speed:group.speed,direction:group.direction,
-   center:group.phase+slot*2*Math.PI/3
+   center:group.phase+slot*2*Math.PI/group.indices.length
   }));
  }
  if(arcMotion.size!==arcSpecs.length)throw new Error('Unbalanced arc groups');
