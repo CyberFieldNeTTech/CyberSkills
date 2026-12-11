@@ -296,3 +296,9 @@
   .curriculum-journey {height:100svh;min-height:520px;}
   .curriculum-journey .fallback,.curriculum-journey canvas {display:none!important;}
 }
+
+/* Keep reduced-motion pairs reachable without pagination. */
+@media(prefers-reduced-motion:reduce){
+ .curriculum-journey {height:400svh;min-height:0;}
+ .curriculum-journey > .curriculum {position:sticky;top:0;height:100svh;min-height:0;}
+}
