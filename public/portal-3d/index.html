@@ -2,12 +2,13 @@
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CyberSkills / Portal 001 — 3D experiment</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#F1F6F4;color:#172B36;font:16px/1.5 monospace}main{height:320vh}.scene{position:sticky;top:0;height:100vh;overflow:hidden;background-image:linear-gradient(90deg,#afc3cc25 1px,transparent 1px),linear-gradient(#afc3cc25 1px,transparent 1px);background-size:80px 80px}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}header{position:absolute;z-index:3;top:32px;left:40px;right:40px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}h1{font-size:clamp(24px,4vw,60px);letter-spacing:-.06em;line-height:1;margin:0;font-weight:500}.tech{color:#607986;font-size:12px;white-space:pre-line}.status{position:absolute;left:40px;bottom:40px;z-index:3}.hint{position:absolute;right:40px;bottom:40px;z-index:3;color:#DB7053}.card{position:absolute;top:50%;left:50%;width:min(556px,calc(100vw - 48px),calc((100vh - 180px)*.817647));aspect-ratio:556/680;transform:translate(-50%,-50%) scale(.1);transform-origin:center;border-radius:20px;background:#172B36;color:#E3E9EA;opacity:0;pointer-events:none;overflow:hidden;container-type:inline-size;z-index:2;box-shadow:0 12px 50px #172b3612}.card .code{position:absolute;left:10.79cqw;top:7.19cqw;color:#AFC3CC;font-size:2.16cqw}.card img{position:absolute;top:23cqw;left:0;width:100%;height:auto}.copy{position:absolute;left:10.79cqw;top:98.56cqw;width:78.42cqw}.copy h2{font-size:4.67cqw;line-height:1.1;margin:0 0 3.59cqw;font-weight:500}.copy p{font-size:3.24cqw;line-height:1.3;margin:0}.corner{position:absolute;width:6cqw;height:6cqw;border:1px solid #AFC3CC}.tl{left:5cqw;top:5cqw;border-right:0;border-bottom:0}.tr{right:5cqw;top:5cqw;border-left:0;border-bottom:0}.bl{left:5cqw;bottom:5cqw;border-right:0;border-top:0}.br{right:5cqw;bottom:5cqw;border-left:0;border-top:0}.error{position:absolute;inset:40% 24px auto;text-align:center;z-index:4}.back{color:inherit;pointer-events:auto;font-size:12px}@media(max-width:650px){header{left:20px;right:20px;top:24px}.status{left:20px;bottom:20px}.hint{right:20px;bottom:20px}}
-</style></head><body><main><div class="scene" id="scene"><header><div><h1>Програма курсу</h1><div class="tech">[ EXPERIMENT / SVGLOADER ]</div></div><div class="tech">001 / 006<br><a class="back" href="?mode=clean">CLEAN</a> / <a class="back" href="?mode=vector">VECTOR</a> / <a class="back" href="?mode=texture">TEXTURE</a><br><a class="back" href="https://cyberfieldnettech.github.io/CyberSkills/">Основний сайт</a></div></header><div class="card" id="card"><span class="code">MODULE : 001</span><img src="https://raw.githubusercontent.com/CyberFieldNeTTech/CyberSkills/main/src/assets/curriculum/background1.svg" alt=""><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><div class="copy"><h2>Основи кібербезпеки</h2><p>Перший крок у світ кібербезпеки.</p></div></div><div class="tech status">CORE : 001<br>DEPTH : <span id="depth">00.00</span><br>STATUS : ACTIVE</div><div class="hint">SCROLL / ENTER THE PORTAL</div><img id="clean-fallback" alt="" src="./portal-clean.svg?v=3" style="display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 48px),calc(100vh - 130px));pointer-events:none"><div class="error" id="error" hidden></div></div></main>
+</style></head><body><main><div class="scene" id="scene"><header><div><h1>Програма курсу</h1><div class="tech">[ EXPERIMENT / SVGLOADER ]</div></div><div class="tech">001 / 006<br><a class="back" href="?mode=refined">REFINED</a> / <a class="back" href="?mode=clean">CLEAN</a> / <a class="back" href="?mode=vector">VECTOR</a> / <a class="back" href="?mode=texture">TEXTURE</a><br><a class="back" href="https://cyberfieldnettech.github.io/CyberSkills/">Основний сайт</a></div></header><div class="card" id="card"><span class="code">MODULE : 001</span><img src="https://raw.githubusercontent.com/CyberFieldNeTTech/CyberSkills/main/src/assets/curriculum/background1.svg" alt=""><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><div class="copy"><h2>Основи кібербезпеки</h2><p>Перший крок у світ кібербезпеки.</p></div></div><div class="tech status">CORE : 001<br>DEPTH : <span id="depth">00.00</span><br>STATUS : ACTIVE</div><div class="hint">SCROLL / ENTER THE PORTAL</div><img id="clean-fallback" alt="" src="./portal-clean.svg?v=3" style="display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 48px),calc(100vh - 130px));pointer-events:none"><div class="error" id="error" hidden></div></div></main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script type="module">
 const el=document.querySelector('#scene'),card=document.querySelector('#card'),depth=document.querySelector('#depth'),err=document.querySelector('#error');
 const fallback=document.querySelector('#clean-fallback');
-if((new URLSearchParams(location.search).get('mode')||'clean')==='clean')fallback.style.display='block';
+if((new URLSearchParams(location.search).get('mode')||'refined')==='clean')fallback.style.display='block';
+if((new URLSearchParams(location.search).get('mode')||'refined')==='refined'){fallback.src='https://raw.githubusercontent.com/CyberFieldNeTTech/CyberSkills/main/src/assets/curriculum/module-01-core-gateway.svg';fallback.style.display='block';}
 try{
 const T=await import('three');
 const scene=new T.Scene();scene.fog=new T.Fog('#F1F6F4',10,42);
@@ -15,14 +16,64 @@ const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'h
 const camera=new T.PerspectiveCamera(42,1,.1,100);
 // Preserve the approved SVG; split its rasterization into complementary depth bands.
 const source='https://raw.githubusercontent.com/CyberFieldNeTTech/CyberSkills/main/src/assets/curriculum/module-01-core-gateway.svg';
-const mode=new URLSearchParams(location.search).get("mode")||"clean";
+const mode=new URLSearchParams(location.search).get("mode")||"refined";
+const refinedMode=mode==="refined";
 const cleanMode=mode==="clean";
 if(cleanMode)document.querySelector("header .tech").textContent="[ CLEAN / VECTOR / V3 ]";
+if(refinedMode)document.querySelector("header .tech").textContent="[ ORIGINAL / REFINED / V4 ]";
 const response=await fetch(cleanMode?"./portal-clean.svg?v=3":source);if(!response.ok)throw new Error('Portal SVG '+response.status);
 const xml=await response.text();
 const doc=new DOMParser().parseFromString(xml,'image/svg+xml');
 if(doc.querySelector('parsererror'))throw new Error('Invalid SVG');
 const paths=Array.from(doc.querySelectorAll('path'));
+// Refine the original traced contours in place. Preserve each tonal layer,
+// architecture, original positions and holes; simplify only subpixel irregularities.
+if(refinedMode){
+ const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2;
+ const dist=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;if(!l)return d2(p,a);const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l));return (p[0]-a[0]-t*dx)**2+(p[1]-a[1]-t*dy)**2;};
+ function simplify(points,tol){
+  if(points.length<=3)return points;
+  const keep=new Uint8Array(points.length);keep[0]=keep[points.length-1]=1;
+  const stack=[[0,points.length-1]];
+  while(stack.length){const [a,b]=stack.pop();let max=tol*tol,k=-1;for(let i=a+1;i<b;i++){const v=dist(points[i],points[a],points[b]);if(v>max){max=v;k=i}}if(k>=0){keep[k]=1;stack.push([a,k],[k,b]);}}
+  return points.filter((_,i)=>keep[i]);
+ }
+ const num='[-+]?(?:[0-9]*\\.[0-9]+|[0-9]+)(?:[eE][-+]?[0-9]+)?';
+ const pair=new RegExp('[ML]\\s*('+num+')[ ,]+('+num+')','g');
+ const fmt=n=>Number(n.toFixed(2));
+ let count=0;
+ for(const path of paths){
+  const original=path.getAttribute('d')||'';
+  if(!/^[MLZmlz0-9., +\-\s]+$/.test(original))continue;
+  const tone=Number(path.getAttribute('opacity')||1),accent=path.id.startsWith('coral');
+  const tolerance=accent?.38:tone>=.2?.48:.65;
+  const contours=original.match(/M[^M]*?Z/g)||[];
+  if(!contours.length)continue;
+  const output=[];
+  for(const part of contours){
+   const pts=Array.from(part.matchAll(pair),m=>[Number(m[1]),Number(m[2])]);
+   if(pts.length<3){output.push(part);continue;}
+   if(d2(pts[0],pts[pts.length-1])<1e-8)pts.pop();
+   if(pts.length<3){output.push(part);continue;}
+   let area=0,perimeter=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];area+=a[0]*b[1]-b[0]*a[1];perimeter+=Math.sqrt(d2(a,b));}
+   // Only discard subpixel speckles in the faintest shading; retain annotation marks.
+   if(!accent&&tone<.08&&Math.abs(area)/2<.35&&perimeter<4)continue;
+   if(pts.length<7||perimeter<12){output.push(part);continue;}
+   // Split closed polygons into two open chains to avoid collapsing thin arcs.
+   let split=1,max=0;for(let i=1;i<pts.length;i++){const v=d2(pts[0],pts[i]);if(v>max){max=v;split=i}}
+   const t=Math.min(tolerance,Math.max(.15,Math.abs(area)/Math.max(perimeter,1)*.18));
+   const a=simplify(pts.slice(0,split+1),t),b=simplify(pts.slice(split).concat([pts[0]]),t);
+   const p=a.concat(b.slice(1,-1));
+   if(p.length<3){output.push(part);continue;}
+   let newArea=0;for(let i=0;i<p.length;i++){const u=p[i],v=p[(i+1)%p.length];newArea+=u[0]*v[1]-v[0]*u[1]}
+   if(Math.sign(newArea)!==Math.sign(area)||Math.abs(newArea-area)>Math.max(1,Math.abs(area)*.08)){output.push(part);continue;}
+   output.push('M'+p.map(v=>fmt(v[0])+' '+fmt(v[1])).join('L')+'Z');
+  }
+  if(output.length){path.setAttribute('d',output.join(''));count++;}
+ }
+ console.info('Refined original tonal paths:',count);
+}
+
 const isCoral=p=>{const f=p.getAttribute('fill')||p.closest('[fill]')?.getAttribute('fill')||'';const m=f.match(/^#([0-9a-f]{6})$/i);if(!m)return false;const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return r>g+18&&r>b+18;};
 const vectorMode=mode!=='texture';
 const coral=paths.filter(isCoral);
@@ -32,7 +83,7 @@ Array.from(vectorDoc.querySelectorAll('path')).filter(p=>!strong(p)).forEach(p=>
 const baseDoc=doc.cloneNode(true),accentDoc=doc.cloneNode(true);
 Array.from(baseDoc.querySelectorAll('path')).filter(p=>vectorMode?strong(p):isCoral(p)).forEach(p=>p.remove());
 Array.from(accentDoc.querySelectorAll('path')).filter(p=>!isCoral(p)).forEach(p=>p.remove());
-const N=2048;
+const N=refinedMode?3072:2048;
 async function raster(d){const blob=new Blob([new XMLSerializer().serializeToString(d)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').drawImage(img,0,0,N,N);return c;}finally{URL.revokeObjectURL(url);}}
 const base=cleanMode?null:await raster(baseDoc),accent=!vectorMode&&coral.length?await raster(accentDoc):null;
 const portal=new T.Group();scene.add(portal);scene.fog=null;
@@ -90,7 +141,7 @@ if(vectorMode){
     shader.vertexShader='varying vec2 vPortalPosition;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPortalPosition=position.xy;');
     shader.fragmentShader='varying vec2 vPortalPosition; uniform float bandLo; uniform float bandHi;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>','float r=length(vPortalPosition)*2.0; float a=(bandLo==0.0?1.0:smoothstep(bandLo-0.025,bandLo+0.025,r))*(bandHi>=1.5?1.0:1.0-smoothstep(bandHi-0.025,bandHi+0.025,r)); diffuseColor.a*=a; if(diffuseColor.a<0.0001)discard;\n#include <alphatest_fragment>');
    };
-   mat.customProgramCacheKey=()=> 'portal-vector-band-v1';
+   mat.customProgramCacheKey=()=> 'portal-vector-band-v1-'+i;
    const mesh=new T.Mesh(item.geo,mat);mesh.renderOrder=10+i*(cleanMode?10000:100)+j+1;layers[i].add(mesh);
    if(item.coral){mesh.userData.baseOpacity=item.opacity;signals.push(mesh);}
   }
