@@ -44,7 +44,7 @@ function ModuleCard({index,active}:{index:number;active:boolean}){
       <div className={"module-card__art-layer art-"+index} aria-hidden="true"><img className="module-card__art" src={backgroundArt[index]} alt=""/></div>
       <span className="module-card__code">{label}</span>
       
-      <div className="module-card__copy"><h3>{title}</h3><p className="module-card__description">{t(key+'.description')}</p></div>
+      <div className="module-card__copy"><h3><TextType key={title+String(!shown)} text={title} active={active&&!shown} typingSpeed={20} initialDelay={0} initialVisible={Math.min(5,title.length)}/></h3><p className="module-card__description"><TextType key={key+String(!shown)} text={t(key+'.description')} active={active&&!shown} typingSpeed={20} initialDelay={0} initialVisible={8}/></p></div>
     </div>
     <div key={'back-'+index} className="module-card__face module-card__back" hidden={!shown} aria-hidden={!shown}>
       <span className="module-card__system" aria-hidden="true">{system}</span>
@@ -86,7 +86,7 @@ export default function CourseProgramSection(){
       sceneWidth=scene.clientWidth;sceneHeight=scene.clientHeight;
       travel=Math.max(1,section.offsetHeight-sceneHeight);
       narrow=window.innerWidth<=650;
-      cardWidth=parts[0].card.offsetWidth;cardHeight=parts[0].card.offsetHeight;
+      cardWidth=parseFloat(getComputedStyle(parts[0].card).width);cardHeight=parseFloat(getComputedStyle(parts[0].card).height);
       span=(narrow?cardHeight:cardWidth)+(narrow?12:32);
     };
     measure();
@@ -109,16 +109,15 @@ export default function CourseProgramSection(){
           const scale=enter>=.9999?1:Math.exp(Math.log(.12)*(1-enter));
           const offset=sign*(span*.5*spread+state.exit*(narrow?sceneHeight*.38:sceneWidth*.38));
           const alpha=ease((q-start)/.15);
-          const settled=scale===1&&spread>=.9999&&state.exit===0;
           const x=(sceneWidth-cardWidth)/2+(narrow?0:offset);
           const y=(sceneHeight-cardHeight)/2+(narrow?offset:0);
           const snap=(v:number)=>Math.round(v*devicePixelRatio)/devicePixelRatio;
-          const transform=settled?'translate('+(snap(x)-sceneWidth/2)+'px,'+(snap(y)-sceneHeight/2)+'px)':'translate(-50%,-50%) translate3d('+(narrow?0:offset)+'px,'+(narrow?offset:0)+'px,0) scale('+scale+')';
+          const transform='translate3d('+(snap(x)-sceneWidth/2)+'px,'+(snap(y)-sceneHeight/2)+'px,0) scale('+scale+')';
           if(node.style.transform!==transform)node.style.transform=transform;
           const opacity=String(alpha);if(node.style.opacity!==opacity)node.style.opacity=opacity;
           const inert=!state.visible||state.exit>.05||enter<.98;if(node.inert!==inert)node.inert=inert;
-          // Start typing only when the card is stationary and fully sized.
-          if(state.visible&&(settled||((mask&(1<<(i*2+j)))!==0&&alpha>.01)))nextMask|=1<<(i*2+j);
+          // Start typing before emergence; retain completed text until the card leaves.
+          if(state.visible&&(q>=start-.07||((mask&(1<<(i*2+j)))!==0&&alpha>.001)))nextMask|=1<<(i*2+j);
         });
         depth.textContent=(flight*100).toFixed(2);
         if(layer.dataset.ready!=='true'){
