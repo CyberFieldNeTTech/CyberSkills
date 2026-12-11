@@ -31,41 +31,56 @@ export default function App() {
       window.removeEventListener('resize', alignGrid);
     };
   }, []);
-  // Depth handoff between sections 02 and 03, driven by native scroll position.
+  // A single continuous camera move through two real section surfaces.
   useLayoutEffect(() => {
     const main=mainRef.current;
     const outgoing=main?.querySelector<HTMLElement>('.why-course');
     const incoming=main?.querySelector<HTMLElement>('.course-benefits');
-    if(!main||!outgoing||!incoming)return;
-    const media=window.matchMedia('(min-width: 1001px) and (prefers-reduced-motion: no-preference)');
-    let frame=0, boundary=0, range=1, last=-1;
+    const intro=main?.querySelector<HTMLElement>('.intro-overlap');
+    if(!main||!outgoing||!incoming||!intro)return;
+    const media=window.matchMedia('(min-width:1001px) and (prefers-reduced-motion:no-preference)');
+    let frame=0,boundary=0,range=1,oldHeight=0,newHeight=0,last=-1,engaged=false;
     const clear=()=>{
-      outgoing.style.removeProperty('transform');
-      outgoing.style.removeProperty('will-change');
-      incoming.style.removeProperty('clip-path');
-      incoming.style.removeProperty('border-radius');
-      incoming.style.removeProperty('will-change');
-      last=-1;
+      for(const node of [outgoing,incoming]){
+        for(const prop of ['transform','transform-origin','opacity','will-change','pointer-events','z-index'])node.style.removeProperty(prop);
+      }
+      intro.style.removeProperty('z-index');
+      main.classList.remove('sector-flight');
+      engaged=false;
     };
     const update=()=>{
       frame=0;
-      if(!media.matches){clear();return;}
+      if(!media.matches){if(engaged)clear();return;}
       const p=Math.max(0,Math.min(1,(window.scrollY-boundary+range)/range));
       if(p===last)return;
       last=p;
-      if(p===0||p===1){clear();last=p;return;}
-      const e=p*p*(3-2*p);
-      outgoing.style.willChange='transform';
-      outgoing.style.transform='translate3d(0,'+(range*p*.82).toFixed(2)+'px,0) scale('+(1-.16*e).toFixed(5)+')';
-      const inset=(1-e)*5;
-      incoming.style.clipPath='inset(0 '+inset.toFixed(3)+'% 0 round '+((1-e)*22).toFixed(2)+'px)';
-      incoming.style.willChange='clip-path';
+      if(p<=0||p>=1){if(engaged)clear();return;}
+      engaged=true;main.classList.add('sector-flight');
+      const smooth=(v:number)=>{const x=Math.max(0,Math.min(1,v));return x*x*(3-2*x);};
+      const e=smooth(p);
+      const oldScale=1+1.6*e;
+      const newScale=.30+.70*e;
+      // Center the outgoing surface initially at its natural scroll position,
+      // and the destination at its exact natural landing position.
+      const oldCenter=oldHeight/2-range;
+      const oldShift=range*p;
+      const newShift=-range*(1-p)+ (window.innerHeight-newHeight)*.5*(1-e);
+      outgoing.style.transform='translate3d(0,'+oldShift.toFixed(2)+'px,0) scale('+oldScale.toFixed(5)+')';
+      outgoing.style.transformOrigin='50% '+Math.max(0,Math.min(100,(oldHeight-oldCenter)/oldHeight*100)).toFixed(2)+'%';
+      outgoing.style.opacity=String(1-smooth((p-.27)/.43));
+      incoming.style.transform='translate3d(0,'+newShift.toFixed(2)+'px,0) scale('+newScale.toFixed(5)+')';
+      incoming.style.opacity=String(smooth(p/.46));
+      outgoing.style.pointerEvents='none';incoming.style.pointerEvents='none';
+      outgoing.style.willChange='transform,opacity';incoming.style.willChange='transform,opacity';
+      intro.style.zIndex='3';incoming.style.zIndex='2';
     };
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
     const measure=()=>{
-      boundary=window.scrollY+incoming.getBoundingClientRect().top;
-      range=Math.min(window.innerHeight*.88,outgoing.offsetHeight*.82);
-      incoming.style.setProperty('--sector-grid-offset',-(outgoing.offsetHeight)+'px');
+      // offsetTop is not affected by the animated transforms.
+      boundary=window.scrollY+main.getBoundingClientRect().top+incoming.offsetTop;
+      oldHeight=outgoing.offsetHeight;newHeight=incoming.offsetHeight;
+      range=Math.max(1,Math.min(window.innerHeight*.92,oldHeight*.82));
+      incoming.style.setProperty('--sector-grid-offset',-oldHeight+'px');
       last=-1;schedule();
     };
     const observer=new ResizeObserver(measure);
@@ -76,6 +91,7 @@ export default function App() {
     measure();
     return()=>{
       cancelAnimationFrame(frame);observer.disconnect();clear();
+      outgoing.style.removeProperty('transform-origin');
       incoming.style.removeProperty('--sector-grid-offset');
       window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);
     };
