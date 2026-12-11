@@ -15,7 +15,7 @@ if(requestedMode==='approved'){fallback.style.display='block';el.dataset.loading
 try{
 const T=await import('three');if(disposed)return;
 const scene=new T.Scene();scene.fog=new T.Fog('#F1F6F4',10,42);
-const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0,0);el.prepend(renderer.domElement);cleanups.push(()=>{renderer.dispose();renderer.domElement.remove();});if(requestedMode==='approved')renderer.domElement.style.visibility='hidden';
+const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);el.prepend(renderer.domElement);cleanups.push(()=>{renderer.dispose();renderer.domElement.remove();});if(requestedMode==='approved')renderer.domElement.style.visibility='hidden';
 const camera=new T.PerspectiveCamera(42,1,.1,100);
 // Preserve the approved SVG; split its rasterization into complementary depth bands.
 const source='https://raw.githubusercontent.com/CyberFieldNeTTech/CyberSkills/main/src/assets/curriculum/module-01-core-gateway.svg';
@@ -177,8 +177,24 @@ if(approvedMode&&!accent)throw new Error('Orange layer missing from approved SVG
 const portal=new T.Group();scene.add(portal);scene.fog=null;
 const bands=[{lo:0,hi:.25,z:-5.5},{lo:.25,hi:.43,z:-3.6},{lo:.43,hi:.64,z:-1.9},{lo:.64,hi:.82,z:-.8},{lo:.82,hi:1.5,z:0}];
 const layers=[],signals=[],signalClocks=[],movingArcs=[],idleArchitecture=[],idleLines=[];
-function bandTexture(source,band){const c=document.createElement('canvas');c.width=c.height=N;const ctx=c.getContext('2d');ctx.drawImage(source,0,0);ctx.globalCompositeOperation='destination-in';const radius=N/2;const g=ctx.createRadialGradient(radius,radius,0,radius,radius,radius*1.5);const f=.025,at=x=>Math.max(0,Math.min(1,x/1.5));g.addColorStop(0,band.lo===0?'#fff':'transparent');if(band.lo>0){g.addColorStop(at(band.lo-f),'transparent');g.addColorStop(at(band.lo+f),'#fff');}if(band.hi<1.5){g.addColorStop(at(band.hi-f),'#fff');g.addColorStop(at(band.hi+f),'transparent');g.addColorStop(1,'transparent');}else g.addColorStop(1,'#fff');ctx.fillStyle=g;ctx.fillRect(0,0,N,N);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
-for(const band of bands){await yieldFrame();if(disposed)return;const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));mesh.renderOrder=order;group.add(mesh);return mesh;};if(base){const m=make(base,10+layers.length*(vectorMode?100:2));if(approvedMode){idleArchitecture.push({mesh:m,band:layers.length});if(layers.length<3)idleLines.push({mesh:m,opacity:1,phase:layers.length*.6});}}if(accent){const i=layers.length;const a=make(accent,11+i*2);signals.push(a);if(approvedMode){a.userData.baseOpacity=1;}}layers.push(group);}
+const sharedTextures=new Map();
+function bandTexture(source,band){
+ let tex=sharedTextures.get(source);
+ if(!tex){tex=new T.CanvasTexture(source);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());sharedTextures.set(source,tex);cleanups.push(()=>tex.dispose());}
+ return tex;
+}
+function maskBand(material,band){
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.bandLo={value:band.lo};shader.uniforms.bandHi={value:band.hi};
+  shader.fragmentShader='uniform float bandLo; uniform float bandHi;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',`float r=length(vMapUv-vec2(0.5))*2.0;
+ float lo=bandLo==0.0?1.0:clamp((r-bandLo+0.025)/0.05,0.0,1.0);
+ float hi=bandHi>=1.5?1.0:1.0-clamp((r-bandHi+0.025)/0.05,0.0,1.0);
+ diffuseColor.a*=lo*hi;
+ #include <alphatest_fragment>`);
+ };
+ material.customProgramCacheKey=()=> 'shared-portal-radial-mask-v1';
+}
+for(const band of bands){await yieldFrame();if(disposed)return;const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));maskBand(mesh.material,band);mesh.renderOrder=order;group.add(mesh);return mesh;};if(base){const m=make(base,10+layers.length*(vectorMode?100:2));if(approvedMode){idleArchitecture.push({mesh:m,band:layers.length});if(layers.length<3)idleLines.push({mesh:m,opacity:1,phase:layers.length*.6});}}if(accent){const i=layers.length;const a=make(accent,11+i*2);signals.push(a);if(approvedMode){a.userData.baseOpacity=1;}}layers.push(group);}
 // High-contrast traced contours become actual triangle geometry; low-opacity shading remains a texture.
 if(vectorMode){
  const {SVGLoader}=await import('three/addons/loaders/SVGLoader.js');
@@ -333,7 +349,7 @@ function animateIdle(t,p){
 let startZ=9,progress=0,last=0,raf=0,arcTime=0,revealTime=null;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
 function draw(now){if(disposed)return;raf=requestAnimationFrame(draw);const state=timeline(stage);const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||!state.visible)return;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode)animateIdle(arcTime,p);renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
-if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;for(const group of layers){for(const mesh of group.children){if(mesh.material?.map){await yieldFrame();if(disposed)return;renderer.initTexture(mesh.material.map);}}}}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
+if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;for(const tex of sharedTextures.values()){await yieldFrame();if(disposed)return;renderer.initTexture(tex);}}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
 }catch(e){if(disposed)return;layer.dataset.ready='error';delete el.dataset.loading;if(requestedMode==='approved')fallback.style.display='block';err.hidden=false;err.textContent='WebGL: '+String(e);}
 
 }
@@ -349,7 +365,7 @@ if(requestedMode==='approved'){fallback.style.display='block';el.dataset.loading
 try{
 const T=await import('three');if(disposed)return;
 const scene=new T.Scene();scene.fog=new T.Fog('#F1F6F4',10,42);
-const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0,0);el.prepend(renderer.domElement);cleanups.push(()=>{renderer.dispose();renderer.domElement.remove();});if(requestedMode==='approved')renderer.domElement.style.visibility='hidden';
+const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);el.prepend(renderer.domElement);cleanups.push(()=>{renderer.dispose();renderer.domElement.remove();});if(requestedMode==='approved')renderer.domElement.style.visibility='hidden';
 const camera=new T.PerspectiveCamera(42,1,.1,100);
 // Preserve the approved SVG; split its rasterization into complementary depth bands.
 const source=new URL('./module-02-identity-vault.svg?v=9bae3d4b6536',import.meta.url).href;
@@ -504,8 +520,24 @@ if(approvedMode&&!accent)throw new Error('Orange layer missing from approved SVG
 const portal=new T.Group();scene.add(portal);scene.fog=null;
 const bands=[{lo:0,hi:.25,z:-5.5},{lo:.25,hi:.43,z:-3.6},{lo:.43,hi:.64,z:-1.9},{lo:.64,hi:.82,z:-.8},{lo:.82,hi:1.5,z:0}];
 const layers=[],signals=[],signalClocks=[],movingArcs=[],idleArchitecture=[],idleLines=[];
-function bandTexture(source,band){const c=document.createElement('canvas');c.width=c.height=N;const ctx=c.getContext('2d');ctx.drawImage(source,0,0);ctx.globalCompositeOperation='destination-in';const radius=N/2;const g=ctx.createRadialGradient(radius,radius,0,radius,radius,radius*1.5);const f=.025,at=x=>Math.max(0,Math.min(1,x/1.5));g.addColorStop(0,band.lo===0?'#fff':'transparent');if(band.lo>0){g.addColorStop(at(band.lo-f),'transparent');g.addColorStop(at(band.lo+f),'#fff');}if(band.hi<1.5){g.addColorStop(at(band.hi-f),'#fff');g.addColorStop(at(band.hi+f),'transparent');g.addColorStop(1,'transparent');}else g.addColorStop(1,'#fff');ctx.fillStyle=g;ctx.fillRect(0,0,N,N);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
-for(const band of bands){await yieldFrame();if(disposed)return;const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));mesh.renderOrder=order;group.add(mesh);return mesh;};if(base){const m=make(base,10+layers.length*(vectorMode?100:2));if(approvedMode){idleArchitecture.push({mesh:m,band:layers.length});if(layers.length<3)idleLines.push({mesh:m,opacity:1,phase:layers.length*.6});}}if(accent){const i=layers.length;const a=make(accent,11+i*2);signals.push(a);if(approvedMode){a.userData.baseOpacity=1;}}layers.push(group);}
+const sharedTextures=new Map();
+function bandTexture(source,band){
+ let tex=sharedTextures.get(source);
+ if(!tex){tex=new T.CanvasTexture(source);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());sharedTextures.set(source,tex);cleanups.push(()=>tex.dispose());}
+ return tex;
+}
+function maskBand(material,band){
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.bandLo={value:band.lo};shader.uniforms.bandHi={value:band.hi};
+  shader.fragmentShader='uniform float bandLo; uniform float bandHi;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',`float r=length(vMapUv-vec2(0.5))*2.0;
+ float lo=bandLo==0.0?1.0:clamp((r-bandLo+0.025)/0.05,0.0,1.0);
+ float hi=bandHi>=1.5?1.0:1.0-clamp((r-bandHi+0.025)/0.05,0.0,1.0);
+ diffuseColor.a*=lo*hi;
+ #include <alphatest_fragment>`);
+ };
+ material.customProgramCacheKey=()=> 'shared-portal-radial-mask-v1';
+}
+for(const band of bands){await yieldFrame();if(disposed)return;const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));maskBand(mesh.material,band);mesh.renderOrder=order;group.add(mesh);return mesh;};if(base){const m=make(base,10+layers.length*(vectorMode?100:2));if(approvedMode){idleArchitecture.push({mesh:m,band:layers.length});if(layers.length<3)idleLines.push({mesh:m,opacity:1,phase:layers.length*.6});}}if(accent){const i=layers.length;const a=make(accent,11+i*2);signals.push(a);if(approvedMode){a.userData.baseOpacity=1;}}layers.push(group);}
 // High-contrast traced contours become actual triangle geometry; low-opacity shading remains a texture.
 if(vectorMode){
  const {SVGLoader}=await import('three/addons/loaders/SVGLoader.js');
@@ -656,7 +688,7 @@ function animateIdle(t,p){
 let startZ=9,progress=0,last=0,raf=0,arcTime=0,revealTime=null;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
 function draw(now){if(disposed)return;raf=requestAnimationFrame(draw);const state=timeline(stage);const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||!state.visible)return;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode){animateIdle(arcTime,p);for(const g of signals)g.material.opacity=media.matches?1:1-.09*(.5+.5*Math.sin(arcTime*1.1));}renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
-if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;for(const group of layers){for(const mesh of group.children){if(mesh.material?.map){await yieldFrame();if(disposed)return;renderer.initTexture(mesh.material.map);}}}}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
+if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;for(const tex of sharedTextures.values()){await yieldFrame();if(disposed)return;renderer.initTexture(tex);}}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
 }catch(e){if(disposed)return;layer.dataset.ready='error';delete el.dataset.loading;if(requestedMode==='approved')fallback.style.display='block';err.hidden=false;err.textContent='WebGL: '+String(e);}
 
 }
@@ -672,7 +704,7 @@ if(requestedMode==='approved'){fallback.style.display='block';el.dataset.loading
 try{
 const T=await import('three');if(disposed)return;
 const scene=new T.Scene();scene.fog=new T.Fog('#F1F6F4',10,42);
-const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0,0);el.prepend(renderer.domElement);cleanups.push(()=>{renderer.dispose();renderer.domElement.remove();});if(requestedMode==='approved')renderer.domElement.style.visibility='hidden';
+const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);el.prepend(renderer.domElement);cleanups.push(()=>{renderer.dispose();renderer.domElement.remove();});if(requestedMode==='approved')renderer.domElement.style.visibility='hidden';
 const camera=new T.PerspectiveCamera(42,1,.1,100);
 // Preserve the approved SVG; split its rasterization into complementary depth bands.
 const source=new URL('./module-03-network-mesh-v3.svg?v=58491367149d',import.meta.url).href;
@@ -827,8 +859,24 @@ if(approvedMode&&!accent)throw new Error('Orange layer missing from approved SVG
 const portal=new T.Group();scene.add(portal);scene.fog=null;
 const bands=[{lo:0,hi:.25,z:-5.5},{lo:.25,hi:.43,z:-3.6},{lo:.43,hi:.64,z:-1.9},{lo:.64,hi:.82,z:-.8},{lo:.82,hi:1.5,z:0}];
 const layers=[],signals=[],signalClocks=[],movingArcs=[],idleArchitecture=[],idleLines=[];
-function bandTexture(source,band){const c=document.createElement('canvas');c.width=c.height=N;const ctx=c.getContext('2d');ctx.drawImage(source,0,0);ctx.globalCompositeOperation='destination-in';const radius=N/2;const g=ctx.createRadialGradient(radius,radius,0,radius,radius,radius*1.5);const f=.025,at=x=>Math.max(0,Math.min(1,x/1.5));g.addColorStop(0,band.lo===0?'#fff':'transparent');if(band.lo>0){g.addColorStop(at(band.lo-f),'transparent');g.addColorStop(at(band.lo+f),'#fff');}if(band.hi<1.5){g.addColorStop(at(band.hi-f),'#fff');g.addColorStop(at(band.hi+f),'transparent');g.addColorStop(1,'transparent');}else g.addColorStop(1,'#fff');ctx.fillStyle=g;ctx.fillRect(0,0,N,N);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
-for(const band of bands){await yieldFrame();if(disposed)return;const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));mesh.renderOrder=order;group.add(mesh);return mesh;};if(base){const m=make(base,10+layers.length*(vectorMode?100:2));if(approvedMode){idleArchitecture.push({mesh:m,band:layers.length});if(layers.length<3)idleLines.push({mesh:m,opacity:1,phase:layers.length*.6});}}if(accent){const i=layers.length;const a=make(accent,11+i*2);signals.push(a);if(approvedMode){a.userData.baseOpacity=1;}}layers.push(group);}
+const sharedTextures=new Map();
+function bandTexture(source,band){
+ let tex=sharedTextures.get(source);
+ if(!tex){tex=new T.CanvasTexture(source);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());sharedTextures.set(source,tex);cleanups.push(()=>tex.dispose());}
+ return tex;
+}
+function maskBand(material,band){
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.bandLo={value:band.lo};shader.uniforms.bandHi={value:band.hi};
+  shader.fragmentShader='uniform float bandLo; uniform float bandHi;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',`float r=length(vMapUv-vec2(0.5))*2.0;
+ float lo=bandLo==0.0?1.0:clamp((r-bandLo+0.025)/0.05,0.0,1.0);
+ float hi=bandHi>=1.5?1.0:1.0-clamp((r-bandHi+0.025)/0.05,0.0,1.0);
+ diffuseColor.a*=lo*hi;
+ #include <alphatest_fragment>`);
+ };
+ material.customProgramCacheKey=()=> 'shared-portal-radial-mask-v1';
+}
+for(const band of bands){await yieldFrame();if(disposed)return;const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));maskBand(mesh.material,band);mesh.renderOrder=order;group.add(mesh);return mesh;};if(base){const m=make(base,10+layers.length*(vectorMode?100:2));if(approvedMode){idleArchitecture.push({mesh:m,band:layers.length});if(layers.length<3)idleLines.push({mesh:m,opacity:1,phase:layers.length*.6});}}if(accent){const i=layers.length;const a=make(accent,11+i*2);signals.push(a);if(approvedMode){a.userData.baseOpacity=1;}}layers.push(group);}
 // High-contrast traced contours become actual triangle geometry; low-opacity shading remains a texture.
 if(vectorMode){
  const {SVGLoader}=await import('three/addons/loaders/SVGLoader.js');
@@ -979,7 +1027,7 @@ function animateIdle(t,p){
 let startZ=9,progress=0,last=0,raf=0,arcTime=0,revealTime=null;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
 function draw(now){if(disposed)return;raf=requestAnimationFrame(draw);const state=timeline(stage);const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||!state.visible)return;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode){animateIdle(arcTime,p);for(const g of signals)g.material.opacity=media.matches?1:1-.09*(.5+.5*Math.sin(arcTime*1.1));}renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
-if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;for(const group of layers){for(const mesh of group.children){if(mesh.material?.map){await yieldFrame();if(disposed)return;renderer.initTexture(mesh.material.map);}}}}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
+if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;for(const tex of sharedTextures.values()){await yieldFrame();if(disposed)return;renderer.initTexture(tex);}}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
 }catch(e){if(disposed)return;layer.dataset.ready='error';delete el.dataset.loading;if(requestedMode==='approved')fallback.style.display='block';err.hidden=false;err.textContent='WebGL: '+String(e);}
 
 }
