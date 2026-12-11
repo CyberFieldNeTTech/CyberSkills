@@ -32,129 +32,100 @@ export default function App() {
       window.removeEventListener('resize', alignGrid);
     };
   }, []);
-  // Softer forward camera flight from the video hero into section 02.
+  // Three.js perspective projection on the existing DOM surfaces. No extra canvas,
+  // no DOM reparenting, and only one active transition owns the shared section.
   useLayoutEffect(() => {
     const main=mainRef.current;
     const intro=main?.querySelector<HTMLElement>('.intro-overlap');
     const hero=intro?.querySelector<HTMLElement>('.hero');
-    const next=intro?.querySelector<HTMLElement>('.why-course');
-    if(!main||!intro||!hero||!next)return;
+    const why=intro?.querySelector<HTMLElement>('.why-course');
+    const benefits=main?.querySelector<HTMLElement>('.course-benefits');
+    if(!main||!intro||!hero||!why||!benefits)return;
     const media=window.matchMedia('(min-width:1001px) and (prefers-reduced-motion:no-preference)');
-    let frame=0,boundary=0,range=1,nextHeight=0,sticky=false,last=-1,engaged=false;
-    const smooth=(v:number)=>{const x=Math.max(0,Math.min(1,v));return x*x*(3-2*x);};
+    const nodes=[hero,why,benefits];
+    let disposed=false,frame=0,lastY=-1,active=-1;
+    let stops=[0,0],ranges=[1,1],heights=[1,1,1],sticky=false;
+    let project:((p:number,gap:number)=>{oldScale:number;newScale:number})|undefined;
+    const smooth=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
     const clear=()=>{
-      if(!engaged)return;
-      for(const node of [hero,next]){
-        for(const prop of ['transform','transform-origin','opacity','will-change','pointer-events','z-index'])node.style.removeProperty(prop);
-      }
-      engaged=false;
-    };
-    const update=()=>{
-      frame=0;
-      if(!media.matches){clear();last=-1;return;}
-      const p=Math.max(0,Math.min(1,(window.scrollY-boundary+range)/range));
-      if(p===last)return;
-      last=p;
-      if(p<=0||p>=1){clear();return;}
-      engaged=true;
-      const e=smooth(p);
-      const heroScale=1+.72*e;
-      const nextScale=.46+.54*e;
-      const heroShift=sticky?0:range*p;
-      const nextShift=-range*(1-p)+(window.innerHeight-nextHeight)*.5*(1-e);
-      hero.style.transformOrigin='50% 50%';
-      hero.style.transform='translate3d(0,'+heroShift.toFixed(2)+'px,0) scale('+heroScale.toFixed(5)+')';
-      hero.style.opacity=String(1-smooth((p-.24)/.54));
-      hero.style.zIndex='2';
-      hero.style.willChange='transform,opacity';
-      next.style.transformOrigin='50% 50%';
-      next.style.transform='translate3d(0,'+nextShift.toFixed(2)+'px,0) scale('+nextScale.toFixed(5)+')';
-      next.style.opacity=String(smooth(p/.52));
-      next.style.zIndex='1';
-      next.style.willChange='transform,opacity';
-      hero.style.pointerEvents='none';next.style.pointerEvents='none';
-    };
-    const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
-    const measure=()=>{
-      boundary=window.scrollY+intro.getBoundingClientRect().top+next.offsetTop;
-      range=Math.max(1,Math.min(window.innerHeight,hero.offsetHeight));
-      nextHeight=next.offsetHeight;
-      sticky=getComputedStyle(hero).position==='sticky';
-      last=-1;schedule();
-    };
-    const observer=new ResizeObserver(measure);
-    observer.observe(intro);observer.observe(hero);observer.observe(next);
-    window.addEventListener('scroll',schedule,{passive:true});
-    window.addEventListener('resize',measure);
-    media.addEventListener('change',measure);
-    measure();
-    return()=>{
-      cancelAnimationFrame(frame);observer.disconnect();clear();
-      window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);
-    };
-  }, []);
-  // A single continuous camera move through two real section surfaces.
-  useLayoutEffect(() => {
-    const main=mainRef.current;
-    const outgoing=main?.querySelector<HTMLElement>('.why-course');
-    const incoming=main?.querySelector<HTMLElement>('.course-benefits');
-    const intro=main?.querySelector<HTMLElement>('.intro-overlap');
-    if(!main||!outgoing||!incoming||!intro)return;
-    const media=window.matchMedia('(min-width:1001px) and (prefers-reduced-motion:no-preference)');
-    let frame=0,boundary=0,range=1,oldHeight=0,newHeight=0,last=-1,engaged=false;
-    const clear=()=>{
-      for(const node of [outgoing,incoming]){
-        for(const prop of ['transform','transform-origin','opacity','will-change','pointer-events','z-index'])node.style.removeProperty(prop);
-      }
+      if(active<0)return;
+      nodes.forEach(node=>{
+        for(const prop of ['transform','transform-origin','opacity','visibility','will-change','pointer-events','z-index'])node.style.removeProperty(prop);
+        delete node.dataset.cameraTransition;
+      });
       intro.style.removeProperty('z-index');
-      main.classList.remove('sector-flight');
-      engaged=false;
+      main.classList.remove('camera-flight');
+      active=-1;
     };
     const update=()=>{
       frame=0;
-      if(!media.matches){if(engaged)clear();return;}
-      const p=Math.max(0,Math.min(1,(window.scrollY-boundary+range)/range));
-      if(p===last)return;
-      last=p;
-      if(p<=0||p>=1){if(engaged)clear();return;}
-      engaged=true;main.classList.add('sector-flight');
-      const smooth=(v:number)=>{const x=Math.max(0,Math.min(1,v));return x*x*(3-2*x);};
-      const e=smooth(p);
-      const oldScale=1+1.6*e;
-      const newScale=.30+.70*e;
-      // Center the outgoing surface initially at its natural scroll position,
-      // and the destination at its exact natural landing position.
-      const oldCenter=oldHeight/2-range;
-      const oldShift=range*p;
-      const newShift=-range*(1-p)+ (window.innerHeight-newHeight)*.5*(1-e);
-      outgoing.style.transform='translate3d(0,'+oldShift.toFixed(2)+'px,0) scale('+oldScale.toFixed(5)+')';
-      outgoing.style.transformOrigin='50% '+Math.max(0,Math.min(100,(oldHeight-oldCenter)/oldHeight*100)).toFixed(2)+'%';
-      outgoing.style.opacity=String(1-smooth((p-.27)/.43));
+      const y=window.scrollY;
+      if(!media.matches||!project){clear();return;}
+      if(y===lastY)return;lastY=y;
+      const i=stops.findIndex((end,j)=>y>end-ranges[j]&&y<end);
+      if(i<0){clear();return;}
+      if(i!==active){clear();active=i;}
+      const p=Math.max(0,Math.min(1,(y-stops[i]+ranges[i])/ranges[i]));
+      const e=smooth(p),out=nodes[i],incoming=nodes[i+1];
+      const {oldScale,newScale}=project(e,i===0?1.08:1.55);
+      const oldShift=i===0&&sticky?0:ranges[i]*p;
+      const newShift=-ranges[i]*(1-p)+(window.innerHeight-heights[i+1])*.5*(1-e);
+      // Opaque sequential handoff: the outgoing text is gone before incoming text appears.
+      const outAlpha=1-smooth((p-.20)/.30);
+      const inAlpha=smooth((p-.50)/.25);
+      main.classList.add('camera-flight');
+      out.style.transformOrigin=i===0?'50% 50%':'50% 75%';
+      out.style.transform='translate3d(0,'+oldShift.toFixed(2)+'px,0) scale('+oldScale.toFixed(5)+')';
+      incoming.style.transformOrigin='50% 50%';
       incoming.style.transform='translate3d(0,'+newShift.toFixed(2)+'px,0) scale('+newScale.toFixed(5)+')';
-      incoming.style.opacity=String(smooth(p/.46));
-      outgoing.style.pointerEvents='none';incoming.style.pointerEvents='none';
-      outgoing.style.willChange='transform,opacity';incoming.style.willChange='transform,opacity';
-      intro.style.zIndex='3';incoming.style.zIndex='2';
+      out.style.opacity=String(outAlpha);incoming.style.opacity=String(inAlpha);
+      out.style.visibility=outAlpha===0?'hidden':'visible';
+      incoming.style.visibility=inAlpha===0?'hidden':'visible';
+      out.style.pointerEvents='none';incoming.style.pointerEvents='none';
+      out.style.willChange='transform,opacity';incoming.style.willChange='transform,opacity';
+      out.style.zIndex='3';incoming.style.zIndex='2';
+      incoming.dataset.cameraTransition='approaching';
+      if(i===1){hero.style.visibility='hidden';intro.style.zIndex='3';}
     };
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
     const measure=()=>{
-      // offsetTop is not affected by the animated transforms.
-      boundary=window.scrollY+main.getBoundingClientRect().top+incoming.offsetTop;
-      oldHeight=outgoing.offsetHeight;newHeight=incoming.offsetHeight;
-      range=Math.max(1,Math.min(window.innerHeight*.92,oldHeight*.82));
-      incoming.style.setProperty('--sector-grid-offset',-oldHeight+'px');
-      last=-1;schedule();
+      const top=window.scrollY+main.getBoundingClientRect().top;
+      heights=nodes.map(node=>node.offsetHeight);
+      stops=[top+intro.offsetTop+why.offsetTop,top+benefits.offsetTop];
+      ranges=[Math.max(1,Math.min(window.innerHeight,heights[0])),Math.max(1,Math.min(window.innerHeight*.92,heights[1]*.82))];
+      sticky=getComputedStyle(hero).position==='sticky';
+      benefits.style.setProperty('--sector-grid-offset',-heights[1]+'px');
+      lastY=-1;schedule();
     };
+    // Same pinned Three.js version/import map already used by the portal engine.
+    const threeSpecifier='three';
+    void import(/* @vite-ignore */ threeSpecifier).then(T=>{
+      if(disposed)return;
+      const camera=new T.PerspectiveCamera(42,1,.01,100);
+      const center=new T.Vector3(),edge=new T.Vector3();
+      const f=1/Math.tan(42*Math.PI/360);
+      project=(p,gap)=>{
+        camera.position.set(0,0,1-gap*p);camera.updateMatrixWorld();
+        const scaleAt=(z:number)=>{
+          const distance=camera.position.z-z;
+          if(distance<=.06)return 2.85;
+          center.set(0,0,z).project(camera);
+          edge.set(1,0,z).project(camera);
+          return Math.min(2.85,Math.abs(edge.x-center.x)/f);
+        };
+        return {oldScale:scaleAt(0),newScale:scaleAt(-gap)};
+      };
+      lastY=-1;schedule();
+    }).catch(error=>console.warn('Section camera unavailable; native scrolling retained',error));
     const observer=new ResizeObserver(measure);
-    observer.observe(main);observer.observe(incoming);observer.observe(outgoing);
+    observer.observe(main);observer.observe(intro);nodes.forEach(node=>observer.observe(node));
     window.addEventListener('scroll',schedule,{passive:true});
     window.addEventListener('resize',measure);
     media.addEventListener('change',measure);
     measure();
     return()=>{
-      cancelAnimationFrame(frame);observer.disconnect();clear();
-      outgoing.style.removeProperty('transform-origin');
-      incoming.style.removeProperty('--sector-grid-offset');
+      disposed=true;cancelAnimationFrame(frame);observer.disconnect();clear();
+      benefits.style.removeProperty('--sector-grid-offset');
       window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);
     };
   }, []);
