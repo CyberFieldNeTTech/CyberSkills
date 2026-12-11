@@ -483,3 +483,37 @@
   .why-course__logo .course-hud__title-small {font-size:calc(22 * var(--figma-unit));}
   .why-course__logo .course-hud__title-large {font-size:calc(36 * var(--figma-unit));}
 }
+
+// Fit the complete desktop composition into the visible viewport.
+// Keep horizontal Figma coordinates and typography; adapt only vertical geometry.
+@media (min-width:1101px) {
+  .intro-overlap > .why-course > .why-course__layout {
+    --figma-y: calc(max(740px, 100svh) / 1002);
+    --figma-art: min(var(--figma-unit), var(--figma-y));
+    height: max(740px, 100svh);
+    min-height: 740px;
+  }
+  .why-course__title { top: calc(60 * var(--figma-y)); }
+  .why-course__cards {
+    top: calc(60 * var(--figma-y));
+    row-gap: calc(10 * var(--figma-y));
+  }
+  .why-course__card { height: calc(438 * var(--figma-y)); }
+  .why-course__icon {
+    top: calc(50% - 24 * var(--figma-y));
+    width: calc(270 * var(--figma-art));
+    height: calc(270 * var(--figma-art));
+  }
+  .why-course__card-meta, .why-course__slashes--top { top: calc(20 * var(--figma-y)); }
+  .why-course__slashes--bottom { top: auto; bottom: calc(20 * var(--figma-y)); }
+  .why-course__card-line { top: auto; bottom: calc(30 * var(--figma-y)); }
+  .why-course__card-title { top: auto; bottom: calc(44 * var(--figma-y)); }
+  .why-course__description { top: auto; bottom: calc(43 * var(--figma-y)); }
+  .why-course__brand-label, .why-course__course-label { top: calc(334 * var(--figma-y)); }
+  .why-course__layout > .why-course__system--1,
+  .why-course__layout > .why-course__system--2 { top: calc(60 * var(--figma-y)); }
+  .why-course__layout > .why-course__system--3 { top: calc(334 * var(--figma-y)); }
+  .why-course__layout > .why-course__system--4 { top: calc(624 * var(--figma-y)); }
+  .why-course__layout > .why-course__system--5 { top: auto; bottom: calc(56 * var(--figma-y)); }
+  .why-course__logo { top: auto; bottom: calc(56 * var(--figma-y)); }
+}
