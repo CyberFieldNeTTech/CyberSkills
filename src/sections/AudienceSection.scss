@@ -74,9 +74,6 @@
   @media(max-width:1300px) {
     &__heading { font-size:48px; }
   }
-  @media(max-width:1100px) {
-    &__tech { display:none; }
-  }
   @media(min-width:1101px) {
     &__cards.has-active &__card {flex-basis:0;flex-grow:1;}
     &__cards.has-active &__card.is-active {flex-grow:2.153846;}
@@ -84,6 +81,7 @@
     &__card:nth-child(2) &__description {width:calc(488 * var(--u));}
   }
   @media(max-width:1100px) {
+    &__tech { display:none; }
     --u:1px;--card-padding:24px;min-height:auto;padding:60px 32px;
     &__heading {margin-bottom:40px;}
     &__cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
