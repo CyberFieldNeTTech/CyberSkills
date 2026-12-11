@@ -43,7 +43,8 @@ export default function App() {
     const label=iris?.querySelector<HTMLElement>('span');
     if(!main||!intro||!hero||!next||!iris||!label)return;
     const media=window.matchMedia('(min-width:1001px) and (min-height:740px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
-    let frame=0,start=0,end=1,w=0,h=0,panelHeight=0,last=-1,engaged=false;
+    let frame=0,start=0,end=1,w=0,h=0,last=-1,engaged=false;
+    const snap=(n:number)=>Math.round(n*window.devicePixelRatio)/window.devicePixelRatio;
     const smooth=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
     const clear=()=>{
       if(!engaged)return;
@@ -54,6 +55,7 @@ export default function App() {
       next.style.removeProperty('will-change');
       next.style.removeProperty('pointer-events');
       hero.style.removeProperty('pointer-events');
+      hero.style.removeProperty('visibility');
       intro.classList.remove('iris-engaged');
       engaged=false;
     };
@@ -64,35 +66,40 @@ export default function App() {
       if(p===last)return;last=p;
       if(p<=0||p>=1){clear();return;}
       engaged=true;intro.classList.add('iris-engaged');
-      // Keep the next panel in its natural reading position during the opening.
-      const offset=Math.max(0,end-window.scrollY);
-      next.style.transform='translateY('+(-offset).toFixed(2)+'px)';
-      // Map Figma's 1920 × 1002 reference through the same centered cover geometry.
+      // Keep the destination opaque and stationary behind the iris. The hero is
+      // removed only under full cover; never crossfade two live text surfaces.
+      const offset=snap(Math.max(0,end-window.scrollY));
+      next.style.transform='translate3d(0,'+(-offset)+'px,0)';
       const k=Math.max(w/1920,h/1002);
-      const cx=w/2+(1465-960)*k,cy=h/2+(472-501)*k;
+      const cx=snap(w/2+(1465-960)*k),cy=snap(h/2+(472-501)*k);
       const base=187*k;
-      const maxRadius=Math.hypot(Math.max(cx,w-cx),Math.max(cy,h-cy))+8;
-      const e=smooth((p-.16)/.59);
-      const radius=base*smooth(p/.12)+(maxRadius-base)*e;
-      const reveal=smooth((p-.76)/.24);
+      const maxRadius=Math.hypot(Math.max(cx,w-cx),Math.max(cy,h-cy))+12;
+      // One uninterrupted expansion, with no stationary interval at the base radius.
+      const grow=smooth(p/.69);
+      const seed=smooth(p/.095);
+      const radius=base*seed+(maxRadius-base)*grow;
+      const covered=p>=.69;
+      const reveal=smooth((p-.73)/.27);
       iris.style.display='block';
-      iris.style.top=String(window.scrollY-(end-hero.offsetHeight))+'px';
+      iris.style.top='0';
       iris.style.height=h+'px';
-      iris.style.clipPath='circle('+radius.toFixed(2)+'px at '+cx.toFixed(2)+'px '+cy.toFixed(2)+'px)';
+      iris.style.clipPath=covered?'none':'circle('+radius.toFixed(2)+'px at '+cx+'px '+cy+'px)';
       iris.style.opacity=String(1-reveal);
       label.style.left=cx+'px';label.style.top=cy+'px';
       label.style.fontSize=36*k+'px';
-      label.style.opacity=String(smooth((p-.08)/.10)*(1-smooth((p-.46)/.20)));
+      label.style.opacity=String(smooth((p-.055)/.105)*(1-smooth((p-.38)/.23)));
+      // At the handoff the solid circle already covers the viewport.
+      hero.style.visibility=covered?'hidden':'visible';
       next.style.clipPath='none';
-      next.style.opacity=String(reveal);
-      next.style.willChange='clip-path,transform';
+      next.style.opacity=covered?'1':'0';
+      next.style.willChange='transform';
       next.style.pointerEvents='none';
       hero.style.pointerEvents='none';
     };
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
     const measure=()=>{
       const top=window.scrollY+intro.getBoundingClientRect().top;
-      end=top+next.offsetTop;h=window.innerHeight;w=intro.clientWidth;panelHeight=next.offsetHeight;
+      end=top+next.offsetTop;h=window.innerHeight;w=intro.clientWidth;
       // Start before the natural section edge can enter the viewport.
       start=end-h;
       last=-1;schedule();
@@ -126,7 +133,7 @@ export default function App() {
         <div className="intro-overlap">
           <HeroSection active={videoActive} brandActive={!loading} onVideoReady={ready} />
           <WhyThisCourseSection />
-          <div className="intro-iris" aria-hidden="true" style={{display:'none',position:'absolute',left:0,right:0,zIndex:10,background:'#D7E1E5',pointerEvents:'none',overflow:'hidden'}}>
+          <div className="intro-iris" aria-hidden="true" style={{display:'none',position:'fixed',left:0,right:0,top:0,zIndex:10,background:'#D7E1E5',pointerEvents:'none',overflow:'hidden'}}>
             <span style={{position:'absolute',transform:'translate(-50%, -50%)',fontFamily:'var(--font-pixel)',fontWeight:400,lineHeight:1.3,letterSpacing:'-.02em',color:'#172B36',whiteSpace:'nowrap'}}>CyberField NeT</span>
           </div>
         </div>
