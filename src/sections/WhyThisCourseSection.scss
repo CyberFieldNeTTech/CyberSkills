@@ -445,7 +445,7 @@
   &__description { bottom: auto; top: 79.452055%; }
   &__card--practice &__description { max-width: 264px; }
   &__card--interview &__description, &__card--methods &__description { max-width: 306px; }
-  &__card--interview:not(.is-active):not(:focus-visible) &__art { opacity: 0; }
+  &__card--interview:not(.is-active):not(:focus-visible) &__art { opacity: .4; }
 }
 @media (min-width:1101px) {
   .intro-overlap > .why-course > .why-course__layout {
