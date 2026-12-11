@@ -26,7 +26,7 @@ const cleanMode=mode==="clean";
 if(cleanMode)document.querySelector("header .tech").textContent="[ CLEAN / VECTOR / V3 ]";
 if(refinedMode)document.querySelector("header .tech").textContent="[ ORIGINAL / REFINED / V4 ]";
 if(detailMode)document.querySelector("header .tech").textContent="[ ORIGINAL / SINGLE ARC / V6 ]";
-if(approvedMode)document.querySelector("header .tech").textContent="[ APPROVED / ARC FIX / V7 ]";
+if(approvedMode)document.querySelector("header .tech").textContent="[ APPROVED / POLISHED / V8 ]";
 const response=await fetch(approvedMode?approvedSource:cleanMode?"./portal-clean.svg?v=3":source);if(!response.ok)throw new Error('Portal SVG '+response.status);
 const xml=await response.text();
 const doc=new DOMParser().parseFromString(xml,'image/svg+xml');
@@ -144,7 +144,7 @@ async function raster(d){const blob=new Blob([new XMLSerializer().serializeToStr
 const base=cleanMode?null:await raster(baseDoc),accent=!vectorMode&&coral.length?await raster(accentDoc):null;
 const portal=new T.Group();scene.add(portal);scene.fog=null;
 const bands=[{lo:0,hi:.25,z:-5.5},{lo:.25,hi:.43,z:-3.6},{lo:.43,hi:.64,z:-1.9},{lo:.64,hi:.82,z:-.8},{lo:.82,hi:1.5,z:0}];
-const layers=[],signals=[];
+const layers=[],signals=[],signalClocks=[];
 function bandTexture(source,band){const c=document.createElement('canvas');c.width=c.height=N;const ctx=c.getContext('2d');ctx.drawImage(source,0,0);ctx.globalCompositeOperation='destination-in';const radius=N/2;const g=ctx.createRadialGradient(radius,radius,0,radius,radius,radius*1.5);const f=.025,at=x=>Math.max(0,Math.min(1,x/1.5));g.addColorStop(0,band.lo===0?'#fff':'transparent');if(band.lo>0){g.addColorStop(at(band.lo-f),'transparent');g.addColorStop(at(band.lo+f),'#fff');}if(band.hi<1.5){g.addColorStop(at(band.hi-f),'#fff');g.addColorStop(at(band.hi+f),'transparent');g.addColorStop(1,'transparent');}else g.addColorStop(1,'#fff');ctx.fillStyle=g;ctx.fillRect(0,0,N,N);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
 for(const band of bands){const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));mesh.renderOrder=order;group.add(mesh);return mesh;};if(base)make(base,10+layers.length*(vectorMode?100:2));if(accent){const a=make(accent,11+layers.length*2);signals.push(a);}layers.push(group);}
 // High-contrast traced contours become actual triangle geometry; low-opacity shading remains a texture.
@@ -202,13 +202,18 @@ if(vectorMode){
   for(let j=0;j<built.length;j++){
    const item=built[j];
    if(cleanMode){const b=item.geo.boundingSphere;const r=Math.hypot(b.center.x,b.center.y)*2,rr=b.radius*2;if(r+rr<band.lo-.025||r-rr>band.hi+.025)continue;}
-   const mat=new T.MeshBasicMaterial({color:item.color,opacity:item.opacity,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false});
+   const opacity=approvedMode&&!item.coral&&!item.repaired?Math.min(1,item.opacity*1.12):item.opacity;
+   const mat=new T.MeshBasicMaterial({color:item.color,opacity,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false});
    mat.onBeforeCompile=shader=>{
     shader.uniforms.bandLo={value:band.lo};shader.uniforms.bandHi={value:band.hi};
+    if(approvedMode&&item.coral){const clock={value:0};shader.uniforms.signalClock=clock;signalClocks.push(clock);}
     shader.vertexShader='varying vec2 vPortalPosition;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPortalPosition=position.xy;');
     shader.fragmentShader='varying vec2 vPortalPosition; uniform float bandLo; uniform float bandHi;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>','float r=length(vPortalPosition)*2.0; float a=(bandLo==0.0?1.0:smoothstep(bandLo-0.025,bandLo+0.025,r))*(bandHi>=1.5?1.0:1.0-smoothstep(bandHi-0.025,bandHi+0.025,r)); diffuseColor.a*=a; if(diffuseColor.a<0.0001)discard;\n#include <alphatest_fragment>');
+    if(approvedMode&&item.coral){
+     shader.fragmentShader='uniform float signalClock;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>','float theta=atan(vPortalPosition.y,vPortalPosition.x); float phase=theta*2.0-signalClock-length(vPortalPosition)*5.0; float packet=pow(0.5+0.5*cos(phase),16.0); diffuseColor.a*=0.88+0.12*packet;\n#include <alphatest_fragment>');
+    }
    };
-   mat.customProgramCacheKey=()=> 'portal-vector-band-v1-'+i;
+   mat.customProgramCacheKey=()=> 'portal-vector-band-v2-'+i+(approvedMode&&item.coral?'-signal':'');
    const mesh=new T.Mesh(item.geo,mat);mesh.renderOrder=10+i*(cleanMode?10000:100)+j+1;layers[i].add(mesh);
    if(item.coral){mesh.userData.baseOpacity=item.opacity;signals.push(mesh);}
   }
@@ -217,7 +222,7 @@ if(vectorMode){
 }
 let startZ=9,progress=0,last=0,raf=0;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
-function draw(now){raf=requestAnimationFrame(draw);const rect=el.parentElement.getBoundingClientRect();const target=clamp(-rect.top/Math.max(1,el.parentElement.offsetHeight-el.clientHeight));const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||rect.bottom<=0||rect.top>=innerHeight)return;progress=media.matches?target:progress+(target-progress)*(1-Math.exp(-dt/180));const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);const fade=1-ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade);const enter=ease((p-.24)/.42);const scale=Math.exp(Math.log(.12)*(1-enter));card.style.transform='translate(-50%,-50%) scale('+ (media.matches?1:scale)+')';card.style.opacity=String(media.matches?1:ease((p-.24)/.15));depth.textContent=(flight*100).toFixed(2);if(!media.matches){signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}renderer.render(scene,camera);fallback.style.display='none';}
+function draw(now){raf=requestAnimationFrame(draw);const rect=el.parentElement.getBoundingClientRect();const target=clamp(-rect.top/Math.max(1,el.parentElement.offsetHeight-el.clientHeight));const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||rect.bottom<=0||rect.top>=innerHeight)return;progress=media.matches?target:progress+(target-progress)*(1-Math.exp(-dt/180));const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade);const enter=ease((p-.24)/.42);const scale=Math.exp(Math.log(.12)*(1-enter));card.style.transform='translate(-50%,-50%) scale('+ (media.matches?1:scale)+')';card.style.opacity=String(media.matches?1:ease((p-.24)/.15));depth.textContent=(flight*100).toFixed(2);if(!media.matches){if(approvedMode){signalClocks.forEach(clock=>clock.value=now*.0011);signals.forEach(g=>{g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else signalClocks.forEach(clock=>clock.value=0);renderer.render(scene,camera);fallback.style.display='none';}
 resize();addEventListener('resize',resize);raf=requestAnimationFrame(draw);addEventListener('pagehide',()=>{cancelAnimationFrame(raf);renderer.dispose()},{once:true});
 }catch(e){err.hidden=false;err.textContent='WebGL: '+String(e);if(fallback.style.display==='none'){card.style.opacity='1';card.style.transform='translate(-50%,-50%)';}}
 </script></body></html>
