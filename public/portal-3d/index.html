@@ -13,16 +13,18 @@ const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'h
 const camera=new T.PerspectiveCamera(42,1,.1,100);
 // Preserve the approved SVG; split its rasterization into complementary depth bands.
 const source='https://raw.githubusercontent.com/CyberFieldNeTTech/CyberSkills/main/src/assets/curriculum/module-01-core-gateway.svg';
-const cleanMode=new URLSearchParams(location.search).get("mode")==="clean";
-const response=await fetch(cleanMode?"./portal-clean.svg":source);if(!response.ok)throw new Error('Portal SVG '+response.status);
+const mode=new URLSearchParams(location.search).get("mode")||"clean";
+const cleanMode=mode==="clean";
+if(cleanMode)document.querySelector("header .tech").textContent="[ CLEAN / 100% VECTOR / V2 ]";
+const response=await fetch(cleanMode?"./portal-clean.svg?v=2":source);if(!response.ok)throw new Error('Portal SVG '+response.status);
 const xml=await response.text();
 const doc=new DOMParser().parseFromString(xml,'image/svg+xml');
 if(doc.querySelector('parsererror'))throw new Error('Invalid SVG');
 const paths=Array.from(doc.querySelectorAll('path'));
 const isCoral=p=>{const f=p.getAttribute('fill')||p.closest('[fill]')?.getAttribute('fill')||'';const m=f.match(/^#([0-9a-f]{6})$/i);if(!m)return false;const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return r>g+18&&r>b+18;};
-const vectorMode=new URLSearchParams(location.search).get('mode')!=='texture';
+const vectorMode=mode!=='texture';
 const coral=paths.filter(isCoral);
-const strong=p=>isCoral(p)||Number(p.getAttribute('opacity'))>=.20;
+const strong=p=>cleanMode||isCoral(p)||Number(p.getAttribute('opacity'))>=.20;
 const vectorDoc=doc.cloneNode(true);
 Array.from(vectorDoc.querySelectorAll('path')).filter(p=>!strong(p)).forEach(p=>p.remove());
 const baseDoc=doc.cloneNode(true),accentDoc=doc.cloneNode(true);
@@ -30,17 +32,18 @@ Array.from(baseDoc.querySelectorAll('path')).filter(p=>vectorMode?strong(p):isCo
 Array.from(accentDoc.querySelectorAll('path')).filter(p=>!isCoral(p)).forEach(p=>p.remove());
 const N=2048;
 async function raster(d){const blob=new Blob([new XMLSerializer().serializeToString(d)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').drawImage(img,0,0,N,N);return c;}finally{URL.revokeObjectURL(url);}}
-const base=await raster(baseDoc),accent=!vectorMode&&coral.length?await raster(accentDoc):null;
+const base=cleanMode?null:await raster(baseDoc),accent=!vectorMode&&coral.length?await raster(accentDoc):null;
 const portal=new T.Group();scene.add(portal);scene.fog=null;
 const bands=[{lo:0,hi:.25,z:-5.5},{lo:.25,hi:.43,z:-3.6},{lo:.43,hi:.64,z:-1.9},{lo:.64,hi:.82,z:-.8},{lo:.82,hi:1.5,z:0}];
 const layers=[],signals=[];
 function bandTexture(source,band){const c=document.createElement('canvas');c.width=c.height=N;const ctx=c.getContext('2d');ctx.drawImage(source,0,0);ctx.globalCompositeOperation='destination-in';const radius=N/2;const g=ctx.createRadialGradient(radius,radius,0,radius,radius,radius*1.5);const f=.025,at=x=>Math.max(0,Math.min(1,x/1.5));g.addColorStop(0,band.lo===0?'#fff':'transparent');if(band.lo>0){g.addColorStop(at(band.lo-f),'transparent');g.addColorStop(at(band.lo+f),'#fff');}if(band.hi<1.5){g.addColorStop(at(band.hi-f),'#fff');g.addColorStop(at(band.hi+f),'transparent');g.addColorStop(1,'transparent');}else g.addColorStop(1,'#fff');ctx.fillStyle=g;ctx.fillRect(0,0,N,N);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
-for(const band of bands){const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));mesh.renderOrder=order;group.add(mesh);return mesh;};make(base,10+layers.length*(vectorMode?100:2));if(accent){const a=make(accent,11+layers.length*2);signals.push(a);}layers.push(group);}
+for(const band of bands){const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));mesh.renderOrder=order;group.add(mesh);return mesh;};if(base)make(base,10+layers.length*(vectorMode?100:2));if(accent){const a=make(accent,11+layers.length*2);signals.push(a);}layers.push(group);}
 // High-contrast traced contours become actual triangle geometry; low-opacity shading remains a texture.
 if(vectorMode){
  const {SVGLoader}=await import('three/addons/loaders/SVGLoader.js');
  const parsed=new SVGLoader().parse(new XMLSerializer().serializeToString(vectorDoc));
  const built=[];
+ const {mergeGeometries}=cleanMode?await import('three/addons/utils/BufferGeometryUtils.js'):{mergeGeometries:null};
  for(const p of parsed.paths){
   const style=p.userData.style;
   if(style.fill==='none')continue;
@@ -52,12 +55,30 @@ if(vectorMode){
   const node=p.userData.node;
   const opacity=Number(node?.getAttribute('opacity')||1)*Number(style.fillOpacity??1);
   built.push({geo,color:p.color.clone(),opacity,coral:node?.id?.startsWith('coral-')||false});
-  await new Promise(resolve=>requestAnimationFrame(resolve));
+  if(!cleanMode||built.length%100===0)await new Promise(resolve=>requestAnimationFrame(resolve));
+ }
+ if(cleanMode){
+  const batches=[];
+  for(const item of built){
+   const key=item.color.getHexString()+'/'+item.opacity+'/'+item.coral;
+   const prev=batches[batches.length-1];
+   if(prev&&prev.key===key)prev.geos.push(item.geo);
+   else batches.push({...item,key,geos:[item.geo]});
+  }
+  built.length=0;
+  for(const batch of batches){
+   const geo=batch.geos.length===1?batch.geos[0]:mergeGeometries(batch.geos);
+   if(!geo)throw new Error('Vector geometry merge failed');
+   if(batch.geos.length>1)batch.geos.forEach(g=>g.dispose());
+   geo.computeBoundingSphere();
+   built.push({...batch,geo});
+  }
  }
  for(let i=0;i<bands.length;i++){
   const band=bands[i];
   for(let j=0;j<built.length;j++){
    const item=built[j];
+   if(cleanMode){const b=item.geo.boundingSphere;const r=Math.hypot(b.center.x,b.center.y)*2,rr=b.radius*2;if(r+rr<band.lo-.025||r-rr>band.hi+.025)continue;}
    const mat=new T.MeshBasicMaterial({color:item.color,opacity:item.opacity,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false});
    mat.onBeforeCompile=shader=>{
     shader.uniforms.bandLo={value:band.lo};shader.uniforms.bandHi={value:band.hi};
@@ -65,7 +86,7 @@ if(vectorMode){
     shader.fragmentShader='varying vec2 vPortalPosition; uniform float bandLo; uniform float bandHi;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>','float r=length(vPortalPosition)*2.0; float a=(bandLo==0.0?1.0:smoothstep(bandLo-0.025,bandLo+0.025,r))*(bandHi>=1.5?1.0:1.0-smoothstep(bandHi-0.025,bandHi+0.025,r)); diffuseColor.a*=a; if(diffuseColor.a<0.0001)discard;\n#include <alphatest_fragment>');
    };
    mat.customProgramCacheKey=()=> 'portal-vector-band-v1';
-   const mesh=new T.Mesh(item.geo,mat);mesh.renderOrder=10+i*100+j+1;layers[i].add(mesh);
+   const mesh=new T.Mesh(item.geo,mat);mesh.renderOrder=10+i*(cleanMode?10000:100)+j+1;layers[i].add(mesh);
    if(item.coral){mesh.userData.baseOpacity=item.opacity;signals.push(mesh);}
   }
  }
