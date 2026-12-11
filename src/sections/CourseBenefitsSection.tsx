@@ -70,6 +70,26 @@ export default function CourseBenefitsSection() {
   const section = useRef<HTMLElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
+  const [connected, setConnected] = useState(false);
+
+  // The incoming signal is decorative and does not gate access to the section.
+  useEffect(() => {
+    const node=section.current;
+    if(!node||!('IntersectionObserver' in window))return;
+    const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    let played=false;
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting){
+        if(entry.boundingClientRect.top>=window.innerHeight-1){played=false;setConnected(false);}
+        return;
+      }
+      if(!played&&!motion.matches){played=true;setConnected(true);}
+    },{threshold:0,rootMargin:'0px 0px -18% 0px'});
+    observer.observe(node);
+    const change=()=>{if(motion.matches)setConnected(false);};
+    motion.addEventListener('change',change);
+    return()=>{observer.disconnect();motion.removeEventListener('change',change);};
+  },[]);
   const [revealReady, setRevealReady] = useState(false);
   const [progress, setProgress] = useState(1);
 
@@ -131,7 +151,21 @@ export default function CourseBenefitsSection() {
 
   return (
     <section ref={section} id="course-benefits" aria-label={t('benefits.label')} data-cursor-theme="light"
-      className={'course-benefits' + (revealReady ? ' reveal-ready' : '') + (active ? ' is-active' : '')}>
+      className={'course-benefits' + (revealReady ? ' reveal-ready' : '') + (active ? ' is-active' : '') + (connected ? ' is-connected' : '')}>
+      <div className="benefits-connection" aria-hidden="true">
+        <svg viewBox="0 0 1717 210" preserveAspectRatio="none" fill="none">
+          <g className="benefits-connection__grid" stroke="#607986" strokeWidth="1" vectorEffect="non-scaling-stroke">
+            {[0,1,2,3,4,5,6].map(i=><path key={i} d={'M'+(i*1717/6)+' 0V210'} vectorEffect="non-scaling-stroke"/>)}
+            {[1,2,3].map(i=><path key={i} d={'M0 '+i*70+'H1717'} vectorEffect="non-scaling-stroke"/>)}
+          </g>
+          <path className="benefits-connection__track" d="M858.5 0V70H143V210 M858.5 70H1574V210 M858.5 70V210" stroke="#607986" strokeWidth="1" vectorEffect="non-scaling-stroke"/>
+          <path className="benefits-connection__signal" d="M858.5 0V70H143V210 M858.5 0V70H1574V210 M858.5 0V210" stroke="#DB7053" strokeWidth="1.5" pathLength="1" vectorEffect="non-scaling-stroke"/>
+          <g className="benefits-connection__nodes" stroke="#DB7053" strokeWidth="1.5" fill="#F1F6F4">
+            {[143,858.5,1574].map(x=><rect key={x} x={x-3} y="204" width="6" height="6" vectorEffect="non-scaling-stroke"/>)}
+          </g>
+        </svg>
+        <span className="benefits-connection__status">LINK : ESTABLISHED</span>
+      </div>
       <span className="course-benefits__tech course-benefits__tech--top course-benefits__tech--top-1" aria-hidden="true">TRAINING   SYSTEM</span>
       <span className="course-benefits__tech course-benefits__tech--top course-benefits__tech--top-2" aria-hidden="true">[ CF-NET / CORE ]</span>
       <span className="course-benefits__tech course-benefits__tech--top course-benefits__tech--top-3" aria-hidden="true">MODULE :   OVERVIEW</span>
