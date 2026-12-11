@@ -26,7 +26,7 @@ const cleanMode=mode==="clean";
 if(cleanMode)document.querySelector("header .tech").textContent="[ CLEAN / VECTOR / V3 ]";
 if(refinedMode)document.querySelector("header .tech").textContent="[ ORIGINAL / REFINED / V4 ]";
 if(detailMode)document.querySelector("header .tech").textContent="[ ORIGINAL / SINGLE ARC / V6 ]";
-if(approvedMode)document.querySelector("header .tech").textContent="[ APPROVED / INDEPENDENT ARCS / V11 ]";
+if(approvedMode)document.querySelector("header .tech").textContent="[ APPROVED / ALIGNED ARCS / V12 ]";
 const response=await fetch(approvedMode?approvedSource:cleanMode?"./portal-clean.svg?v=3":source);if(!response.ok)throw new Error('Portal SVG '+response.status);
 const xml=await response.text();
 const doc=new DOMParser().parseFromString(xml,'image/svg+xml');
@@ -244,7 +244,7 @@ if(vectorMode){
    };
    mat.customProgramCacheKey=()=> 'portal-vector-band-v2-'+i+(approvedMode&&item.coral?'-signal':'');
    const mesh=new T.Mesh(item.geo,mat);mesh.renderOrder=10+i*(cleanMode?10000:100)+j+1;layers[i].add(mesh);
-   if(item.coral){mesh.userData.baseOpacity=item.opacity;signals.push(mesh);if(approvedMode){mesh.userData.angularSpeed=[.16,.21,.18,.24,.19][i];mesh.userData.direction=i%2===0?1:-1;movingArcs.push(mesh);}}
+   if(item.coral){mesh.userData.baseOpacity=item.opacity;signals.push(mesh);}
   }
  }
  }
@@ -263,13 +263,39 @@ if(approvedMode){
   mesh.userData.baseOpacity=.94;
   mesh.userData.angularSpeed=speeds[i]*(.90+(k%3)*.10);
   mesh.userData.direction=k%2===0?1:-1;
-  layers[i].add(mesh);movingArcs.push(mesh);
+  // At a feathered band boundary the architectural rail is shared by two depth planes.
+  // Place the continuous arc at their weighted perspective depth, not abruptly on one plane.
+  let parent=layers[i];
+  for(let j=0;j<bands.length-1;j++){
+   const edge=bands[j].hi, feather=.025;
+   if(Math.abs(normalized-edge)>=feather)continue;
+   const t=Math.max(0,Math.min(1,(normalized-edge+feather)/(2*feather)));
+   const weight=t*t*(3-2*t);
+   parent=new T.Group();
+   // Harmonic interpolation matches the blended projected radii during the camera flight.
+   parent.userData.arcBoundary={near:bands[j+1].z,far:bands[j].z,weight};
+   portal.add(parent);
+   break;
+  }
+  parent.add(mesh);movingArcs.push(mesh);
  }
  if(movingArcs.length!==arcSpecs.length)throw new Error('Independent arc count mismatch');
 }
+function alignBoundaryArcs(cameraZ){
+ for(const mesh of movingArcs){
+  const g=mesh.parent, b=g.userData.arcBoundary;if(!b)continue;
+  const near=(startZ-b.near)/(cameraZ-b.near),far=(startZ-b.far)/(cameraZ-b.far);
+  const projected=far*(1-b.weight)+near*b.weight;
+  const z=Math.abs(projected-1)<1e-8?b.far*(1-b.weight)+b.near*b.weight:(projected*cameraZ-startZ)/(projected-1);
+  g.position.z=z;
+  const h=el.clientHeight,w=el.clientWidth,size=Math.min(720,w-48,h-130);
+  const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;
+  g.scale.setScalar(unit*(startZ-z));
+ }
+}
 let startZ=9,progress=0,last=0,raf=0,arcTime=0;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
-function draw(now){raf=requestAnimationFrame(draw);const rect=el.parentElement.getBoundingClientRect();const target=clamp(-rect.top/Math.max(1,el.parentElement.offsetHeight-el.clientHeight));const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||rect.bottom<=0||rect.top>=innerHeight)return;progress=media.matches?target:progress+(target-progress)*(1-Math.exp(-dt/180));const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade);const enter=ease((p-.24)/.42);const scale=Math.exp(Math.log(.12)*(1-enter));card.style.transform='translate(-50%,-50%) scale('+ (media.matches?1:scale)+')';card.style.opacity=String(media.matches?1:ease((p-.24)/.15));depth.textContent=(flight*100).toFixed(2);if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});renderer.render(scene,camera);fallback.style.display='none';}
+function draw(now){raf=requestAnimationFrame(draw);const rect=el.parentElement.getBoundingClientRect();const target=clamp(-rect.top/Math.max(1,el.parentElement.offsetHeight-el.clientHeight));const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||rect.bottom<=0||rect.top>=innerHeight)return;progress=media.matches?target:progress+(target-progress)*(1-Math.exp(-dt/180));const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade);const enter=ease((p-.24)/.42);const scale=Math.exp(Math.log(.12)*(1-enter));card.style.transform='translate(-50%,-50%) scale('+ (media.matches?1:scale)+')';card.style.opacity=String(media.matches?1:ease((p-.24)/.15));depth.textContent=(flight*100).toFixed(2);if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});renderer.render(scene,camera);fallback.style.display='none';}
 resize();addEventListener('resize',resize);raf=requestAnimationFrame(draw);addEventListener('pagehide',()=>{cancelAnimationFrame(raf);renderer.dispose()},{once:true});
 }catch(e){err.hidden=false;err.textContent='WebGL: '+String(e);if(fallback.style.display==='none'){card.style.opacity='1';card.style.transform='translate(-50%,-50%)';}}
 </script></body></html>
