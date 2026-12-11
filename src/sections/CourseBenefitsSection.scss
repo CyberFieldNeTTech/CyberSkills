@@ -141,23 +141,22 @@
     &__tech--access { left:1780px; right:auto; top:870px; bottom:auto; width:max-content; }
   }
   @media (min-width:1600px) and (max-width:1799px) {
-    min-height:900px; &__grid {width:calc(100% - 168px);}
-    &__grid { --unit:.85px; --inset:29px; }
+    min-height:1002px;
+    &__grid { width:calc(100% - 168px); --unit:.85px; --inset:29px; }
     &__tech--format { left:84px; top:850px; bottom:auto; }
     &__tech--access { right:84px; top:870px; bottom:auto; }
-    min-height:1002px;
   }
   @media (min-width:1300px) and (max-width:1599px) {
-    min-height:760px; &__grid {width:calc(100% - 136px);}
-    &__grid { --unit:.70px; --inset:24px; }
+    min-height:760px;
+    &__grid { width:calc(100% - 136px); --unit:.70px; --inset:24px; }
     &__tech--format { top:auto; bottom:65px; left:60px; }
     &__tech--access { top:auto; bottom:45px; right:60px; }
     &__tech--top { left:60px; }
     &__tech--status { right:60px; }
   }
   @media (min-width:1001px) and (max-width:1299px) {
-    min-height:640px; &__grid {width:calc(100% - 96px);}
-    &__grid { --unit:.55px; --inset:19px; }
+    min-height:640px;
+    &__grid { width:calc(100% - 96px); --unit:.55px; --inset:19px; }
     &__tech--top { left:48px; top:35px; }
     &__tech--status { right:48px; top:35px; }
     &__tech--format { left:48px; top:auto; bottom:45px; }
@@ -195,9 +194,9 @@
   .course-benefits.reveal-ready.is-active {
     .course-benefits__lines { animation:benefits-grid-reveal 1400ms ease both; }
     .course-benefits__tile { animation:benefits-activate 900ms ease var(--tile-delay) both; }
-    .course-benefits__stat { animation:benefits-activate 400ms ease 700ms both; }
-    .course-benefits__system { animation:benefits-activate 900ms ease 1200ms both; }
-    .course-benefits__stat.tile--access { animation-delay:1400ms; }
+    .course-benefits__stat { animation:benefits-activate 400ms ease 1450ms both; }
+    .course-benefits__system { animation:benefits-activate 900ms ease 650ms both; }
+    .course-benefits__stat.tile--access { animation-delay:1650ms; }
   }
 }
 @keyframes benefits-grid-reveal { from { opacity:0;clip-path:inset(0 100% 100% 0); } to { opacity:1;clip-path:inset(0); } }
@@ -205,19 +204,10 @@
 
 /* Original SVGs retain their native viewBox; motion uses their internal paths. */
 .course-benefits {
-  &__art > svg { display:block; width:100%; height:auto; }
-  &__art > svg { opacity:.4; }
+  &__art > svg { display:block; width:100%; height:auto; opacity:.4; }
   &__art > svg > g:first-of-type { opacity:1; }
   .dashboard-pulse { pointer-events:none; opacity:0; }
 }
-@media (prefers-reduced-motion:no-preference) {
-  .course-benefits.reveal-ready.is-active {
-    .course-benefits__system { animation-delay:650ms; }
-    .course-benefits__stat { animation-delay:1450ms; }
-    .course-benefits__stat.tile--access { animation-delay:1650ms; }
-  }
-}
-
 
 /* Every annotation line is a separate positioned element. */
 .course-benefits__tech--top-1 { transform:translateY(0px); }
