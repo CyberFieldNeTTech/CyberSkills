@@ -21,6 +21,7 @@ export default function WhyThisCourseSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [titleActive, setTitleActive] = useState(false);
+  const [decodeProgress, setDecodeProgress] = useState<number | null>(null);
 
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
   const [replay, setReplay] = useState(0);
@@ -112,6 +113,7 @@ export default function WhyThisCourseSection() {
     };
     const onReset = () => {
       portalRevealed = false;
+      setDecodeProgress(null);
       titleStarted = false;
       observer.disconnect();
       setTitleActive(false);
@@ -119,6 +121,8 @@ export default function WhyThisCourseSection() {
       setReplay(value => value + 1);
       observeAll();
     };
+    const syncDecode = () => { const p=section.dataset.decodeProgress; setDecodeProgress(p===undefined?null:Number(p)); };
+    section.addEventListener('iris:decode',syncDecode);
     section.addEventListener('iris:reset',onReset);
     section.addEventListener('iris:landed',onLanding);
     const boundary = new IntersectionObserver(([entry]) => {
@@ -158,6 +162,7 @@ export default function WhyThisCourseSection() {
       window.removeEventListener('scroll', scheduleTitle);
       section.removeEventListener('iris:landed',onLanding);
       section.removeEventListener('iris:reset',onReset);
+      section.removeEventListener('iris:decode',syncDecode);
       observer.disconnect();
       boundary.disconnect();
       visibility.disconnect();
@@ -167,7 +172,7 @@ export default function WhyThisCourseSection() {
   return (
     <section ref={sectionRef} className={'why-course' + (revealReady ? ' reveal-ready' : '')} id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
       <div className="why-course__layout">
-        <h2 ref={titleRef} className="why-course__title" id="why-course-title"><HeroDecode key={replay} text={t('whyCourse.title')} active={titleActive} step={65} scrambleTime={280} interval={45} highlight={true} wordWrap /></h2>
+        <h2 ref={titleRef} className="why-course__title" id="why-course-title">{decodeProgress === null ? <HeroDecode key={replay} text={t('whyCourse.title')} active={titleActive} step={65} scrambleTime={280} interval={45} highlight={true} wordWrap /> : <span aria-label={t('whyCourse.title')} className="why-course__scroll-decode">{Array.from(t('whyCourse.title'), (ch,i,all) => { const locked=i < Math.floor(decodeProgress*all.length); const noise='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'; return <span aria-hidden="true" key={i} style={{display:'inline-block',width:'1ch',color:locked?'inherit':'#607986'}}>{ch===' '? '\u00a0' : locked?ch:noise[(i*13+Math.floor(decodeProgress*160))%noise.length]}</span>; })}</span>}</h2>
         <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true">{'Cyber\nField\nNeT'}</div>
         <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true">{'The\nGrand\nCyber\nSkills'}</div>
         <>{
@@ -192,7 +197,7 @@ export default function WhyThisCourseSection() {
             const active = selected === name || hovered === name || focused === name;
             const title = t('whyCourse.' + name + '.title');
             const rawDescription = t('whyCourse.' + name + '.description');
-            const description = /^[a-z]/i.test(rawDescription.trim()) ? (name === 'practice' ? 'Practise real-world attacks and cyber defence.' : rawDescription.replace(/\s*\n\s*/g, ' ')) : rawDescription;
+            const description = /^[a-z]/i.test(rawDescription.trim()) ? (name === 'practice' ? 'Practise real-world attacks\nand cyber defence.' : rawDescription.replace(/\s*\n\s*/g, ' ')) : rawDescription;
             return (
               <button key={name} type="button" data-reveal="card" data-reveal-id={name} className={'why-course__card why-course__card--' + name + (active ? ' is-active' : '') + (revealed.has(name) ? ' is-revealed' : '') + (visibleCards.has(name) ? ' is-visible' : '')}
                 aria-label={title} aria-expanded={active} aria-describedby={'why-course-' + name}
@@ -211,7 +216,7 @@ export default function WhyThisCourseSection() {
                     <span className="why-course__art" dangerouslySetInnerHTML={{ __html: graphics[name] }} />
                   </span>
                   <span className="why-course__card-title" aria-hidden="true">{title}</span>
-                  <span className={'why-course__description' + (/^[a-z]/i.test(rawDescription.trim()) ? ' why-course__description--en' : '')} id={'why-course-' + name}><TextType key={description + String(active)} text={description} active={active} typingSpeed={20} initialDelay={350} /></span>
+                  <span className={'why-course__description' + (/^[a-z]/i.test(rawDescription.trim()) ? ' why-course__description--en' : '')} id={'why-course-' + name}>{/^[a-z]/i.test(rawDescription.trim()) && name === 'practice' ? <span className="why-course__en-practice-lines">{description.split('\n').map(line => <span key={line}>{line}</span>)}</span> : <TextType key={description + String(active)} text={description} active={active} typingSpeed={20} initialDelay={350} />}</span>
                 </span>
               </button>
             );
