@@ -46,7 +46,8 @@ export default function App() {
     const brand='CyberField NeT',chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     let frame=0,start=0,end=1,cx=0,cy=0,base=0,maxRadius=0,last=-1,phase=-1;
     const state={radius:0,alpha:1,logo:0,decode:0,center:0};
-    let width=0,height=0;
+    let width=0,height=0,titleExposed=false;
+    const exposeTitle=()=>{if(!titleExposed){titleExposed=true;next.dispatchEvent(new Event('iris:title-visible'));}};
     const timeline=gsap.timeline({paused:true})
       .to(state,{center:1,duration:.40,ease:'power2.inOut'},.12)
       .to(state,{radius:.12,duration:.10,ease:'power2.out'},0)
@@ -65,23 +66,21 @@ export default function App() {
       next.style.removeProperty('visibility');
       next.style.removeProperty('transform');next.style.removeProperty('top');
       if(phase!== (landed?2:0)){phase=landed?2:0;signal(landed);}
-      if(landed){next.dataset.decodeProgress='1';next.dispatchEvent(new Event('iris:decode'));}
-      else delete next.dataset.decodeProgress;
+      if(landed)exposeTitle();
+      else titleExposed=false;
       if(!landed)delete next.dataset.irisPending;
     };
     const update=()=>{
       frame=0;
-      if(!media.matches){clear(true);last=-1;return;}
+      if(!media.matches){iris.style.display='none';hero.style.removeProperty('visibility');hero.style.removeProperty('opacity');next.style.removeProperty('visibility');next.style.removeProperty('top');delete next.dataset.irisPending;phase=-1;titleExposed=false;last=-1;return;}
       const p=Math.max(0,Math.min(1,(window.scrollY-start)/Math.max(1,end-start)));
       if(p===last)return;last=p;
       if(p<=0){clear(false);return;}
       if(p>=1){clear(true);return;}
-      if(phase!==1 && phase!==3){phase=1;signal(false);}
+      if(phase===0 || phase===-1){phase=1;signal(false);}
       if(p>=.72 && phase===1){phase=3;signal(true);}
-      else if(p<.66 && phase===3){phase=1;signal(false);}
+      else if(p<.66 && phase===3){phase=1;}
       timeline.progress(p,true);
-      next.dataset.decodeProgress=String(Math.max(0,Math.min(1,(p-.77)/.19)));
-      next.dispatchEvent(new Event('iris:decode'));
       const x=cx+(width/2-cx)*state.center,y=cy+(height/2-cy)*state.center;
       label.style.left=x+'px';label.style.top=y+'px';
       iris.style.display='block';
@@ -103,15 +102,19 @@ export default function App() {
         // Cancel natural scroll displacement without rounding or transforming text.
         const offset=Math.max(0,end-window.scrollY);
         next.style.top=(-offset)+'px';
+        const opened=(1-state.alpha)*height;
         iris.style.clipPath='inset('+((1-state.alpha)*100)+'% 0 0 0)';
+        const heading=next.querySelector<HTMLElement>('.why-course__title');
+        if(heading && opened>=heading.getBoundingClientRect().top+2)exposeTitle();
         hero.style.visibility='visible';
         hero.style.opacity='0';
-      }else {hero.style.removeProperty('opacity');next.style.removeProperty('transform');}
+      }else {hero.style.removeProperty('opacity');next.style.removeProperty('transform');next.style.removeProperty('top');}
     };
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
     const measure=()=>{
       const top=window.scrollY+intro.getBoundingClientRect().top;
-      end=top+next.offsetTop;const h=window.innerHeight,w=intro.clientWidth;width=w;height=h;
+      // offsetTop includes the temporary relative top displacement; remove it from the measurement.
+      end=top+next.offsetTop-(parseFloat(next.style.top)||0);const h=window.innerHeight,w=intro.clientWidth;width=w;height=h;
       start=end-h;const k=Math.max(w/1920,h/1002);
       cx=w/2+505*k;cy=h/2-29*k;base=187*k;
       maxRadius=Math.hypot(Math.max(cx,w-cx),Math.max(cy,h-cy))+12;
