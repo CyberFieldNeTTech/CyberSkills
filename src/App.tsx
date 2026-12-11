@@ -46,9 +46,12 @@ export default function App() {
     let frame=0,start=0,end=1,w=0,h=0,last=-1,engaged=false;
     const snap=(n:number)=>Math.round(n*window.devicePixelRatio)/window.devicePixelRatio;
     const smooth=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
+    let landing:Animation|undefined;
     const clear=()=>{
-      if(!engaged)return;
+      if(!engaged&&!landing)return;
+      landing?.cancel();landing=undefined;
       iris.style.display='none';
+      delete next.dataset.irisPending;
       next.style.removeProperty('opacity');
       next.style.removeProperty('clip-path');
       next.style.removeProperty('transform');
@@ -64,12 +67,24 @@ export default function App() {
       if(!media.matches){clear();last=-1;return;}
       const p=Math.max(0,Math.min(1,(window.scrollY-start)/Math.max(1,end-start)));
       if(p===last)return;last=p;
-      if(p<=0||p>=1){clear();return;}
+      if(p<=0){clear();return;}
+      if(p>=1){
+        if(engaged){
+          engaged=false;
+          next.style.removeProperty('opacity');next.style.removeProperty('pointer-events');
+          hero.style.removeProperty('pointer-events');hero.style.removeProperty('visibility');
+          iris.style.clipPath='none';iris.style.opacity='1';label.style.opacity='0';
+          landing=iris.animate([{opacity:1},{opacity:0}],{duration:380,easing:'ease-out',fill:'forwards'});
+          landing.onfinish=()=>{landing=undefined;iris.style.display='none';delete next.dataset.irisPending;next.dispatchEvent(new Event('iris:landed'));intro.classList.remove('iris-engaged');};
+        }
+        return;
+      }
+      if(landing){landing.cancel();landing=undefined;}
       engaged=true;intro.classList.add('iris-engaged');
       // Keep the destination opaque and stationary behind the iris. The hero is
       // removed only under full cover; never crossfade two live text surfaces.
-      const offset=snap(Math.max(0,end-window.scrollY));
-      next.style.transform='translate3d(0,'+(-offset)+'px,0)';
+      // Keep the real section in document flow; the opaque overlay owns the transition.
+      next.dataset.irisPending='true';
       const k=Math.max(w/1920,h/1002);
       const cx=snap(w/2+(1465-960)*k),cy=snap(h/2+(472-501)*k);
       const base=187*k;
@@ -79,7 +94,7 @@ export default function App() {
       const seed=smooth(p/.095);
       const radius=base*seed+(maxRadius-base)*grow;
       const covered=p>=.69;
-      const reveal=smooth((p-.73)/.27);
+      const reveal=0;
       iris.style.display='block';
       iris.style.top='0';
       iris.style.height=h+'px';
@@ -91,8 +106,8 @@ export default function App() {
       // At the handoff the solid circle already covers the viewport.
       hero.style.visibility=covered?'hidden':'visible';
       next.style.clipPath='none';
-      next.style.opacity=covered?'1':'0';
-      next.style.willChange='transform';
+      next.style.opacity='1';
+      // A fully opaque iris conceals the natural section edge until the landing.
       next.style.pointerEvents='none';
       hero.style.pointerEvents='none';
     };
