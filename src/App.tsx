@@ -67,22 +67,24 @@ export default function App() {
       if(i!==active){clear();active=i;}
       const p=Math.max(0,Math.min(1,(y-stops[i]+ranges[i])/ranges[i]));
       const e=smooth(p),out=nodes[i],incoming=nodes[i+1];
-      const {oldScale,newScale}=project(e,i===0?1.08:1.55);
+      const {oldScale}=project(smooth(Math.min(1,p/.52)),i===0?.45:.60);
+      const {newScale}=project(smooth(Math.max(0,(p-.45)/.55)),i===0? .65 : .95);
       const oldShift=i===0&&sticky?0:ranges[i]*p;
       const newShift=-ranges[i]*(1-p)+(window.innerHeight-heights[i+1])*.5*(1-e);
       // Opaque sequential handoff: the outgoing text is gone before incoming text appears.
-      const outAlpha=1-smooth((p-.20)/.30);
-      const inAlpha=smooth((p-.50)/.25);
+      const outAlpha=1-smooth((p-.28)/.18);
+      const inAlpha=smooth((p-.46)/.20);
       main.classList.add('camera-flight');
       out.style.transformOrigin=i===0?'50% 50%':'50% 75%';
-      out.style.transform='translate3d(0,'+oldShift.toFixed(2)+'px,0) scale('+oldScale.toFixed(5)+')';
+      const pixel=(n:number)=>Math.round(n*devicePixelRatio)/devicePixelRatio;
+      out.style.transform=outAlpha===0?'none':'translate3d(0,'+pixel(oldShift)+'px,0) scale('+oldScale.toFixed(4)+')';
       incoming.style.transformOrigin='50% 50%';
-      incoming.style.transform='translate3d(0,'+newShift.toFixed(2)+'px,0) scale('+newScale.toFixed(5)+')';
+      incoming.style.transform='translate3d(0,'+pixel(newShift)+'px,0) scale('+newScale.toFixed(4)+')';
       out.style.opacity=String(outAlpha);incoming.style.opacity=String(inAlpha);
       out.style.visibility=outAlpha===0?'hidden':'visible';
       incoming.style.visibility=inAlpha===0?'hidden':'visible';
       out.style.pointerEvents='none';incoming.style.pointerEvents='none';
-      out.style.willChange='transform,opacity';incoming.style.willChange='transform,opacity';
+      out.style.willChange=outAlpha===0?'auto':'transform,opacity';incoming.style.willChange='transform,opacity';
       out.style.zIndex='3';incoming.style.zIndex='2';
       incoming.dataset.cameraTransition='approaching';
       if(i===1){hero.style.visibility='hidden';intro.style.zIndex='3';}
