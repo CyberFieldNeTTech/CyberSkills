@@ -64,14 +64,10 @@ type PortalState={local:number;exit:number;alpha:number;visible:boolean};
 
 export default function CourseProgramSection(){
   const {t}=useTranslation();
-  const [index,setIndex]=useState(0);
   const [headingReady,setHeadingReady]=useState(false);
   const [activeMask,setActiveMask]=useState(0);
   const sectionRef=useRef<HTMLElement>(null);
   const sceneRef=useRef<HTMLDivElement>(null);
-  const indexRef=useRef(0);
-  const reducedPair=useRef(0);
-  const repaint=useRef<()=>void>(()=>{});
   useLayoutEffect(()=>{
     const section=sectionRef.current,scene=sceneRef.current;
     if(!section||!scene)return;
@@ -84,20 +80,21 @@ export default function CourseProgramSection(){
       second:layer.querySelector<HTMLDivElement>('[data-role="card2"]')!,
       depth:layer.querySelector<HTMLElement>('[data-role="depth"]')!
     }));
-    let sectionStart=0,travel=1,sceneWidth=0,sceneHeight=0,narrow=false,span=0;
+    let sectionStart=0,travel=1,sceneWidth=0,sceneHeight=0,narrow=false,span=0,cardWidth=0,cardHeight=0;
     const measure=()=>{
       sectionStart=window.scrollY+section.getBoundingClientRect().top;
       sceneWidth=scene.clientWidth;sceneHeight=scene.clientHeight;
       travel=Math.max(1,section.offsetHeight-sceneHeight);
       narrow=window.innerWidth<=650;
-      span=(narrow?parts[0].card.offsetHeight:parts[0].card.offsetWidth)+(narrow?12:32);
+      cardWidth=parts[0].card.offsetWidth;cardHeight=parts[0].card.offsetHeight;
+      span=(narrow?cardHeight:cardWidth)+(narrow?12:32);
     };
     measure();
     const readScroll=()=>clamp((window.scrollY-sectionStart)/travel)*2.78;
     let current=readScroll(),last=0,frame=0,disposed=false,visible=false,interacted=false,mask=-1,heading=false;
     let unmountEngine:(()=>void)|undefined;let loadingEngine=false;
     const timeline=(i:number):PortalState=>{
-      if(media.matches)return {local:1,exit:0,alpha:i===reducedPair.current?1:0,visible:i===reducedPair.current};
+      if(media.matches){const stage=Math.min(2,Math.floor(current+.11));return {local:1,exit:0,alpha:i===stage?1:0,visible:i===stage};}
       const x=current-i,incoming=i===0?1:ease((x+.22)/.22),exit=i===2?0:ease((x-.78)/.22),alpha=incoming*(1-exit);
       return {local:clamp(x/.78),exit,alpha,visible:alpha>.0001};
     };
@@ -109,13 +106,19 @@ export default function CourseProgramSection(){
         const a=ease((q-.24)/.28),b=ease((q-.42)/.28),spreadA=ease((q-.39)/.25),spreadB=ease((q-.52)/.25);
         const cards=[{node:card,enter:a,spread:spreadA,sign:-1,start:.24},{node:second,enter:b,spread:spreadB,sign:1,start:.42}];
         cards.forEach(({node,enter,spread,sign,start},j)=>{
-          const scale=Math.exp(Math.log(.12)*(1-enter));
+          const scale=enter>=.9999?1:Math.exp(Math.log(.12)*(1-enter));
           const offset=sign*(span*.5*spread+state.exit*(narrow?sceneHeight*.38:sceneWidth*.38));
           const alpha=ease((q-start)/.15);
-          node.style.transform='translate(-50%,-50%) translate3d('+(narrow?0:offset)+'px,'+(narrow?offset:0)+'px,0) scale('+scale+')';
-          node.style.opacity=String(alpha);
-          node.inert=!state.visible||state.exit>.05||enter<.98;
-          if(state.visible&&alpha>.08)nextMask|=1<<(i*2+j);
+          const settled=scale===1&&spread>=.9999&&state.exit===0;
+          const x=(sceneWidth-cardWidth)/2+(narrow?0:offset);
+          const y=(sceneHeight-cardHeight)/2+(narrow?offset:0);
+          const snap=(v:number)=>Math.round(v*devicePixelRatio)/devicePixelRatio;
+          const transform=settled?'translate('+(snap(x)-sceneWidth/2)+'px,'+(snap(y)-sceneHeight/2)+'px)':'translate(-50%,-50%) translate3d('+(narrow?0:offset)+'px,'+(narrow?offset:0)+'px,0) scale('+scale+')';
+          if(node.style.transform!==transform)node.style.transform=transform;
+          const opacity=String(alpha);if(node.style.opacity!==opacity)node.style.opacity=opacity;
+          const inert=!state.visible||state.exit>.05||enter<.98;if(node.inert!==inert)node.inert=inert;
+          // Start typing only when the card is stationary and fully sized.
+          if(state.visible&&(settled||((mask&(1<<(i*2+j)))!==0&&alpha>.01)))nextMask|=1<<(i*2+j);
         });
         depth.textContent=(flight*100).toFixed(2);
         if(layer.dataset.ready!=='true'){
@@ -123,13 +126,9 @@ export default function CourseProgramSection(){
           fallback.style.transform='translate(-50%,-50%) scale('+(1+flight*.45)+')';
         }
       });
-      const stage=media.matches?reducedPair.current:Math.min(2,Math.floor(current+.11));
-      const next=stage*2+(media.matches?0:timeline(stage).local>=.57?1:0);
-      if(indexRef.current!==next){indexRef.current=next;setIndex(next);}
       if(mask!==nextMask){mask=nextMask;setActiveMask(nextMask);}
     };
     const restore=()=>{measure();current=readScroll();last=0;paint();};
-    repaint.current=paint;
     const onScroll=()=>{if(!interacted)restore();};
     const interaction=()=>{interacted=true;};
     const startEngine=()=>{
@@ -173,25 +172,15 @@ export default function CourseProgramSection(){
     const observer=new ResizeObserver(restore);observer.observe(section);observer.observe(scene);if(section.parentElement)observer.observe(section.parentElement);
     mode();frame=requestAnimationFrame(tick);
     return ()=>{
-      disposed=true;observer.disconnect();cancelAnimationFrame(frame);unmountEngine?.();repaint.current=()=>{};
+      disposed=true;observer.disconnect();cancelAnimationFrame(frame);unmountEngine?.();
       events.forEach(event=>window.removeEventListener(event,interaction));
       window.removeEventListener('scroll',onScroll);window.removeEventListener('pageshow',restore);window.removeEventListener('resize',restore);media.removeEventListener('change',mode);
     };
   },[]);
-  const go=(direction:number)=>{
-    const section=sectionRef.current,scene=sceneRef.current;
-    if(!section||!scene)return;
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      reducedPair.current=(reducedPair.current+direction+3)%3;repaint.current();return;
-    }
-    const next=(indexRef.current+direction+6)%6,stage=Math.floor(next/2),local=next%2===0?.56:.77;
-    const start=window.scrollY+section.getBoundingClientRect().top,travel=Math.max(1,section.offsetHeight-scene.offsetHeight);
-    window.scrollTo({top:start+travel*(stage+local*.78)/2.78,behavior:'smooth'});
-  };
   return <section ref={sectionRef} id="curriculum" className="curriculum-scroll curriculum-journey" data-cursor-theme="light">
     <div ref={sceneRef} className={'curriculum'+(headingReady?' heading-ready':'')}>
       <header className="curriculum__header"><h2><HeroDecode text={t('curriculum.title').toLocaleLowerCase().replace(/^./u,c=>c.toLocaleUpperCase())} active={headingReady} step={45} scrambleTime={180} interval={55} highlight={false} wordWrap/></h2>
-      <div className="curriculum__navigation"><div className="curriculum__pagination"><button type="button" onClick={()=>go(-1)} aria-label={t('curriculum.previous')}>{pad(index+1)}</button><span>/</span><button type="button" onClick={()=>go(1)} aria-label={t('curriculum.next')}>006</button></div><button type="button" className="curriculum__browse" onClick={()=>go(1)}>{t('curriculum.hint')}</button></div></header>
+      </header>
       <div className="curriculum__stage">
         {portalSources.map((source,i)=><div key={i} className="curriculum__journey-layer" data-stage={i} style={{visibility:i===0?'visible':'hidden',opacity:i===0?1:0}}>
           <img className="fallback" data-role="clean-fallback" src={portalBase+source} alt="" draggable={false}/>
