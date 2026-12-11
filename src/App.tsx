@@ -39,12 +39,16 @@ export default function App() {
     const intro=main?.querySelector<HTMLElement>('.intro-overlap');
     const hero=intro?.querySelector<HTMLElement>('.hero');
     const next=intro?.querySelector<HTMLElement>('.why-course');
-    if(!main||!intro||!hero||!next)return;
+    const iris=intro?.querySelector<HTMLElement>('.intro-iris');
+    const label=iris?.querySelector<HTMLElement>('span');
+    if(!main||!intro||!hero||!next||!iris||!label)return;
     const media=window.matchMedia('(min-width:1001px) and (min-height:740px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
     let frame=0,start=0,end=1,w=0,h=0,panelHeight=0,last=-1,engaged=false;
     const smooth=(v:number)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
     const clear=()=>{
       if(!engaged)return;
+      iris.style.display='none';
+      next.style.removeProperty('opacity');
       next.style.removeProperty('clip-path');
       next.style.removeProperty('transform');
       next.style.removeProperty('will-change');
@@ -63,12 +67,24 @@ export default function App() {
       // Keep the next panel in its natural reading position during the opening.
       const offset=Math.max(0,end-window.scrollY);
       next.style.transform='translateY('+(-offset).toFixed(2)+'px)';
-      const e=smooth(Math.max(0,(p-.08)/.84));
-      // Match the actual video vanishing point on the right, and cover every
-      // corner of the live panel before releasing the clipping mask.
-      const cx=w*.75,cy=h*.50;
-      const radius=e*(Math.hypot(Math.max(cx,w-cx),Math.max(cy,panelHeight-cy))+4);
-      next.style.clipPath=e>=1?'none':'circle('+radius.toFixed(2)+'px at '+cx.toFixed(2)+'px '+cy.toFixed(2)+'px)';
+      // Map Figma's 1920 × 1002 reference through the same centered cover geometry.
+      const k=Math.max(w/1920,h/1002);
+      const cx=w/2+(1465-960)*k,cy=h/2+(472-501)*k;
+      const base=187*k;
+      const maxRadius=Math.hypot(Math.max(cx,w-cx),Math.max(cy,h-cy))+8;
+      const e=smooth((p-.16)/.59);
+      const radius=base*smooth(p/.12)+(maxRadius-base)*e;
+      const reveal=smooth((p-.76)/.24);
+      iris.style.display='block';
+      iris.style.top=String(window.scrollY-(end-hero.offsetHeight))+'px';
+      iris.style.height=h+'px';
+      iris.style.clipPath='circle('+radius.toFixed(2)+'px at '+cx.toFixed(2)+'px '+cy.toFixed(2)+'px)';
+      iris.style.opacity=String(1-reveal);
+      label.style.left=cx+'px';label.style.top=cy+'px';
+      label.style.fontSize=36*k+'px';
+      label.style.opacity=String(smooth((p-.08)/.10)*(1-smooth((p-.46)/.20)));
+      next.style.clipPath='none';
+      next.style.opacity=String(reveal);
       next.style.willChange='clip-path,transform';
       next.style.pointerEvents='none';
       hero.style.pointerEvents='none';
@@ -110,6 +126,9 @@ export default function App() {
         <div className="intro-overlap">
           <HeroSection active={videoActive} brandActive={!loading} onVideoReady={ready} />
           <WhyThisCourseSection />
+          <div className="intro-iris" aria-hidden="true" style={{display:'none',position:'absolute',left:0,right:0,zIndex:10,background:'#D7E1E5',pointerEvents:'none',overflow:'hidden'}}>
+            <span style={{position:'absolute',transform:'translate(-50%, -50%)',fontFamily:'var(--font-pixel)',fontWeight:400,lineHeight:1.3,letterSpacing:'-.02em',color:'#172B36',whiteSpace:'nowrap'}}>CyberField NeT</span>
+          </div>
         </div>
         <CourseBenefitsSection />
         <div className="section-transition" aria-hidden="true">
