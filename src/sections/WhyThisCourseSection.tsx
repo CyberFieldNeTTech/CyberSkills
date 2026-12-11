@@ -69,6 +69,7 @@ export default function WhyThisCourseSection() {
     }
     const elements = Array.from(section.querySelectorAll<HTMLElement>('[data-reveal]'));
     let entered = false;
+    let portalRevealed = false;
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting || section.dataset.irisPending === 'true') return;
@@ -88,11 +89,21 @@ export default function WhyThisCourseSection() {
       elements.forEach(element => observer.observe(element));
     };
     const onLanding = () => {
+      if (portalRevealed) return;
+      portalRevealed = true;
       observer.disconnect();
-      const rect=title.getBoundingClientRect();
-      if(rect.bottom>0 && rect.top<window.innerHeight) setTitleActive(true);
+      setTitleActive(true);
+      setRevealed(new Set(elements.map(element => element.dataset.revealId).filter((id): id is string => !!id)));
+    };
+    const onReset = () => {
+      portalRevealed = false;
+      observer.disconnect();
+      setTitleActive(false);
+      setRevealed(new Set());
+      setReplay(value => value + 1);
       observeAll();
     };
+    section.addEventListener('iris:reset',onReset);
     section.addEventListener('iris:landed',onLanding);
     const boundary = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
@@ -103,6 +114,7 @@ export default function WhyThisCourseSection() {
       // Returning from sections further down keeps the content visible.
       if (entered && entry.boundingClientRect.top >= window.innerHeight - 1) {
         entered = false;
+        portalRevealed = false;
         observer.disconnect();
         setTitleActive(false);
         setRevealed(new Set());
@@ -126,6 +138,7 @@ export default function WhyThisCourseSection() {
     boundary.observe(section);
     return () => {
       section.removeEventListener('iris:landed',onLanding);
+      section.removeEventListener('iris:reset',onReset);
       observer.disconnect();
       boundary.disconnect();
       visibility.disconnect();
