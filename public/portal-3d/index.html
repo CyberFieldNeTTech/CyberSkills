@@ -8,7 +8,7 @@
 const el=document.querySelector('#scene'),card=document.querySelector('#card'),depth=document.querySelector('#depth'),err=document.querySelector('#error');
 const fallback=document.querySelector('#clean-fallback');
 const requestedMode=new URLSearchParams(location.search).get('mode')||'approved';
-const approvedSource='./module-01-core-gateway-clean-separated.svg';
+const approvedSource='./module-01-core-gateway-clean-separated.svg?v=7';
 if((new URLSearchParams(location.search).get('mode')||'refined')==='clean')fallback.style.display='block';
 if(requestedMode!=='clean'){fallback.src=requestedMode==='approved'?approvedSource:'https://raw.githubusercontent.com/CyberFieldNeTTech/CyberSkills/main/src/assets/curriculum/module-01-core-gateway.svg';fallback.style.display='block';}
 try{
@@ -26,7 +26,7 @@ const cleanMode=mode==="clean";
 if(cleanMode)document.querySelector("header .tech").textContent="[ CLEAN / VECTOR / V3 ]";
 if(refinedMode)document.querySelector("header .tech").textContent="[ ORIGINAL / REFINED / V4 ]";
 if(detailMode)document.querySelector("header .tech").textContent="[ ORIGINAL / SINGLE ARC / V6 ]";
-if(approvedMode)document.querySelector("header .tech").textContent="[ APPROVED / SEPARATED SVG ]";
+if(approvedMode)document.querySelector("header .tech").textContent="[ APPROVED / ARC FIX / V7 ]";
 const response=await fetch(approvedMode?approvedSource:cleanMode?"./portal-clean.svg?v=3":source);if(!response.ok)throw new Error('Portal SVG '+response.status);
 const xml=await response.text();
 const doc=new DOMParser().parseFromString(xml,'image/svg+xml');
@@ -155,13 +155,23 @@ if(vectorMode){
  const {mergeGeometries}=cleanMode?await import('three/addons/utils/BufferGeometryUtils.js'):{mergeGeometries:null};
  for(const p of parsed.paths){
   const style=p.userData.style;
+  const node=p.userData.node;
+  if(approvedMode&&style.fill==='none'&&style.stroke&&style.stroke!=='none'){
+   const opacity=Number(node?.getAttribute('opacity')||node?.closest('g[opacity]')?.getAttribute('opacity')||1)*Number(style.strokeOpacity??1);
+   for(const sub of p.subPaths){
+    const geo=SVGLoader.pointsToStroke(sub.getPoints(128),style);
+    if(!geo)continue;
+    geo.translate(-627,-627,0);geo.scale(1/1254,-1/1254,1);geo.computeBoundingSphere();
+    built.push({geo,color:new T.Color(style.stroke),opacity,coral:false,repaired:true});
+   }
+   continue;
+  }
   if(style.fill==='none')continue;
   const shapes=SVGLoader.createShapes(p);
   if(!shapes.length)continue;
   const geo=new T.ShapeGeometry(shapes,1);
   geo.translate(-627,-627,0);geo.scale(1/1254,-1/1254,1);
   geo.computeBoundingSphere();
-  const node=p.userData.node;
   const opacity=Number(node?.getAttribute('opacity')||node?.closest('g[opacity]')?.getAttribute('opacity')||1)*Number(style.fillOpacity??1);
   built.push({geo,color:p.color.clone(),opacity,coral:node?.id?.startsWith('coral-')||false});
   if(!cleanMode||built.length%100===0)await new Promise(resolve=>requestAnimationFrame(resolve));
@@ -186,6 +196,7 @@ if(vectorMode){
   }
   if(!order)throw new Error('No vector geometry');
  } else {
+ if(approvedMode&&!built.some(item=>item.repaired))throw new Error('Approved arc stroke missing');
  for(let i=0;i<bands.length;i++){
   const band=bands[i];
   for(let j=0;j<built.length;j++){
