@@ -73,6 +73,7 @@ export default function CourseProgramSection(){
   const [index,setIndex]=useState(0);
   const [headingReady,setHeadingReady]=useState(false);
   const [cardReady,setCardReady]=useState(false);
+  const [textReady,setTextReady]=useState(false);
   const [reduced,setReduced]=useState(false);
   const sectionRef=useRef<HTMLElement>(null);
   const sceneRef=useRef<HTMLDivElement>(null);
@@ -85,7 +86,18 @@ export default function CourseProgramSection(){
     const media=window.matchMedia('(prefers-reduced-motion: reduce)');
     const layers=Array.from(scene.querySelectorAll<HTMLDivElement>('.curriculum__portal-vector'));
     const vectors=layers.map(layer=>layer.querySelector('img'));
+    const card=scene.querySelector<HTMLDivElement>('.curriculum__item');
     let frame=0,current=0,last=0,initialized=false;
+    let viewportWidth=0,viewportHeight=0,base=380;
+    const measure=()=>{
+      viewportWidth=scene.clientWidth;viewportHeight=scene.clientHeight;
+      base=Math.min(380,Math.max(1,viewportWidth-48));
+      // Set the large SVG viewport once, then animate only its compositor transform.
+      const renderSize=base*4;
+      vectors.forEach(svg=>{if(!svg)return;Object.assign(svg.style,{width:renderSize+'px',height:renderSize+'px',left:(viewportWidth-renderSize)/2+'px',top:(viewportHeight-renderSize)/2+'px',transformOrigin:'center center',transform:'scale(0.25)',transition:'none'});});
+      if(card){card.style.transformOrigin='center center';card.style.transition='none';}
+    };
+    measure();
     const update=(now:number)=>{
       frame=0;
       const rect=section.getBoundingClientRect();
@@ -93,7 +105,8 @@ export default function CourseProgramSection(){
       const visible=bounds.bottom>0&&bounds.top<window.innerHeight;
       setHeadingReady(visible||rect.top<0);
       if(media.matches){
-        initialized=false;setCardReady(true);
+        initialized=false;setCardReady(true);setTextReady(true);
+        if(card){card.style.transform='none';card.style.willChange='auto';}
         layers.forEach(layer=>{layer.style.visibility='hidden';layer.style.opacity='0';});
         return;
       }
@@ -102,47 +115,50 @@ export default function CourseProgramSection(){
       const dt=last?Math.min(50,now-last):16.7;
       last=now;
       if(!initialized||!visible){current=target;initialized=true;}
-      else current+=(target-current)*(1-Math.exp(-dt/180));
+      else current+=(target-current)*(1-Math.exp(-dt/240));
       if(Math.abs(target-current)<.0006)current=target;
       const i=Math.min(5,Math.floor(current)),p=current-i;
       if(indexRef.current!==i){indexRef.current=i;setIndex(i);}
-      const width=scene.clientWidth,height=scene.clientHeight;
-      const base=Math.min(380,Math.max(1,width-48));
-      // Logarithmic camera travel spends more time inside the concentric geometry.
-      // Acceleration and deceleration are continuous across the entire approach.
-      const camera=ease((p-.025)/.66);
+      // One continuous approach: portal expands as the card emerges from its center.
+      const camera=ease((p-.015)/.74);
       const zoom=Math.exp(Math.log(11)*camera);
-      const hudAlpha=1-ease((p-.50)/.18);
-      const enter=ease((p-.60)/.12);
-      const leave=i===5?0:ease((p-.86)/.14);
-      const cardAlpha=enter*(1-leave);
+      const hudAlpha=1-ease((p-.43)/.33);
+      const emerge=ease((p-.32)/.18);
+      const approach=ease((p-.32)/.43);
+      const cardScale=Math.exp(Math.log(.055)*(1-approach));
+      const leave=i===5?0:ease((p-.88)/.12);
+      const cardAlpha=emerge*(1-leave);
       layers.forEach((layer,j)=>{
         const local=j===i?zoom:1;
         const alpha=j===i?hudAlpha:j===i+1?leave:0;
         const svg=vectors[j];
         if(alpha>.0001&&svg){
-          const size=base*local;
-          // Resize the SVG viewport itself, rather than magnifying a rasterized preview.
-          svg.style.width=size+'px';
-          svg.style.height=size+'px';
-          svg.style.left=(width-size)/2+'px';
-          svg.style.top=(height-size)/2+'px';
+          svg.style.willChange='transform';
+          svg.style.transform='translate3d(0,0,0) scale('+(local/4)+')';
         }
+        if(svg&&alpha<=.0001)svg.style.willChange='auto';
         layer.style.opacity=alpha.toFixed(5);
         layer.style.visibility=alpha>.0001?'visible':'hidden';
       });
       scene.style.setProperty('--portal-card-opacity',cardAlpha.toFixed(5));
       scene.style.setProperty('--portal-card-visibility',cardAlpha<.002?'hidden':'visible');
-      setCardReady(cardAlpha>.75);
+      if(card){
+        card.style.transform='translate3d(0,0,0) scale('+cardScale+')';
+        card.style.willChange=cardAlpha>.002?'transform, opacity':'auto';
+      }
+      setCardReady(p>=.75&&cardAlpha>.95);
+      // Keep the text intact during the outgoing fade; restart only in the next module.
+      setTextReady(p>=.75);
       if(visible&&current!==target)frame=requestAnimationFrame(update);
     };
     const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
+    const resize=()=>{measure();schedule();};
     const mode=()=>{setReduced(media.matches);schedule();};
     mode();
     window.addEventListener('scroll',schedule,{passive:true});
-    window.addEventListener('resize',schedule);
+    window.addEventListener('resize',resize);
     media.addEventListener('change',mode);
-    return ()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);media.removeEventListener('change',mode);};
+    return ()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',resize);media.removeEventListener('change',mode);};
   },[]);
   const go=(direction:number)=>{
     const next=(index+direction+6)%6;
@@ -160,7 +176,7 @@ export default function CourseProgramSection(){
     </header>
     <div className="curriculum__stage">
       {mainArt.map((_,j)=><PortalHud key={j} index={j}/>)}
-      <div className="curriculum__item" inert={!cardReady}><ModuleCard key={index} index={index} active={cardReady}/></div>
+      <div className="curriculum__item" inert={!cardReady}><ModuleCard key={index} index={index} active={textReady}/></div>
     </div>
     <span className="curriculum__matrix curriculum__matrix--label" aria-hidden="true">LEARNING    MATRIX</span>
     <span className="curriculum__matrix curriculum__matrix--core" aria-hidden="true">[ CORE /    001–006 ]</span>
