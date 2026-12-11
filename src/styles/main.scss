@@ -18,10 +18,10 @@
 body { margin: 0; }
 button, a { -webkit-tap-highlight-color: transparent; }
 
-/* Keep the hero in place while the opaque second section covers it. */
+/* Keep normal section flow; the portal cover alone handles the handoff. */
 .intro-overlap { position: relative; isolation: isolate; }
 @media (min-width: 701px) and (min-height: 740px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .intro-overlap > .hero { position: sticky; top: 0; z-index: 0; }
+  .intro-overlap > .hero { position: relative; z-index: 0; }
   .intro-overlap > .why-course { position: relative; z-index: 1; }
 }
 
@@ -138,5 +138,4 @@ main { position:relative; overflow-x:clip; }
     background-size:80px 80px;
     background-position:0 var(--sector-grid-offset,0px);
   }
-  main.camera-flight .intro-overlap {pointer-events:none;}
 }
