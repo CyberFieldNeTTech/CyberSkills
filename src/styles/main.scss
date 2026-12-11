@@ -127,9 +127,9 @@ main .curriculum__system {
   font-size: var(--font-size-system-info);
 }
 
-/* Sector reveal: the incoming surface naturally scrolls over the receding panel. */
+/* Camera flight: stable section coordinates and a continuous technical grid. */
+main { position:relative; overflow-x:clip; }
 @media (min-width:1001px) and (prefers-reduced-motion:no-preference) {
-  .intro-overlap > .why-course {transform-origin:center bottom;}
   main > .course-benefits {
     position:relative;z-index:2;
     background-color:#F1F6F4;
@@ -138,4 +138,5 @@ main .curriculum__system {
     background-size:80px 80px;
     background-position:0 var(--sector-grid-offset,0px);
   }
+  main.camera-flight .intro-overlap {pointer-events:none;}
 }
