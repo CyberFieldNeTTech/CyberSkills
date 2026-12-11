@@ -1,6 +1,8 @@
 // Approved three-portal WebGL renderer, extracted from the experimental journey.
 export function mountPortalJourney(layers,timeline){
 const abort=new AbortController(),cleanups=[];let disposed=false;
+const yieldFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+const idle=()=>new Promise(resolve=>{if('requestIdleCallback' in window)window.requestIdleCallback(resolve,{timeout:160});else setTimeout(resolve,32);});
 async function init0(layer,stage){
 const el=layer,card=layer.querySelector('[data-role="card"]'),depth=layer.querySelector('[data-role="depth"]'),err=layer.querySelector('[data-role="error"]');
 const fallback=layer.querySelector('[data-role="clean-fallback"]');
@@ -28,7 +30,7 @@ const cleanMode=mode==="clean";
 
 const response=await fetch(approvedMode?approvedSource:cleanMode?new URL('./portal-clean.svg?v=3',import.meta.url).href:source);if(!response.ok)throw new Error('Portal SVG '+response.status);
 const xml=await response.text();
-const doc=new DOMParser().parseFromString(xml,'image/svg+xml');
+await yieldFrame();if(disposed)return;const doc=new DOMParser().parseFromString(xml,'image/svg+xml');await yieldFrame();if(disposed)return;
 if(doc.querySelector('parsererror'))throw new Error('Invalid SVG');
 const arcSpecs=[
  {r:324,a:-2.536,b:-2.076,w:3.1},
@@ -168,7 +170,7 @@ Array.from(vectorDoc.querySelectorAll('path')).filter(p=>!strong(p)||(approvedMo
 const baseDoc=doc.cloneNode(true),accentDoc=doc.cloneNode(true);
 Array.from(baseDoc.querySelectorAll('path')).filter(p=>vectorMode?strong(p):isCoral(p)).forEach(p=>p.remove());
 Array.from(accentDoc.querySelectorAll('path')).filter(p=>!isCoral(p)).forEach(p=>p.remove());
-const N=(refinedMode||detailMode||approvedMode)?3072:2048;
+const N=2048;
 async function raster(d){const blob=new Blob([new XMLSerializer().serializeToString(d)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').drawImage(img,0,0,N,N);return c;}finally{URL.revokeObjectURL(url);}}
 const base=cleanMode?null:await raster(baseDoc),accent=(!vectorMode||approvedMode)&&coral.length?await raster(accentDoc):null;
 if(approvedMode&&!accent)throw new Error('Orange layer missing from approved SVG');
@@ -176,7 +178,7 @@ const portal=new T.Group();scene.add(portal);scene.fog=null;
 const bands=[{lo:0,hi:.25,z:-5.5},{lo:.25,hi:.43,z:-3.6},{lo:.43,hi:.64,z:-1.9},{lo:.64,hi:.82,z:-.8},{lo:.82,hi:1.5,z:0}];
 const layers=[],signals=[],signalClocks=[],movingArcs=[],idleArchitecture=[],idleLines=[];
 function bandTexture(source,band){const c=document.createElement('canvas');c.width=c.height=N;const ctx=c.getContext('2d');ctx.drawImage(source,0,0);ctx.globalCompositeOperation='destination-in';const radius=N/2;const g=ctx.createRadialGradient(radius,radius,0,radius,radius,radius*1.5);const f=.025,at=x=>Math.max(0,Math.min(1,x/1.5));g.addColorStop(0,band.lo===0?'#fff':'transparent');if(band.lo>0){g.addColorStop(at(band.lo-f),'transparent');g.addColorStop(at(band.lo+f),'#fff');}if(band.hi<1.5){g.addColorStop(at(band.hi-f),'#fff');g.addColorStop(at(band.hi+f),'transparent');g.addColorStop(1,'transparent');}else g.addColorStop(1,'#fff');ctx.fillStyle=g;ctx.fillRect(0,0,N,N);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
-for(const band of bands){const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));mesh.renderOrder=order;group.add(mesh);return mesh;};if(base){const m=make(base,10+layers.length*(vectorMode?100:2));if(approvedMode)idleArchitecture.push({mesh:m,band:layers.length});}if(accent){const i=layers.length;const a=make(accent,approvedMode?90+i*100:11+i*2);signals.push(a);if(approvedMode){a.userData.baseOpacity=1;}}layers.push(group);}
+for(const band of bands){await yieldFrame();if(disposed)return;const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));mesh.renderOrder=order;group.add(mesh);return mesh;};if(base){const m=make(base,10+layers.length*(vectorMode?100:2));if(approvedMode)idleArchitecture.push({mesh:m,band:layers.length});}if(accent){const i=layers.length;const a=make(accent,approvedMode?90+i*100:11+i*2);signals.push(a);if(approvedMode){a.userData.baseOpacity=1;}}layers.push(group);}
 // High-contrast traced contours become actual triangle geometry; low-opacity shading remains a texture.
 if(vectorMode){
  const {SVGLoader}=await import('three/addons/loaders/SVGLoader.js');
@@ -330,8 +332,8 @@ function animateIdle(t,p){
 }
 let startZ=9,progress=0,last=0,raf=0,arcTime=0,revealTime=null;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
-function draw(now){if(disposed)return;raf=requestAnimationFrame(draw);const state=timeline(stage);const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||(!state.visible&&revealTime!==null))return;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode)animateIdle(arcTime,p);renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
-if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);renderer.compile(scene,camera);}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));
+function draw(now){if(disposed)return;raf=requestAnimationFrame(draw);const state=timeline(stage);const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||!state.visible)return;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode)animateIdle(arcTime,p);renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
+if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
 }catch(e){if(disposed)return;layer.dataset.ready='error';delete el.dataset.loading;if(requestedMode==='approved')fallback.style.display='block';err.hidden=false;err.textContent='WebGL: '+String(e);}
 
 }
@@ -360,9 +362,9 @@ const cleanMode=mode==="clean";
 
 
 
-const response=await fetch(approvedMode?approvedSource:source,{cache:'no-cache'});if(!response.ok)throw new Error('Portal SVG '+response.status);
+const response=await fetch(approvedMode?approvedSource:source);if(!response.ok)throw new Error('Portal SVG '+response.status);
 const xml=await response.text();
-const doc=new DOMParser().parseFromString(xml,'image/svg+xml');
+await yieldFrame();if(disposed)return;const doc=new DOMParser().parseFromString(xml,'image/svg+xml');await yieldFrame();if(disposed)return;
 if(doc.querySelector('parsererror'))throw new Error('Invalid SVG');
 const arcSpecs=[
  {r:499,a:-1.43,b:-1.00,w:3.4},
@@ -503,7 +505,7 @@ const portal=new T.Group();scene.add(portal);scene.fog=null;
 const bands=[{lo:0,hi:.25,z:-5.5},{lo:.25,hi:.43,z:-3.6},{lo:.43,hi:.64,z:-1.9},{lo:.64,hi:.82,z:-.8},{lo:.82,hi:1.5,z:0}];
 const layers=[],signals=[],signalClocks=[],movingArcs=[],idleArchitecture=[],idleLines=[];
 function bandTexture(source,band){const c=document.createElement('canvas');c.width=c.height=N;const ctx=c.getContext('2d');ctx.drawImage(source,0,0);ctx.globalCompositeOperation='destination-in';const radius=N/2;const g=ctx.createRadialGradient(radius,radius,0,radius,radius,radius*1.5);const f=.025,at=x=>Math.max(0,Math.min(1,x/1.5));g.addColorStop(0,band.lo===0?'#fff':'transparent');if(band.lo>0){g.addColorStop(at(band.lo-f),'transparent');g.addColorStop(at(band.lo+f),'#fff');}if(band.hi<1.5){g.addColorStop(at(band.hi-f),'#fff');g.addColorStop(at(band.hi+f),'transparent');g.addColorStop(1,'transparent');}else g.addColorStop(1,'#fff');ctx.fillStyle=g;ctx.fillRect(0,0,N,N);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
-for(const band of bands){const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));mesh.renderOrder=order;group.add(mesh);return mesh;};if(base){const m=make(base,10+layers.length*(vectorMode?100:2));if(approvedMode){idleArchitecture.push({mesh:m,band:layers.length});if(layers.length<3)idleLines.push({mesh:m,opacity:1,phase:layers.length*.6});}}if(accent){const i=layers.length;const a=make(accent,11+i*2);signals.push(a);if(approvedMode){a.userData.baseOpacity=1;}}layers.push(group);}
+for(const band of bands){await yieldFrame();if(disposed)return;const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));mesh.renderOrder=order;group.add(mesh);return mesh;};if(base){const m=make(base,10+layers.length*(vectorMode?100:2));if(approvedMode){idleArchitecture.push({mesh:m,band:layers.length});if(layers.length<3)idleLines.push({mesh:m,opacity:1,phase:layers.length*.6});}}if(accent){const i=layers.length;const a=make(accent,11+i*2);signals.push(a);if(approvedMode){a.userData.baseOpacity=1;}}layers.push(group);}
 // High-contrast traced contours become actual triangle geometry; low-opacity shading remains a texture.
 if(vectorMode){
  const {SVGLoader}=await import('three/addons/loaders/SVGLoader.js');
@@ -653,8 +655,8 @@ function animateIdle(t,p){
 }
 let startZ=9,progress=0,last=0,raf=0,arcTime=0,revealTime=null;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
-function draw(now){if(disposed)return;raf=requestAnimationFrame(draw);const state=timeline(stage);const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||(!state.visible&&revealTime!==null))return;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode){animateIdle(arcTime,p);for(const g of signals)g.material.opacity=media.matches?1:1-.09*(.5+.5*Math.sin(arcTime*1.1));}renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
-if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);renderer.compile(scene,camera);}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));
+function draw(now){if(disposed)return;raf=requestAnimationFrame(draw);const state=timeline(stage);const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||!state.visible)return;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode){animateIdle(arcTime,p);for(const g of signals)g.material.opacity=media.matches?1:1-.09*(.5+.5*Math.sin(arcTime*1.1));}renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
+if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
 }catch(e){if(disposed)return;layer.dataset.ready='error';delete el.dataset.loading;if(requestedMode==='approved')fallback.style.display='block';err.hidden=false;err.textContent='WebGL: '+String(e);}
 
 }
@@ -683,9 +685,9 @@ const cleanMode=mode==="clean";
 
 
 
-const response=await fetch(approvedMode?approvedSource:source,{cache:'no-cache'});if(!response.ok)throw new Error('Portal SVG '+response.status);
+const response=await fetch(approvedMode?approvedSource:source);if(!response.ok)throw new Error('Portal SVG '+response.status);
 const xml=await response.text();
-const doc=new DOMParser().parseFromString(xml,'image/svg+xml');
+await yieldFrame();if(disposed)return;const doc=new DOMParser().parseFromString(xml,'image/svg+xml');await yieldFrame();if(disposed)return;
 if(doc.querySelector('parsererror'))throw new Error('Invalid SVG');
 const arcSpecs=[
  {r:499,a:-1.43,b:-1.00,w:3.4},
@@ -826,7 +828,7 @@ const portal=new T.Group();scene.add(portal);scene.fog=null;
 const bands=[{lo:0,hi:.25,z:-5.5},{lo:.25,hi:.43,z:-3.6},{lo:.43,hi:.64,z:-1.9},{lo:.64,hi:.82,z:-.8},{lo:.82,hi:1.5,z:0}];
 const layers=[],signals=[],signalClocks=[],movingArcs=[],idleArchitecture=[],idleLines=[];
 function bandTexture(source,band){const c=document.createElement('canvas');c.width=c.height=N;const ctx=c.getContext('2d');ctx.drawImage(source,0,0);ctx.globalCompositeOperation='destination-in';const radius=N/2;const g=ctx.createRadialGradient(radius,radius,0,radius,radius,radius*1.5);const f=.025,at=x=>Math.max(0,Math.min(1,x/1.5));g.addColorStop(0,band.lo===0?'#fff':'transparent');if(band.lo>0){g.addColorStop(at(band.lo-f),'transparent');g.addColorStop(at(band.lo+f),'#fff');}if(band.hi<1.5){g.addColorStop(at(band.hi-f),'#fff');g.addColorStop(at(band.hi+f),'transparent');g.addColorStop(1,'transparent');}else g.addColorStop(1,'#fff');ctx.fillStyle=g;ctx.fillRect(0,0,N,N);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
-for(const band of bands){const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));mesh.renderOrder=order;group.add(mesh);return mesh;};if(base){const m=make(base,10+layers.length*(vectorMode?100:2));if(approvedMode){idleArchitecture.push({mesh:m,band:layers.length});if(layers.length<3)idleLines.push({mesh:m,opacity:1,phase:layers.length*.6});}}if(accent){const i=layers.length;const a=make(accent,11+i*2);signals.push(a);if(approvedMode){a.userData.baseOpacity=1;}}layers.push(group);}
+for(const band of bands){await yieldFrame();if(disposed)return;const group=new T.Group();group.position.z=band.z;portal.add(group);const geom=new T.PlaneGeometry(1,1);const make=(src,order)=>{const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:bandTexture(src,band),transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false}));mesh.renderOrder=order;group.add(mesh);return mesh;};if(base){const m=make(base,10+layers.length*(vectorMode?100:2));if(approvedMode){idleArchitecture.push({mesh:m,band:layers.length});if(layers.length<3)idleLines.push({mesh:m,opacity:1,phase:layers.length*.6});}}if(accent){const i=layers.length;const a=make(accent,11+i*2);signals.push(a);if(approvedMode){a.userData.baseOpacity=1;}}layers.push(group);}
 // High-contrast traced contours become actual triangle geometry; low-opacity shading remains a texture.
 if(vectorMode){
  const {SVGLoader}=await import('three/addons/loaders/SVGLoader.js');
@@ -976,12 +978,23 @@ function animateIdle(t,p){
 }
 let startZ=9,progress=0,last=0,raf=0,arcTime=0,revealTime=null;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
-function draw(now){if(disposed)return;raf=requestAnimationFrame(draw);const state=timeline(stage);const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||(!state.visible&&revealTime!==null))return;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode){animateIdle(arcTime,p);for(const g of signals)g.material.opacity=media.matches?1:1-.09*(.5+.5*Math.sin(arcTime*1.1));}renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
-if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);renderer.compile(scene,camera);}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));
+function draw(now){if(disposed)return;raf=requestAnimationFrame(draw);const state=timeline(stage);const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||!state.visible)return;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode){animateIdle(arcTime,p);for(const g of signals)g.material.opacity=media.matches?1:1-.09*(.5+.5*Math.sin(arcTime*1.1));}renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
+if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;}addEventListener('resize',resize,{signal:abort.signal});raf=requestAnimationFrame(draw);cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
 }catch(e){if(disposed)return;layer.dataset.ready='error';delete el.dataset.loading;if(requestedMode==='approved')fallback.style.display='block';err.hidden=false;err.textContent='WebGL: '+String(e);}
 
 }
 
-init0(layers[0],0);init1(layers[1],1);init2(layers[2],2);
+const initializers=[init0,init1,init2],started=new Set();let preparing=false,timer=0;
+async function prepare(){
+ if(disposed||preparing)return;
+ const candidates=[0,1,2].filter(i=>!started.has(i));
+ if(!candidates.length)return;
+ const active=[0,1,2].find(i=>timeline(i).visible)??0;
+ const index=candidates.includes(active)?active:candidates[0];
+ preparing=true;started.add(index);
+ try{await idle();if(!disposed)await initializers[index](layers[index],index);}
+ finally{preparing=false;if(!disposed&&started.size<3)timer=setTimeout(prepare,180);}
+}
+timer=setTimeout(prepare,0);cleanups.push(()=>clearTimeout(timer));
 return ()=>{disposed=true;abort.abort();cleanups.forEach(fn=>fn());};
 }
