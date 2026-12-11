@@ -26,7 +26,7 @@ const cleanMode=mode==="clean";
 if(cleanMode)document.querySelector("header .tech").textContent="[ CLEAN / VECTOR / V3 ]";
 if(refinedMode)document.querySelector("header .tech").textContent="[ ORIGINAL / REFINED / V4 ]";
 if(detailMode)document.querySelector("header .tech").textContent="[ ORIGINAL / SINGLE ARC / V6 ]";
-if(approvedMode)document.querySelector("header .tech").textContent="[ APPROVED / ALIGNED ARCS / V12 ]";
+if(approvedMode)document.querySelector("header .tech").textContent="[ APPROVED / BALANCED ARCS / V13 ]";
 const response=await fetch(approvedMode?approvedSource:cleanMode?"./portal-clean.svg?v=3":source);if(!response.ok)throw new Error('Portal SVG '+response.status);
 const xml=await response.text();
 const doc=new DOMParser().parseFromString(xml,'image/svg+xml');
@@ -250,19 +250,33 @@ if(vectorMode){
  }
 }
 if(approvedMode){
- const speeds=[.20,.26,.23,.29,.24];
+ // Three balanced radial groups; each retains a fixed 120-degree spacing.
+ const arcGroups=[
+  {indices:[3,4,5],speed:.26,direction:1,phase:0},
+  {indices:[0,6,1],speed:.23,direction:-1,phase:Math.PI/4.5},
+  {indices:[2,7,8],speed:.20,direction:1,phase:2*Math.PI/4.5}
+ ];
+ const arcMotion=new Map();
+ for(const group of arcGroups){
+  group.indices.forEach((index,slot)=>arcMotion.set(index,{
+   speed:group.speed,direction:group.direction,
+   center:group.phase+slot*2*Math.PI/3
+  }));
+ }
+ if(arcMotion.size!==arcSpecs.length)throw new Error('Unbalanced arc groups');
  for(let k=0;k<arcSpecs.length;k++){
   const a=arcSpecs[k],normalized=a.r/627;
   let i=bands.findIndex(b=>normalized>=b.lo&&normalized<b.hi);if(i<0)i=bands.length-1;
   // RingGeometry is continuous, unmasked and retains uniform width for the full rotation.
-  const geometry=new T.RingGeometry((a.r-a.w/2)/1254,(a.r+a.w/2)/1254,192,1,-a.b,a.b-a.a);
+  const motion=arcMotion.get(k),span=a.b-a.a;
+  const geometry=new T.RingGeometry((a.r-a.w/2)/1254,(a.r+a.w/2)/1254,192,1,motion.center-span/2,span);
   const material=new T.MeshBasicMaterial({color:0xDB7053,opacity:.94,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false});
   const mesh=new T.Mesh(geometry,material);
   // Draw before dark architecture in its depth band, rather than overlaying all foreground elements.
   mesh.renderOrder=10+i*100+.5;
   mesh.userData.baseOpacity=.94;
-  mesh.userData.angularSpeed=speeds[i]*(.90+(k%3)*.10);
-  mesh.userData.direction=k%2===0?1:-1;
+  mesh.userData.angularSpeed=motion.speed;
+  mesh.userData.direction=motion.direction;
   // At a feathered band boundary the architectural rail is shared by two depth planes.
   // Place the continuous arc at their weighted perspective depth, not abruptly on one plane.
   let parent=layers[i];
