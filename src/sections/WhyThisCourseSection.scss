@@ -517,3 +517,21 @@
   .why-course__layout > .why-course__system--5 { top: auto; bottom: calc(56 * var(--figma-y)); }
   .why-course__logo { top: auto; bottom: calc(56 * var(--figma-y)); }
 }
+
+/* English copy uses the full 306px content track, not the Ukrainian 264px track. */
+.why-course .why-course__card .why-course__description--en {
+  width: auto;
+  max-width: none;
+  left: 20px;
+  right: 20px;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+@media (min-width:1101px) {
+  .why-course .why-course__card .why-course__description--en {
+    left: calc(20 * var(--figma-unit));
+    right: calc(20 * var(--figma-unit));
+    width: calc(306 * var(--figma-unit));
+    max-width: none;
+  }
+}
