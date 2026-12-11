@@ -1,5 +1,3 @@
-@use 'sass:math';
-
 .hero {
   --side: 5.3125%;
   position: relative;
@@ -9,7 +7,7 @@
   color: #172b36;
   background: #e3e9ea;
   font-family: 'Fira Code', monospace;
-  &__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: -1; pointer-events: none; }
+  &__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: -2; pointer-events: none; }
   &__header { position: absolute; z-index: 2; top: clamp(20px, 2.08333vw, 40px); left: var(--side); right: var(--side); display: flex; align-items: center; justify-content: space-between; }
   &__brand { color: inherit; text-decoration: none; font-family: var(--font-pixel); font-style: normal; font-size: clamp(17px, 1.25vw, 24px); font-weight: 400; line-height: 1.2; letter-spacing: -.01em; }
   &__header-actions { display: flex; align-items: center; gap: clamp(24px, 4.6875vw, 90px); }
@@ -33,7 +31,6 @@
 }
 
 @media (max-width: 700px) { .hero { &__header-actions { gap: clamp(10px, 3vw, 24px); } &__languages { gap: 5px; font-size: 13px; } &__menu { gap: 6px; font-size: 13px; } &__brand { font-size: clamp(13px, 3.8vw, 17px); } } }
-
 
 /* Decode in place; preserve the original text's layout and accessible name. */
 .hero-decode {
@@ -75,9 +72,7 @@
 .hero__brand .hero-decode__symbol { color: #172b36; transition: none; }
 .hero__brand .hero-decode__overlay { overflow: hidden; }
 
-
 /* Subtle local contrast protection without obscuring the right-hand HUD. */
-.hero__video { z-index: -2; }
 .hero::before {
   content: '';
   position: absolute;
