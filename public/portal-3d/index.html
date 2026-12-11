@@ -2,10 +2,12 @@
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CyberSkills / Portal 001 — 3D experiment</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#F1F6F4;color:#172B36;font:16px/1.5 monospace}main{height:320vh}.scene{position:sticky;top:0;height:100vh;overflow:hidden;background-image:linear-gradient(90deg,#afc3cc25 1px,transparent 1px),linear-gradient(#afc3cc25 1px,transparent 1px);background-size:80px 80px}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}header{position:absolute;z-index:3;top:32px;left:40px;right:40px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}h1{font-size:clamp(24px,4vw,60px);letter-spacing:-.06em;line-height:1;margin:0;font-weight:500}.tech{color:#607986;font-size:12px;white-space:pre-line}.status{position:absolute;left:40px;bottom:40px;z-index:3}.hint{position:absolute;right:40px;bottom:40px;z-index:3;color:#DB7053}.card{position:absolute;top:50%;left:50%;width:min(556px,calc(100vw - 48px),calc((100vh - 180px)*.817647));aspect-ratio:556/680;transform:translate(-50%,-50%) scale(.1);transform-origin:center;border-radius:20px;background:#172B36;color:#E3E9EA;opacity:0;pointer-events:none;overflow:hidden;container-type:inline-size;z-index:2;box-shadow:0 12px 50px #172b3612}.card .code{position:absolute;left:10.79cqw;top:7.19cqw;color:#AFC3CC;font-size:2.16cqw}.card img{position:absolute;top:23cqw;left:0;width:100%;height:auto}.copy{position:absolute;left:10.79cqw;top:98.56cqw;width:78.42cqw}.copy h2{font-size:4.67cqw;line-height:1.1;margin:0 0 3.59cqw;font-weight:500}.copy p{font-size:3.24cqw;line-height:1.3;margin:0}.corner{position:absolute;width:6cqw;height:6cqw;border:1px solid #AFC3CC}.tl{left:5cqw;top:5cqw;border-right:0;border-bottom:0}.tr{right:5cqw;top:5cqw;border-left:0;border-bottom:0}.bl{left:5cqw;bottom:5cqw;border-right:0;border-top:0}.br{right:5cqw;bottom:5cqw;border-left:0;border-top:0}.error{position:absolute;inset:40% 24px auto;text-align:center;z-index:4}.back{color:inherit;pointer-events:auto;font-size:12px}@media(max-width:650px){header{left:20px;right:20px;top:24px}.status{left:20px;bottom:20px}.hint{right:20px;bottom:20px}}
-</style></head><body><main><div class="scene" id="scene"><header><div><h1>Програма курсу</h1><div class="tech">[ EXPERIMENT / SVGLOADER ]</div></div><div class="tech">001 / 006<br><a class="back" href="?mode=clean">CLEAN</a> / <a class="back" href="?mode=vector">VECTOR</a> / <a class="back" href="?mode=texture">TEXTURE</a><br><a class="back" href="https://cyberfieldnettech.github.io/CyberSkills/">Основний сайт</a></div></header><div class="card" id="card"><span class="code">MODULE : 001</span><img src="https://raw.githubusercontent.com/CyberFieldNeTTech/CyberSkills/main/src/assets/curriculum/background1.svg" alt=""><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><div class="copy"><h2>Основи кібербезпеки</h2><p>Перший крок у світ кібербезпеки.</p></div></div><div class="tech status">CORE : 001<br>DEPTH : <span id="depth">00.00</span><br>STATUS : ACTIVE</div><div class="hint">SCROLL / ENTER THE PORTAL</div><div class="error" id="error" hidden></div></div></main>
+</style></head><body><main><div class="scene" id="scene"><header><div><h1>Програма курсу</h1><div class="tech">[ EXPERIMENT / SVGLOADER ]</div></div><div class="tech">001 / 006<br><a class="back" href="?mode=clean">CLEAN</a> / <a class="back" href="?mode=vector">VECTOR</a> / <a class="back" href="?mode=texture">TEXTURE</a><br><a class="back" href="https://cyberfieldnettech.github.io/CyberSkills/">Основний сайт</a></div></header><div class="card" id="card"><span class="code">MODULE : 001</span><img src="https://raw.githubusercontent.com/CyberFieldNeTTech/CyberSkills/main/src/assets/curriculum/background1.svg" alt=""><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><div class="copy"><h2>Основи кібербезпеки</h2><p>Перший крок у світ кібербезпеки.</p></div></div><div class="tech status">CORE : 001<br>DEPTH : <span id="depth">00.00</span><br>STATUS : ACTIVE</div><div class="hint">SCROLL / ENTER THE PORTAL</div><img id="clean-fallback" alt="" src="./portal-clean.svg?v=3" style="display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 48px),calc(100vh - 130px));pointer-events:none"><div class="error" id="error" hidden></div></div></main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script type="module">
 const el=document.querySelector('#scene'),card=document.querySelector('#card'),depth=document.querySelector('#depth'),err=document.querySelector('#error');
+const fallback=document.querySelector('#clean-fallback');
+if((new URLSearchParams(location.search).get('mode')||'clean')==='clean')fallback.style.display='block';
 try{
 const T=await import('three');
 const scene=new T.Scene();scene.fog=new T.Fog('#F1F6F4',10,42);
@@ -15,8 +17,8 @@ const camera=new T.PerspectiveCamera(42,1,.1,100);
 const source='https://raw.githubusercontent.com/CyberFieldNeTTech/CyberSkills/main/src/assets/curriculum/module-01-core-gateway.svg';
 const mode=new URLSearchParams(location.search).get("mode")||"clean";
 const cleanMode=mode==="clean";
-if(cleanMode)document.querySelector("header .tech").textContent="[ CLEAN / 100% VECTOR / V2 ]";
-const response=await fetch(cleanMode?"./portal-clean.svg?v=2":source);if(!response.ok)throw new Error('Portal SVG '+response.status);
+if(cleanMode)document.querySelector("header .tech").textContent="[ CLEAN / VECTOR / V3 ]";
+const response=await fetch(cleanMode?"./portal-clean.svg?v=3":source);if(!response.ok)throw new Error('Portal SVG '+response.status);
 const xml=await response.text();
 const doc=new DOMParser().parseFromString(xml,'image/svg+xml');
 if(doc.querySelector('parsererror'))throw new Error('Invalid SVG');
@@ -58,22 +60,25 @@ if(vectorMode){
   if(!cleanMode||built.length%100===0)await new Promise(resolve=>requestAnimationFrame(resolve));
  }
  if(cleanMode){
-  const batches=[];
+  const buckets=new Map();
   for(const item of built){
-   const key=item.color.getHexString()+'/'+item.opacity+'/'+item.coral;
-   const prev=batches[batches.length-1];
-   if(prev&&prev.key===key)prev.geos.push(item.geo);
-   else batches.push({...item,key,geos:[item.geo]});
+   const b=item.geo.boundingSphere;const r=Math.hypot(b.center.x,b.center.y)*2;
+   let i=bands.findIndex(band=>r>=band.lo&&r<band.hi);if(i<0)i=bands.length-1;
+   const key=i+'/'+item.color.getHexString()+'/'+item.opacity+'/'+item.coral;
+   if(!buckets.has(key))buckets.set(key,{...item,i,geos:[]});
+   buckets.get(key).geos.push(item.geo);
   }
-  built.length=0;
-  for(const batch of batches){
+  let order=0;
+  for(const batch of buckets.values()){
    const geo=batch.geos.length===1?batch.geos[0]:mergeGeometries(batch.geos);
    if(!geo)throw new Error('Vector geometry merge failed');
+   const mat=new T.MeshBasicMaterial({color:batch.color,opacity:batch.opacity,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false});
+   const mesh=new T.Mesh(geo,mat);mesh.renderOrder=10+order++;layers[batch.i].add(mesh);
+   if(batch.coral){mesh.userData.baseOpacity=batch.opacity;signals.push(mesh);}
    if(batch.geos.length>1)batch.geos.forEach(g=>g.dispose());
-   geo.computeBoundingSphere();
-   built.push({...batch,geo});
   }
- }
+  if(!order)throw new Error('No vector geometry');
+ } else {
  for(let i=0;i<bands.length;i++){
   const band=bands[i];
   for(let j=0;j<built.length;j++){
@@ -90,10 +95,11 @@ if(vectorMode){
    if(item.coral){mesh.userData.baseOpacity=item.opacity;signals.push(mesh);}
   }
  }
+ }
 }
 let startZ=9,progress=0,last=0,raf=0;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
-function draw(now){raf=requestAnimationFrame(draw);const rect=el.parentElement.getBoundingClientRect();const target=clamp(-rect.top/Math.max(1,el.parentElement.offsetHeight-el.clientHeight));const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||rect.bottom<=0||rect.top>=innerHeight)return;progress=media.matches?target:progress+(target-progress)*(1-Math.exp(-dt/180));const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);const fade=1-ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade);const enter=ease((p-.24)/.42);const scale=Math.exp(Math.log(.12)*(1-enter));card.style.transform='translate(-50%,-50%) scale('+ (media.matches?1:scale)+')';card.style.opacity=String(media.matches?1:ease((p-.24)/.15));depth.textContent=(flight*100).toFixed(2);if(!media.matches){signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}renderer.render(scene,camera);}
+function draw(now){raf=requestAnimationFrame(draw);const rect=el.parentElement.getBoundingClientRect();const target=clamp(-rect.top/Math.max(1,el.parentElement.offsetHeight-el.clientHeight));const dt=last?Math.min(50,now-last):16;last=now;if(document.hidden||rect.bottom<=0||rect.top>=innerHeight)return;progress=media.matches?target:progress+(target-progress)*(1-Math.exp(-dt/180));const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);const fade=1-ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade);const enter=ease((p-.24)/.42);const scale=Math.exp(Math.log(.12)*(1-enter));card.style.transform='translate(-50%,-50%) scale('+ (media.matches?1:scale)+')';card.style.opacity=String(media.matches?1:ease((p-.24)/.15));depth.textContent=(flight*100).toFixed(2);if(!media.matches){signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}renderer.render(scene,camera);fallback.style.display='none';}
 resize();addEventListener('resize',resize);raf=requestAnimationFrame(draw);addEventListener('pagehide',()=>{cancelAnimationFrame(raf);renderer.dispose()},{once:true});
-}catch(e){err.hidden=false;err.textContent='WebGL недоступний: '+String(e);card.style.opacity='1';card.style.transform='translate(-50%,-50%)';}
+}catch(e){err.hidden=false;err.textContent='WebGL: '+String(e);if(fallback.style.display==='none'){card.style.opacity='1';card.style.transform='translate(-50%,-50%)';}}
 </script></body></html>
