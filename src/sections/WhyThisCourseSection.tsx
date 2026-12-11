@@ -13,7 +13,8 @@ const graphics = { practice: practiceGraphic, interview: interviewGraphic, metho
 const meta = { practice: ['001', 'PRACTICE', 'HANDS-ON'], interview: ['002', 'INTERVIEW', 'PREPARATION'], methods: ['003', 'METHODS', 'UP-TO-DATE'] } as const;
 
 export default function WhyThisCourseSection() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const english = i18n.resolvedLanguage === 'en';
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
@@ -186,8 +187,7 @@ export default function WhyThisCourseSection() {
           {cards.map((name) => {
             const active = selected === name || hovered === name || focused === name;
             const title = t('whyCourse.' + name + '.title');
-            const rawDescription = t('whyCourse.' + name + '.description');
-            const description = /^[a-z]/i.test(rawDescription.trim()) ? (name === 'practice' ? 'Practise real-world attacks and cyber defence.' : rawDescription.replace(/\s*\n\s*/g, ' ')) : rawDescription;
+            const description = t('whyCourse.' + name + '.description');
             return (
               <button key={name} type="button" data-reveal="card" data-reveal-id={name} className={'why-course__card why-course__card--' + name + (active ? ' is-active' : '') + (revealed.has(name) ? ' is-revealed' : '') + (visibleCards.has(name) ? ' is-visible' : '')}
                 aria-label={title} aria-expanded={active} aria-describedby={'why-course-' + name}
@@ -206,7 +206,7 @@ export default function WhyThisCourseSection() {
                     <span className="why-course__art" dangerouslySetInnerHTML={{ __html: graphics[name] }} />
                   </span>
                   <span className="why-course__card-title" aria-hidden="true">{title}</span>
-                  <span className={'why-course__description' + (/^[a-z]/i.test(rawDescription.trim()) ? ' why-course__description--en' : '')} id={'why-course-' + name}><TextType key={description + String(active)} text={description} active={active} typingSpeed={20} initialDelay={350} /></span>
+                  <span className={'why-course__description' + (english ? ' why-course__description--en' : '')} id={'why-course-' + name}><TextType key={description + String(active)} text={description} active={active} typingSpeed={20} initialDelay={350} /></span>
                 </span>
               </button>
             );
