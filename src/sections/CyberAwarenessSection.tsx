@@ -30,6 +30,10 @@ export default function CyberAwarenessSection() {
       scene.style.setProperty('--awareness-copy-opacity',copy.toFixed(4));
       scene.style.setProperty('--awareness-panel-visibility',desktopPin && copy<.002?'hidden':'visible');
       scene.style.setProperty('--awareness-copy-shift',`${((1-copy)*22).toFixed(2)}px`);
+      if (rect.top < window.innerHeight * 2 && rect.bottom > 0 && !player.hasAttribute('src')) {
+        player.src = import.meta.env.BASE_URL+'videos/awareness-video.mp4';
+        player.load();
+      }
       const shouldPlay = bounds.bottom > 0 && bounds.top < window.innerHeight && !document.hidden && !reduced.matches;
       if (shouldPlay && !requested) {
         requested = true;
@@ -62,7 +66,7 @@ export default function CyberAwarenessSection() {
     <section ref={section} id="cyber-awareness" className="cyber-awareness-scroll" data-cursor-theme="light" aria-label={t('awareness.label')}>
       <div className="cyber-awareness" ref={stage}>
         <div className="cyber-awareness__media" aria-hidden="true">
-          <video ref={video} className="cyber-awareness__video" src={import.meta.env.BASE_URL+'videos/awareness-video.mp4'} muted playsInline loop preload="auto" tabIndex={-1} />
+          <video ref={video} className="cyber-awareness__video" muted playsInline loop preload="auto" tabIndex={-1} />
         </div>
         <div className="cyber-awareness__card">
           <p><span className="awareness-accent">{t('awareness.accentStart')}</span>{t('awareness.first')}<span className="awareness-accent">{t('awareness.accentEnd')}</span>{t('awareness.last')}</p>
