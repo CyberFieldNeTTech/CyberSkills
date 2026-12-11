@@ -70,13 +70,31 @@ export default function WhyThisCourseSection() {
     const elements = Array.from(section.querySelectorAll<HTMLElement>('[data-reveal]'));
     let entered = false;
     let portalRevealed = false;
+    let titleStarted = false;
+    let titleFrame = 0;
+    const checkTitle = () => {
+      titleFrame = 0;
+      if (titleStarted || section.dataset.irisPending === 'true') return;
+      const rect = title.getBoundingClientRect();
+      const iris = document.querySelector<HTMLElement>('.intro-iris');
+      if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
+      // The title must be outside the remaining opaque portion of the portal.
+      if (iris?.style.display === 'block') {
+        const clip = iris.style.clipPath.match(/^inset\(0(?:px)? 0(?:px)? ([\d.]+)% 0(?:px)?\)$/);
+        if (!clip || rect.top < window.innerHeight * (1 - Number(clip[1]) / 100) - 1) return;
+      }
+      titleStarted = true;
+      setTitleActive(true);
+    };
+    const scheduleTitle = () => { if (!titleFrame) titleFrame = requestAnimationFrame(checkTitle); };
+    window.addEventListener('scroll', scheduleTitle, { passive: true });
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting || section.dataset.irisPending === 'true') return;
         const target = entry.target as HTMLElement;
         const threshold = target === title ? 0.35 : target.dataset.reveal === 'tech' ? 0.8 : 0.3;
         if (entry.intersectionRatio < threshold) return;
-        if (target === title) setTitleActive(true);
+        if (target === title) scheduleTitle();
         else if (target.dataset.revealId) {
           const id = target.dataset.revealId;
           setRevealed(previous => new Set(previous).add(id));
@@ -89,14 +107,15 @@ export default function WhyThisCourseSection() {
       elements.forEach(element => observer.observe(element));
     };
     const onLanding = () => {
-      if (portalRevealed) return;
+      if (portalRevealed) { scheduleTitle(); return; }
       portalRevealed = true;
       observer.disconnect();
-      setTitleActive(true);
+      scheduleTitle();
       setRevealed(new Set(elements.map(element => element.dataset.revealId).filter((id): id is string => !!id)));
     };
     const onReset = () => {
       portalRevealed = false;
+      titleStarted = false;
       observer.disconnect();
       setTitleActive(false);
       setRevealed(new Set());
@@ -115,6 +134,7 @@ export default function WhyThisCourseSection() {
       if (entered && entry.boundingClientRect.top >= window.innerHeight - 1) {
         entered = false;
         portalRevealed = false;
+        titleStarted = false;
         observer.disconnect();
         setTitleActive(false);
         setRevealed(new Set());
@@ -137,6 +157,8 @@ export default function WhyThisCourseSection() {
     observeAll();
     boundary.observe(section);
     return () => {
+      cancelAnimationFrame(titleFrame);
+      window.removeEventListener('scroll', scheduleTitle);
       section.removeEventListener('iris:landed',onLanding);
       section.removeEventListener('iris:reset',onReset);
       observer.disconnect();
@@ -148,7 +170,7 @@ export default function WhyThisCourseSection() {
   return (
     <section ref={sectionRef} className={'why-course' + (revealReady ? ' reveal-ready' : '')} id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
       <div className="why-course__layout">
-        <h2 ref={titleRef} className="why-course__title" id="why-course-title"><HeroDecode text={t('whyCourse.title')} active={titleActive} step={55} scrambleTime={200} interval={60} highlight={true} wordWrap /></h2>
+        <h2 ref={titleRef} className="why-course__title" id="why-course-title"><HeroDecode key={replay} text={t('whyCourse.title')} active={titleActive} step={85} scrambleTime={420} interval={65} highlight={true} wordWrap /></h2>
         <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true">{'Cyber\nField\nNeT'}</div>
         <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true">{'The\nGrand\nCyber\nSkills'}</div>
         <>{
