@@ -81,7 +81,7 @@ export default function WhyThisCourseSection() {
       // The title must be outside the remaining opaque portion of the portal.
       if (iris?.style.display === 'block') {
         const clip = iris.style.clipPath.match(/^inset\(0(?:px)? 0(?:px)? ([\d.]+)% 0(?:px)?\)$/);
-        if (!clip || rect.top < window.innerHeight * (1 - Number(clip[1]) / 100) - 1) return;
+        if (!clip || rect.bottom < window.innerHeight * (1 - Number(clip[1]) / 100) + 2) return;
       }
       titleStarted = true;
       setTitleActive(true);
@@ -170,7 +170,7 @@ export default function WhyThisCourseSection() {
   return (
     <section ref={sectionRef} className={'why-course' + (revealReady ? ' reveal-ready' : '')} id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
       <div className="why-course__layout">
-        <h2 ref={titleRef} className="why-course__title" id="why-course-title"><HeroDecode key={replay} text={t('whyCourse.title')} active={titleActive} step={85} scrambleTime={420} interval={65} highlight={true} wordWrap /></h2>
+        <h2 ref={titleRef} className="why-course__title" id="why-course-title"><HeroDecode key={replay} text={t('whyCourse.title')} active={titleActive} step={85} scrambleTime={420} interval={45} highlight={true} wordWrap /></h2>
         <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true">{'Cyber\nField\nNeT'}</div>
         <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true">{'The\nGrand\nCyber\nSkills'}</div>
         <>{
@@ -194,7 +194,8 @@ export default function WhyThisCourseSection() {
           {cards.map((name) => {
             const active = selected === name || hovered === name || focused === name;
             const title = t('whyCourse.' + name + '.title');
-            const description = t('whyCourse.' + name + '.description');
+            const rawDescription = t('whyCourse.' + name + '.description');
+            const description = /^[a-z]/i.test(rawDescription.trim()) ? (name === 'practice' ? 'Practise real-world attacks\nand cyber defence.' : rawDescription.replace(/\s*\n\s*/g, ' ')) : rawDescription;
             return (
               <button key={name} type="button" data-reveal="card" data-reveal-id={name} className={'why-course__card why-course__card--' + name + (active ? ' is-active' : '') + (revealed.has(name) ? ' is-revealed' : '') + (visibleCards.has(name) ? ' is-visible' : '')}
                 aria-label={title} aria-expanded={active} aria-describedby={'why-course-' + name}
