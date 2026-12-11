@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import module1Art from '../assets/curriculum/module1.svg?raw';
-import module2Art from '../assets/curriculum/module2.svg?raw';
-import module3Art from '../assets/curriculum/module3.svg?raw';
-import module4Art from '../assets/curriculum/module4.svg?raw';
-import module5Art from '../assets/curriculum/module5.svg?raw';
-import module6Art from '../assets/curriculum/module6.svg?raw';
+import module1Art from '../assets/curriculum/module-01-core-gateway.svg?url';
+import module2Art from '../assets/curriculum/module-02-identity-vault.svg?url';
+import module3Art from '../assets/curriculum/module-03-network-mesh.svg?url';
+import module4Art from '../assets/curriculum/module-04-information-array.svg?url';
+import module5Art from '../assets/curriculum/module-05-defense-shield.svg?url';
+import module6Art from '../assets/curriculum/module-06-project-convergence.svg?url';
 import background1Art from '../assets/curriculum/background1.svg';
 import background2Art from '../assets/curriculum/background2.svg';
 import background3Art from '../assets/curriculum/background3.svg';
@@ -23,7 +23,6 @@ import accentBlArt from '../assets/curriculum/accentBl.svg';
 import accentTlArt from '../assets/curriculum/accentTl.svg';
 import HeroDecode from '../components/HeroDecode';
 import TextType from '../components/TextType';
-import { useCurriculumHud } from './curriculumMotion';
 import './CourseProgramSection.scss';
 const tones=['dark','light','light','dark','light','accent'];
 const corners = {tl:tlArt,tr:trArt,bl:blArt,br:brArt} as const;
@@ -64,18 +63,15 @@ function ModuleCard({index,active}:{index:number;active:boolean}){
 }
 
 
-// Each module owns a persistent SVG node. No static preview or DOM swap at handoff.
-function PortalHud({index,live}:{index:number;live:boolean}){
-  const ref=useRef<HTMLDivElement>(null);
-  useCurriculumHud(ref,index,live,true);
-  return <div className="curriculum__illustration curriculum__portal-vector" data-portal-index={index} aria-hidden="true" style={{opacity:0,visibility:'hidden'}}><div ref={ref} className="curriculum__hud" dangerouslySetInnerHTML={{__html:mainArt[index]}}/></div>;
+// Persistent, isolated SVG resources preserve the approved vector artwork and avoid ID collisions.
+function PortalHud({index}:{index:number}){
+  return <div className="curriculum__illustration curriculum__portal-vector" data-portal-index={index} aria-hidden="true" style={{opacity:0,visibility:'hidden'}}><img src={mainArt[index]} alt="" decoding="async" draggable={false} style={{position:'absolute',display:'block',width:380,height:380,maxWidth:'none',maxHeight:'none',pointerEvents:'none'}}/></div>;
 }
 
 export default function CourseProgramSection(){
   const {t}=useTranslation();
   const [index,setIndex]=useState(0);
   const [headingReady,setHeadingReady]=useState(false);
-  const [live,setLive]=useState(false);
   const [cardReady,setCardReady]=useState(false);
   const [reduced,setReduced]=useState(false);
   const sectionRef=useRef<HTMLElement>(null);
@@ -88,7 +84,7 @@ export default function CourseProgramSection(){
     if(!section||!scene)return;
     const media=window.matchMedia('(prefers-reduced-motion: reduce)');
     const layers=Array.from(scene.querySelectorAll<HTMLDivElement>('.curriculum__portal-vector'));
-    const vectors=layers.map(layer=>layer.querySelector('svg'));
+    const vectors=layers.map(layer=>layer.querySelector('img'));
     let frame=0,current=0,last=0,initialized=false;
     const update=(now:number)=>{
       frame=0;
@@ -96,7 +92,6 @@ export default function CourseProgramSection(){
       const bounds=scene.getBoundingClientRect();
       const visible=bounds.bottom>0&&bounds.top<window.innerHeight;
       setHeadingReady(visible||rect.top<0);
-      setLive(visible&&!media.matches);
       if(media.matches){
         initialized=false;setCardReady(true);
         layers.forEach(layer=>{layer.style.visibility='hidden';layer.style.opacity='0';});
@@ -126,8 +121,12 @@ export default function CourseProgramSection(){
         const alpha=j===i?hudAlpha:j===i+1?leave:0;
         const svg=vectors[j];
         if(alpha>.0001&&svg){
-          const units=560/(base*local),w=width*units,h=height*units;
-          svg.setAttribute('viewBox',`${280-w/2} ${280-h/2} ${w} ${h}`);
+          const size=base*local;
+          // Resize the SVG viewport itself, rather than magnifying a rasterized preview.
+          svg.style.width=size+'px';
+          svg.style.height=size+'px';
+          svg.style.left=(width-size)/2+'px';
+          svg.style.top=(height-size)/2+'px';
         }
         layer.style.opacity=alpha.toFixed(5);
         layer.style.visibility=alpha>.0001?'visible':'hidden';
@@ -160,7 +159,7 @@ export default function CourseProgramSection(){
       <div className="curriculum__navigation"><div className="curriculum__pagination"><button type="button" onClick={()=>go(-1)} aria-label={t('curriculum.previous')}>{pad(index+1)}</button><span>/</span><button type="button" onClick={()=>go(1)} aria-label={t('curriculum.next')}>006</button></div><button type="button" className="curriculum__browse" onClick={()=>go(1)}>{t('curriculum.hint')}</button></div>
     </header>
     <div className="curriculum__stage">
-      {mainArt.map((_,j)=><PortalHud key={j} index={j} live={live}/>)}
+      {mainArt.map((_,j)=><PortalHud key={j} index={j}/>)}
       <div className="curriculum__item" inert={!cardReady}><ModuleCard key={index} index={index} active={cardReady}/></div>
     </div>
     <span className="curriculum__matrix curriculum__matrix--label" aria-hidden="true">LEARNING    MATRIX</span>
