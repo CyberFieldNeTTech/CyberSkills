@@ -524,8 +524,8 @@
   max-width: none;
   left: 20px;
   right: 20px;
-  white-space: pre-line;
-  text-wrap: pretty;
+  white-space: normal;
+  text-wrap: balance;
 }
 @media (min-width:1101px) {
   .why-course .why-course__card .why-course__description--en {
