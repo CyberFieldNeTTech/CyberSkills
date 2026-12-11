@@ -33,6 +33,7 @@ export default function useSmoothScroll(enabled: boolean) {
       frame = requestAnimationFrame(tick);
     };
     const wheel = (event: WheelEvent) => {
+      if (document.documentElement.dataset.portalLock === 'true') { stop(); if(event.cancelable)event.preventDefault(); return; }
       if (!media.matches || event.defaultPrevented || !event.cancelable || event.ctrlKey || event.metaKey ||
         event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) ||
         document.querySelector('dialog[open]') || document.body.style.overflow === 'hidden') {
@@ -61,6 +62,7 @@ export default function useSmoothScroll(enabled: boolean) {
     const key = (event: KeyboardEvent) => {
       if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) stop();
     };
+    window.addEventListener('portal:stop-scroll', stop);
     window.addEventListener('wheel', wheel, { passive: false });
     window.addEventListener('scroll', scroll, { passive: true });
     window.addEventListener('keydown', key);
@@ -71,6 +73,7 @@ export default function useSmoothScroll(enabled: boolean) {
     media.addEventListener('change', stop);
     return () => {
       stop();
+      window.removeEventListener('portal:stop-scroll', stop);
       window.removeEventListener('wheel', wheel);
       window.removeEventListener('scroll', scroll);
       window.removeEventListener('keydown', key);
