@@ -82,11 +82,8 @@ export default function WhyThisCourseSection() {
       const rect = title.getBoundingClientRect();
       if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
       const iris = document.querySelector<HTMLElement>('.intro-iris');
-      if (iris?.style.display === 'block') {
-        // The top-down mask exposes the heading only after its top edge is uncovered.
-        const match = iris.style.clipPath.match(/^inset\(([\d.]+)%/);
-        if (!match || Number(match[1]) * window.innerHeight / 100 < rect.top + 2) return;
-      }
+      // Desktop portal owns the exact exposure event; normal scroll uses intersection.
+      if (iris?.style.display === 'block') return;
       startTitle();
     };
     const scheduleTitle = () => { if (!titleFrame) titleFrame = requestAnimationFrame(checkTitle); };
@@ -126,6 +123,7 @@ export default function WhyThisCourseSection() {
       setReplay(value => value + 1);
       observeAll();
     };
+    section.addEventListener('iris:title-visible',startTitle);
     section.addEventListener('iris:reset',onReset);
     section.addEventListener('iris:landed',onLanding);
     const boundary = new IntersectionObserver(([entry]) => {
@@ -135,7 +133,7 @@ export default function WhyThisCourseSection() {
       }
       // Only re-arm when the whole section is below the viewport.
       // Returning from sections further down keeps the content visible.
-      if (entered && !portalRevealed && entry.boundingClientRect.top >= window.innerHeight - 1) {
+      if (entered && !portalRevealed && section.dataset.irisPending !== 'true' && entry.boundingClientRect.top >= window.innerHeight - 1) {
         entered = false;
         portalRevealed = false;
         titleStarted = false;
@@ -164,6 +162,7 @@ export default function WhyThisCourseSection() {
       cancelAnimationFrame(titleFrame);
       window.removeEventListener('scroll', scheduleTitle);
       section.removeEventListener('iris:landed',onLanding);
+      section.removeEventListener('iris:title-visible',startTitle);
       section.removeEventListener('iris:reset',onReset);
       observer.disconnect();
       boundary.disconnect();
