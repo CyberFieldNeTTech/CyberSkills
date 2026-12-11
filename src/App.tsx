@@ -39,9 +39,9 @@ export default function App() {
     if(!main)return;
     const media=window.matchMedia('(min-width:1001px) and (prefers-reduced-motion:no-preference)');
     const configs=[
-      {selector:'.why-course',layers:[['.why-course__brand-label,.why-course__course-label,.why-course__system',60],['.why-course__logo',38],['.why-course__cards',22]]},
-      {selector:'.course-benefits',layers:[['.course-benefits__tech',60],['.course-benefits__grid',24]]},
-      {selector:'.audience',layers:[['.audience__tech',60],['.audience__cards',24]]}
+      {selector:'.why-course',layers:[['.why-course__brand-label,.why-course__course-label,.why-course__system',-115],['.why-course__logo',-70],['.why-course__cards',145]]},
+      {selector:'.course-benefits',layers:[['.course-benefits__tech',-115],['.course-benefits__grid',155]]},
+      {selector:'.audience',layers:[['.audience__tech',-100],['.audience__cards',120]]}
     ] as const;
     const sections=configs.flatMap(config=>{
       const section=main.querySelector<HTMLElement>(config.selector);
@@ -64,9 +64,10 @@ export default function App() {
       const y=window.scrollY,h=window.innerHeight;
       for(const {start,height,layers} of sections){
         // Bounded movement on entry/exit. Resting content retains its exact layout.
-        const center=start+height*.5-y-h*.5;
-        const t=Math.max(-1,Math.min(1,center/Math.max(h*.7,height*.5)));
-        const ease=t*(1-Math.abs(t)*.18);
+        const entry=Math.max(0,Math.min(1,(y-start+h)/Math.max(1,h*.94)));
+        const exit=Math.max(0,Math.min(1,(y-start-height+h)/Math.max(1,h*.95)));
+        const smooth=(p:number)=>p*p*(3-2*p);
+        const ease=(1-smooth(entry))-smooth(exit);
         for(const layer of layers){
           const value=snap(ease*layer.distance);
           if(value===layer.last)continue;
@@ -77,7 +78,7 @@ export default function App() {
       }
       if(video){
         const p=Math.max(0,Math.min(1,(y-heroTop)/heroHeight));
-        const scale=1+.22*p*p*(3-2*p);
+        const scale=1+.42*p*p*(3-2*p);
         if(scale!==heroScale){heroScale=scale;video.style.scale=scale===1?'none':scale.toFixed(5);}
       }
     };
