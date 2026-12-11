@@ -536,9 +536,12 @@
   }
 }
 
-/* Fixed two-line composition: no reflow or per-word typing in the English practice card. */
-.why-course__en-practice-lines { display:block; }
-.why-course__en-practice-lines > span { display:block; white-space:nowrap; }
-@media (max-width:1100px) {
-  .why-course__en-practice-lines > span { white-space:normal; }
+/* Balance the English practice text inside the existing typing component. */
+.why-course__card--practice .why-course__description--en .text-type,
+.why-course__card--practice .why-course__description--en .text-type__content {
+  white-space: normal;
+  text-wrap: balance;
+}
+.why-course__card--practice .why-course__description--en .text-type__content {
+  display: block;
 }
