@@ -1,1 +1,160 @@
-{}
+{
+  "awareness": {
+    "label": "Cyber awareness",
+    "accentStart": "Hackers ",
+    "first": "aren’t just in movies — they are all around us. ",
+    "accentEnd": "You can stop them. ",
+    "last": "We’ll give you the tools, practice and confidence at every step."
+  },
+  "curriculum": {
+    "title": "COURSE PROGRAM",
+    "view": "VIEW TOPICS",
+    "back": "BACK TO MODULE",
+    "hint": "CLICK TO BROWSE",
+    "previous": "Previous module",
+    "next": "Next module",
+    "modules": {
+      "1": {
+        "title": "Cybersecurity basics",
+        "description": "digital security fundamentals\nand information system protection",
+        "topics": [
+          "introduction to cybersecurity and key threats",
+          "how the internet and computer networks work",
+          "operating systems, files and access rights",
+          "Windows and Linux command line",
+          "practice: virtual machines and Linux"
+        ]
+      },
+      "2": {
+        "title": "Personal cybersecurity",
+        "description": "protecting personal data and accounts\nand securing personal digital devices",
+        "topics": [
+          "personal data and digital footprint",
+          "passwords, MFA and passkeys",
+          "phishing, social engineering and AI scams",
+          "device and network protection, backups",
+          "practice: threat analysis and security setup"
+        ]
+      },
+      "3": {
+        "title": "Network security",
+        "description": "how computer networks operate\nand tools for their digital protection",
+        "topics": [
+          "network protocols, ports and services",
+          "cryptography and digital signatures",
+          "network attacks and threat detection",
+          "firewalls and network traffic protection",
+          "practice: Wireshark and Nmap"
+        ]
+      },
+      "4": {
+        "title": "Attacks and vulnerabilities",
+        "description": "cyber threats and vulnerabilities\nand methods of ethical hacking",
+        "topics": [
+          "malware, ransomware, DDoS and botnets",
+          "software vulnerabilities and CVE",
+          "ethical hacking and penetration testing basics",
+          "OWASP Top 10, SQL injection and XSS",
+          "practice: vulnerability analysis in a training lab"
+        ]
+      },
+      "5": {
+        "title": "Corporate security",
+        "description": "modern business protection technologies\nand securing corporate resources",
+        "topics": [
+          "AI: opportunities, threats and security",
+          "cloud security and access management (IAM)",
+          "Zero Trust and corporate data protection",
+          "cyber hygiene and incident response",
+          "practice: audit and cybersecurity policy design"
+        ]
+      },
+      "6": {
+        "title": "Applied cybersecurity",
+        "description": "practical analysis of cyber incidents\nand completion of a final project",
+        "topics": [
+          "SOC basics and SIEM event monitoring",
+          "threat intelligence and OSINT",
+          "cyber incident analysis and response planning",
+          "team cybersecurity challenge",
+          "preparing and presenting the final project"
+        ]
+      }
+    }
+  },
+  "audience": {
+    "title": "We’re talking about you",
+    "beginner": {
+      "title": "Beginner",
+      "description": "No technical background?\n\nLearn cybersecurity from scratch\nand gain practical digital defence skills."
+    },
+    "career": {
+      "title": "Career change",
+      "description": "Looking for a new career?\n\nBuild practical cybersecurity skills\nand take your first steps in a new field."
+    },
+    "young": {
+      "title": "Young pro",
+      "description": "Already working in tech?\n\nDeepen your cybersecurity knowledge\nand strengthen your digital defence skills."
+    },
+    "military": {
+      "title": "Veteran",
+      "description": "Returning to civilian life?\n\nLearn modern cybersecurity skills\nand prepare for a new civilian career."
+    },
+    "entrepreneur": {
+      "title": "Entrepreneur",
+      "description": "Concerned about business data?\n\nIdentify digital risks to your business\nand build an effective protection system."
+    }
+  },
+  "benefits": {
+    "label": "Course benefits",
+    "lessons": "lessons",
+    "modules": "modules",
+    "practice": "hands-on,\nnot textbooks",
+    "cases": "case\nstudies",
+    "access": "course access",
+    "year": "year",
+    "career": "career\nsupport",
+    "jobs": "access to\njob openings",
+    "project": "final\nproject",
+    "mentor": "mentor\nsupport",
+    "community": "expert\ncommunity"
+  },
+  "whyCourse": {
+    "title": "Why this course",
+    "practice": {
+      "title": "Real-world practice",
+      "description": "Practise real-world attacks and cyber defence."
+    },
+    "interview": {
+      "title": "Interview readiness",
+      "description": "Prepare for interviews with hands-on challenges."
+    },
+    "methods": {
+      "title": "Current methods",
+      "description": "Explore modern methods and current technologies."
+    }
+  },
+  "menu": "MENU",
+  "close": "CLOSE",
+  "security": "Protect your digital future",
+  "course": "online course",
+  "courseTail": "cybersecurity",
+  "booking": "reserve your spot",
+  "bookingHint": "Booking will be available once the form is connected",
+  "play": "Play video",
+  "pause": "Pause video",
+  "navigation": "Main menu",
+  "sections": "Course sections",
+  "language": "Website language",
+  "loading": "Loading CyberField NeT",
+  "nav": {
+    "about": "About",
+    "audience": "Who it's for",
+    "curriculum": "Curriculum",
+    "format": "How we teach",
+    "outcomes": "Your upgrade",
+    "instructor": "Expert",
+    "pricing": "Pricing",
+    "faq": "FAQ"
+  }
+}

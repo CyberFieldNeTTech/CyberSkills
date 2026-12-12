@@ -19,6 +19,15 @@ export default function Preloader({ ready, onReveal, onComplete }: Props) {
     const start = performance.now();
     const min = reduced ? 0 : 850;
     const limit = 5500;
+    let fontsReady = !document.fonts;
+    let cancelled = false;
+    if (document.fonts) {
+      void Promise.allSettled([
+        document.fonts.load('400 16px "Departure Mono"'),
+        document.fonts.load('500 16px "Fira Code"'),
+        document.fonts.ready,
+      ]).then(() => { if (!cancelled) fontsReady = true; });
+    }
     let tick = 0;
     let finish = 0;
     let reveal = 0;
@@ -27,7 +36,7 @@ export default function Preloader({ ready, onReveal, onComplete }: Props) {
 
     const step = () => {
       const elapsed = performance.now() - start;
-      const done = (readyRef.current && elapsed >= min) || elapsed >= limit;
+      const done = (readyRef.current && (fontsReady || elapsed >= 2500) && elapsed >= min) || elapsed >= limit;
       const p = done ? 100 : Math.min(95, Math.floor(95 * elapsed / Math.max(min, 1)));
       setProgress(p);
       const n = Math.floor(TITLE.length * Math.min(1, elapsed / 850));
@@ -46,6 +55,7 @@ export default function Preloader({ ready, onReveal, onComplete }: Props) {
     };
     step();
     return () => {
+      cancelled = true;
       window.clearTimeout(tick);
       window.clearTimeout(reveal);
       window.clearTimeout(finish);

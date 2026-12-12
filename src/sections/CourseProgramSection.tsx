@@ -92,7 +92,7 @@ export default function CourseProgramSection(){
     measure();
     const readScroll=()=>clamp((window.scrollY-sectionStart)/travel)*2.78;
     let current=readScroll(),last=0,frame=0,disposed=false,visible=false,interacted=false,mask=0,heading=false;
-    let unmountEngine:(()=>void)|undefined;let loadingEngine=false,engineFailed=false;
+    let unmountEngine:((()=>void)&{wake:()=>void})|undefined;let loadingEngine=false,engineFailed=false;
     const timeline=(i:number):PortalState=>{
       if(media.matches){const stage=Math.min(2,Math.floor(current+.11));return {local:1,exit:0,alpha:i===stage?1:0,visible:i===stage};}
       const x=current-i,incoming=i===0?1:ease((x+.22)/.22),exit=i===2?0:ease((x-.78)/.22),alpha=incoming*(1-exit);
@@ -136,8 +136,8 @@ export default function CourseProgramSection(){
       });
       if(mask!==nextMask){mask=nextMask;setActiveMask(nextMask);}
     };
-    const restore=()=>{measure();current=readScroll();last=0;paint();};
-    const onScroll=()=>{if(!interacted)restore();};
+    const restore=()=>{measure();current=readScroll();last=0;paint();schedule();};
+    const onScroll=()=>{if(!interacted)restore();schedule();};
     const interaction=()=>{interacted=true;};
     const startEngine=()=>{
       if(disposed||unmountEngine||loadingEngine||engineFailed||media.matches)return;
@@ -156,6 +156,7 @@ export default function CourseProgramSection(){
       restore();
     };
     const tick=(now:number)=>{
+      frame=0;
       if(disposed)return;
       const top=sectionStart-window.scrollY;
       visible=top<window.innerHeight&&top+travel+sceneHeight>0;
@@ -168,8 +169,11 @@ export default function CourseProgramSection(){
       current=!interacted||!visible||media.matches?target:current+(target-current)*(1-Math.exp(-dt/180));
       if(Math.abs(target-current)<.00001)current=target;
       if(current!==previous)paint();
-      frame=requestAnimationFrame(tick);
+      unmountEngine?.wake();
+      if(visible&&current!==target)frame=requestAnimationFrame(tick);
+      else last=0;
     };
+    const schedule=()=>{if(!disposed&&!frame)frame=requestAnimationFrame(tick);};
     const events=['wheel','touchstart','pointerdown','keydown'] as const;
     events.forEach(event=>window.addEventListener(event,interaction,{passive:true}));
     window.addEventListener('scroll',onScroll,{passive:true});
@@ -177,7 +181,7 @@ export default function CourseProgramSection(){
     window.addEventListener('resize',restore);
     media.addEventListener('change',mode);
     const observer=new ResizeObserver(restore);observer.observe(section);observer.observe(scene);if(section.parentElement)observer.observe(section.parentElement);
-    mode();frame=requestAnimationFrame(tick);
+    mode();schedule();
     return ()=>{
       disposed=true;observer.disconnect();cancelAnimationFrame(frame);unmountEngine?.();
       events.forEach(event=>window.removeEventListener(event,interaction));

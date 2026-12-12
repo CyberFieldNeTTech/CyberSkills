@@ -8,10 +8,11 @@ import CourseProgramSection from './sections/CourseProgramSection';
 import CyberAwarenessSection from './sections/CyberAwarenessSection';
 import Preloader from './components/Preloader';
 import CustomCursor from './components/CustomCursor';
-import useSmoothScroll from './hooks/useSmoothScroll';
+import useSmoothScroll, { type ScrollGate } from './hooks/useSmoothScroll';
 
 export default function App() {
   const mainRef = useRef<HTMLElement>(null);
+  const scrollGate = useRef<ScrollGate>({ end: null, locked: false });
   useLayoutEffect(() => {
     const main = mainRef.current;
     const second = main?.querySelector<HTMLElement>('.why-course');
@@ -46,8 +47,8 @@ export default function App() {
     let frame=0, end=0, start=0, w=0,h=0,cx=0,cy=0,base=0,maxRadius=0;
     let phase:'ready'|'portal'|'boot'|'done'='ready';
     let fade:gsap.core.Tween|null=null;
-    let lockedY:number|null=null;
-    const unlock=()=>{lockedY=null;delete document.documentElement.dataset.portalLock;};
+    const gate=scrollGate.current;
+    const unlock=()=>{gate.locked=false;};
     const state={radius:0,logo:0,decode:0,center:0};
     const timeline=gsap.timeline({paused:true})
       .to(state,{center:1,duration:.40,ease:'power2.inOut'},.12)
@@ -65,11 +66,13 @@ export default function App() {
     const reset=()=>{
       hide();
       phase='ready';
-      delete next.dataset.irisPending;
+      gate.end=end;
+      next.dataset.irisPending='true';
       next.dispatchEvent(new Event('iris:reset'));
     };
     const boot=(animate:boolean)=>{
       phase='boot';
+      gate.end=null;
       next.style.removeProperty('visibility');
       delete next.dataset.irisPending;
       const finish=()=>{
@@ -78,25 +81,27 @@ export default function App() {
         next.dispatchEvent(new Event('iris:landed'));
       };
       if(!animate){finish();return;}
-      lockedY=end;document.documentElement.dataset.portalLock='true';
-      window.dispatchEvent(new Event('portal:stop-scroll'));
-      window.scrollTo({top:end,behavior:'instant'});
+      gate.locked=true;
       iris.style.display='block';iris.style.clipPath='none';
       iris.style.opacity='1';label.style.opacity='0';
       fade=gsap.to(iris,{opacity:0,duration:.22,ease:'power1.out',onComplete:finish});
     };
     const update=()=>{
       frame=0;
-      if(!media.matches){hide();delete next.dataset.irisPending;phase='ready';return;}
-      if(lockedY!==null){if(Math.abs(window.scrollY-lockedY)>1)window.scrollTo({top:lockedY,behavior:'instant'});return;}
+      if(!media.matches){hide();gate.end=null;delete next.dataset.irisPending;phase='ready';return;}
       const y=window.scrollY;
+      // Native navigation is never pulled backwards by the iris controller.
+      if(phase==='boot'){
+        if(Math.abs(y-end)>2)fade?.progress(1);
+        else return;
+      }
       if(y<=start+1){if(phase!=='ready')reset();return;}
-      if(phase==='done'||phase==='boot')return;
-      // Direct anchor jumps and fast scrolling must never cover later sections.
-      if(y>=end){boot(phase==='portal' && y-end< h*.6);return;}
+      if(phase==='done')return;
+      // The wheel engine caps its target before landing, not after overshooting.
+      if(y>=end-1){boot(phase==='portal' && Math.abs(y-end)<=2);return;}
       if(phase==='ready'){
+        if(y<=start+8)return;
         phase='portal';next.dataset.irisPending='true';
-        next.dispatchEvent(new Event('iris:reset'));
       }
       const p=Math.max(0,Math.min(1,(y-start)/Math.max(1,end-start)));
       timeline.progress(Math.min(1,p),true);
@@ -114,6 +119,10 @@ export default function App() {
       end=window.scrollY+next.getBoundingClientRect().top;
       h=window.innerHeight;w=intro.clientWidth;
       start=Math.max(0,end-h);
+      if(media.matches&&(phase==='ready'||phase==='portal')){
+        gate.end=end;
+        next.dataset.irisPending='true';
+      }else gate.end=null;
       const k=Math.max(w/1920,h/1002);
       cx=w/2+505*k;cy=h/2-29*k;base=187*k;
       maxRadius=Math.hypot(Math.max(cx,w-cx),Math.max(cy,h-cy))+12;
@@ -123,10 +132,10 @@ export default function App() {
     window.addEventListener('scroll',schedule,{passive:true});
     window.addEventListener('resize',measure);media.addEventListener('change',measure);
     measure();
-    return()=>{cancelAnimationFrame(frame);observer.disconnect();timeline.kill();hide();delete next.dataset.irisPending;window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);};
+    return()=>{cancelAnimationFrame(frame);observer.disconnect();timeline.kill();hide();gate.end=null;delete next.dataset.irisPending;window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);};
   }, []);
   const [loading, setLoading] = useState(true);
-  useSmoothScroll(!loading);
+  useSmoothScroll(!loading, scrollGate);
   const [videoReady, setVideoReady] = useState(false);
   const [videoActive, setVideoActive] = useState(false);
   const ready = useCallback(() => setVideoReady(true), []);
