@@ -191,6 +191,7 @@ export default function WhyThisCourseSection({ onNavigate }: { onNavigate: (id: 
             ['SYS.LOG /', '002', '\u00a0', 'PROCESS :', 'ACTIVE'],
             ['KNOWLEDGE', 'TRANSFER', '\u00a0', 'STATUS :', 'ENABLED'],
             ['SKILL', 'DEVELOPMENT', '\u00a0', 'PROTOCOL :', 'ACTIVE', '[ 01 / 03 ]'],
+            ['TRAINING', 'PROTOCOL', '\u00a0', '[ 001 —', '003 ]', '\u00a0', 'INITIALIZED'],
           ].map((lines, index) => {
             const id = 'system-' + index;
             return (

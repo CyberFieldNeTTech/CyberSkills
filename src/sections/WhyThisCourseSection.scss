@@ -396,32 +396,31 @@
  .why-course__nav-link svg {width:12px;}
 }
 
-/* Latest approved Figma 3:8791, reference canvas 1920 × 1002.
-   Keep the existing animated SVG assets and card interactions. */
+/* Latest approved Figma 3:8791 — 1920 × 1002 reference. */
 @media(min-width:1101px){
  .intro-overlap > .why-course > .why-course__layout {
    --figma-unit: min(1px, calc(100vw / 1920));
    --figma-y: calc(max(740px, 100svh) / 1002);
  }
- .why-course__cards {left:calc(1008 * var(--figma-unit));top:calc(76 * var(--figma-y));width:calc(702 * var(--figma-unit));}
+ .why-course__cards {left:calc(808 * var(--figma-unit));top:calc(76 * var(--figma-y));width:calc(702 * var(--figma-unit));}
  .why-course__sector {top:calc(40 * var(--figma-y));}
- .why-course__brand-label,.why-course__course-label {top:calc(254 * var(--figma-y));}
+ .why-course__brand-label,.why-course__course-label {top:calc(324 * var(--figma-y));}
  .why-course__course-label {left:calc(570 * var(--figma-unit));}
  .why-course__logo {bottom:calc(40 * var(--figma-y));}
  .why-course__layout > .why-course__system {bottom:auto;white-space:pre;line-height:1.3;}
- .why-course__layout > .why-course__system--1 {left:calc(1783 * var(--figma-unit));top:calc(786 * var(--figma-y));}
- .why-course__layout > .why-course__system--2 {left:calc(986 * var(--figma-unit));top:calc(40 * var(--figma-y));}
- .why-course__layout > .why-course__system--3 {left:calc(986 * var(--figma-unit));top:calc(254 * var(--figma-y));}
- .why-course__layout > .why-course__system--4 {left:calc(1783 * var(--figma-unit));top:calc(457 * var(--figma-y));}
+ .why-course__layout > .why-course__system--1 {left:calc(1767 * var(--figma-unit));top:calc(128 * var(--figma-y));}
+ .why-course__layout > .why-course__system--2 {left:calc(806 * var(--figma-unit));top:calc(40 * var(--figma-y));}
+ .why-course__layout > .why-course__system--3 {left:calc(806 * var(--figma-unit));top:calc(324 * var(--figma-y));}
+ .why-course__layout > .why-course__system--4 {left:calc(1767 * var(--figma-unit));top:calc(412 * var(--figma-y));}
  .why-course__layout > .why-course__system--5 {left:calc(570 * var(--figma-unit));top:calc(40 * var(--figma-y));bottom:auto;}
- .why-course__layout > .why-course__system--6 {left:calc(1783 * var(--figma-unit));top:calc(161 * var(--figma-y));}
- .why-course__layout > .why-course__system--7 {left:calc(570 * var(--figma-unit));top:calc(526 * var(--figma-y));}
- .why-course__layout > .why-course__system--8 {left:calc(104 * var(--figma-unit));top:calc(526 * var(--figma-y));}
- .why-course__nav-link.is-next {left:calc(603 * var(--figma-unit));top:calc(900 * var(--figma-y));}
- .why-course__nav-link.is-prev {left:calc(567 * var(--figma-unit));top:calc(946 * var(--figma-y));}
+ .why-course__layout > .why-course__system--6 {left:calc(566 * var(--figma-unit));top:calc(882 * var(--figma-y));}
+ .why-course__layout > .why-course__system--7 {left:calc(570 * var(--figma-unit));top:calc(566 * var(--figma-y));}
+ .why-course__layout > .why-course__system--8 {left:calc(104 * var(--figma-unit));top:calc(566 * var(--figma-y));}
+ .why-course__layout > .why-course__system--9 {left:calc(1767 * var(--figma-unit));top:calc(592 * var(--figma-y));}
+ .why-course__nav-link.is-next {left:calc(1623 * var(--figma-unit));top:calc(900 * var(--figma-y));}
+ .why-course__nav-link.is-prev {left:calc(1587 * var(--figma-unit));top:calc(946 * var(--figma-y));}
  .why-course__nav-link::after {content:'';position:absolute;inset:-10px -8px;}
 }
-
 
 /* Pale, fully opaque technical labels for sector 002 only. Preserve entrance fades. */
 .why-course .why-course__brand-label,
