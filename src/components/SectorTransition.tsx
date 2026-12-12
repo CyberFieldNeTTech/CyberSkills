@@ -36,24 +36,58 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
       line(cx,y,'x',0,distance);
       line(cx,y,'x',w,distance);
     }
-    // Clip the entire splash, including its text and grid, into real 80px cells.
+    // Pixel Core: raster mask rather than thousands of animated SVG nodes.
+    // The existing 80px grid stays intact; every grid cell contains 8x8 pixels.
     const defs=document.createElementNS(ns,'defs');
-    const clip=document.createElementNS(ns,'clipPath');
-    clip.id='sector-grid-disintegration';
-    clip.setAttribute('clipPathUnits','userSpaceOnUse');
-    defs.appendChild(clip);
+    const mask=document.createElementNS(ns,'mask');
+    mask.id='sector-pixel-core';
+    mask.setAttribute('maskUnits','userSpaceOnUse');
+    mask.setAttribute('maskContentUnits','userSpaceOnUse');
+    mask.setAttribute('mask-type','alpha');
+    Object.entries({x:0,y:0,width:w,height:h}).forEach(([k,v])=>mask.setAttribute(k,String(v)));
+    const raster=document.createElementNS(ns,'image');
+    Object.entries({x:0,y:0,width:w,height:h}).forEach(([k,v])=>raster.setAttribute(k,String(v)));
+    raster.setAttribute('preserveAspectRatio','none');
+    raster.style.imageRendering='pixelated';
+    mask.appendChild(raster);
+    defs.appendChild(mask);
     svg.prepend(defs);
-    const cells: {el:SVGRectElement;x:number;y:number;w:number;h:number;distance:number}[]=[];
-    for(let y=0;y<h;y+=80){
-      for(let x=0;x<w;x+=80){
-        const cw=Math.min(80,w-x),ch=Math.min(80,h-y);
-        const el=document.createElementNS(ns,'rect');
-        Object.entries({x,y,width:cw,height:ch}).forEach(([k,v])=>el.setAttribute(k,String(v)));
-        clip.appendChild(el);
-        cells.push({el,x,y,w:cw,h:ch,distance:Math.hypot(x+cw/2-cx,y+ch/2-cy)});
+    const step=10,cols=Math.ceil(w/step),rowsCount=Math.ceil(h/step);
+    const canvas=document.createElement('canvas');
+    canvas.width=w;canvas.height=h;
+    const maskContext=canvas.getContext('2d');
+    const accent=document.createElement('canvas');
+    accent.width=w;accent.height=h;
+    Object.assign(accent.style,{position:'fixed',inset:'0',width:'100%',height:'100%',zIndex:'9001',pointerEvents:'none',opacity:'0'});
+    const accentContext=accent.getContext('2d');
+    document.body.appendChild(accent);
+    const maxDistance=Math.max(1,Math.hypot(cx,cy));
+    const pixels:Array<{x:number;y:number;at:number}>=[];
+    for(let row=0;row<rowsCount;row++){
+      for(let col=0;col<cols;col++){
+        const x=col*step,y=row*step;
+        // Small deterministic irregularities give the expanding ring a digital edge.
+        const jitter=((Math.imul(col+1,73856093)^Math.imul(row+1,19349663))>>>0)%100/100;
+        const distance=Math.hypot(x+step/2-cx,y+step/2-cy)/maxDistance;
+        pixels.push({x,y,at:distance*.86+jitter*.07});
       }
     }
-    const maxDistance=Math.max(1,...cells.map(c=>c.distance));
+    const renderPixels=(p:number)=>{
+      if(!maskContext||!accentContext)return;
+      maskContext.clearRect(0,0,w,h);
+      maskContext.fillStyle='#fff';
+      maskContext.fillRect(0,0,w,h);
+      accentContext.clearRect(0,0,w,h);
+      accentContext.fillStyle='#DB7053';
+      pixels.forEach(({x,y,at},i)=>{
+        if(p>=at){
+          maskContext.clearRect(x,y,step,step);
+          if(p<at+.055 && i%5===0)accentContext.fillRect(x,y,step,step);
+        }
+      });
+      raster.setAttribute('href',canvas.toDataURL('image/png'));
+    };
+    renderPixels(-1);
     const state={p:0,n:0,t:0};
     const oldOverflow=document.body.style.overflow;
     document.body.style.overflow='hidden';
@@ -81,12 +115,18 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
         .to(state,{t:target.title.length,duration:.5,ease:'none',onUpdate:()=>{if(title.current)title.current.textContent=target.title.slice(0,Math.floor(state.t));}},1.7)
         .call(()=>{if(status.current)status.current.textContent='[ READY ]';if(progress.current)progress.current.textContent='100%';},[],2.2)
         .call(()=>onLand(target.id),[],2.8)
-        .set(node,{clipPath:'url(#sector-grid-disintegration)'},2.8);
-      // Open the center first; each tile contracts independently, never
-      // fading the whole screen. Keep the 80px origin aligned with the page.
-      cells.forEach(({el,x,y,w,h,distance})=>{
-        tl.to(el,{attr:{x:x+w/2,y:y+h/2,width:0,height:0},duration:.38,ease:'power2.inOut'},2.88+distance/maxDistance*.58);
-      });
+        .call(()=>{
+          if(maskContext&&accentContext){
+            node.style.maskImage='url(#sector-pixel-core)';
+            accent.style.opacity='1';
+          }
+        },[],2.8);
+      const reveal={p:-.04};
+      tl.to(reveal,{p:1.04,duration:1.08,ease:'none',onUpdate:()=>{
+        if(maskContext&&accentContext)renderPixels(reveal.p);
+        else node.style.clipPath='inset(0 '+Math.max(0,Math.min(100,reveal.p*100))+'% 0 0)';
+      }},2.84);
+      tl.set(node,{visibility:'hidden'},3.92);
       typeCorner(0,.60,.65);
       typeCorner(1,.82,.72,true);
       typeCorner(2,1.05,.75);
@@ -95,7 +135,7 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
         tl.to(el,{attr:axis==='x'?{x2:end}:{y2:end},duration:1,ease:'power2.out'},.20+distance*.40);
       });
     },node);
-    return()=>{ctx.revert();node.style.removeProperty('clip-path');svg.replaceChildren();document.body.style.overflow=oldOverflow;};
+    return()=>{ctx.revert();node.style.removeProperty('clip-path');node.style.removeProperty('mask-image');accent.remove();svg.replaceChildren();document.body.style.overflow=oldOverflow;};
   },[target,onLand,onComplete]);
   return <div ref={root} className="sector-transfer" data-cursor-theme="dark" role="status" aria-label={target.title}>
     <svg ref={grid} className="sector-transfer__grid" aria-hidden="true"/>
