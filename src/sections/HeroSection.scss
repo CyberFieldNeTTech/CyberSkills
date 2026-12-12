@@ -102,3 +102,10 @@
     &__next { bottom:24px; font-size:12px; gap:6px; svg { width:12px; } }
   }
 }
+
+/* Keep the Figma pixel type and baseline; allow the breve above Й to paint.
+   Horizontal clipping still constrains the scramble to its measured label. */
+.hero__next > span > span:last-child {
+  overflow: visible !important;
+  clip-path: inset(-0.5em 0 -0.5em 0);
+}
