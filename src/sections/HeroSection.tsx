@@ -48,10 +48,24 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
             duration: 2.5 + (i % 5) * .55, delay: (i % 6) * .12,
             ease: 'sine.inOut', repeat: -1, yoyo: true }));
         });
-        // Radial zones preserve compound paths and their holes.
-        svg.querySelectorAll<SVGGElement>('[data-hero-zone]').forEach((zone, i) => {
-          animations.push(gsap.to(zone, { opacity: [.78,.62,.56,.67][i],
-            duration: 3.8 + i * .8, ease: 'sine.inOut', repeat: -1, yoyo: true }));
+        // Animate actual separated vector components, rather than duplicated radial masks.
+        // Match tonal outlines by their shared bounds so their edges remain registered.
+        const candidates = Array.from(svg.querySelectorAll<SVGPathElement>('#blueprint-tone-07 > path'));
+        const details = candidates.map(p => ({ p, b: p.getBBox() }))
+          .filter(({b}) => Math.max(b.width,b.height) >= 12 && Math.max(b.width,b.height) <= 165)
+          .filter(({b}) => b.width > 0 && b.height > 0);
+        const layers = Array.from(svg.querySelectorAll<SVGPathElement>('#blueprint-tone-06 > path, #blueprint-tone-08 > path, #blueprint-tone-09 > path'))
+          .map(p => ({p,b:p.getBBox()}));
+        const used = new Set<SVGPathElement>();
+        details.filter((_,i) => i % 3 === 0).slice(0,48).forEach(({p,b},i) => {
+          const cx = b.x+b.width/2, cy = b.y+b.height/2;
+          const matches = layers.filter(({p:q,b:c}) => !used.has(q) &&
+            Math.abs(c.x+c.width/2-cx)<3 && Math.abs(c.y+c.height/2-cy)<3 &&
+            Math.abs(c.width-b.width)<7 && Math.abs(c.height-b.height)<7).map(x=>x.p);
+          const parts = [p,...matches];
+          parts.forEach(q=>used.add(q));
+          animations.push(gsap.to(parts,{opacity:.35 + (i%4)*.12,
+            duration:2.8+(i%6)*.55,delay:(i%9)*.18,ease:'sine.inOut',repeat:-1,yoyo:true}));
         });
         svg.querySelectorAll<SVGPathElement>('#repaired-contours path').forEach((line,i) => {
           const original = Number(line.getAttribute('opacity') || 1);
@@ -62,38 +76,13 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
       }, host);
       sync();
     };
-    fetch(import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=3', { signal: controller.signal })
+    fetch(import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=4', { signal: controller.signal })
       .then(response => { if (!response.ok) throw new Error('Hero SVG unavailable'); return response.text(); })
       .then(source => {
         if (controller.signal.aborted) return;
         const parsed = new DOMParser().parseFromString(source, 'image/svg+xml');
         if (parsed.querySelector('parsererror')) throw new Error('Invalid Hero SVG');
         const svg = document.importNode(parsed.documentElement, true) as unknown as SVGSVGElement;
-        const ns = 'http://www.w3.org/2000/svg';
-        svg.querySelectorAll('style, [mask="url(#hero-scan-mask)"]').forEach(node => node.remove());
-        svg.querySelectorAll('#coral > g').forEach(node => node.removeAttribute('style'));
-        const blueprint = svg.querySelector('#blueprint');
-        const defs = svg.querySelector('defs');
-        if (blueprint && defs && blueprint.parentNode) {
-          const parent = blueprint.parentNode;
-          defs.appendChild(blueprint);
-          const radii = [0, 115, 320, 485, 1000];
-          for (let i = 0; i < radii.length - 1; i++) {
-            const clip = document.createElementNS(ns,'clipPath');
-            clip.id = 'hero-zone-clip-' + i;
-            const ring = document.createElementNS(ns,'path');
-            const circle = (r: number) => 'M' + (627-r) + ' 627a' + r + ' ' + r + ' 0 1 0 ' + (2*r) + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2*r) + ' 0Z';
-            ring.setAttribute('d', circle(radii[i+1]) + (radii[i] ? circle(radii[i]) : ''));
-            ring.setAttribute('clip-rule','evenodd');
-            clip.appendChild(ring); defs.appendChild(clip);
-            const zone = document.createElementNS(ns,'g');
-            zone.setAttribute('data-hero-zone', ['core','inner','middle','outer'][i]);
-            zone.setAttribute('clip-path','url(#' + clip.id + ')');
-            const use = document.createElementNS(ns,'use');
-            use.setAttribute('href','#blueprint');
-            zone.appendChild(use); parent.appendChild(zone);
-          }
-        }
         svg.setAttribute('aria-hidden','true');
         svg.setAttribute('focusable','false');
         svg.style.display = 'block';
@@ -113,7 +102,7 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
         fallback.alt = '';
         fallback.style.cssText = 'display:block;width:100%;height:auto';
         fallback.onload = fallback.onerror = () => { if (!controller.signal.aborted) ready.current(); };
-        fallback.src = import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=3';
+        fallback.src = import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=4';
         host.replaceChildren(fallback);
       });
     media.addEventListener('change', setup);
