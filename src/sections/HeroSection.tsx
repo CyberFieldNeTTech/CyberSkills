@@ -55,32 +55,46 @@ function addPortalSignals(svg: SVGSVGElement, animations: gsap.core.Animation[])
   group.setAttribute('stroke', ACCENT);
   group.setAttribute('stroke-linecap', 'round');
   svg.appendChild(group);
-  const polar = (r: number, degrees: number) => {
-    const a = degrees * Math.PI / 180;
-    return [627 + r * Math.cos(a), 627 + r * Math.sin(a)].join(' ');
-  };
-  // Continuous, visible signals on three concentric tracks. Each track
-  // has one rotor and two fixed, diametrically separated arc segments.
-  const tracks = [
-    { radius: 499, angle: -78, spans: [18, 14], duration: 24, direction: 1 },
-    { radius: 468, angle: 150, spans: [17, 12], duration: 21, direction: -1 },
-    { radius: 455.6, angle: 38, spans: [15, 11], duration: 19, direction: 1 },
+
+  // The original blueprint is not a set of concentric circles.
+  // These rail samples are measured from its high-opacity vector contours.
+  // Never extrapolate through the gaps or across the perspective frame.
+  const tracks: { rail: [number, number][]; span: number; duration: number; reverse?: boolean }[] = [
+    { rail: [[8,470],[15,469],[25,470],[35,470],[45,472]], span: 12, duration: 5.2 },
+    { rail: [[20,512],[30,512],[40,514],[45,516]], span: 10, duration: 4.4, reverse: true },
+    { rail: [[65,532],[75,534],[85,536],[95,536],[105,536],[115,534]], span: 14, duration: 6.8 },
+    { rail: [[150,529],[165,529],[180,530],[195,531],[210,531],[225,531]], span: 16, duration: 8.2, reverse: true },
+    { rail: [[170,480],[180,481],[190,481],[200,481],[210,481],[220,481],[225,482]], span: 13, duration: 6.3 },
+    { rail: [[250,530],[260,533],[270,534],[280,531],[285,529]], span: 11, duration: 5.4, reverse: true },
   ];
-  tracks.forEach(({ radius, angle, spans, duration, direction }) => {
-    const rotor = document.createElementNS(SVG_NS, 'g');
-    group.appendChild(rotor);
-    spans.forEach((span, i) => {
-      const a = angle + i * 180;
-      const arc = document.createElementNS(SVG_NS, 'path');
-      arc.setAttribute('d', 'M' + polar(radius, a) + ' A' + radius + ' ' + radius + ' 0 0 1 ' + polar(radius, a + span));
-      arc.setAttribute('stroke-width', '2.5');
-      arc.setAttribute('opacity', '.9');
-      rotor.appendChild(arc);
-    });
-    const phase = { angle: 0 };
+  const point = (rail: [number, number][], angle: number) => {
+    let i = 1;
+    while (i < rail.length - 1 && angle > rail[i][0]) i++;
+    const [a, r] = rail[i - 1];
+    const [b, s] = rail[i];
+    const radius = r + (s - r) * (angle - a) / (b - a);
+    const theta = angle * Math.PI / 180;
+    return (627 + radius * Math.cos(theta)).toFixed(3) + ' ' +
+      (627 + radius * Math.sin(theta)).toFixed(3);
+  };
+  tracks.forEach(({ rail, span, duration, reverse }) => {
+    const arc = document.createElementNS(SVG_NS, 'path');
+    arc.setAttribute('stroke-width', '2.5');
+    arc.setAttribute('opacity', '.9');
+    group.appendChild(arc);
+    const min = rail[0][0];
+    const max = rail[rail.length - 1][0] - span;
+    const phase = { angle: reverse ? max : min };
+    const draw = () => {
+      const steps = Math.ceil(span / .5);
+      let d = 'M' + point(rail, phase.angle);
+      for (let i = 1; i <= steps; i++) d += ' L' + point(rail, phase.angle + span * i / steps);
+      arc.setAttribute('d', d);
+    };
+    draw();
     animations.push(gsap.to(phase, {
-      angle: direction * 360, duration, ease: 'none', repeat: -1,
-      onUpdate: () => rotor.setAttribute('transform', 'rotate(' + phase.angle + ' 627 627)'),
+      angle: reverse ? min : max, duration, ease: 'sine.inOut', repeat: -1,
+      yoyo: true, onUpdate: draw,
     }));
   });
 }
