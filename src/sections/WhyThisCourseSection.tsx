@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import TextType from '../components/TextType';
+import TechnicalRows from '../components/TechnicalRows';
 import { useTranslation } from 'react-i18next';
 import practiceGraphic from '../assets/why-course/practice.svg?raw';
 import interviewGraphic from '../assets/why-course/interview.svg?raw';
@@ -179,8 +180,8 @@ export default function WhyThisCourseSection({ onNavigate }: { onNavigate: (id: 
               {back && <MenuPlus />}<ButtonScrambleText label={label} text={motion.text} />{!back && <MenuPlus />}
             </a>)}
         </nav>
-        <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true">{'Cyber\nField\nNeT'}</div>
-        <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true">{'The\nGrand\nCyber\nSkills'}</div>
+        <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true"><TechnicalRows lines={['Cyber','Field','NeT']} active={!revealReady||revealed.has('brand')} delay={.15}/></div>
+        <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true"><TechnicalRows lines={['The','Grand','Cyber','Skills']} active={!revealReady||revealed.has('course')} delay={.25} scramble/></div>
         <>{
           [
             ['NODE :', '024', '\u00a0', 'MODE :', 'SECURE', '\u00a0', 'ACCESS :', 'FULL', '\u00a0', 'STATUS :', 'READY'],
@@ -196,7 +197,7 @@ export default function WhyThisCourseSection({ onNavigate }: { onNavigate: (id: 
             const id = 'system-' + index;
             return (
               <div key={id} className={'why-course__system why-course__system--' + (index + 1) + (revealed.has(id) ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id={id}>
-                {lines.map((line, lineIndex) => <span key={lineIndex}>{line}</span>)}
+                <TechnicalRows lines={lines} active={!revealReady||revealed.has(id)} delay={.1+index*.085} scramble={index%3===1}/>
               </div>
             );
           })

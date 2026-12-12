@@ -102,13 +102,13 @@ export default function App(){
       {active==='audience'&&<AudienceSection/>}
       {active==='curriculum'&&<CourseProgramSection/>}
       {active==='cyber-awareness'&&<CyberAwarenessSection/>}
-      {active!=='home'&&<button className={"sector-shell__menu"+(active==='about-course'?' sector-shell__menu--about':'')} type="button" aria-label={t('menu')} aria-expanded={menuOpen}
+      {active!=='home'&&<button className={"sector-shell__menu"+((active==='about-course'||active==='course-benefits')?' sector-shell__menu--about':'')} type="button" aria-label={t('menu')} aria-expanded={menuOpen}
         onPointerEnter={e=>{if(e.pointerType==='mouse')menuText.play();}} onPointerLeave={menuText.stop}
         onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))menuText.play();}} onBlur={menuText.stop}
         onClick={()=>{menuText.stop();setMenuOpen(true);}}><ButtonScrambleText label={t('menu')} text={menuText.text}/><MenuPlus/></button>}
-      {index>=2&&<nav className="sector-shell__controls" aria-label={english?'Sector navigation':'Навігація секторами'}>
-        <SectorLink id={sectors[index-1].id} back onNavigate={navigate} english={english}/>
+      {index>=2&&<nav className={"sector-shell__controls"+(active==='course-benefits'?' sector-shell__controls--benefits':'')} aria-label={english?'Sector navigation':'Навігація секторами'}>
         {index+1<sectors.length&&<SectorLink id={sectors[index+1].id} onNavigate={navigate} english={english}/>}
+        <SectorLink id={sectors[index-1].id} back onNavigate={navigate} english={english}/>
       </nav>}
     </main>
     {active!=='home'&&<Navigation open={menuOpen} onClose={closeMenu} onNavigate={navigate}/>}

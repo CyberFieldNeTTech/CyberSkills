@@ -224,3 +224,46 @@
 .course-benefits__tech--access-3 { transform:translateY(31.2px); }
 .course-benefits__tech--access-4 { transform:translateY(46.8px); }
 
+
+/* Figma 26:609 — 1920 × 1002, independent sector layout. */
+.course-benefits__sector {margin:0;display:flex;align-items:center;gap:36px;font:400 16px/1.3 var(--font-main);letter-spacing:-.32px;white-space:nowrap;}
+.course-benefits__sector > span:first-child {font:400 20px/.8 var(--font-pixel);letter-spacing:-.2px;color:#DB7053;}
+.course-benefits .course-benefits__tech {color:#D7E1E5;opacity:1;font:400 12px/1.3 var(--font-pixel);letter-spacing:-.72px;white-space:pre;}
+@media(min-width:1001px){
+ .course-benefits {--sector-u:min(1px,calc(100vw / 1920));--sector-y:calc(max(740px,100svh) / 1002);display:block;height:max(740px,100svh);min-height:0;max-width:none;padding:0;}
+ .course-benefits__sector {position:absolute;left:calc(max(0px,(100vw - 1920px)/2) + 60 * var(--sector-u));top:calc(40 * var(--sector-y));gap:calc(36 * var(--sector-u));}
+ .course-benefits__sector > span:first-child {font-size:calc(20 * var(--sector-u));}
+ .course-benefits .course-benefits__grid {display:block;position:absolute;left:calc(max(0px,(100vw - 1920px)/2) + 60 * var(--sector-u));top:calc(208 * var(--sector-y));width:calc(1417 * var(--sector-u));height:calc(528 * var(--sector-y));max-width:none;aspect-ratio:auto;margin:0;--unit:var(--sector-u);--inset:0px;}
+ .course-benefits .course-benefits__tile,.course-benefits .course-benefits__stat {position:absolute;width:calc(218 * var(--unit));height:calc(259 * var(--sector-y));margin:0;}
+ .course-benefits .tile--lessons{left:calc(0 * var(--unit));top:calc(0 * var(--sector-y));}
+ .course-benefits .tile--modules{left:calc(228 * var(--unit));top:calc(0 * var(--sector-y));}
+ .course-benefits .tile--community{left:calc(744 * var(--unit));top:calc(0 * var(--sector-y));}
+ .course-benefits .tile--mentor{left:calc(971 * var(--unit));top:calc(0 * var(--sector-y));}
+ .course-benefits .tile--project{left:calc(1199 * var(--unit));top:calc(0 * var(--sector-y));}
+ .course-benefits .tile--practice{left:calc(0 * var(--unit));top:calc(269 * var(--sector-y));}
+ .course-benefits .tile--cases{left:calc(515 * var(--unit));top:calc(269 * var(--sector-y));}
+ .course-benefits .tile--access{left:calc(743 * var(--unit));top:calc(269 * var(--sector-y));}
+ .course-benefits .tile--career{left:calc(971 * var(--unit));top:calc(269 * var(--sector-y));}
+ .course-benefits .tile--jobs{left:calc(1199 * var(--unit));top:calc(269 * var(--sector-y));}
+ .course-benefits .tile--practice {width:calc(505 * var(--unit));border-radius:calc(20 * var(--unit));}
+ .course-benefits .course-benefits__system {position:absolute;left:calc(520 * var(--unit));top:calc(54.5 * var(--sector-y));width:calc(150 * var(--unit));height:calc(150 * var(--unit));margin:0;}
+ .course-benefits .course-benefits__meta {top:calc(20 * var(--sector-y));left:calc(20 * var(--unit));font-size:calc(10 * var(--unit));}
+ .course-benefits .course-benefits__slashes {top:calc(23 * var(--sector-y));left:auto;right:calc(20 * var(--unit));font-size:calc(16 * var(--unit));}
+ .course-benefits .course-benefits__tile-label,.course-benefits .course-benefits__stat-label {top:calc(70 * var(--sector-y));left:calc(20 * var(--unit));right:calc(20 * var(--unit));font-size:calc(18 * var(--unit));}
+ .course-benefits .course-benefits__art:not(.course-benefits__system) {top:calc(119 * var(--sector-y));left:0;right:0;margin-inline:auto;width:calc(140 * var(--unit));height:calc(140 * var(--unit));}
+ .course-benefits .tile--practice .course-benefits__art {left:auto;right:calc(20 * var(--unit));margin:0;width:calc(180 * var(--unit));}
+ .course-benefits .course-benefits__number-frame {top:calc(119 * var(--sector-y));width:calc(178 * var(--unit));height:calc(67 * var(--sector-y));left:calc(20 * var(--unit));right:auto;}
+ .course-benefits .course-benefits__number {top:calc(14 * var(--sector-y));left:calc(22 * var(--unit));width:calc(58 * var(--unit));height:calc(40 * var(--unit));}
+ .course-benefits .course-benefits__year {left:calc(84 * var(--unit));top:calc(36 * var(--sector-y));}
+ .course-benefits .course-benefits__indicator {top:calc(233 * var(--sector-y));bottom:auto;left:calc(20 * var(--unit));right:auto;width:calc(178 * var(--unit));}
+ .course-benefits .course-benefits__indicator.is-practice {width:calc(206 * var(--unit));}
+ .course-benefits .course-benefits__tech--group-0{left:calc(max(0px,(100vw - 1920px)/2) + 569 * var(--sector-u));top:calc(40 * var(--sector-y));}
+ .course-benefits .course-benefits__tech--group-1{left:calc(max(0px,(100vw - 1920px)/2) + 1221 * var(--sector-u));top:calc(40 * var(--sector-y));}
+ .course-benefits .course-benefits__tech--group-2{left:calc(max(0px,(100vw - 1920px)/2) + 90 * var(--sector-u));top:calc(871 * var(--sector-y));}
+ .course-benefits .course-benefits__tech--group-3{left:calc(max(0px,(100vw - 1920px)/2) + 734 * var(--sector-u));top:calc(871 * var(--sector-y));}
+ .course-benefits .course-benefits__tech--group-4{left:calc(max(0px,(100vw - 1920px)/2) + 1215 * var(--sector-u));top:calc(871 * var(--sector-y));}
+ .course-benefits .course-benefits__tech--group-5{left:calc(max(0px,(100vw - 1920px)/2) + 1773 * var(--sector-u));top:calc(208 * var(--sector-y));}
+ .course-benefits .course-benefits__tech--group-6{left:calc(max(0px,(100vw - 1920px)/2) + 1773 * var(--sector-u));top:calc(432 * var(--sector-y));}
+ .course-benefits .course-benefits__tech--group-7{left:calc(max(0px,(100vw - 1920px)/2) + 1773 * var(--sector-u));top:calc(608 * var(--sector-y));}
+}
+@media(max-width:1000px){.course-benefits__sector{position:absolute;top:24px;left:24px;}.course-benefits .course-benefits__tech{display:none;}}

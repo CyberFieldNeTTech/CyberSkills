@@ -446,3 +446,8 @@
  .why-course__slashes--bottom {top:calc(397 * var(--figma-y));bottom:auto;}
  .why-course__logo-text {left:calc(123 * var(--figma-unit));top:calc(94 * var(--figma-unit));}
 }
+
+/* Technical glyphs type in place; no additional opacity animation. */
+.why-course.reveal-ready .why-course__brand-label.is-revealed,
+.why-course.reveal-ready .why-course__course-label.is-revealed,
+.why-course.reveal-ready .why-course__system.is-revealed > .technical-rows {animation:none;}

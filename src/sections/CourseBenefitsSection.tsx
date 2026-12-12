@@ -15,12 +15,13 @@ import statLineArt from '../assets/course-benefits/statLine.svg';
 import statAccentArt from '../assets/course-benefits/statAccent.svg';
 import { startDashboardMotion } from './courseBenefitsMotion';
 import './CourseBenefitsSection.scss';
+import TechnicalRows from '../components/TechnicalRows';
 
 const tiles = [
   ['community','light','003','COMMUNITY',communityArt],
   ['mentor','dark','004','MENTORING',mentorArt],
   ['project','dark','005','PROJECT',projectArt],
-  ['practice','dark','007','CASES',practiceArt],
+  ['practice','dark','006','HANDS-ON',practiceArt],
   ['cases','light','007','CASES',casesArt],
   ['career','dark','009','CAREER',careerArt],
   ['jobs','accent','010','VACANCIES',jobsArt],
@@ -66,7 +67,7 @@ function Indicators({practice=false}: {practice?:boolean}) {
 }
 
 export default function CourseBenefitsSection() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const section = useRef<HTMLElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
@@ -132,11 +133,17 @@ export default function CourseBenefitsSection() {
   return (
     <section ref={section} id="course-benefits" aria-label={t('benefits.label')} data-cursor-theme="light"
       className={'course-benefits' + (revealReady ? ' reveal-ready' : '') + (active ? ' is-active' : '')}>
-      <span className="course-benefits__tech course-benefits__tech--top course-benefits__tech--top-1" aria-hidden="true">TRAINING   SYSTEM</span>
-      <span className="course-benefits__tech course-benefits__tech--top course-benefits__tech--top-2" aria-hidden="true">[ CF-NET / CORE ]</span>
-      <span className="course-benefits__tech course-benefits__tech--top course-benefits__tech--top-3" aria-hidden="true">MODULE :   OVERVIEW</span>
-      <span className="course-benefits__tech course-benefits__tech--status course-benefits__tech--status-1" aria-hidden="true">STATUS : READY</span>
-      <span className="course-benefits__tech course-benefits__tech--status course-benefits__tech--status-2" aria-hidden="true">ACCESS : ENABLED</span>
+      <h2 className="course-benefits__sector"><span>003//</span><span>{i18n.resolvedLanguage==='en'?'Benefits':'Переваги'}</span></h2>
+      {[
+        ['TRAINING   SYSTEM','','[ CF-NET / CORE ]','MODULE :   OVERVIEW'],
+        ['STATUS : READY','','ACCESS :','ENABLED'],
+        ['LEARNING   RESOURCES','','TYPE :     PRACTICAL','MODE :     INTERACTIVE'],
+        ['TRAINING  DATA','','LESSONS : 050','MODULES : 006'],
+        ['CAREER    PROTOCOL','','SUPPORT : ACTIVE','ACCESS  : ENABLED'],
+        ['SECTOR /','003','','DATA','MATRIX','','STATUS :','ACTIVE'],
+        ['SKILL','SYSTEM','','KNOWLEDGE','PRACTICE','EXPERIENCE'],
+        ['CAREER','ACCESS','','NETWORK :','ONLINE','RESOURCES :','READY'],
+      ].map((lines,i)=><div key={i} className={'course-benefits__tech course-benefits__tech--group-'+i}><TechnicalRows lines={lines} active={!revealReady||active} delay={.15+i*.095} scramble={i%3===1}/></div>)}
       <div ref={grid} className="course-benefits__grid">
         <img className="course-benefits__lines" src={gridArt} alt="" aria-hidden="true"/>
         {stats.map(([name,id,type,value])=><div key={name} className={'course-benefits__stat tile--'+name}>
@@ -158,13 +165,6 @@ export default function CourseBenefitsSection() {
           {name==='practice'&&<Indicators practice/>}
         </div>)}
       </div>
-      <span className="course-benefits__tech course-benefits__tech--format course-benefits__tech--format-1" aria-hidden="true">COURSE</span>
-      <span className="course-benefits__tech course-benefits__tech--format course-benefits__tech--format-2" aria-hidden="true">FORMAT</span>
-      <span className="course-benefits__tech course-benefits__tech--format course-benefits__tech--format-3" aria-hidden="true">[ 010</span>
-      <span className="course-benefits__tech course-benefits__tech--format course-benefits__tech--format-4" aria-hidden="true">BENEFITS ]</span>
-      <span className="course-benefits__tech course-benefits__tech--access course-benefits__tech--access-1" aria-hidden="true">ACCESS</span>
-      <span className="course-benefits__tech course-benefits__tech--access course-benefits__tech--access-3" aria-hidden="true">1 YEAR</span>
-      <span className="course-benefits__tech course-benefits__tech--access course-benefits__tech--access-4" aria-hidden="true">CAREER</span>
     </section>
   );
 }
