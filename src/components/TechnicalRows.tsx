@@ -12,10 +12,14 @@ export default function TechnicalRows({lines,active=true,delay=0,scramble=false}
     rows.forEach(row=>{row.textContent=reduced?row.dataset.techRow||'':'';});
     if(reduced||!active)return;
     const tl=gsap.timeline({delay:delay+.25});
+    // Normalize each group's sequential rows to the same total duration.
+    const weights=rows.map(row=>{const length=(row.dataset.techRow||'').trim().length;return length?Math.max(.18,length*.05):.12;});
+    const total=weights.reduce((sum,w)=>sum+w,0)||1;
+    const groupDuration=2.4;
     rows.forEach((row,i)=>{
       const full=row.dataset.techRow||'';
       const count={n:0};
-      tl.to(count,{n:full.length,duration:full.length ? Math.max(.18,full.length*.045) : .12,ease:'none',onUpdate:()=>{
+      tl.to(count,{n:full.length,duration:groupDuration*weights[i]/total,ease:'none',onUpdate:()=>{
         const n=Math.floor(count.n);
         row.textContent=full.slice(0,n)+(scramble?full.slice(n).replace(/[^\s]/g,()=> '0123456789ABCDEF'[Math.floor(Math.random()*16)]):'');
       },onComplete:()=>{row.textContent=full;}});
