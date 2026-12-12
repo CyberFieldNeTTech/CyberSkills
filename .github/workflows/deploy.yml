@@ -20,24 +20,6 @@ jobs:
           node-version: '22'
       - run: npm install
       - run: npm run build
-      - name: Checkout isolated hybrid hero preview
-        uses: actions/checkout@v4
-        with:
-          ref: experiment/hero-webp
-          path: .hero-preview
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Build isolated hybrid preview
-        working-directory: .hero-preview
-        run: |
-          pip install cairosvg==2.8.2 Pillow==11.3.0
-          python scripts/render-hero.py
-          npm install
-          npx tsc --noEmit
-          npx vite build --base=/CyberSkills/preview/
-          mkdir -p ../dist/preview
-          cp -a dist/. ../dist/preview/
       - name: Restore processed awareness video
         id: awareness-cache
         uses: actions/cache@v4
