@@ -15,14 +15,22 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
   const menuText = useButtonScramble(t('menu'));
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const portal = useRef<HTMLImageElement>(null);
 
 
   const closeMenu = () => { setMenuOpen(false); requestAnimationFrame(() => menuButton.current?.focus({ preventScroll: true })); };
 
 
   return (
-    <section className={`hero${active ? ' hero--revealed' : ''}`} id="home" aria-labelledby="hero-title">
-      <img className="hero__portal" src={import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg'} alt="" width="1254" height="1254" onLoad={onVideoReady} onError={onVideoReady} aria-hidden="true" />
+    <section className={`hero${active ? ' hero--revealed' : ''}`} id="home" aria-labelledby="hero-title"
+      onPointerMove={e => {
+        if (e.pointerType !== 'mouse' || !window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        portal.current?.style.setProperty('--portal-x', `${((e.clientX - rect.left) / rect.width - .5) * 12}px`);
+        portal.current?.style.setProperty('--portal-y', `${((e.clientY - rect.top) / rect.height - .5) * 12}px`);
+      }}
+      onPointerLeave={() => { portal.current?.style.removeProperty('--portal-x'); portal.current?.style.removeProperty('--portal-y'); }}>
+      <img ref={portal} className="hero__portal" src={import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=2'} alt="" width="1254" height="1254" onLoad={onVideoReady} onError={onVideoReady} aria-hidden="true" />
       <header className="hero__header">
         <a className="hero__brand" href="#home" onClick={() => setMenuOpen(false)}><HeroDecode text="CyberField NeT" active={brandActive} delay={0} step={60} scrambleTime={220} highlight={false} interval={60} noiseColor="#DB7053"/></a>
         <p className="hero__course"><strong>{t('course')}</strong>{' '}{t('courseTail')}</p>
