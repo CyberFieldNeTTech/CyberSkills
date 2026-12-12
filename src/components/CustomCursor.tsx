@@ -16,7 +16,7 @@ export default function CustomCursor({ enabled = true, dark = false }: { enabled
     const horizontal = node.querySelector<HTMLElement>('.custom-cursor__line--horizontal');
     const point = node.querySelector<HTMLElement>('.custom-cursor__point');
     if (!vertical || !horizontal || !point) return;
-    const iris = document.querySelector<HTMLElement>('.intro-iris');
+    
     let frame = 0, x = 0, y = 0;
     let hasPointer = false, visible = false, hitTest = false;
     let target: Element | null = null;
@@ -54,7 +54,7 @@ export default function CustomCursor({ enabled = true, dark = false }: { enabled
       if (nativeTarget || !target || (surface instanceof HTMLDialogElement
         ? !surface.open || !surface.contains(target)
         : !!document.querySelector('dialog[open]'))) { setVisible(false); return; }
-      setData('dark', iris?.style.display === 'block' || (theme ? theme === 'dark' : dark));
+      setData('dark', !!document.querySelector('.sector-transfer') || (theme ? theme === 'dark' : dark));
       setData('hover', hover);
       if (x !== lastX) vertical.style.transform = 'translate3d('+x+'px,0,0)';
       if (y !== lastY) horizontal.style.transform = 'translate3d(0,'+y+'px,0)';

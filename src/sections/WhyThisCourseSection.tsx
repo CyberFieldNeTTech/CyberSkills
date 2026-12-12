@@ -7,20 +7,26 @@ import methodsGraphic from '../assets/why-course/methods.svg?raw';
 import CourseHudLogo from '../components/CourseHudLogo';
 import { buildBenefitMotion } from './benefitMotion';
 import './WhyThisCourseSection.scss';
+import { MenuPlus } from '../components/PlusIcons';
+import { useButtonScramble, ButtonScrambleText } from '../components/ButtonScramble';
 
 const cards = ['practice', 'interview', 'methods'] as const;
 const graphics = { practice: practiceGraphic, interview: interviewGraphic, methods: methodsGraphic };
 const meta = { practice: ['001', 'PRACTICE', 'HANDS-ON'], interview: ['002', 'INTERVIEW', 'PREPARATION'], methods: ['003', 'METHODS', 'UP-TO-DATE'] } as const;
 
-export default function WhyThisCourseSection() {
+export default function WhyThisCourseSection({ onNavigate }: { onNavigate: (id: string) => void }) {
   const { t, i18n } = useTranslation();
   const english = i18n.resolvedLanguage === 'en';
+  const prevLabel = english ? 'PREVIOUS SECTOR' : 'ПОПЕРЕДНІЙ SECTOR';
+  const nextLabel = english ? 'NEXT SECTOR' : 'НАСТУПНИЙ SECTOR';
+  const prev = useButtonScramble(prevLabel);
+  const next = useButtonScramble(nextLabel);
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const [titleActive, setTitleActive] = useState(false);
+  const [, setTitleActive] = useState(false);
 
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
   const [replay, setReplay] = useState(0);
@@ -163,7 +169,16 @@ export default function WhyThisCourseSection() {
   return (
     <section ref={sectionRef} className={'why-course' + (revealReady ? ' reveal-ready' : '')} id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
       <div className="why-course__layout">
-        <h2 ref={titleRef} className="why-course__title" id="why-course-title"><TextType text={t('whyCourse.title')} active={titleActive} typingSpeed={65} initialDelay={0} /></h2>
+        <h2 ref={titleRef} className="why-course__sector" id="why-course-title"><span>002//</span><span>{english ? 'About the course' : 'Про курс'}</span></h2>
+        <nav className="why-course__navigation" aria-label={english ? 'Sector navigation' : 'Навігація секторами'}>
+          {[{id:'home',label:prevLabel,motion:prev,back:true},{id:'course-benefits',label:nextLabel,motion:next,back:false}].map(({id,label,motion,back})=>
+            <a key={id} href={'#'+id} className={'why-course__nav-link '+(back?'is-prev':'is-next')} aria-label={label}
+              onPointerEnter={e=>{if(e.pointerType==='mouse')motion.play();}} onPointerLeave={motion.stop}
+              onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))motion.play();}} onBlur={motion.stop}
+              onClick={e=>{e.preventDefault();motion.stop();onNavigate(id);}}>
+              {back && <MenuPlus />}<ButtonScrambleText label={label} text={motion.text} />{!back && <MenuPlus />}
+            </a>)}
+        </nav>
         <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true">{'Cyber\nField\nNeT'}</div>
         <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true">{'The\nGrand\nCyber\nSkills'}</div>
         <>{
@@ -172,7 +187,11 @@ export default function WhyThisCourseSection() {
             ['SYSTEM :   CF-NET', '\u00a0', 'MODULE :   LEARNING', 'STATUS :   ONLINE'],
             ['//         KNOWLEDGE', '//         PRACTICE', '\u00a0', '//         EXPERIENCE'],
             ['TRAINING   PROTOCOL', '[ 001 —    003 ]', 'INITIALIZED'],
-            ['CF-NET', 'AUTH :     VERIFIED', 'LEVEL :    03'],
+            ['CF-NET', '\u00a0', 'AUTH  :  VERIFIED', 'LEVEL :  03'],
+            ['SECTOR / 002', '\u00a0', 'LEARNING ENVIRONMENT', 'ACCESS : GRANTED'],
+            ['SYS.LOG /  002', '\u00a0', 'PROCESS :  ACTIVE'],
+            ['KNOWLEDGE TRANSFER', '\u00a0', 'STATUS : ENABLED'],
+            ['SKILL ', 'DEVELOPMENT', '\u00a0', 'PROTOCOL : ', 'ACTIVE', '[ 01 / 03 ]'],
           ].map((lines, index) => {
             const id = 'system-' + index;
             return (

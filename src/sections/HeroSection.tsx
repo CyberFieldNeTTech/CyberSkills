@@ -9,7 +9,7 @@ import LanguageSwitch from '../components/LanguageSwitch';
 import Navigation from '../components/Navigation';
 import { useButtonScramble, ButtonScrambleText } from '../components/ButtonScramble';
 
-type Props = { active: boolean; brandActive: boolean; onVideoReady: () => void };
+type Props = { active: boolean; brandActive: boolean; onVideoReady: () => void; onNavigate: (id: string) => void };
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ACCENT = '#DB7053';
@@ -99,7 +99,7 @@ function addPortalSignals(svg: SVGSVGElement, animations: gsap.core.Animation[])
   });
 }
 
-export default function HeroSection({ active, brandActive, onVideoReady }: Props) {
+export default function HeroSection({ active, brandActive, onVideoReady, onNavigate }: Props) {
   const { t, i18n } = useTranslation();
   const english = i18n.resolvedLanguage === 'en';
   const nextLabel = english ? 'NEXT SECTOR' : 'НАСТУПНИЙ SECTOR';
@@ -232,7 +232,7 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
       </div>
       <p className="hero__security">{t('security')}</p>
       <div className="hero__sector" aria-label={english ? 'Current sector: Home' : 'Поточний сектор: Головна'}><span>001//</span><span>{english ? 'Home' : 'Головна'}</span></div>
-      <a className="hero__next" aria-label={nextLabel} href="#about-course" onPointerEnter={e => { if (e.pointerType === 'mouse') nextText.play(); }} onPointerLeave={nextText.stop} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) nextText.play(); }} onBlur={nextText.stop} onClick={e => { const target = document.getElementById('about-course'); if (!target) return; e.preventDefault(); nextText.stop(); target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' }); }}><ButtonScrambleText label={nextLabel} text={nextText.text} /><MenuPlus open={false} /></a>
+      <a className="hero__next" aria-label={nextLabel} href="#about-course" onPointerEnter={e => { if (e.pointerType === 'mouse') nextText.play(); }} onPointerLeave={nextText.stop} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) nextText.play(); }} onBlur={nextText.stop} onClick={e => { e.preventDefault(); nextText.stop(); onNavigate('about-course'); }}><ButtonScrambleText label={nextLabel} text={nextText.text} /><MenuPlus open={false} /></a>
     </section>
   );
 }
