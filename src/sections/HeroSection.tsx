@@ -51,41 +51,52 @@ function addPortalSignals(svg: SVGSVGElement, animations: gsap.core.Animation[])
   const group = document.createElementNS(SVG_NS, 'g');
   group.id = 'hero-motion-signals';
   group.setAttribute('pointer-events', 'none');
-  group.setAttribute('fill', 'none');
-  group.setAttribute('stroke', ACCENT);
-  group.setAttribute('stroke-linecap', 'round');
-  group.setAttribute('stroke-linejoin', 'round');
   svg.appendChild(group);
-  const path = (d: string, width: number, opacity = 0) => {
-    const node = document.createElementNS(SVG_NS, 'path');
-    node.setAttribute('d', d);
-    node.setAttribute('stroke-width', String(width));
-    node.setAttribute('opacity', String(opacity));
-    group.appendChild(node);
-    return node;
-  };
+
+  // Reveal moving highlights only inside the original vector arc silhouettes.
+  // The blueprint contains interrupted, non-uniform tracks: full circles
+  // drawn over it inevitably cross unrelated geometry.
+  const tracks = [
+    { ids: ['outer-06-part-2', 'outer-04-part-3', 'outer-02-part-1'], duration: 24, direction: 1, angle: -78 },
+    { ids: ['outer-07-part-3', 'outer-00-part-1'], duration: 21, direction: -1, angle: 150 },
+    { ids: ['outer-05-part-2', 'outer-00-part-2'], duration: 19, direction: 1, angle: 38 },
+  ];
   const polar = (r: number, degrees: number) => {
     const a = degrees * Math.PI / 180;
-    return [627 + r*Math.cos(a),627 + r*Math.sin(a)];
+    return [627 + r * Math.cos(a), 627 + r * Math.sin(a)].join(' ');
   };
-  // Match the visible original ring bands (radii measured in the 1254 viewBox).
-  // Each pair shares one fixed circular track; no rotation of irregular traced artwork.
-  const arcs = [
-    [500,-78,18,24,1], [500,105,14,24,1],
-    [468,150,17,21,-1], [468,-32,12,21,-1],
-    [455,38,15,19,1], [455,208,11,19,1],
-  ];
-  arcs.forEach(([r,a,span,duration,direction])=>{
-    const p=polar(r,a),q=polar(r,a+span);
-    const arc=path('M'+p.join(' ')+' A'+r+' '+r+' 0 0 1 '+q.join(' '),2.5,.9);
+  tracks.forEach(({ ids, duration, direction, angle }, index) => {
+    const clip = document.createElementNS(SVG_NS, 'clipPath');
+    clip.id = 'hero-signal-track-' + index;
+    clip.setAttribute('clipPathUnits', 'userSpaceOnUse');
+    ids.forEach(id => {
+      const original = svg.querySelector('#coral-tone-07-' + id);
+      if (!original) return;
+      const silhouette = document.createElementNS(SVG_NS, 'path');
+      silhouette.setAttribute('d', original.getAttribute('d') || '');
+      clip.appendChild(silhouette);
+    });
+    if (!clip.childElementCount) return;
+    group.appendChild(clip);
+    const track = document.createElementNS(SVG_NS, 'g');
+    track.setAttribute('clip-path', 'url(#' + clip.id + ')');
+    group.appendChild(track);
+    // Two synchronized sectors per track, with fixed separation.
+    const rotor = document.createElementNS(SVG_NS, 'g');
+    track.appendChild(rotor);
+    [angle, angle + 180].forEach(a => {
+      const sector = document.createElementNS(SVG_NS, 'path');
+      sector.setAttribute('d', 'M627 627 L' + polar(900, a) + ' A900 900 0 0 1 ' + polar(900, a + 24) + ' Z');
+      sector.setAttribute('fill', ACCENT);
+      sector.setAttribute('opacity', '.95');
+      rotor.appendChild(sector);
+    });
     const phase = { angle: 0 };
-    animations.push(gsap.to(phase,{angle:direction*360,duration,ease:'none',repeat:-1,
-      onUpdate: () => { arc.setAttribute('transform', 'rotate('+phase.angle+' 627 627)'); }}));
+    animations.push(gsap.to(phase, {
+      angle: direction * 360, duration, ease: 'none', repeat: -1,
+      onUpdate: () => rotor.setAttribute('transform', 'rotate(' + phase.angle + ' 627 627)'),
+    }));
   });
-
-  // Only coherent ring arcs carry orange motion. No detached ticks,
-  // polygon clones or short dash packets over the perspective geometry.
-
 }
 
 export default function HeroSection({ active, brandActive, onVideoReady, onNavigate }: Props) {
