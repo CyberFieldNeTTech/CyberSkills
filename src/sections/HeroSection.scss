@@ -103,3 +103,15 @@
   overflow: visible !important;
   clip-path: inset(-0.5em 0 -0.5em 0);
 }
+
+/* Hero navigation: matching hover and focus colors for labels and plus icons. */
+.hero__menu,
+.hero__next {
+  transition: color 180ms ease;
+  .menu-plus path { fill: currentColor; }
+  &:hover, &:focus { color: #172B36; }
+  &:focus-visible { outline-color: #172B36; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__menu, .hero__next { transition: none; }
+}
