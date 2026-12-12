@@ -136,3 +136,14 @@ main { position:relative; overflow-x:clip; }
     background-position:0 var(--sector-grid-offset,0px);
   }
 }
+
+/* One mounted sector per route. The document may scroll only within that sector. */
+.sector-shell {min-height:100svh;--site-grid-start:0px;}
+.sector-shell > .cyber-awareness-scroll {margin-top:0;}
+.sector-shell__menu,.sector-shell__link {display:flex;align-items:center;gap:20px;border:0;background:none;color:#DB7053;font:400 20px/1.3 var(--font-pixel);letter-spacing:-.2px;text-decoration:none;white-space:nowrap;cursor:pointer;transition:color 180ms ease;}
+.sector-shell__menu {position:fixed;top:14px;right:3.125%;z-index:8;padding:4px 8px;background:#F1F6F4;}
+.sector-shell__controls {position:sticky;bottom:0;z-index:8;display:flex;justify-content:center;gap:40px;padding:12px 3.125%;background:#F1F6F4;}
+.sector-shell__menu:is(:hover,:focus),.sector-shell__link:is(:hover,:focus){color:#172B36;}
+.sector-shell__menu .menu-plus path,.sector-shell__link .menu-plus path {fill:currentColor;}
+.sector-shell__link > span > span:last-child{overflow:visible!important;clip-path:inset(-.5em 0 -.5em 0);}
+@media(max-width:700px){.sector-shell__menu,.sector-shell__link{font-size:12px;gap:6px;}.sector-shell__controls{gap:16px;flex-wrap:wrap;}}

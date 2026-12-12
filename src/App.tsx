@@ -1,6 +1,6 @@
 import SectorTransition, { type SectorTarget } from './components/SectorTransition';
 import { useTranslation } from 'react-i18next';
-import { useState, useCallback, useLayoutEffect, useRef } from 'react';
+import { useState, useCallback, useLayoutEffect, useEffect, useRef } from 'react';
 import HeroSection from './sections/HeroSection';
 import WhyThisCourseSection from './sections/WhyThisCourseSection';
 import CourseBenefitsSection from './sections/CourseBenefitsSection';
@@ -9,98 +9,108 @@ import CourseProgramSection from './sections/CourseProgramSection';
 import CyberAwarenessSection from './sections/CyberAwarenessSection';
 import Preloader from './components/Preloader';
 import CustomCursor from './components/CustomCursor';
-import useSmoothScroll, { type ScrollGate } from './hooks/useSmoothScroll';
+import Navigation from './components/Navigation';
+import { MenuPlus } from './components/PlusIcons';
+import { useButtonScramble, ButtonScrambleText } from './components/ButtonScramble';
 
-export default function App() {
-  const { i18n } = useTranslation();
-  const english = i18n.resolvedLanguage === 'en';
-  const [transfer, setTransfer] = useState<SectorTarget | null>(null);
-  const transferLock = useRef(false);
-  const navigate = useCallback((id: string) => {
-    const target = document.getElementById(id);
-    if (!target || transferLock.current) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      target.scrollIntoView({behavior:'instant',block:'start'}); return;
+const sectors = [
+  {id:'home',uk:'Головна',en:'Home'},
+  {id:'about-course',uk:'Про курс',en:'About the course'},
+  {id:'course-benefits',uk:'Переваги',en:'Benefits'},
+  {id:'audience',uk:'Для кого',en:'Who it is for'},
+  {id:'curriculum',uk:'Програма курсу',en:'Course program'},
+  {id:'cyber-awareness',uk:'Кіберобізнаність',en:'Cyber awareness'},
+] as const;
+const readSector=()=>sectors.find(s=>s.id===window.location.hash.slice(1))?.id ?? 'home';
+
+function SectorLink({id,back=false,onNavigate,english}:{id:string;back?:boolean;onNavigate:(id:string)=>void;english:boolean}){
+  const label=english?(back?'PREVIOUS SECTOR':'NEXT SECTOR'):(back?'ПОПЕРЕДНІЙ SECTOR':'НАСТУПНИЙ SECTOR');
+  const motion=useButtonScramble(label);
+  return <a className="sector-shell__link" href={'#'+id} aria-label={label}
+    onPointerEnter={e=>{if(e.pointerType==='mouse')motion.play();}} onPointerLeave={motion.stop}
+    onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))motion.play();}} onBlur={motion.stop}
+    onClick={e=>{e.preventDefault();motion.stop();onNavigate(id);}}>
+    {back&&<MenuPlus/>}<ButtonScrambleText label={label} text={motion.text}/>{!back&&<MenuPlus/>}
+  </a>;
+}
+
+export default function App(){
+  const {i18n,t}=useTranslation();
+  const english=i18n.resolvedLanguage==='en';
+  const [active,setActive]=useState(readSector);
+  const activeRef=useRef(active);
+  const [transfer,setTransfer]=useState<SectorTarget|null>(null);
+  const lock=useRef(false);
+  const pendingHistory=useRef(false);
+  const [menuOpen,setMenuOpen]=useState(false);
+  const [loading,setLoading]=useState(true);
+  const [videoReady,setVideoReady]=useState(active!=='home');
+  const [videoActive,setVideoActive]=useState(false);
+  const ready=useCallback(()=>setVideoReady(true),[]);
+  const startVideo=useCallback(()=>setVideoActive(true),[]);
+  const complete=useCallback(()=>setLoading(false),[]);
+  const navigate=useCallback((id:string,historyAlready=false)=>{
+    const index=sectors.findIndex(s=>s.id===id);
+    if(index<0||id===activeRef.current||lock.current)return;
+    const target=sectors[index];
+    setMenuOpen(false);
+    if(!historyAlready)history.pushState(null,'','#'+id);
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      activeRef.current=target.id;setActive(target.id);return;
     }
-    const names: Record<string, [string,string,string]> = {
-      home: ['001','Головна','Home'],
-      'about-course': ['002','Про курс','About the course'],
-      'course-benefits': ['003','Переваги','Benefits'],
+    lock.current=true;
+    setTransfer({id:target.id,number:String(index+1).padStart(3,'0'),title:english?target.en:target.uk});
+  },[english]);
+  useEffect(()=>{
+    const onHistory=()=>{
+      if(lock.current){pendingHistory.current=true;return;}
+      navigate(readSector(),true);
     };
-    const entry = names[id];
-    if (!entry) return;
-    transferLock.current = true;
-    scrollGate.current.locked = true;
-    setTransfer({id,number:entry[0],title:entry[english?2:1]});
-  }, [english]);
-  const land = useCallback((id: string) => {
-    document.getElementById(id)?.scrollIntoView({behavior:'instant',block:'start'});
-  }, []);
-  const finishTransfer = useCallback((id: string) => {
-    scrollGate.current.locked = false;
-    transferLock.current = false;
-    setTransfer(null);
-    requestAnimationFrame(() => {
-      const target = document.getElementById(id);
-      if (target) { target.tabIndex = -1; target.focus({preventScroll:true}); }
+    window.addEventListener('popstate',onHistory);
+    window.addEventListener('hashchange',onHistory);
+    return()=>{window.removeEventListener('popstate',onHistory);window.removeEventListener('hashchange',onHistory);};
+  },[navigate]);
+  const land=useCallback((id:string)=>{
+    const target=sectors.find(s=>s.id===id);
+    if(!target)return;
+    activeRef.current=target.id;setActive(target.id);
+  },[]);
+  useLayoutEffect(()=>{
+    window.scrollTo({top:0,behavior:'instant'});
+  },[active]);
+  const finishTransfer=useCallback((id:string)=>{
+    lock.current=false;setTransfer(null);
+    requestAnimationFrame(()=>{
+      if(pendingHistory.current){pendingHistory.current=false;navigate(readSector(),true);return;}
+      const target=document.getElementById(id);
+      if(target){target.tabIndex=-1;target.focus({preventScroll:true});}
     });
-  }, []);
-  const mainRef = useRef<HTMLElement>(null);
-  const scrollGate = useRef<ScrollGate>({ end: null, locked: false });
-  useLayoutEffect(() => {
-    const main = mainRef.current;
-    const second = main?.querySelector<HTMLElement>('.why-course');
-    const hero = main?.querySelector<HTMLElement>('.hero');
-    if (!main || !second || !hero) return;
-    const alignGrid = () => {
-      const intro = second.parentElement;
-      const start = intro ? intro.getBoundingClientRect().top - main.getBoundingClientRect().top + second.offsetTop : hero.offsetHeight;
-      main.style.setProperty('--site-grid-start', start + 'px');
-    };
-    alignGrid();
-    const observer = new ResizeObserver(alignGrid);
-    observer.observe(hero);
-    observer.observe(second);
-    observer.observe(main);
-    window.addEventListener('resize', alignGrid);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', alignGrid);
-    };
-  }, []);
-  const [loading, setLoading] = useState(true);
-  useSmoothScroll(!loading, scrollGate);
-  const [videoReady, setVideoReady] = useState(false);
-  const [videoActive, setVideoActive] = useState(false);
-  const ready = useCallback(() => setVideoReady(true), []);
-  const startVideo = useCallback(() => {
-    if ((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload') {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
-    setVideoActive(true);
-  }, []);
-  const complete = useCallback(() => setLoading(false), []);
-  return (
-    <>
-      {loading && <Preloader ready={videoReady} onReveal={startVideo} onComplete={complete} />}
-      <CustomCursor />
-      {transfer && <SectorTransition target={transfer} onLand={land} onComplete={finishTransfer} />}
-      <main ref={mainRef} inert={loading || !!transfer}>
-        <div className="intro-overlap">
-          <HeroSection active={videoActive} brandActive={!loading} onVideoReady={ready} onNavigate={navigate} />
-          <WhyThisCourseSection onNavigate={navigate} />
-
-        </div>
-        <CourseBenefitsSection />
-        <div className="section-transition" aria-hidden="true">
-          <span className="section-transition__left">{'USER       PROFILE'}</span>
-          <span className="section-transition__center">{'SCAN :     COMPLETE'}</span>
-          <span className="section-transition__right">{'STATUS  :   VERIFIED'}</span>
-        </div>
-        <AudienceSection />
-        <CourseProgramSection />
-        <CyberAwarenessSection />
-      </main>
-    </>
-  );
+  },[navigate]);
+  // Capture native section links too, without mounting any hidden sectors.
+  const index=sectors.findIndex(s=>s.id===active);
+  const closeMenu=useCallback(()=>setMenuOpen(false),[]);
+  const menuText=useButtonScramble(t('menu'));
+  const longSector=active==='curriculum'||active==='cyber-awareness';
+  return <>
+    {loading&&<Preloader ready={videoReady} onReveal={startVideo} onComplete={complete}/>}
+    <CustomCursor/>
+    {transfer&&<SectorTransition target={transfer} onLand={land} onComplete={finishTransfer}/>}
+    <main className={'sector-shell'+(longSector?' sector-shell--journey':'')} inert={loading||!!transfer}>
+      {active==='home'&&<div className="intro-overlap"><HeroSection active={videoActive||!loading} brandActive={!loading} onVideoReady={ready} onNavigate={navigate}/></div>}
+      {active==='about-course'&&<div className="intro-overlap"><WhyThisCourseSection onNavigate={navigate}/></div>}
+      {active==='course-benefits'&&<CourseBenefitsSection/>}
+      {active==='audience'&&<AudienceSection/>}
+      {active==='curriculum'&&<CourseProgramSection/>}
+      {active==='cyber-awareness'&&<CyberAwarenessSection/>}
+      {active!=='home'&&<button className="sector-shell__menu" type="button" aria-label={t('menu')} aria-expanded={menuOpen}
+        onPointerEnter={e=>{if(e.pointerType==='mouse')menuText.play();}} onPointerLeave={menuText.stop}
+        onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))menuText.play();}} onBlur={menuText.stop}
+        onClick={()=>{menuText.stop();setMenuOpen(true);}}><ButtonScrambleText label={t('menu')} text={menuText.text}/><MenuPlus/></button>}
+      {index>=2&&<nav className="sector-shell__controls" aria-label={english?'Sector navigation':'Навігація секторами'}>
+        <SectorLink id={sectors[index-1].id} back onNavigate={navigate} english={english}/>
+        {index+1<sectors.length&&<SectorLink id={sectors[index+1].id} onNavigate={navigate} english={english}/>}
+      </nav>}
+    </main>
+    {active!=='home'&&<Navigation open={menuOpen} onClose={closeMenu} onNavigate={navigate}/>}
+  </>;
 }

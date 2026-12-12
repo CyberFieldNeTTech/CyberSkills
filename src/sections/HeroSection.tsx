@@ -223,7 +223,7 @@ export default function HeroSection({ active, brandActive, onVideoReady, onNavig
           <ButtonScrambleText label={t('menu')} text={menuText.text} /> <MenuPlus open={menuOpen} />
         </button></div>
       </header>
-      <Navigation open={menuOpen} onClose={closeMenu} />
+      <Navigation open={menuOpen} onClose={closeMenu} onNavigate={onNavigate} />
       <div className="hero__content">
         <h1 className="hero__title" id="hero-title"><span className="hero__eyebrow"><HeroDecode text="THE GRAND" active={brandActive} delay={100} step={35} scrambleTime={170}/></span><span className="hero__headline"><HeroDecode text="CYBER" active={brandActive} delay={350} step={85} scrambleTime={315}/><HeroDecode text="SKILLS" active={brandActive} delay={775} step={85} scrambleTime={315}/></span></h1>
         <div className="hero__details">
