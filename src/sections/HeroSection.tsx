@@ -149,7 +149,7 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
         const layers = Array.from(svg.querySelectorAll<SVGPathElement>('#blueprint-tone-06 > path, #blueprint-tone-08 > path, #blueprint-tone-09 > path'))
           .map(p => ({p,b:p.getBBox()}));
         const used = new Set<SVGPathElement>();
-        details.filter((_,i) => i % 3 === 0).slice(0,48).forEach(({p,b},i) => {
+        details.filter((_,i) => i % 3 === 0).slice(0,16).forEach(({p,b},i) => {
           const cx = b.x+b.width/2, cy = b.y+b.height/2;
           const matches = layers.filter(({p:q,b:c}) => !used.has(q) &&
             Math.abs(c.x+c.width/2-cx)<3 && Math.abs(c.y+c.height/2-cy)<3 &&
@@ -213,14 +213,7 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
 
 
   return (
-    <section className={`hero${active ? ' hero--revealed' : ''}`} id="home" aria-labelledby="hero-title"
-      onPointerMove={e => {
-        if (e.pointerType !== 'mouse' || !window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
-        const rect = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty('--portal-x', `${((e.clientX - rect.left) / rect.width - .5) * 12}px`);
-        e.currentTarget.style.setProperty('--portal-y', `${((e.clientY - rect.top) / rect.height - .5) * 12}px`);
-      }}
-      onPointerLeave={e => { e.currentTarget.style.removeProperty('--portal-x'); e.currentTarget.style.removeProperty('--portal-y'); }}>
+    <section className={`hero${active ? ' hero--revealed' : ''}`} id="home" aria-labelledby="hero-title">
       <div ref={portal} className="hero__portal" aria-hidden="true" style={{ aspectRatio: "1 / 1" }} />
       <header className="hero__header">
         <a className="hero__brand" href="#home" onClick={() => setMenuOpen(false)}><HeroDecode text="CyberField NeT" active={brandActive} delay={0} step={60} scrambleTime={220} highlight={false} interval={60} noiseColor="#DB7053"/></a>

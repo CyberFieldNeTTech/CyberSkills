@@ -78,13 +78,7 @@
 .hero__brand .hero-decode__overlay { overflow: hidden; }
 
 
-/* Preserve the portal's layout anchor while adding subtle pointer motion. */
-@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .hero__portal {
-    transform: translate3d(var(--portal-x, 0px), calc(-50% + var(--portal-y, 0px)), 0);
-    transition: transform 280ms ease-out;
-  }
-}
+
 
 /* Sector navigation — Hero Figma 562:11373, 1920 × 1002 reference. */
 .hero {
