@@ -36,11 +36,10 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
       line(cx,y,'x',0,distance);
       line(cx,y,'x',w,distance);
     }
-    // Diagonal Pixel Wave: raster mask rather than thousands of animated SVG nodes.
-    // The existing 80px grid stays intact; every grid cell contains 2x2 pixels.
+    // Controlled Grid Scatter: each tile is exactly one site grid cell.
     const defs=document.createElementNS(ns,'defs');
     const mask=document.createElementNS(ns,'mask');
-    mask.id='sector-pixel-core';
+    mask.id='sector-grid-scatter';
     mask.setAttribute('maskUnits','userSpaceOnUse');
     mask.setAttribute('maskContentUnits','userSpaceOnUse');
     mask.setAttribute('mask-type','alpha');
@@ -48,11 +47,10 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
     const raster=document.createElementNS(ns,'image');
     Object.entries({x:0,y:0,width:w,height:h}).forEach(([k,v])=>raster.setAttribute(k,String(v)));
     raster.setAttribute('preserveAspectRatio','none');
-    raster.style.imageRendering='pixelated';
     mask.appendChild(raster);
     defs.appendChild(mask);
     svg.prepend(defs);
-    const step=40,cols=Math.ceil(w/step),rowsCount=Math.ceil(h/step);
+    const step=80,cols=Math.ceil(w/step),rowsCount=Math.ceil(h/step);
     const canvas=document.createElement('canvas');
     canvas.width=w;canvas.height=h;
     const maskContext=canvas.getContext('2d');
@@ -61,17 +59,20 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
     Object.assign(accent.style,{position:'fixed',inset:'0',width:'100%',height:'100%',zIndex:'9001',pointerEvents:'none',opacity:'0'});
     const accentContext=accent.getContext('2d');
     document.body.appendChild(accent);
-    // Diagonal Wave: top-left to bottom-right, with a slightly stepped edge.
-    const pixels:Array<{x:number;y:number;at:number}>=[];
-    const extent=Math.max(1,cols+rowsCount-2);
+    // Distributed activation nodes, independent of the screen center or diagonal.
+    const seeds=[[.12,.18],[.46,.12],[.83,.24],[.28,.49],[.67,.51],[.92,.76],[.13,.83],[.48,.88]];
+    const cells:Array<{x:number;y:number;at:number}>=[];
+    const hash=(col:number,row:number)=>((Math.imul(col+1,73856093)^Math.imul(row+1,19349663))>>>0)%1000/1000;
     for(let row=0;row<rowsCount;row++){
       for(let col=0;col<cols;col++){
         const x=col*step,y=row*step;
-        const jitter=((Math.imul(col+1,73856093)^Math.imul(row+1,19349663))>>>0)%100/100;
-        const diagonal=(col+row)/extent;
-        pixels.push({x,y,at:diagonal*.79+jitter*.035});
+        const nx=(col+.5)/cols,ny=(row+.5)/rowsCount;
+        const nearest=Math.min(...seeds.map(([sx,sy],i)=>Math.hypot(nx-sx,ny-sy)*1.6+hash(i,17)*.23));
+        cells.push({x,y,at:nearest+hash(col,row)*.18});
       }
     }
+    const minAt=Math.min(...cells.map(c=>c.at)),maxAt=Math.max(...cells.map(c=>c.at));
+    cells.forEach(c=>{c.at=(c.at-minAt)/Math.max(.001,maxAt-minAt)*.78;});
     const palette=['#607986','#AFC3CC','#E3E9EA'];
     const renderPixels=(p:number)=>{
       if(!maskContext||!accentContext)return;
@@ -79,7 +80,7 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
       maskContext.fillStyle='#fff';
       maskContext.fillRect(0,0,w,h);
       accentContext.clearRect(0,0,w,h);
-      pixels.forEach(({x,y,at})=>{
+      cells.forEach(({x,y,at})=>{
         const age=p-at;
         if(age>=0){
           maskContext.clearRect(x,y,step,step);
@@ -89,6 +90,15 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
           }
         }
       });
+      // Keep grid intersections stationary while cells switch state.
+      if(p>=0&&p<1){
+        accentContext.strokeStyle='rgba(141,163,174,.30)';
+        accentContext.lineWidth=1;
+        accentContext.beginPath();
+        for(let x=80;x<w;x+=80){accentContext.moveTo(x+.5,0);accentContext.lineTo(x+.5,h);}
+        for(let y=80;y<h;y+=80){accentContext.moveTo(0,y+.5);accentContext.lineTo(w,y+.5);}
+        accentContext.stroke();
+      }
       raster.setAttribute('href',canvas.toDataURL('image/png'));
     };
     renderPixels(-1);
@@ -121,7 +131,7 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
         .call(()=>onLand(target.id),[],2.8)
         .call(()=>{
           if(maskContext&&accentContext){
-            node.style.maskImage='url(#sector-pixel-core)';
+            node.style.maskImage='url(#sector-grid-scatter)';
             accent.style.opacity='1';
           }
         },[],2.8);
