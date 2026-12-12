@@ -169,7 +169,7 @@ export default function HeroSection({ active, brandActive, onVideoReady, onNavig
       }, host);
       sync();
     };
-    fetch(import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=4', { signal: controller.signal })
+    fetch(import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=5', { signal: controller.signal })
       .then(response => { if (!response.ok) throw new Error('Hero SVG unavailable'); return response.text(); })
       .then(source => {
         if (controller.signal.aborted) return;
@@ -195,7 +195,7 @@ export default function HeroSection({ active, brandActive, onVideoReady, onNavig
         fallback.alt = '';
         fallback.style.cssText = 'display:block;width:100%;height:auto';
         fallback.onload = fallback.onerror = () => { if (!controller.signal.aborted) ready.current(); };
-        fallback.src = import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=4';
+        fallback.src = import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=5';
         host.replaceChildren(fallback);
       });
     media.addEventListener('change', setup);
