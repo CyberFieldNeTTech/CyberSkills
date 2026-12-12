@@ -14,6 +14,34 @@ type Props = { active: boolean; brandActive: boolean; onVideoReady: () => void; 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ACCENT = '#DB7053';
 
+
+function restoreLowerPortalContour(svg: SVGSVGElement) {
+  const clip = svg.querySelector<SVGPathElement>('#repair-blueprint-cut path');
+  if (!clip || svg.querySelector('#lower-convergence-clean')) return;
+  clip.setAttribute('d', (clip.getAttribute('d') || '') +
+    ' M465 899 L789 899 L819 966 L627 986 L420 970 Z');
+  const g = document.createElementNS(SVG_NS, 'g');
+  g.id = 'lower-convergence-clean';
+  g.setAttribute('pointer-events', 'none');
+  const shape = (d: string, fill: string, opacity: number, stroke = 'none', width = 1) => {
+    const p = document.createElementNS(SVG_NS, 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('fill', fill);
+    p.setAttribute('opacity', String(opacity));
+    p.setAttribute('stroke', stroke);
+    p.setAttribute('stroke-width', String(width));
+    p.setAttribute('stroke-linejoin', 'round');
+    p.setAttribute('stroke-linecap', 'round');
+    g.appendChild(p);
+  };
+  shape('M627 899 V936 M627 979 V986', 'none', .23, '#607986', .8);
+  shape('M482 940 L627 979 L732 940 L627 965 Z', '#607986', .18);
+  shape('M482 940 L627 979 L732 940', 'none', .35, '#607986', 1.15);
+  shape('M482 940 H732', 'none', .48, '#172B36', 1.2);
+  shape('M729 937 H734 V943 H729 Z', '#172B36', .72);
+  svg.insertBefore(g, svg.querySelector('#repaired-contours'));
+}
+
 function addPortalSignals(svg: SVGSVGElement, animations: gsap.core.Animation[]) {
   const group = document.createElementNS(SVG_NS, 'g');
   group.id = 'hero-motion-signals';
@@ -55,10 +83,13 @@ function addPortalSignals(svg: SVGSVGElement, animations: gsap.core.Animation[])
     const node=path(source.getAttribute('d')||'',.9);
     node.setAttribute('fill',ACCENT);
     node.setAttribute('fill-rule','evenodd');
+    // Filled blueprint silhouettes must not gain an extra outline.
+    node.setAttribute('stroke','none');
+    node.setAttribute('clip-path','url(#repair-blueprint-cut)');
     return node;
   };
   // Outer-to-inner tiers of the upper tunnel frame; sequential paired flashes.
-  const tiers=[[216,253,375,354],[319,335,422,423],[398,417,459,310],[269,349,466,428]];
+  const tiers=[[253,375,354],[319,335,422,423],[398,417,459,310],[349,466,428]];
   const depth=gsap.timeline({repeat:-1,repeatDelay:.8});
   tiers.forEach((ids,i)=>{
     const lines=ids.map(trace).filter((p):p is SVGPathElement=>p!==null);
@@ -70,7 +101,7 @@ function addPortalSignals(svg: SVGSVGElement, animations: gsap.core.Animation[])
   if(depth.duration())animations.push(depth);else depth.kill();
 
   // Short orange packets travel along original repaired technical paths.
-  const routes=['upper-left-main','upper-left-secondary','lower-left-main','lower-left-guide-a','upper-right-outline'];
+  const routes=['lower-left-main','lower-left-guide-a','upper-right-outline'];
   routes.forEach((id,i)=>{
     const source=svg.querySelector<SVGPathElement>('#'+id);
     if(!source)return;
@@ -134,7 +165,11 @@ export default function HeroSection({ active, brandActive, onVideoReady, onNavig
           const middle = part.id.includes('middle');
           const duration = (inner ? 5.2 : middle ? 7.4 : 9.6) + (i % 4) * .65;
           const angle = (i % 2 ? -1 : 1) * (inner ? 2.2 : middle ? 1.4 : .85);
-          animations.push(gsap.to(part, { svgOrigin: '627 627', rotation: angle,
+          // Keep the repaired upper-left coral assembly registered to its fixed clip.
+          const bounds = part.getBBox();
+          const intersectsRepair = bounds.x < 492 && bounds.x + bounds.width > 350 &&
+            bounds.y < 439 && bounds.y + bounds.height > 375;
+          if (!intersectsRepair) animations.push(gsap.to(part, { svgOrigin: '627 627', rotation: angle,
             duration, ease: 'sine.inOut', repeat: -1, yoyo: true }));
           animations.push(gsap.to(part, { opacity: .48 + (i % 4) * .1,
             duration: 2.5 + (i % 5) * .55, delay: (i % 6) * .12,
@@ -169,7 +204,7 @@ export default function HeroSection({ active, brandActive, onVideoReady, onNavig
       }, host);
       sync();
     };
-    fetch(import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=5', { signal: controller.signal })
+    fetch(import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=6', { signal: controller.signal })
       .then(response => { if (!response.ok) throw new Error('Hero SVG unavailable'); return response.text(); })
       .then(source => {
         if (controller.signal.aborted) return;
@@ -181,6 +216,7 @@ export default function HeroSection({ active, brandActive, onVideoReady, onNavig
         svg.style.display = 'block';
         svg.style.width = '100%';
         svg.style.height = 'auto';
+        restoreLowerPortalContour(svg);
         host.replaceChildren(svg);
         setup();
         if ('IntersectionObserver' in window) {
@@ -195,7 +231,7 @@ export default function HeroSection({ active, brandActive, onVideoReady, onNavig
         fallback.alt = '';
         fallback.style.cssText = 'display:block;width:100%;height:auto';
         fallback.onload = fallback.onerror = () => { if (!controller.signal.aborted) ready.current(); };
-        fallback.src = import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=5';
+        fallback.src = import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=6';
         host.replaceChildren(fallback);
       });
     media.addEventListener('change', setup);
