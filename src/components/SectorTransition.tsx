@@ -42,17 +42,17 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
     let landed=false;
     const ctx=gsap.context(()=>{
       const tl=gsap.timeline({onComplete:()=>onComplete(target.id)});
-      tl.fromTo(node,{opacity:0},{opacity:1,duration:.15,ease:'power1.out'},0)
+      tl.fromTo(node,{opacity:0},{opacity:1,duration:.2,ease:'power1.out'},0)
         
-        .fromTo('.sector-transfer__corner',{opacity:0},{opacity:1,duration:.2,stagger:.035},.72)
-        .to(state,{p:100,duration:1.52,ease:'none',onUpdate:()=>{if(progress.current)progress.current.textContent=String(Math.floor(state.p)).padStart(3,'0')+'%';}},.08)
-        .to(state,{n:('SECTOR '+target.number+'//').length,duration:.22,ease:'none',onUpdate:()=>{if(number.current)number.current.textContent=('SECTOR '+target.number+'//').slice(0,Math.floor(state.n));}},.88)
-        .to(state,{t:target.title.length,duration:.43,ease:'none',onUpdate:()=>{if(title.current)title.current.textContent=target.title.slice(0,Math.floor(state.t));}},1.10)
-        .call(()=>{if(status.current)status.current.textContent='[ READY ]';},[],1.60)
-        .call(()=>{landed=true;onLand(target.id);},[],1.68)
-        .to(node,{opacity:0,duration:.24,ease:'sine.inOut'},1.78);
+        .fromTo('.sector-transfer__corner',{opacity:0},{opacity:1,duration:.3,stagger:.035},1.20)
+        .to(state,{p:100,duration:1.98,ease:'none',onUpdate:()=>{if(progress.current)progress.current.textContent=String(Math.floor(state.p)).padStart(3,'0')+'%';}},.08)
+        .to(state,{n:('SECTOR '+target.number+'//').length,duration:.22,ease:'none',onUpdate:()=>{if(number.current)number.current.textContent=('SECTOR '+target.number+'//').slice(0,Math.floor(state.n));}},1.40)
+        .to(state,{t:target.title.length,duration:.43,ease:'none',onUpdate:()=>{if(title.current)title.current.textContent=target.title.slice(0,Math.floor(state.t));}},1.62)
+        .call(()=>{if(status.current)status.current.textContent='[ READY ]';},[],2.06)
+        .call(()=>{landed=true;onLand(target.id);},[],2.12)
+        .to(node,{opacity:0,duration:.3,ease:'sine.inOut'},2.20);
       lines.forEach(({el,axis,end,distance})=>{
-        tl.to(el,{attr:axis==='x'?{x2:end}:{y2:end},duration:.54,ease:'power2.inOut'},.16+distance*.22);
+        tl.to(el,{attr:axis==='x'?{x2:end}:{y2:end},duration:1,ease:'power2.out'},.20+distance*.40);
       });
     },node);
     return()=>{ctx.revert();svg.replaceChildren();document.body.style.overflow=oldOverflow;if(!landed){}};
