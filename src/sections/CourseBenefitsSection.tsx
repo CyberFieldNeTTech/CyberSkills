@@ -67,7 +67,7 @@ function Indicators({practice=false}: {practice?:boolean}) {
   </div>;
 }
 
-export default function CourseBenefitsSection({techActive}:{techActive:boolean}) {
+export default function CourseBenefitsSection({techActive,assemblyActive}:{techActive:boolean;assemblyActive:boolean}) {
   const { t, i18n } = useTranslation();
   const section = useRef<HTMLElement>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -78,7 +78,7 @@ export default function CourseBenefitsSection({techActive}:{techActive:boolean})
   useEffect(() => {
     const node = section.current;
     const target = grid.current;
-    if (!node || !target || !techActive || !('IntersectionObserver' in window)) return;
+    if (!node || !target || !assemblyActive || !('IntersectionObserver' in window)) return;
     const arts = Array.from(target.querySelectorAll<HTMLElement>('.course-benefits__art'));
     const artObserver = new IntersectionObserver(entries => entries.forEach(entry => entry.target.classList.toggle('is-visible', entry.isIntersecting)), {threshold:0});
     arts.forEach(art => artObserver.observe(art));
@@ -124,16 +124,16 @@ export default function CourseBenefitsSection({techActive}:{techActive:boolean})
       cancelAnimationFrame(frame);
 
     };
-  }, [techActive]);
+  }, [assemblyActive]);
 
   useEffect(() => {
-    if (!techActive || !grid.current || (revealReady && !active)) return;
+    if (!assemblyActive || !grid.current || (revealReady && !active)) return;
     return startDashboardMotion(grid.current);
-  }, [active, revealReady, techActive]);
+  }, [active, revealReady, assemblyActive]);
 
   return (
     <section ref={section} id="course-benefits" aria-label={t('benefits.label')} data-cursor-theme="light"
-      className={'course-benefits assembly-sector' + (techActive ? ' assembly-live' : '') + (revealReady ? ' reveal-ready' : '') + (active ? ' is-active' : '')}>
+      className={'course-benefits assembly-sector' + (assemblyActive ? ' assembly-live' : '') + (revealReady ? ' reveal-ready' : '') + (active ? ' is-active' : '')}>
       <h2 className="course-benefits__sector"><span>003//</span><span>{i18n.resolvedLanguage==='en'?'Benefits':'Переваги'}</span></h2>
       {[
         ['TRAINING   SYSTEM','','[ CF-NET / CORE ]','MODULE :   OVERVIEW'],

@@ -16,7 +16,7 @@ const cards = ['practice', 'interview', 'methods'] as const;
 const graphics = { practice: practiceGraphic, interview: interviewGraphic, methods: methodsGraphic };
 const meta = { practice: ['001', 'PRACTICE', 'HANDS-ON'], interview: ['002', 'INTERVIEW', 'PREPARATION'], methods: ['003', 'METHODS', 'UP-TO-DATE'] } as const;
 
-export default function WhyThisCourseSection({ onNavigate, techActive }: { onNavigate: (id: string) => void; techActive: boolean }) {
+export default function WhyThisCourseSection({ onNavigate, techActive, assemblyActive }: { onNavigate: (id: string) => void; techActive: boolean; assemblyActive: boolean }) {
   const { t, i18n } = useTranslation();
   const english = i18n.resolvedLanguage === 'en';
   const prevLabel = english ? 'PREVIOUS SECTOR' : 'ПОПЕРЕДНІЙ SECTOR';
@@ -63,9 +63,9 @@ export default function WhyThisCourseSection({ onNavigate, techActive }: { onNav
   useEffect(() => {
     motions.current.forEach((motion, name) => {
       motion.timeline.timeScale(selected === name || hovered === name || focused === name ? 1.35 : 1);
-      motion.timeline.paused(!techActive || (revealReady && !visibleCards.has(name)));
+      motion.timeline.paused(!assemblyActive || (revealReady && !visibleCards.has(name)));
     });
-  }, [selected, hovered, focused, revealReady, visibleCards, techActive]);
+  }, [selected, hovered, focused, revealReady, visibleCards, assemblyActive]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -169,7 +169,7 @@ export default function WhyThisCourseSection({ onNavigate, techActive }: { onNav
   }, []);
 
   return (
-    <section ref={sectionRef} className={'why-course assembly-sector' + (techActive ? ' assembly-live' : '') + (revealReady ? ' reveal-ready' : '')} id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
+    <section ref={sectionRef} className={'why-course assembly-sector' + (assemblyActive ? ' assembly-live' : '') + (revealReady ? ' reveal-ready' : '')} id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
       <div className="why-course__layout">
         <h2 ref={titleRef} className="why-course__sector" id="why-course-title"><span>002//</span><span>{english ? 'About the course' : 'Про курс'}</span></h2>
         <nav className="why-course__navigation" aria-label={english ? 'Sector navigation' : 'Навігація секторами'}>

@@ -97,8 +97,8 @@ export default function App(){
     {transfer&&<SectorTransition target={transfer} onLand={land} onComplete={finishTransfer}/>}
     <main className={'sector-shell'+(longSector?' sector-shell--journey':'')} inert={loading||!!transfer}>
       {active==='home'&&<div className="intro-overlap"><HeroSection active={videoActive||!loading} brandActive={!loading} onVideoReady={ready} onNavigate={navigate}/></div>}
-      {active==='about-course'&&<div className="intro-overlap"><WhyThisCourseSection onNavigate={navigate} techActive={!loading&&!transfer}/></div>}
-      {active==='course-benefits'&&<CourseBenefitsSection techActive={!loading&&!transfer}/>}
+      {active==='about-course'&&<div className="intro-overlap"><WhyThisCourseSection onNavigate={navigate} techActive={!loading&&!transfer} assemblyActive={!loading}/></div>}
+      {active==='course-benefits'&&<CourseBenefitsSection techActive={!loading&&!transfer} assemblyActive={!loading}/>}
       {active==='audience'&&<AudienceSection/>}
       {active==='curriculum'&&<CourseProgramSection/>}
       {active==='cyber-awareness'&&<CyberAwarenessSection/>}

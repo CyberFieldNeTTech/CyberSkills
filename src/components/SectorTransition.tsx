@@ -36,6 +36,24 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
       line(cx,y,'x',0,distance);
       line(cx,y,'x',w,distance);
     }
+    // Clip the entire splash, including its text and grid, into real 80px cells.
+    const defs=document.createElementNS(ns,'defs');
+    const clip=document.createElementNS(ns,'clipPath');
+    clip.id='sector-grid-disintegration';
+    clip.setAttribute('clipPathUnits','userSpaceOnUse');
+    defs.appendChild(clip);
+    svg.prepend(defs);
+    const cells: {el:SVGRectElement;x:number;y:number;w:number;h:number;distance:number}[]=[];
+    for(let y=0;y<h;y+=80){
+      for(let x=0;x<w;x+=80){
+        const cw=Math.min(80,w-x),ch=Math.min(80,h-y);
+        const el=document.createElementNS(ns,'rect');
+        Object.entries({x,y,width:cw,height:ch}).forEach(([k,v])=>el.setAttribute(k,String(v)));
+        clip.appendChild(el);
+        cells.push({el,x,y,w:cw,h:ch,distance:Math.hypot(x+cw/2-cx,y+ch/2-cy)});
+      }
+    }
+    const maxDistance=Math.max(1,...cells.map(c=>c.distance));
     const state={p:0,n:0,t:0};
     const oldOverflow=document.body.style.overflow;
     document.body.style.overflow='hidden';
@@ -63,7 +81,12 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
         .to(state,{t:target.title.length,duration:.5,ease:'none',onUpdate:()=>{if(title.current)title.current.textContent=target.title.slice(0,Math.floor(state.t));}},1.7)
         .call(()=>{if(status.current)status.current.textContent='[ READY ]';if(progress.current)progress.current.textContent='100%';},[],2.2)
         .call(()=>onLand(target.id),[],2.8)
-        .to(node,{opacity:0,duration:.5,ease:'sine.inOut'},2.8);
+        .set(node,{clipPath:'url(#sector-grid-disintegration)'},2.8);
+      // Open the center first; each tile contracts independently, never
+      // fading the whole screen. Keep the 80px origin aligned with the page.
+      cells.forEach(({el,x,y,w,h,distance})=>{
+        tl.to(el,{attr:{x:x+w/2,y:y+h/2,width:0,height:0},duration:.38,ease:'power2.inOut'},2.88+distance/maxDistance*.58);
+      });
       typeCorner(0,.60,.65);
       typeCorner(1,.82,.72,true);
       typeCorner(2,1.05,.75);
@@ -72,7 +95,7 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
         tl.to(el,{attr:axis==='x'?{x2:end}:{y2:end},duration:1,ease:'power2.out'},.20+distance*.40);
       });
     },node);
-    return()=>{ctx.revert();svg.replaceChildren();document.body.style.overflow=oldOverflow;};
+    return()=>{ctx.revert();node.style.removeProperty('clip-path');svg.replaceChildren();document.body.style.overflow=oldOverflow;};
   },[target,onLand,onComplete]);
   return <div ref={root} className="sector-transfer" data-cursor-theme="dark" role="status" aria-label={target.title}>
     <svg ref={grid} className="sector-transfer__grid" aria-hidden="true"/>
