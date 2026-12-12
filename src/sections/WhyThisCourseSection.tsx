@@ -33,6 +33,13 @@ export default function WhyThisCourseSection({ onNavigate, techActive, assemblyA
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
   const [replay, setReplay] = useState(0);
   const [revealReady, setRevealReady] = useState(false);
+  const [artReady,setArtReady]=useState(false);
+  useEffect(()=>{
+    if(!assemblyActive){setArtReady(false);return;}
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const timer=window.setTimeout(()=>setArtReady(true),1100);
+    return()=>window.clearTimeout(timer);
+  },[assemblyActive]);
   const [visibleCards, setVisibleCards] = useState<Set<string>>(() => new Set());
   const motions = useRef(new Map<string, NonNullable<ReturnType<typeof buildBenefitMotion>>>());
 
@@ -63,9 +70,9 @@ export default function WhyThisCourseSection({ onNavigate, techActive, assemblyA
   useEffect(() => {
     motions.current.forEach((motion, name) => {
       motion.timeline.timeScale(selected === name || hovered === name || focused === name ? 1.35 : 1);
-      motion.timeline.paused(!assemblyActive || (revealReady && !visibleCards.has(name)));
+      motion.timeline.paused(!artReady || (revealReady && !visibleCards.has(name)));
     });
-  }, [selected, hovered, focused, revealReady, visibleCards, assemblyActive]);
+  }, [selected, hovered, focused, revealReady, visibleCards, artReady]);
 
   useEffect(() => {
     const section = sectionRef.current;

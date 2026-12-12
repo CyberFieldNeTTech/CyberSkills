@@ -128,7 +128,9 @@ export default function CourseBenefitsSection({techActive,assemblyActive}:{techA
 
   useEffect(() => {
     if (!assemblyActive || !grid.current || (revealReady && !active)) return;
-    return startDashboardMotion(grid.current);
+    let dispose:ReturnType<typeof startDashboardMotion>|undefined;
+    const timer=window.setTimeout(()=>{if(grid.current)dispose=startDashboardMotion(grid.current);},1100);
+    return()=>{window.clearTimeout(timer);dispose?.();};
   }, [active, revealReady, assemblyActive]);
 
   return (

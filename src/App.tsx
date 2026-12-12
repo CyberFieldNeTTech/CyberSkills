@@ -39,6 +39,7 @@ export default function App(){
   const english=i18n.resolvedLanguage==='en';
   const [active,setActive]=useState(readSector);
   const activeRef=useRef(active);
+  const [assemblyReady,setAssemblyReady]=useState(true);
   const [transfer,setTransfer]=useState<SectorTarget|null>(null);
   const lock=useRef(false);
   const pendingHistory=useRef(false);
@@ -73,8 +74,10 @@ export default function App(){
   const land=useCallback((id:string)=>{
     const target=sectors.find(s=>s.id===id);
     if(!target)return;
+    setAssemblyReady(false);
     activeRef.current=target.id;setActive(target.id);
   },[]);
+  const startAssembly=useCallback(()=>setAssemblyReady(true),[]);
   useLayoutEffect(()=>{
     window.scrollTo({top:0,behavior:'instant'});
   },[active]);
@@ -94,10 +97,10 @@ export default function App(){
   return <>
     {loading&&<Preloader ready={videoReady} onReveal={startVideo} onComplete={complete}/>}
     <CustomCursor/>
-    {transfer&&<SectorTransition target={transfer} onLand={land} onComplete={finishTransfer}/>}
+    {transfer&&<SectorTransition target={transfer} onLand={land} onAssembly={startAssembly} onComplete={finishTransfer}/>}
     <main className={'sector-shell'+(longSector?' sector-shell--journey':'')} inert={loading||!!transfer}>
       {active==='home'&&<div className="intro-overlap"><HeroSection active={videoActive||!loading} brandActive={!loading} onVideoReady={ready} onNavigate={navigate}/></div>}
-      {active==='about-course'&&<div className="intro-overlap"><WhyThisCourseSection onNavigate={navigate} techActive={!loading&&!transfer} assemblyActive={!loading}/></div>}
+      {active==='about-course'&&<div className="intro-overlap"><WhyThisCourseSection onNavigate={navigate} techActive={!loading&&!transfer} assemblyActive={!loading&&assemblyReady}/></div>}
       {active==='course-benefits'&&<CourseBenefitsSection techActive={!loading&&!transfer} assemblyActive={!loading}/>}
       {active==='audience'&&<AudienceSection/>}
       {active==='curriculum'&&<CourseProgramSection/>}

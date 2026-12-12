@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 import './SectorTransition.scss';
 
 export type SectorTarget = { id: string; number: string; title: string };
-export default function SectorTransition({target,onLand,onComplete}:{target:SectorTarget;onLand:(id:string)=>void;onComplete:(id:string)=>void}) {
+export default function SectorTransition({target,onLand,onAssembly,onComplete}:{target:SectorTarget;onLand:(id:string)=>void;onAssembly:()=>void;onComplete:(id:string)=>void}) {
   const root=useRef<HTMLDivElement>(null);
   const grid=useRef<SVGSVGElement>(null);
   const title=useRef<HTMLSpanElement>(null);
@@ -61,14 +61,14 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
     document.body.appendChild(accent);
     // Distributed activation nodes, independent of the screen center or diagonal.
     const seeds=[[.12,.18],[.46,.12],[.83,.24],[.28,.49],[.67,.51],[.92,.76],[.13,.83],[.48,.88]];
-    const cells:Array<{x:number;y:number;at:number}>=[];
+    const cells:Array<{x:number;y:number;at:number;accent:boolean}>=[];
     const hash=(col:number,row:number)=>((Math.imul(col+1,73856093)^Math.imul(row+1,19349663))>>>0)%1000/1000;
     for(let row=0;row<rowsCount;row++){
       for(let col=0;col<cols;col++){
         const x=col*step,y=row*step;
         const nx=(col+.5)/cols,ny=(row+.5)/rowsCount;
         const nearest=Math.min(...seeds.map(([sx,sy],i)=>Math.hypot(nx-sx,ny-sy)*1.6+hash(i,17)*.23));
-        cells.push({x,y,at:nearest+hash(col,row)*.18});
+        cells.push({x,y,at:nearest+hash(col,row)*.18,accent:hash(col+41,row+73)<.25});
       }
     }
     const minAt=Math.min(...cells.map(c=>c.at)),maxAt=Math.max(...cells.map(c=>c.at));
@@ -80,11 +80,11 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
       maskContext.fillStyle='#fff';
       maskContext.fillRect(0,0,w,h);
       accentContext.clearRect(0,0,w,h);
-      cells.forEach(({x,y,at})=>{
+      cells.forEach(({x,y,at,accent:cellAccent})=>{
         const age=p-at;
         if(age>=0){
           maskContext.clearRect(x,y,step,step);
-          if(age<.15){
+          if(age<.15&&cellAccent){
             accentContext.fillStyle=palette[Math.min(2,Math.floor(age/.05))];
             accentContext.fillRect(x,y,step,step);
           }
@@ -124,33 +124,34 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
       };
       tl.fromTo(node,{opacity:0},{opacity:1,duration:.2,ease:'power1.out'},0)
         .set(corners,{opacity:0},0)
-        .to(state,{p:100,duration:1.55,ease:'none',onUpdate:()=>{if(progress.current)progress.current.textContent=String(Math.floor(state.p)).padStart(3,'0')+'%';}},.65)
-        .to(state,{n:('SECTOR '+target.number+'//').length,duration:.3,ease:'none',onUpdate:()=>{if(number.current)number.current.textContent=('SECTOR '+target.number+'//').slice(0,Math.floor(state.n));}},1.4)
-        .to(state,{t:target.title.length,duration:.5,ease:'none',onUpdate:()=>{if(title.current)title.current.textContent=target.title.slice(0,Math.floor(state.t));}},1.7)
-        .call(()=>{if(status.current)status.current.textContent='[ READY ]';if(progress.current)progress.current.textContent='100%';},[],2.2)
-        .call(()=>onLand(target.id),[],2.8)
+        .to(state,{p:100,duration:1.15,ease:'none',onUpdate:()=>{if(progress.current)progress.current.textContent=String(Math.floor(state.p)).padStart(3,'0')+'%';}},.45)
+        .to(state,{n:('SECTOR '+target.number+'//').length,duration:.26,ease:'none',onUpdate:()=>{if(number.current)number.current.textContent=('SECTOR '+target.number+'//').slice(0,Math.floor(state.n));}},1.04)
+        .to(state,{t:target.title.length,duration:.30,ease:'none',onUpdate:()=>{if(title.current)title.current.textContent=target.title.slice(0,Math.floor(state.t));}},1.30)
+        .call(()=>{if(status.current)status.current.textContent='[ READY ]';if(progress.current)progress.current.textContent='100%';},[],1.60)
+        .call(()=>onLand(target.id),[],1.76)
         .call(()=>{
           if(maskContext&&accentContext){
             node.style.maskImage='url(#sector-grid-scatter)';
             accent.style.opacity='1';
           }
-        },[],2.8);
+        },[],1.80);
       const reveal={p:-.04};
       tl.to(reveal,{p:1.04,duration:1.08,ease:'none',onUpdate:()=>{
         if(maskContext&&accentContext)renderPixels(reveal.p);
         else node.style.clipPath='inset(0 0 0 '+Math.max(0,Math.min(100,reveal.p*100))+'%)';
-      }},2.84);
-      tl.set(node,{visibility:'hidden'},3.92);
-      typeCorner(0,.60,.65);
-      typeCorner(1,.82,.72,true);
-      typeCorner(2,1.05,.75);
-      typeCorner(3,1.15,.45);
+      }},1.80);
+      tl.call(onAssembly,[],2.50);
+      tl.set(node,{visibility:'hidden'},2.88);
+      typeCorner(0,.35,.55);
+      typeCorner(1,.48,.60,true);
+      typeCorner(2,.65,.65);
+      typeCorner(3,.80,.35);
       lines.forEach(({el,axis,end,distance})=>{
-        tl.to(el,{attr:axis==='x'?{x2:end}:{y2:end},duration:1,ease:'power2.out'},.20+distance*.40);
+        tl.to(el,{attr:axis==='x'?{x2:end}:{y2:end},duration:.78,ease:'power2.out'},.12+distance*.30);
       });
     },node);
     return()=>{ctx.revert();node.style.removeProperty('clip-path');node.style.removeProperty('mask-image');accent.remove();svg.replaceChildren();document.body.style.overflow=oldOverflow;};
-  },[target,onLand,onComplete]);
+  },[target,onLand,onAssembly,onComplete]);
   return <div ref={root} className="sector-transfer" data-cursor-theme="dark" role="status" aria-label={target.title}>
     <svg ref={grid} className="sector-transfer__grid" aria-hidden="true"/>
     {[
