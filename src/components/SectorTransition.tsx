@@ -39,30 +39,52 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
     const state={p:0,n:0,t:0};
     const oldOverflow=document.body.style.overflow;
     document.body.style.overflow='hidden';
-    let landed=false;
+    const corners=Array.from(node.querySelectorAll<HTMLElement>('.sector-transfer__corner'));
     const ctx=gsap.context(()=>{
       const tl=gsap.timeline({onComplete:()=>onComplete(target.id)});
+      const typeCorner=(index:number,start:number,duration:number,scramble=false)=>{
+        const corner=corners[index];
+        const rows=Array.from(corner.querySelectorAll<HTMLElement>('[data-type-row]'));
+        tl.set(corner,{opacity:1},start);
+        rows.forEach((row,i)=>{
+          const full=row.dataset.typeRow||'';
+          const counter={value:0};
+          const at=start+i*duration/rows.length;
+          tl.to(counter,{value:full.length,duration:duration/rows.length,ease:'none',onUpdate:()=>{
+            const n=Math.floor(counter.value);
+            row.textContent=full.slice(0,n)+(scramble&&n<full.length?full.slice(n).replace(/[^\s]/g,()=> '0123456789ABCDEF'[Math.floor(Math.random()*16)]):'');
+          },onComplete:()=>{row.textContent=full;}},at);
+        });
+      };
       tl.fromTo(node,{opacity:0},{opacity:1,duration:.2,ease:'power1.out'},0)
-        
-        .fromTo('.sector-transfer__corner',{opacity:0},{opacity:1,duration:.3,stagger:.035},1.20)
-        .to(state,{p:100,duration:1.98,ease:'none',onUpdate:()=>{if(progress.current)progress.current.textContent=String(Math.floor(state.p)).padStart(3,'0')+'%';}},.08)
-        .to(state,{n:('SECTOR '+target.number+'//').length,duration:.22,ease:'none',onUpdate:()=>{if(number.current)number.current.textContent=('SECTOR '+target.number+'//').slice(0,Math.floor(state.n));}},1.40)
-        .to(state,{t:target.title.length,duration:.43,ease:'none',onUpdate:()=>{if(title.current)title.current.textContent=target.title.slice(0,Math.floor(state.t));}},1.62)
-        .call(()=>{if(status.current)status.current.textContent='[ READY ]';},[],2.06)
-        .call(()=>{landed=true;onLand(target.id);},[],2.12)
-        .to(node,{opacity:0,duration:.3,ease:'sine.inOut'},2.20);
+        .set(corners,{opacity:0},0)
+        .to(state,{p:100,duration:1.55,ease:'none',onUpdate:()=>{if(progress.current)progress.current.textContent=String(Math.floor(state.p)).padStart(3,'0')+'%';}},.65)
+        .to(state,{n:('SECTOR '+target.number+'//').length,duration:.3,ease:'none',onUpdate:()=>{if(number.current)number.current.textContent=('SECTOR '+target.number+'//').slice(0,Math.floor(state.n));}},1.4)
+        .to(state,{t:target.title.length,duration:.5,ease:'none',onUpdate:()=>{if(title.current)title.current.textContent=target.title.slice(0,Math.floor(state.t));}},1.7)
+        .call(()=>{if(status.current)status.current.textContent='[ READY ]';if(progress.current)progress.current.textContent='100%';},[],2.2)
+        .call(()=>onLand(target.id),[],2.8)
+        .to(node,{opacity:0,duration:.5,ease:'sine.inOut'},2.8);
+      typeCorner(0,.60,.65);
+      typeCorner(1,.82,.72,true);
+      typeCorner(2,1.05,.75);
+      typeCorner(3,1.15,.45);
       lines.forEach(({el,axis,end,distance})=>{
         tl.to(el,{attr:axis==='x'?{x2:end}:{y2:end},duration:1,ease:'power2.out'},.20+distance*.40);
       });
     },node);
-    return()=>{ctx.revert();svg.replaceChildren();document.body.style.overflow=oldOverflow;if(!landed){}};
+    return()=>{ctx.revert();svg.replaceChildren();document.body.style.overflow=oldOverflow;};
   },[target,onLand,onComplete]);
   return <div ref={root} className="sector-transfer" data-cursor-theme="dark" role="status" aria-label={target.title}>
     <svg ref={grid} className="sector-transfer__grid" aria-hidden="true"/>
-    <div className="sector-transfer__corner is-tl">{'SYSTEM :  CF-NET\nMODE   :  TRANSFER\nSTATUS :  ONLINE'}</div>
-    <div className="sector-transfer__corner is-tr">{'SECTOR :  '+target.number+'\nACCESS :  GRANTED\nNODE   :  ACTIVE'}</div>
-    <div className="sector-transfer__corner is-bl">{'GRID SYSTEM\n\nPROTOCOL : ACTIVE\n[ INITIALIZED ]'}</div>
-    <div className="sector-transfer__corner is-br">{'MODULE LOADING\n\nPROGRESS : '}<span ref={progress}>000%</span>{'\n'}<span ref={status}>[ LOADING ]</span></div>
+    {[
+      ['is-tl',['SYSTEM :  CF-NET','MODE   :  TRANSFER','STATUS :  ONLINE']],
+      ['is-tr',['SECTOR :  '+target.number,'ACCESS :  GRANTED','NODE   :  ACTIVE']],
+      ['is-bl',['GRID SYSTEM','','PROTOCOL : ACTIVE','[ INITIALIZED ]']],
+      ['is-br',['MODULE LOADING','']],
+    ].map(([position,rows])=><div key={position as string} className={'sector-transfer__corner '+position} aria-hidden="true">
+      {(rows as string[]).map((row,i)=><div key={i} style={{display:'grid',whiteSpace:'pre'}}><span style={{gridArea:'1/1',visibility:'hidden'}}>{row||' '}</span><span style={{gridArea:'1/1'}} data-type-row={row}/></div>)}
+      {position==='is-br'&&<>{'PROGRESS : '}<span ref={progress}>000%</span>{'\n'}<span ref={status}>[ LOADING ]</span></>}
+    </div>)}
     <div className="sector-transfer__number"><span className="sector-transfer__measure">{'SECTOR '+target.number+'//'}</span><span ref={number}/></div>
     <div className="sector-transfer__title"><span className="sector-transfer__measure">{target.title}</span><span ref={title}/></div>
   </div>;
