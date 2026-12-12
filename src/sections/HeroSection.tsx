@@ -51,45 +51,31 @@ function addPortalSignals(svg: SVGSVGElement, animations: gsap.core.Animation[])
   const group = document.createElementNS(SVG_NS, 'g');
   group.id = 'hero-motion-signals';
   group.setAttribute('pointer-events', 'none');
+  group.setAttribute('fill', 'none');
+  group.setAttribute('stroke', ACCENT);
+  group.setAttribute('stroke-linecap', 'round');
   svg.appendChild(group);
-
-  // Reveal moving highlights only inside the original vector arc silhouettes.
-  // The blueprint contains interrupted, non-uniform tracks: full circles
-  // drawn over it inevitably cross unrelated geometry.
-  const tracks = [
-    { ids: ['outer-06-part-2', 'outer-04-part-3', 'outer-02-part-1'], duration: 24, direction: 1, angle: -78 },
-    { ids: ['outer-07-part-3', 'outer-00-part-1'], duration: 21, direction: -1, angle: 150 },
-    { ids: ['outer-05-part-2', 'outer-00-part-2'], duration: 19, direction: 1, angle: 38 },
-  ];
   const polar = (r: number, degrees: number) => {
     const a = degrees * Math.PI / 180;
     return [627 + r * Math.cos(a), 627 + r * Math.sin(a)].join(' ');
   };
-  tracks.forEach(({ ids, duration, direction, angle }, index) => {
-    const clip = document.createElementNS(SVG_NS, 'clipPath');
-    clip.id = 'hero-signal-track-' + index;
-    clip.setAttribute('clipPathUnits', 'userSpaceOnUse');
-    ids.forEach(id => {
-      const original = svg.querySelector('#coral-tone-07-' + id);
-      if (!original) return;
-      const silhouette = document.createElementNS(SVG_NS, 'path');
-      silhouette.setAttribute('d', original.getAttribute('d') || '');
-      clip.appendChild(silhouette);
-    });
-    if (!clip.childElementCount) return;
-    group.appendChild(clip);
-    const track = document.createElementNS(SVG_NS, 'g');
-    track.setAttribute('clip-path', 'url(#' + clip.id + ')');
-    group.appendChild(track);
-    // Two synchronized sectors per track, with fixed separation.
+  // Continuous, visible signals on three concentric tracks. Each track
+  // has one rotor and two fixed, diametrically separated arc segments.
+  const tracks = [
+    { radius: 499, angle: -78, spans: [18, 14], duration: 24, direction: 1 },
+    { radius: 468, angle: 150, spans: [17, 12], duration: 21, direction: -1 },
+    { radius: 455.6, angle: 38, spans: [15, 11], duration: 19, direction: 1 },
+  ];
+  tracks.forEach(({ radius, angle, spans, duration, direction }) => {
     const rotor = document.createElementNS(SVG_NS, 'g');
-    track.appendChild(rotor);
-    [angle, angle + 180].forEach(a => {
-      const sector = document.createElementNS(SVG_NS, 'path');
-      sector.setAttribute('d', 'M627 627 L' + polar(900, a) + ' A900 900 0 0 1 ' + polar(900, a + 24) + ' Z');
-      sector.setAttribute('fill', ACCENT);
-      sector.setAttribute('opacity', '.95');
-      rotor.appendChild(sector);
+    group.appendChild(rotor);
+    spans.forEach((span, i) => {
+      const a = angle + i * 180;
+      const arc = document.createElementNS(SVG_NS, 'path');
+      arc.setAttribute('d', 'M' + polar(radius, a) + ' A' + radius + ' ' + radius + ' 0 0 1 ' + polar(radius, a + span));
+      arc.setAttribute('stroke-width', '2.5');
+      arc.setAttribute('opacity', '.9');
+      rotor.appendChild(arc);
     });
     const phase = { angle: 0 };
     animations.push(gsap.to(phase, {
