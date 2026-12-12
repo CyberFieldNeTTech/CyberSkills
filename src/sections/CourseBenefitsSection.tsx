@@ -66,7 +66,7 @@ function Indicators({practice=false}: {practice?:boolean}) {
   </div>;
 }
 
-export default function CourseBenefitsSection() {
+export default function CourseBenefitsSection({techActive}:{techActive:boolean}) {
   const { t, i18n } = useTranslation();
   const section = useRef<HTMLElement>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -143,7 +143,7 @@ export default function CourseBenefitsSection() {
         ['SECTOR /','003','','DATA','MATRIX','','STATUS :','ACTIVE'],
         ['SKILL','SYSTEM','','KNOWLEDGE','PRACTICE','EXPERIENCE'],
         ['CAREER','ACCESS','','NETWORK :','ONLINE','RESOURCES :','READY'],
-      ].map((lines,i)=><div key={i} className={'course-benefits__tech course-benefits__tech--group-'+i}><TechnicalRows lines={lines} active={!revealReady||active} delay={.15+i*.095} scramble={i%3===1}/></div>)}
+      ].map((lines,i)=><div key={i} className={'course-benefits__tech course-benefits__tech--group-'+i}><TechnicalRows lines={lines} active={techActive} delay={.3+i*.16} scramble={i%3===1}/></div>)}
       <div ref={grid} className="course-benefits__grid">
         <img className="course-benefits__lines" src={gridArt} alt="" aria-hidden="true"/>
         {stats.map(([name,id,type,value])=><div key={name} className={'course-benefits__stat tile--'+name}>

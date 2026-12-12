@@ -15,7 +15,7 @@ const cards = ['practice', 'interview', 'methods'] as const;
 const graphics = { practice: practiceGraphic, interview: interviewGraphic, methods: methodsGraphic };
 const meta = { practice: ['001', 'PRACTICE', 'HANDS-ON'], interview: ['002', 'INTERVIEW', 'PREPARATION'], methods: ['003', 'METHODS', 'UP-TO-DATE'] } as const;
 
-export default function WhyThisCourseSection({ onNavigate }: { onNavigate: (id: string) => void }) {
+export default function WhyThisCourseSection({ onNavigate, techActive }: { onNavigate: (id: string) => void; techActive: boolean }) {
   const { t, i18n } = useTranslation();
   const english = i18n.resolvedLanguage === 'en';
   const prevLabel = english ? 'PREVIOUS SECTOR' : 'ПОПЕРЕДНІЙ SECTOR';
@@ -180,8 +180,8 @@ export default function WhyThisCourseSection({ onNavigate }: { onNavigate: (id: 
               {back && <MenuPlus />}<ButtonScrambleText label={label} text={motion.text} />{!back && <MenuPlus />}
             </a>)}
         </nav>
-        <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true"><TechnicalRows lines={['Cyber','Field','NeT']} active={!revealReady||revealed.has('brand')} delay={.15}/></div>
-        <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true"><TechnicalRows lines={['The','Grand','Cyber','Skills']} active={!revealReady||revealed.has('course')} delay={.25} scramble/></div>
+        <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true"><TechnicalRows lines={['Cyber','Field','NeT']} active={techActive} delay={.15}/></div>
+        <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true"><TechnicalRows lines={['The','Grand','Cyber','Skills']} active={techActive} delay={.25} scramble/></div>
         <>{
           [
             ['NODE :', '024', '\u00a0', 'MODE :', 'SECURE', '\u00a0', 'ACCESS :', 'FULL', '\u00a0', 'STATUS :', 'READY'],
@@ -197,7 +197,7 @@ export default function WhyThisCourseSection({ onNavigate }: { onNavigate: (id: 
             const id = 'system-' + index;
             return (
               <div key={id} className={'why-course__system why-course__system--' + (index + 1) + (revealed.has(id) ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id={id}>
-                <TechnicalRows lines={lines} active={!revealReady||revealed.has(id)} delay={.1+index*.085} scramble={index%3===1}/>
+                <TechnicalRows lines={lines} active={techActive} delay={.3+index*.16} scramble={index%3===1}/>
               </div>
             );
           })

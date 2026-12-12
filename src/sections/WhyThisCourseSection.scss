@@ -451,3 +451,7 @@
 .why-course.reveal-ready .why-course__brand-label.is-revealed,
 .why-course.reveal-ready .why-course__course-label.is-revealed,
 .why-course.reveal-ready .why-course__system.is-revealed > .technical-rows {animation:none;}
+
+/* Sector entry text timing is controlled by TechnicalRows after the overlay closes. */
+.why-course.reveal-ready [data-reveal="tech"] {opacity:1;animation:none;}
+.why-course.reveal-ready [data-reveal="tech"] > .technical-rows {animation:none;}
