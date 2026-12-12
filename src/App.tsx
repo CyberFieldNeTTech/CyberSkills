@@ -102,7 +102,7 @@ export default function App(){
       {active==='audience'&&<AudienceSection/>}
       {active==='curriculum'&&<CourseProgramSection/>}
       {active==='cyber-awareness'&&<CyberAwarenessSection/>}
-      {active!=='home'&&<button className="sector-shell__menu" type="button" aria-label={t('menu')} aria-expanded={menuOpen}
+      {active!=='home'&&<button className={"sector-shell__menu"+(active==='about-course'?' sector-shell__menu--about':'')} type="button" aria-label={t('menu')} aria-expanded={menuOpen}
         onPointerEnter={e=>{if(e.pointerType==='mouse')menuText.play();}} onPointerLeave={menuText.stop}
         onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))menuText.play();}} onBlur={menuText.stop}
         onClick={()=>{menuText.stop();setMenuOpen(true);}}><ButtonScrambleText label={t('menu')} text={menuText.text}/><MenuPlus/></button>}

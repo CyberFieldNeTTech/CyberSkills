@@ -147,3 +147,12 @@ main { position:relative; overflow-x:clip; }
 .sector-shell__menu .menu-plus path,.sector-shell__link .menu-plus path {fill:currentColor;}
 .sector-shell__link > span > span:last-child{overflow:visible!important;clip-path:inset(-.5em 0 -.5em 0);}
 @media(max-width:700px){.sector-shell__menu,.sector-shell__link{font-size:12px;gap:6px;}.sector-shell__controls{gap:16px;flex-wrap:wrap;}}
+
+/* Sector 002 menu: the Figma label is dark, plus remains coral. */
+.sector-shell__menu--about {color:#172B36;background:transparent;padding:0;gap:20px;}
+.sector-shell__menu--about .menu-plus path {fill:#DB7053;}
+.sector-shell__menu--about:is(:hover,:focus) {color:#DB7053;}
+@media(min-width:1101px){
+ .sector-shell__menu--about {position:absolute;top:calc(40 * max(740px,100svh) / 1002);right:calc(max(0px,(100vw - 1920px)/2) + 60 * min(1px,100vw / 1920));font-size:calc(20 * min(1px,100vw / 1920));gap:calc(20 * min(1px,100vw / 1920));line-height:.8;}
+ .sector-shell__menu--about svg {width:calc(16 * min(1px,100vw / 1920));height:auto;}
+}

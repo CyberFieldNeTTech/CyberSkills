@@ -171,7 +171,7 @@ export default function WhyThisCourseSection({ onNavigate }: { onNavigate: (id: 
       <div className="why-course__layout">
         <h2 ref={titleRef} className="why-course__sector" id="why-course-title"><span>002//</span><span>{english ? 'About the course' : 'Про курс'}</span></h2>
         <nav className="why-course__navigation" aria-label={english ? 'Sector navigation' : 'Навігація секторами'}>
-          {[{id:'home',label:prevLabel,motion:prev,back:true},{id:'course-benefits',label:nextLabel,motion:next,back:false}].map(({id,label,motion,back})=>
+          {[{id:'course-benefits',label:nextLabel,motion:next,back:false},{id:'home',label:prevLabel,motion:prev,back:true}].map(({id,label,motion,back})=>
             <a key={id} href={'#'+id} className={'why-course__nav-link '+(back?'is-prev':'is-next')} aria-label={label}
               onPointerEnter={e=>{if(e.pointerType==='mouse')motion.play();}} onPointerLeave={motion.stop}
               onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))motion.play();}} onBlur={motion.stop}
@@ -183,20 +183,19 @@ export default function WhyThisCourseSection({ onNavigate }: { onNavigate: (id: 
         <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true">{'The\nGrand\nCyber\nSkills'}</div>
         <>{
           [
-            ['NODE :     024', '\u00a0', 'MODE :     SECURE', 'ACCESS :   FULL', 'STATUS :   READY'],
+            ['NODE :', '024', '\u00a0', 'MODE :', 'SECURE', '\u00a0', 'ACCESS :', 'FULL', '\u00a0', 'STATUS :', 'READY'],
             ['SYSTEM :   CF-NET', '\u00a0', 'MODULE :   LEARNING', 'STATUS :   ONLINE'],
             ['//         KNOWLEDGE', '//         PRACTICE', '\u00a0', '//         EXPERIENCE'],
-            ['TRAINING   PROTOCOL', '[ 001 —    003 ]', 'INITIALIZED'],
-            ['CF-NET', '\u00a0', 'AUTH  :  VERIFIED', 'LEVEL :  03'],
-            ['SECTOR / 002', '\u00a0', 'LEARNING ENVIRONMENT', 'ACCESS : GRANTED'],
-            ['SYS.LOG /  002', '\u00a0', 'PROCESS :  ACTIVE'],
-            ['KNOWLEDGE TRANSFER', '\u00a0', 'STATUS : ENABLED'],
-            ['SKILL ', 'DEVELOPMENT', '\u00a0', 'PROTOCOL : ', 'ACTIVE', '[ 01 / 03 ]'],
+            ['CF-NET', '\u00a0', 'AUTH  :', 'VERIFIED', '\u00a0', 'LEVEL :', '03'],
+            ['SECTOR /', '002', '\u00a0', 'LEARNING', 'ENVIRONMENT', '\u00a0', 'ACCESS :', 'GRANTED'],
+            ['SYS.LOG /', '002', '\u00a0', 'PROCESS :', 'ACTIVE'],
+            ['KNOWLEDGE', 'TRANSFER', '\u00a0', 'STATUS :', 'ENABLED'],
+            ['SKILL', 'DEVELOPMENT', '\u00a0', 'PROTOCOL :', 'ACTIVE', '[ 01 / 03 ]'],
           ].map((lines, index) => {
             const id = 'system-' + index;
             return (
               <div key={id} className={'why-course__system why-course__system--' + (index + 1) + (revealed.has(id) ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id={id}>
-                {lines.map(line => <span key={line}>{line}</span>)}
+                {lines.map((line, lineIndex) => <span key={lineIndex}>{line}</span>)}
               </div>
             );
           })
