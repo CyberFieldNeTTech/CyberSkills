@@ -267,3 +267,15 @@
  .course-benefits .course-benefits__tech--group-7{left:calc(max(0px,(100vw - 1920px)/2) + 1773 * var(--sector-u));top:calc(608 * var(--sector-y));}
 }
 @media(max-width:1000px){.course-benefits__sector{position:absolute;top:24px;left:24px;}.course-benefits .course-benefits__tech{display:none;}}
+
+@media(prefers-reduced-motion:no-preference){
+ .course-benefits.assembly-sector .course-benefits__tile{background:transparent;}
+ .course-benefits.assembly-sector.reveal-ready.is-active .course-benefits__tile,.course-benefits.assembly-sector.reveal-ready.is-active .course-benefits__stat,.course-benefits.assembly-sector.reveal-ready:not(.is-active) .course-benefits__tile,.course-benefits.assembly-sector.reveal-ready:not(.is-active) .course-benefits__stat{opacity:1;animation:none;}
+ .course-benefits.assembly-sector .tile--lessons,.course-benefits.assembly-sector .tile--practice{--assembly-delay:0ms;}
+ .course-benefits.assembly-sector .tile--modules{--assembly-delay:100ms;}
+ .course-benefits.assembly-sector .tile--cases{--assembly-delay:200ms;}
+ .course-benefits.assembly-sector .tile--community,.course-benefits.assembly-sector .tile--access{--assembly-delay:300ms;}
+ .course-benefits.assembly-sector .tile--mentor,.course-benefits.assembly-sector .tile--career{--assembly-delay:400ms;}
+ .course-benefits.assembly-sector .tile--project,.course-benefits.assembly-sector .tile--jobs{--assembly-delay:500ms;}
+ .course-benefits.assembly-sector.assembly-live .course-benefits__system{animation:assembly-content 950ms ease 200ms both;}
+}

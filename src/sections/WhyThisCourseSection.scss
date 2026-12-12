@@ -455,3 +455,11 @@
 /* Sector entry text timing is controlled by TechnicalRows after the overlay closes. */
 .why-course.reveal-ready [data-reveal="tech"] {opacity:1;animation:none;}
 .why-course.reveal-ready [data-reveal="tech"] > .technical-rows {animation:none;}
+
+@media(prefers-reduced-motion:no-preference){
+ .why-course.assembly-sector .why-course__card{background:transparent;opacity:1;animation:none;transform:none;clip-path:none;}
+ .why-course.assembly-sector.reveal-ready [data-reveal="card"].is-revealed,.why-course.assembly-sector.reveal-ready [data-reveal="card"]:not(.is-revealed){opacity:1;animation:none;transform:none;clip-path:none;}
+ .why-course.assembly-sector .why-course__card--practice{--assembly-delay:0ms;}
+ .why-course.assembly-sector .why-course__card--interview{--assembly-delay:140ms;}
+ .why-course.assembly-sector .why-course__card--methods{--assembly-delay:280ms;}
+}

@@ -16,6 +16,7 @@ import statAccentArt from '../assets/course-benefits/statAccent.svg';
 import { startDashboardMotion } from './courseBenefitsMotion';
 import './CourseBenefitsSection.scss';
 import TechnicalRows from '../components/TechnicalRows';
+import AssemblyCorners from '../components/AssemblyCorners';
 
 const tiles = [
   ['community','light','003','COMMUNITY',communityArt],
@@ -77,7 +78,7 @@ export default function CourseBenefitsSection({techActive}:{techActive:boolean})
   useEffect(() => {
     const node = section.current;
     const target = grid.current;
-    if (!node || !target || !('IntersectionObserver' in window)) return;
+    if (!node || !target || !techActive || !('IntersectionObserver' in window)) return;
     const arts = Array.from(target.querySelectorAll<HTMLElement>('.course-benefits__art'));
     const artObserver = new IntersectionObserver(entries => entries.forEach(entry => entry.target.classList.toggle('is-visible', entry.isIntersecting)), {threshold:0});
     arts.forEach(art => artObserver.observe(art));
@@ -99,7 +100,7 @@ export default function CourseBenefitsSection({techActive}:{techActive:boolean})
       if (!entry.isIntersecting || started || entry.intersectionRect.height < visibleHeight * 0.7) return;
       started = true;
       setActive(true);
-      const start = performance.now() + 1850;
+      const start = performance.now() + 700;
       const tick = (now: number) => {
         const p = Math.max(0, Math.min(1, (now - start) / 2000));
         setProgress(1 - Math.pow(1 - p, 3));
@@ -123,16 +124,16 @@ export default function CourseBenefitsSection({techActive}:{techActive:boolean})
       cancelAnimationFrame(frame);
 
     };
-  }, []);
+  }, [techActive]);
 
   useEffect(() => {
-    if (!grid.current || (revealReady && !active)) return;
+    if (!techActive || !grid.current || (revealReady && !active)) return;
     return startDashboardMotion(grid.current);
-  }, [active, revealReady]);
+  }, [active, revealReady, techActive]);
 
   return (
     <section ref={section} id="course-benefits" aria-label={t('benefits.label')} data-cursor-theme="light"
-      className={'course-benefits' + (revealReady ? ' reveal-ready' : '') + (active ? ' is-active' : '')}>
+      className={'course-benefits assembly-sector' + (techActive ? ' assembly-live' : '') + (revealReady ? ' reveal-ready' : '') + (active ? ' is-active' : '')}>
       <h2 className="course-benefits__sector"><span>003//</span><span>{i18n.resolvedLanguage==='en'?'Benefits':'Переваги'}</span></h2>
       {[
         ['TRAINING   SYSTEM','','[ CF-NET / CORE ]','MODULE :   OVERVIEW'],
@@ -147,7 +148,7 @@ export default function CourseBenefitsSection({techActive}:{techActive:boolean})
       <div ref={grid} className="course-benefits__grid">
         <img className="course-benefits__lines" src={gridArt} alt="" aria-hidden="true"/>
         {stats.map(([name,id,type,value])=><div key={name} className={'course-benefits__stat tile--'+name}>
-          <TechHeader id={id} type={type}/>
+          <AssemblyCorners/><TechHeader id={id} type={type}/>
           <span className="course-benefits__stat-label" aria-hidden="true">{t('benefits.'+name)}</span>
           <div className="course-benefits__number-frame" aria-hidden="true">
             {[0,1,2,3].map(i=><img key={i} className={'course-benefits__corner corner-'+i} src={cornerArt} alt=""/>)}
@@ -159,7 +160,7 @@ export default function CourseBenefitsSection({techActive}:{techActive:boolean})
         </div>)}
         <div className="course-benefits__system course-benefits__art" data-art="system" aria-hidden="true" dangerouslySetInnerHTML={{__html:systemArt}}/>
         {tiles.map(([name,tone,id,type,art])=><div key={name} className={'course-benefits__tile tile--'+name+' tile--'+tone}>
-          <TechHeader id={id} type={type}/>
+          <AssemblyCorners/><TechHeader id={id} type={type}/>
           <span className="course-benefits__tile-label">{t('benefits.'+name)}</span>
           <span className="course-benefits__art" data-art={name} aria-hidden="true" dangerouslySetInnerHTML={{__html:art}}/>
           {name==='practice'&&<Indicators practice/>}

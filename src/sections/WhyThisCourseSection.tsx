@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import TextType from '../components/TextType';
 import TechnicalRows from '../components/TechnicalRows';
+import AssemblyCorners from '../components/AssemblyCorners';
 import { useTranslation } from 'react-i18next';
 import practiceGraphic from '../assets/why-course/practice.svg?raw';
 import interviewGraphic from '../assets/why-course/interview.svg?raw';
@@ -62,9 +63,9 @@ export default function WhyThisCourseSection({ onNavigate, techActive }: { onNav
   useEffect(() => {
     motions.current.forEach((motion, name) => {
       motion.timeline.timeScale(selected === name || hovered === name || focused === name ? 1.35 : 1);
-      motion.timeline.paused(revealReady && !visibleCards.has(name));
+      motion.timeline.paused(!techActive || (revealReady && !visibleCards.has(name)));
     });
-  }, [selected, hovered, focused, revealReady, visibleCards]);
+  }, [selected, hovered, focused, revealReady, visibleCards, techActive]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -168,7 +169,7 @@ export default function WhyThisCourseSection({ onNavigate, techActive }: { onNav
   }, []);
 
   return (
-    <section ref={sectionRef} className={'why-course' + (revealReady ? ' reveal-ready' : '')} id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
+    <section ref={sectionRef} className={'why-course assembly-sector' + (techActive ? ' assembly-live' : '') + (revealReady ? ' reveal-ready' : '')} id="about-course" aria-labelledby="why-course-title" data-cursor-theme="light">
       <div className="why-course__layout">
         <h2 ref={titleRef} className="why-course__sector" id="why-course-title"><span>002//</span><span>{english ? 'About the course' : 'Про курс'}</span></h2>
         <nav className="why-course__navigation" aria-label={english ? 'Sector navigation' : 'Навігація секторами'}>
@@ -217,6 +218,7 @@ export default function WhyThisCourseSection({ onNavigate, techActive }: { onNav
                 onBlur={() => setFocused(value => value === name ? null : value)}
                 onClick={() => setSelected(value => value === name ? null : name)}
                 onKeyDown={e => { if (e.key === 'Escape') { setSelected(null); setHovered(null); setFocused(null); } }}>
+                <AssemblyCorners/>
                 <span className="why-course__card-meta" aria-hidden="true">{`BENEFIT : ${meta[name][0]}\nTYPE    : ${meta[name][1]}\nMODE    : ${meta[name][2]}`}</span>
                 <span className="why-course__slashes why-course__slashes--top" aria-hidden="true">///</span>
                 <span className="why-course__slashes why-course__slashes--bottom" aria-hidden="true">///</span>
