@@ -123,8 +123,8 @@ export default function App() {
         gate.end=end;
         next.dataset.irisPending='true';
       }else gate.end=null;
-      const k=Math.max(w/1920,h/1002);
-      cx=w/2+505*k;cy=h/2-29*k;base=187*k;
+      const portal=hero.querySelector<HTMLElement>('.hero__portal')?.getBoundingClientRect();
+      cx=portal?portal.left+portal.width/2:w*.72;cy=h/2;base=(portal?.width??w*.65)*.149;
       maxRadius=Math.hypot(Math.max(cx,w-cx),Math.max(cy,h-cy))+12;
       iris.style.height=h+'px';schedule();
     };
