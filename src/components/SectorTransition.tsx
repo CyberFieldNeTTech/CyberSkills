@@ -16,17 +16,18 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
     const ns='http://www.w3.org/2000/svg';
     const w=window.innerWidth,h=window.innerHeight;
     svg.setAttribute('viewBox','0 0 '+w+' '+h);
-    const lines: SVGLineElement[]=[];
-    const line=(x1:number,y1:number,x2:number,y2:number)=>{
+    const vertical: {el:SVGLineElement;end:number}[]=[];
+    const horizontal: {el:SVGLineElement;end:number}[]=[];
+    const line=(x:number,y:number,end:number,axis:'x'|'y',reverse:boolean)=>{
       const el=document.createElementNS(ns,'line');
-      Object.entries({x1,y1,x2,y2}).forEach(([k,v])=>el.setAttribute(k,String(v)));
-      el.setAttribute('pathLength','1');
-      el.setAttribute('stroke-dasharray','1');
-      el.setAttribute('stroke-dashoffset','1');
-      svg.appendChild(el);lines.push(el);
+      const x1=axis==='x'?(reverse?end:0):x;
+      const y1=axis==='y'?(reverse?end:0):y;
+      Object.entries({x1,y1,x2:x1,y2:y1}).forEach(([k,v])=>el.setAttribute(k,String(v)));
+      svg.appendChild(el);
+      return {el,end:reverse?0:end};
     };
-    for(let x=80;x<w;x+=80)line(x,0,x,h);
-    for(let y=80;y<h;y+=80)line(0,y,w,y);
+    for(let x=80,i=0;x<w;x+=80,i++)vertical.push(line(x,0,h,'y',i%2===1));
+    for(let y=80,i=0;y<h;y+=80,i++)horizontal.push(line(0,y,w,'x',i%2===1));
     const state={p:0,n:0,t:0};
     const oldOverflow=document.body.style.overflow;
     document.body.style.overflow='hidden';
@@ -34,14 +35,16 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
     const ctx=gsap.context(()=>{
       const tl=gsap.timeline({onComplete:()=>onComplete(target.id)});
       tl.fromTo(node,{opacity:0},{opacity:1,duration:.15,ease:'power1.out'},0)
-        .to(lines,{attr:{'stroke-dashoffset':0},duration:.36,stagger:{amount:.19,from:'start'},ease:'power2.inOut'},.06)
-        .fromTo('.sector-transfer__corner',{opacity:0},{opacity:1,duration:.2,stagger:.035},.22)
-        .to(state,{p:100,duration:.94,ease:'none',onUpdate:()=>{if(progress.current)progress.current.textContent=String(Math.floor(state.p)).padStart(3,'0')+'%';}},.08)
-        .to(state,{n:('SECTOR '+target.number+'//').length,duration:.22,ease:'none',onUpdate:()=>{if(number.current)number.current.textContent=('SECTOR '+target.number+'//').slice(0,Math.floor(state.n));}},.26)
-        .to(state,{t:target.title.length,duration:.43,ease:'none',onUpdate:()=>{if(title.current)title.current.textContent=target.title.slice(0,Math.floor(state.t));}},.48)
-        .call(()=>{if(status.current)status.current.textContent='[ READY ]';},[],1.02)
-        .call(()=>{landed=true;onLand(target.id);},[],1.08)
-        .to(node,{opacity:0,duration:.24,ease:'sine.inOut'},1.16);
+        
+        .fromTo('.sector-transfer__corner',{opacity:0},{opacity:1,duration:.2,stagger:.035},.46)
+        .to(state,{p:100,duration:1.42,ease:'none',onUpdate:()=>{if(progress.current)progress.current.textContent=String(Math.floor(state.p)).padStart(3,'0')+'%';}},.08)
+        .to(state,{n:('SECTOR '+target.number+'//').length,duration:.22,ease:'none',onUpdate:()=>{if(number.current)number.current.textContent=('SECTOR '+target.number+'//').slice(0,Math.floor(state.n));}},.66)
+        .to(state,{t:target.title.length,duration:.43,ease:'none',onUpdate:()=>{if(title.current)title.current.textContent=target.title.slice(0,Math.floor(state.t));}},.88)
+        .call(()=>{if(status.current)status.current.textContent='[ READY ]';},[],1.50)
+        .call(()=>{landed=true;onLand(target.id);},[],1.58)
+        .to(node,{opacity:0,duration:.24,ease:'sine.inOut'},1.68);
+      vertical.forEach(({el,end},i)=>tl.to(el,{attr:{y2:end},duration:.48,ease:'power1.inOut'},.16+i/Math.max(1,vertical.length-1)*.18));
+      horizontal.forEach(({el,end},i)=>tl.to(el,{attr:{x2:end},duration:.48,ease:'power1.inOut'},.37+i/Math.max(1,horizontal.length-1)*.18));
     },node);
     return()=>{ctx.revert();svg.replaceChildren();document.body.style.overflow=oldOverflow;if(!landed){}};
   },[target,onLand,onComplete]);
