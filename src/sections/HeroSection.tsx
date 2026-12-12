@@ -39,6 +39,23 @@ function restoreLowerPortalContour(svg: SVGSVGElement) {
   shape('M482 940 L627 979 L732 940', 'none', .35, '#607986', 1.15);
   shape('M482 940 H732', 'none', .48, '#172B36', 1.2);
   shape('M729 937 H734 V943 H729 Z', '#172B36', .72);
+  // Replace the small central downward chevron and its fragmented tip.
+  clip.setAttribute('d', (clip.getAttribute('d') || '') +
+    ' M588 814 L627 859 L666 814 L666 829 L627 881 L588 829 Z');
+  shape('M591 819 L627 864 L663 819', 'none', .38, '#607986', 1);
+  shape('M627 860 L627 864', 'none', .7, '#172B36', 1.4);
+  // Tiny disconnected coral fragments are not part of the ring tracks.
+  const coral = svg.querySelector('#coral');
+  coral?.querySelectorAll('path').forEach(p => {
+    const d = p.getAttribute('d') || '';
+    const coords = Array.from(d.matchAll(/[ML](-?[\\d.]+) (-?[\\d.]+)/g), m => [Number(m[1]), Number(m[2])]);
+    if (!coords.length) return;
+    const xs = coords.map(p => p[0]), ys = coords.map(p => p[1]);
+    const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+    if (Math.max(w,h) < 48) p.remove();
+  });
+  svg.querySelector('#coral-inner-04')?.remove();
+  svg.querySelector('#coral-inner-02')?.remove();
   svg.insertBefore(g, svg.querySelector('#repaired-contours'));
 }
 
@@ -71,63 +88,17 @@ function addPortalSignals(svg: SVGSVGElement, animations: gsap.core.Animation[])
   ];
   arcs.forEach(([r,a,span,duration,direction],i)=>{
     const p=polar(r,a),q=polar(r,a+span);
-    const arc=path('M'+p.join(' ')+' A'+r+' '+r+' 0 0 1 '+q.join(' '),i%2===0?3:2,.9);
-    animations.push(gsap.to(arc,{svgOrigin:'627 627',rotation:direction*360,duration,ease:'none',repeat:-1}));
+    const arc=path('M'+p.join(' ')+' A'+r+' '+r+' 0 0 1 '+q.join(' '),i%2===0?2.8:2.2,.9);
+    // Rotate around the shared SVG center using the native SVG transform;
+    // a full turn returns to precisely the initial geometry.
+    const phase = { angle: 0 };
+    animations.push(gsap.to(phase,{angle:direction*360,duration,ease:'none',repeat:-1,
+      onUpdate: () => { arc.setAttribute('transform', 'rotate('+phase.angle+' 627 627)'); }}));
   });
 
-  // Exact existing blueprint contours, explicitly selected by their SVG IDs.
-  // Clone the source shape rather than guessing geometry or joining disjoint contours.
-  const trace = (id: number) => {
-    const source=svg.querySelector<SVGPathElement>('#blueprint-tone-07-part-'+id);
-    if(!source) return null;
-    const node=path(source.getAttribute('d')||'',.9);
-    node.setAttribute('fill',ACCENT);
-    node.setAttribute('fill-rule','evenodd');
-    // Filled blueprint silhouettes must not gain an extra outline.
-    node.setAttribute('stroke','none');
-    node.setAttribute('clip-path','url(#repair-blueprint-cut)');
-    return node;
-  };
-  // Outer-to-inner tiers of the upper tunnel frame; sequential paired flashes.
-  const tiers=[[253,375,354],[319,335,422,423],[398,417,459,310],[349,466,428]];
-  const depth=gsap.timeline({repeat:-1,repeatDelay:.8});
-  tiers.forEach((ids,i)=>{
-    const lines=ids.map(trace).filter((p):p is SVGPathElement=>p!==null);
-    if(!lines.length)return;
-    const t=i*.68;
-    depth.fromTo(lines,{opacity:0},{opacity:1,duration:.36,ease:'sine.out'},t)
-      .to(lines,{opacity:0,duration:1.15,ease:'sine.inOut'},t+.52);
-  });
-  if(depth.duration())animations.push(depth);else depth.kill();
+  // Only coherent ring arcs carry orange motion. No detached ticks,
+  // polygon clones or short dash packets over the perspective geometry.
 
-  // Short orange packets travel along original repaired technical paths.
-  const routes=['lower-left-main','lower-left-guide-a','upper-right-outline'];
-  routes.forEach((id,i)=>{
-    const source=svg.querySelector<SVGPathElement>('#'+id);
-    if(!source)return;
-    const full=source.getTotalLength(),limit=id==='upper-right-outline'?full*.46:full;
-    if(limit<15)return;
-    const n=Math.max(4,Math.ceil(limit/4));
-    const d=Array.from({length:n+1},(_,j)=>{
-      const p=source.getPointAtLength(limit*j/n);
-      return (j?'L':'M')+p.x.toFixed(2)+' '+p.y.toFixed(2);
-    }).join(' ');
-    const signal=path(d,2.8);
-    const length=signal.getTotalLength(),dash=Math.min(38,length*.3);
-    signal.setAttribute('stroke-dasharray',dash+' '+(length+dash));
-    const tl=gsap.timeline({repeat:-1,repeatDelay:.7+i*.25,delay:i*.4});
-    tl.fromTo(signal,{strokeDashoffset:dash,opacity:1},{strokeDashoffset:-length,opacity:1,duration:2.4+i*.12,ease:'none'},0);
-    animations.push(tl);
-  });
-
-  // Real technical tick marks on both sides and around the outer frame.
-  [27,53,135,149,315,410,461,478,522,524,547,577,579,602,752,883,955,1061].forEach((id,i)=>{
-    const mark=trace(id);
-    if(!mark)return;
-    mark.setAttribute('stroke-width','1.35');
-    animations.push(gsap.fromTo(mark,{opacity:0},{opacity:1,duration:.9+(i%3)*.25,
-      delay:(i%9)*.3,repeat:-1,repeatDelay:1.3+(i%4)*.3,yoyo:true,ease:'sine.inOut'}));
-  });
 }
 
 export default function HeroSection({ active, brandActive, onVideoReady, onNavigate }: Props) {
@@ -166,6 +137,7 @@ export default function HeroSection({ active, brandActive, onVideoReady, onNavig
           const duration = (inner ? 5.2 : middle ? 7.4 : 9.6) + (i % 4) * .65;
           const angle = (i % 2 ? -1 : 1) * (inner ? 2.2 : middle ? 1.4 : .85);
           // Keep the repaired upper-left coral assembly registered to its fixed clip.
+          if (!part.querySelector('path')) return;
           const bounds = part.getBBox();
           const intersectsRepair = bounds.x < 492 && bounds.x + bounds.width > 350 &&
             bounds.y < 439 && bounds.y + bounds.height > 375;
@@ -204,7 +176,7 @@ export default function HeroSection({ active, brandActive, onVideoReady, onNavig
       }, host);
       sync();
     };
-    fetch(import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=6', { signal: controller.signal })
+    fetch(import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=7', { signal: controller.signal })
       .then(response => { if (!response.ok) throw new Error('Hero SVG unavailable'); return response.text(); })
       .then(source => {
         if (controller.signal.aborted) return;
@@ -231,7 +203,7 @@ export default function HeroSection({ active, brandActive, onVideoReady, onNavig
         fallback.alt = '';
         fallback.style.cssText = 'display:block;width:100%;height:auto';
         fallback.onload = fallback.onerror = () => { if (!controller.signal.aborted) ready.current(); };
-        fallback.src = import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=6';
+        fallback.src = import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=7';
         host.replaceChildren(fallback);
       });
     media.addEventListener('change', setup);
