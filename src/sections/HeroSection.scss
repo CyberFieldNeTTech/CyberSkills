@@ -88,7 +88,7 @@
 
 /* Sector navigation — Hero Figma 562:11373, 1920 × 1002 reference. */
 .hero {
-  &__sector { position:absolute; z-index:2; left:calc(382 * var(--hero-u)); bottom:calc(48 * var(--hero-u)); display:flex; align-items:center; gap:calc(36 * var(--hero-u)); white-space:nowrap; font-family:var(--font-main); font-size:calc(18 * var(--hero-u)); font-weight:400; line-height:1.2; letter-spacing:-.02em;
+  &__sector { position:absolute; z-index:2; left:calc(382 * var(--hero-u)); bottom:calc(48 * var(--hero-u)); display:flex; align-items:center; gap:calc(36 * var(--hero-u)); white-space:nowrap; font-family:"Fira Code", monospace; color:var(--Color-Dark, #172B36); font-size:16px; font-style:normal; font-weight:400; line-height:130%; letter-spacing:-0.32px;
     > span:first-child { font-family:var(--font-pixel); font-size:calc(20 * var(--hero-u)); color:#DB7053; line-height:.8; letter-spacing:-.01em; }
   }
   &__next { position:absolute; z-index:2; right:var(--side); bottom:calc(34 * var(--hero-u)); display:flex; align-items:center; gap:calc(20 * var(--hero-u)); color:#DB7053; font-family:var(--font-pixel); font-size:calc(20 * var(--hero-u)); line-height:.8; letter-spacing:-.01em; text-transform:uppercase; text-decoration:none; white-space:nowrap;
@@ -98,7 +98,7 @@
 @media (max-width:700px) {
   .hero {
     &__security { bottom:58px; }
-    &__sector { left:var(--side); bottom:24px; font-size:12px; gap:8px; > span:first-child { font-size:13px; } }
+    &__sector { left:var(--side); bottom:24px; font-size:16px; gap:8px; > span:first-child { font-size:13px; } }
     &__next { bottom:24px; font-size:12px; gap:6px; svg { width:12px; } }
   }
 }
