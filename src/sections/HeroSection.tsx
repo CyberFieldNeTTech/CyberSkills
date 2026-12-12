@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
 import { MenuPlus } from '../components/PlusIcons';
 import bookingArt from '../assets/curriculum/booking.svg';
 import './HeroSection.scss';
@@ -15,7 +16,115 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
   const menuText = useButtonScramble(t('menu'));
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const portal = useRef<HTMLImageElement>(null);
+  const portal = useRef<HTMLDivElement>(null);
+  const ready = useRef(onVideoReady);
+  ready.current = onVideoReady;
+  useEffect(() => {
+    const host = portal.current;
+    if (!host) return;
+    const controller = new AbortController();
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let context: gsap.Context | undefined;
+    let observer: IntersectionObserver | undefined;
+    let visible = true;
+    const animations: gsap.core.Tween[] = [];
+    const sync = () => animations.forEach(a => a.paused(media.matches || document.hidden || !visible));
+    const setup = () => {
+      context?.revert();
+      animations.length = 0;
+      if (media.matches) return;
+      context = gsap.context(() => {
+        const svg = host.querySelector('svg');
+        if (!svg) return;
+        // Keep the tonal layers of each original coral assembly together.
+        svg.querySelectorAll<SVGGElement>('#coral > g').forEach((part, i) => {
+          const inner = part.id.includes('inner');
+          const middle = part.id.includes('middle');
+          const duration = (inner ? 5.2 : middle ? 7.4 : 9.6) + (i % 4) * .65;
+          const angle = (i % 2 ? -1 : 1) * (inner ? 2.2 : middle ? 1.4 : .85);
+          animations.push(gsap.to(part, { svgOrigin: '627 627', rotation: angle,
+            duration, ease: 'sine.inOut', repeat: -1, yoyo: true }));
+          animations.push(gsap.to(part, { opacity: .48 + (i % 4) * .1,
+            duration: 2.5 + (i % 5) * .55, delay: (i % 6) * .12,
+            ease: 'sine.inOut', repeat: -1, yoyo: true }));
+        });
+        // Radial zones preserve compound paths and their holes.
+        svg.querySelectorAll<SVGGElement>('[data-hero-zone]').forEach((zone, i) => {
+          animations.push(gsap.to(zone, { opacity: [.78,.62,.56,.67][i],
+            duration: 3.8 + i * .8, ease: 'sine.inOut', repeat: -1, yoyo: true }));
+        });
+        svg.querySelectorAll<SVGPathElement>('#repaired-contours path').forEach((line,i) => {
+          const original = Number(line.getAttribute('opacity') || 1);
+          animations.push(gsap.to(line, { opacity: original * .48,
+            duration: 2.4 + (i % 4) * .45, ease: 'sine.inOut',
+            repeat: -1, yoyo: true, delay: i * .12 }));
+        });
+      }, host);
+      sync();
+    };
+    fetch(import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=3', { signal: controller.signal })
+      .then(response => { if (!response.ok) throw new Error('Hero SVG unavailable'); return response.text(); })
+      .then(source => {
+        if (controller.signal.aborted) return;
+        const parsed = new DOMParser().parseFromString(source, 'image/svg+xml');
+        if (parsed.querySelector('parsererror')) throw new Error('Invalid Hero SVG');
+        const svg = document.importNode(parsed.documentElement, true) as unknown as SVGSVGElement;
+        const ns = 'http://www.w3.org/2000/svg';
+        svg.querySelectorAll('style, [mask="url(#hero-scan-mask)"]').forEach(node => node.remove());
+        svg.querySelectorAll('#coral > g').forEach(node => node.removeAttribute('style'));
+        const blueprint = svg.querySelector('#blueprint');
+        const defs = svg.querySelector('defs');
+        if (blueprint && defs && blueprint.parentNode) {
+          const parent = blueprint.parentNode;
+          defs.appendChild(blueprint);
+          const radii = [0, 115, 320, 485, 1000];
+          for (let i = 0; i < radii.length - 1; i++) {
+            const clip = document.createElementNS(ns,'clipPath');
+            clip.id = 'hero-zone-clip-' + i;
+            const ring = document.createElementNS(ns,'path');
+            const circle = (r: number) => 'M' + (627-r) + ' 627a' + r + ' ' + r + ' 0 1 0 ' + (2*r) + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2*r) + ' 0Z';
+            ring.setAttribute('d', circle(radii[i+1]) + (radii[i] ? circle(radii[i]) : ''));
+            ring.setAttribute('clip-rule','evenodd');
+            clip.appendChild(ring); defs.appendChild(clip);
+            const zone = document.createElementNS(ns,'g');
+            zone.setAttribute('data-hero-zone', ['core','inner','middle','outer'][i]);
+            zone.setAttribute('clip-path','url(#' + clip.id + ')');
+            const use = document.createElementNS(ns,'use');
+            use.setAttribute('href','#blueprint');
+            zone.appendChild(use); parent.appendChild(zone);
+          }
+        }
+        svg.setAttribute('aria-hidden','true');
+        svg.setAttribute('focusable','false');
+        svg.style.display = 'block';
+        svg.style.width = '100%';
+        svg.style.height = 'auto';
+        host.replaceChildren(svg);
+        setup();
+        if ('IntersectionObserver' in window) {
+          observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+          observer.observe(host);
+        }
+        ready.current();
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        const fallback = new Image();
+        fallback.alt = '';
+        fallback.style.cssText = 'display:block;width:100%;height:auto';
+        fallback.onload = fallback.onerror = () => { if (!controller.signal.aborted) ready.current(); };
+        fallback.src = import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=3';
+        host.replaceChildren(fallback);
+      });
+    media.addEventListener('change', setup);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      controller.abort(); observer?.disconnect(); context?.revert();
+      media.removeEventListener('change', setup);
+      document.removeEventListener('visibilitychange', sync);
+      host.replaceChildren();
+    };
+  }, []);
 
 
   const closeMenu = () => { setMenuOpen(false); requestAnimationFrame(() => menuButton.current?.focus({ preventScroll: true })); };
@@ -27,53 +136,10 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
         if (e.pointerType !== 'mouse' || !window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
         const rect = e.currentTarget.getBoundingClientRect();
         e.currentTarget.style.setProperty('--portal-x', `${((e.clientX - rect.left) / rect.width - .5) * 12}px`);
-        portal.current?.style.setProperty('--portal-y', `${((e.clientY - rect.top) / rect.height - .5) * 12}px`);
+        e.currentTarget.style.setProperty('--portal-y', `${((e.clientY - rect.top) / rect.height - .5) * 12}px`);
       }}
       onPointerLeave={e => { e.currentTarget.style.removeProperty('--portal-x'); e.currentTarget.style.removeProperty('--portal-y'); }}>
-      <img ref={portal} className="hero__portal" src={import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=3'} alt="" width="1254" height="1254" onLoad={onVideoReady} onError={onVideoReady} aria-hidden="true" />
-      <svg className="hero__portal hero__portal-motion" viewBox="0 0 1254 1254" width="1254" height="1254" aria-hidden="true" focusable="false">
-        <style>{`
-          .hero-orbit-a,.hero-orbit-b,.hero-orbit-c {transform-origin:627px 627px}
-          .hero-orbit-a{animation:heroOrbit 9s linear infinite}
-          .hero-orbit-b{animation:heroOrbit 7s linear infinite reverse}
-          .hero-orbit-c{animation:heroOrbit 34s linear infinite}
-          .hero-depth{transform-origin:627px 627px;animation:heroDepth 5s ease-in-out infinite}
-          .hero-flow{animation:heroFlow 4s linear infinite}
-          .hero-wave{transform-origin:627px 627px;animation:heroWave 5s ease-out infinite}
-          .hero-tick{animation:heroTick 3.8s ease-in-out infinite}
-          .hero--revealed .hero__portal-motion{animation:heroBoot 1.5s ease-out both}
-          @keyframes heroOrbit{to{transform:rotate(360deg)}}
-          @keyframes heroDepth{0%,100%{transform:scale(.91);opacity:.28}50%{transform:scale(1.05);opacity:.8}}
-          @keyframes heroFlow{to{stroke-dashoffset:-100}}
-          @keyframes heroWave{0%{transform:scale(.25);opacity:0}15%{opacity:.7}80%,100%{transform:scale(1.4);opacity:0}}
-          @keyframes heroTick{0%,100%{opacity:.15}45%{opacity:.9}}
-          @keyframes heroBoot{from{opacity:0}to{opacity:1}}
-          @media(max-width:700px){.hero--revealed .hero__portal-motion{animation:none;opacity:.55}}
-          @media(prefers-reduced-motion:reduce){.hero__portal-motion{display:none}}
-        `}</style>
-        <g fill="none" stroke="#DB7053" strokeLinecap="butt">
-          <g className="hero-orbit-a">
-            <circle cx="627" cy="627" r="486" strokeWidth="3" pathLength="360" strokeDasharray="23 97 12 228"/>
-            <circle cx="627" cy="627" r="493" strokeWidth="1" pathLength="360" strokeDasharray="9 111 6 234" opacity=".65"/>
-          </g>
-          <g className="hero-orbit-b">
-            <circle cx="627" cy="627" r="392" strokeWidth="2.5" pathLength="360" strokeDasharray="18 122 9 211" strokeDashoffset="54"/>
-          </g>
-          <g className="hero-orbit-c" stroke="#607986">
-            <circle cx="627" cy="627" r="530" strokeWidth="1.5" pathLength="360" strokeDasharray="32 88 17 223" opacity=".65"/>
-            <circle cx="627" cy="627" r="450" strokeWidth="1" pathLength="360" strokeDasharray="15 105" opacity=".45"/>
-          </g>
-          <g className="hero-depth" strokeWidth="1.8">
-            <path d="M473 539 L627 562 L781 539 L701 662 L627 716 L553 662 Z" opacity=".6"/>
-            <path d="M532 579 L627 590 L722 579 L673 650 L627 684 L581 650 Z" opacity=".8"/>
-          </g>
-          <g className="hero-wave" strokeWidth="1.2"><path d="M552 586 L627 596 L702 586 L665 652 L627 681 L589 652 Z"/></g>
-          <g strokeWidth="2" strokeDasharray="6 94">
-            {['M331 450 L431 433 L516 396','M257 748 C275 806 321 868 377 918','M759 309 C807 331 857 379 904 409','M627 627 L430 823','M627 627 L824 823'].map((d,i)=><path key={d} d={d} pathLength="100" className="hero-flow" style={{animationDelay: `-${i * .73}s`}}/>)}
-          </g>
-          {Array.from({length:24},(_,i)=><path key={i} d="M627 82 V91" transform={`rotate(${i*15} 627 627)`} strokeWidth="2" className="hero-tick" style={{animationDelay:`-${i*.16}s`}}/>)}
-        </g>
-      </svg>
+      <div ref={portal} className="hero__portal" aria-hidden="true" style={{ aspectRatio: "1 / 1" }} />
       <header className="hero__header">
         <a className="hero__brand" href="#home" onClick={() => setMenuOpen(false)}><HeroDecode text="CyberField NeT" active={brandActive} delay={0} step={60} scrambleTime={220} highlight={false} interval={60} noiseColor="#DB7053"/></a>
         <p className="hero__course"><strong>{t('course')}</strong>{' '}{t('courseTail')}</p>
