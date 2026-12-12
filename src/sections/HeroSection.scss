@@ -115,3 +115,29 @@
 @media (prefers-reduced-motion: reduce) {
   .hero__menu, .hero__next { transition: none; }
 }
+
+/* Hero composition from Figma 562:11373, 1920 × 1002.
+   Existing portal SVG, positioning, animation and 80px grid are unchanged. */
+@media(min-width:701px){
+ .hero {--hero-y:calc(max(540px,100svh) / 1002);}
+ .hero__header {top:calc(40 * var(--hero-y));}
+ .hero__security {position:static;bottom:auto;width:calc(154 * var(--hero-u));font-size:calc(16 * var(--hero-u));line-height:1.3;letter-spacing:-.03em;}
+ .hero__course {left:calc(365 * var(--hero-u));top:0;}
+ .hero__header-actions {margin-left:auto;padding-top:calc(13 * var(--hero-y));}
+ .hero__languages {position:absolute;left:calc(1546 * var(--hero-u));}
+ .hero__content {top:calc(50% - 60 * var(--hero-y));}
+ .hero__details {top:calc(666 * var(--hero-y) - (max(540px,100svh) / 2 - 60 * var(--hero-y) - 153 * var(--hero-u)));}
+ .hero__brand {position:absolute;z-index:1;left:69.8697917%;top:calc(447 * var(--hero-y));transform:translateX(-50%);width:calc(121 * var(--hero-u));font-size:calc(36 * var(--hero-u));font-weight:400;line-height:1;letter-spacing:-.02em;text-align:center;pointer-events:none;}
+ .hero__brand > span {display:block;}
+ .hero__sector {left:var(--side);bottom:auto;top:calc(944 * var(--hero-y));}
+ .hero__next {bottom:auto;top:calc(944 * var(--hero-y));}
+}
+@media(min-width:1920px){
+ .hero__languages {left:auto;right:calc(167 * var(--hero-u));}
+}
+@media(max-width:700px){
+ .hero__security {position:static;bottom:auto;width:154px;font-size:12px;}
+ .hero__course {top:42px;}
+ .hero__brand {position:absolute;left:67%;top:43%;transform:translate(-50%,-50%);font-size:clamp(16px,5vw,26px);line-height:1;text-align:center;pointer-events:none;}
+ .hero__brand > span {display:block;}
+}
