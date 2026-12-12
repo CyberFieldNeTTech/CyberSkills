@@ -44,18 +44,6 @@ function restoreLowerPortalContour(svg: SVGSVGElement) {
     ' M588 814 L627 859 L666 814 L666 829 L627 881 L588 829 Z');
   shape('M591 819 L627 864 L663 819', 'none', .38, '#607986', 1);
   shape('M627 860 L627 864', 'none', .7, '#172B36', 1.4);
-  // Tiny disconnected coral fragments are not part of the ring tracks.
-  const coral = svg.querySelector('#coral');
-  coral?.querySelectorAll('path').forEach(p => {
-    const d = p.getAttribute('d') || '';
-    const coords = Array.from(d.matchAll(/[ML](-?[\\d.]+) (-?[\\d.]+)/g), m => [Number(m[1]), Number(m[2])]);
-    if (!coords.length) return;
-    const xs = coords.map(p => p[0]), ys = coords.map(p => p[1]);
-    const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
-    if (Math.max(w,h) < 48) p.remove();
-  });
-  svg.querySelector('#coral-inner-04')?.remove();
-  svg.querySelector('#coral-inner-02')?.remove();
   svg.insertBefore(g, svg.querySelector('#repaired-contours'));
 }
 
@@ -80,17 +68,16 @@ function addPortalSignals(svg: SVGSVGElement, animations: gsap.core.Animation[])
     const a = degrees * Math.PI / 180;
     return [627 + r*Math.cos(a),627 + r*Math.sin(a)];
   };
-  // Six independently moving arcs, in opposite directions on three ring tracks.
+  // Match the visible original ring bands (radii measured in the 1254 viewBox).
+  // Each pair shares one fixed circular track; no rotation of irregular traced artwork.
   const arcs = [
-    [486,-78,24,18,1], [486,105,14,18,1],
-    [434,150,22,14,-1], [434,-32,13,14,-1],
-    [396,38,19,12,1], [396,208,11,12,1],
+    [500,-78,18,24,1], [500,105,14,24,1],
+    [468,150,17,21,-1], [468,-32,12,21,-1],
+    [455,38,15,19,1], [455,208,11,19,1],
   ];
-  arcs.forEach(([r,a,span,duration,direction],i)=>{
+  arcs.forEach(([r,a,span,duration,direction])=>{
     const p=polar(r,a),q=polar(r,a+span);
-    const arc=path('M'+p.join(' ')+' A'+r+' '+r+' 0 0 1 '+q.join(' '),i%2===0?2.8:2.2,.9);
-    // Rotate around the shared SVG center using the native SVG transform;
-    // a full turn returns to precisely the initial geometry.
+    const arc=path('M'+p.join(' ')+' A'+r+' '+r+' 0 0 1 '+q.join(' '),2.5,.9);
     const phase = { angle: 0 };
     animations.push(gsap.to(phase,{angle:direction*360,duration,ease:'none',repeat:-1,
       onUpdate: () => { arc.setAttribute('transform', 'rotate('+phase.angle+' 627 627)'); }}));
@@ -130,19 +117,10 @@ export default function HeroSection({ active, brandActive, onVideoReady, onNavig
       context = gsap.context(() => {
         const svg = host.querySelector('svg');
         if (!svg) return;
-        // Keep the tonal layers of each original coral assembly together.
+        // Original coral accents stay registered to the blueprint; only the clean
+        // analytic ring arcs rotate. Do not move irregular traced contours.
         svg.querySelectorAll<SVGGElement>('#coral > g').forEach((part, i) => {
-          const inner = part.id.includes('inner');
-          const middle = part.id.includes('middle');
-          const duration = (inner ? 5.2 : middle ? 7.4 : 9.6) + (i % 4) * .65;
-          const angle = (i % 2 ? -1 : 1) * (inner ? 2.2 : middle ? 1.4 : .85);
-          // Keep the repaired upper-left coral assembly registered to its fixed clip.
           if (!part.querySelector('path')) return;
-          const bounds = part.getBBox();
-          const intersectsRepair = bounds.x < 492 && bounds.x + bounds.width > 350 &&
-            bounds.y < 439 && bounds.y + bounds.height > 375;
-          if (!intersectsRepair) animations.push(gsap.to(part, { svgOrigin: '627 627', rotation: angle,
-            duration, ease: 'sine.inOut', repeat: -1, yoyo: true }));
           animations.push(gsap.to(part, { opacity: .48 + (i % 4) * .1,
             duration: 2.5 + (i % 5) * .55, delay: (i % 6) * .12,
             ease: 'sine.inOut', repeat: -1, yoyo: true }));
@@ -176,7 +154,7 @@ export default function HeroSection({ active, brandActive, onVideoReady, onNavig
       }, host);
       sync();
     };
-    fetch(import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=7', { signal: controller.signal })
+    fetch(import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=8', { signal: controller.signal })
       .then(response => { if (!response.ok) throw new Error('Hero SVG unavailable'); return response.text(); })
       .then(source => {
         if (controller.signal.aborted) return;
@@ -203,7 +181,7 @@ export default function HeroSection({ active, brandActive, onVideoReady, onNavig
         fallback.alt = '';
         fallback.style.cssText = 'display:block;width:100%;height:auto';
         fallback.onload = fallback.onerror = () => { if (!controller.signal.aborted) ready.current(); };
-        fallback.src = import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=7';
+        fallback.src = import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=8';
         host.replaceChildren(fallback);
       });
     media.addEventListener('change', setup);
