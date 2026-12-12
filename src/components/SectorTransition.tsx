@@ -37,7 +37,7 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
       line(cx,y,'x',w,distance);
     }
     // Pixel Core: raster mask rather than thousands of animated SVG nodes.
-    // The existing 80px grid stays intact; every grid cell contains 8x8 pixels.
+    // The existing 80px grid stays intact; every grid cell contains 2x2 pixels.
     const defs=document.createElementNS(ns,'defs');
     const mask=document.createElementNS(ns,'mask');
     mask.id='sector-pixel-core';
@@ -52,7 +52,7 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
     mask.appendChild(raster);
     defs.appendChild(mask);
     svg.prepend(defs);
-    const step=10,cols=Math.ceil(w/step),rowsCount=Math.ceil(h/step);
+    const step=40,cols=Math.ceil(w/step),rowsCount=Math.ceil(h/step);
     const canvas=document.createElement('canvas');
     canvas.width=w;canvas.height=h;
     const maskContext=canvas.getContext('2d');
