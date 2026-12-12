@@ -4,10 +4,10 @@
   position:relative; isolation:isolate; min-height:max(540px,100svh); overflow:hidden;
   color:#172B36; background:#F1F6F4 var(--site-grid-tile) repeat 0 0 / 80px 80px;
   font-family:var(--font-main);
-  &__portal { position:absolute; left:39.375%; top:50%; transform:translateY(-50%); width:65.3125vw; max-width:none; height:auto; z-index:-1; pointer-events:none; }
+  &__portal { position:absolute; left:37.24%; top:50%; transform:translateY(-50%); width:65.3125vw; max-width:none; height:auto; z-index:-1; pointer-events:none; }
   &__header { position:absolute; z-index:2; top:calc(40 * var(--hero-u)); left:var(--side); right:var(--side); display:flex; align-items:flex-start; justify-content:space-between; }
   &__brand { color:#DB7053; text-decoration:none; font-family:var(--font-pixel); font-size:calc(24 * var(--hero-u)); font-weight:400; line-height:1.2; letter-spacing:-.01em; white-space:nowrap; }
-  &__course { position:absolute; left:calc(339 * var(--hero-u)); top:calc(4 * var(--hero-u)); margin:0; width:calc(139 * var(--hero-u)); font-size:calc(16 * var(--hero-u)); line-height:1.3; letter-spacing:-.03em; strong { color:#DB7053; font-weight:400; } }
+  &__course { position:absolute; left:calc(365 * var(--hero-u)); top:calc(4 * var(--hero-u)); margin:0; width:calc(160 * var(--hero-u)); font-size:calc(16 * var(--hero-u)); line-height:1.3; letter-spacing:-.03em; strong { color:#DB7053; font-weight:400; } }
   &__header-actions { display:flex; align-items:center; gap:calc(90 * var(--hero-u)); padding-top:calc(7 * var(--hero-u)); color:#DB7053; }
   &__languages { display:flex; align-items:center; gap:calc(10 * var(--hero-u)); font-family:var(--font-pixel); font-size:calc(20 * var(--hero-u)); font-weight:400; line-height:.8; letter-spacing:-.01em; button { font:inherit; letter-spacing:inherit; color:inherit; border:0; padding:0; background:none; cursor:pointer; &:hover { color:#172B36; } } }
   &__language-divider { display:block; width:calc(2 * var(--hero-u)); height:calc(16 * var(--hero-u)); background:#DB7053; flex:none; }
@@ -21,7 +21,7 @@
   &__security { position:absolute; left:var(--side); bottom:calc(40 * var(--hero-u)); width:calc(154 * var(--hero-u)); font-size:calc(16 * var(--hero-u)); line-height:1.3; letter-spacing:-.03em; margin:0; text-transform:lowercase; }
   :focus-visible { outline:2px solid #DB7053; outline-offset:5px; }
 }
-@media (min-width:1920px) { .hero { --hero-u:1px; &__portal { width:1254px; left:calc(72.03125% - 627px); } } }
+@media (min-width:1920px) { .hero { --hero-u:1px; &__portal { width:1254px; left:calc(69.89625% - 627px); } } }
 @media (max-width:700px) {
   .hero { --side:5%; --hero-u:1px; min-height:max(660px,100svh);
     &__header { top:20px; }
@@ -83,5 +83,22 @@
   .hero__portal {
     transform: translate3d(var(--portal-x, 0px), calc(-50% + var(--portal-y, 0px)), 0);
     transition: transform 280ms ease-out;
+  }
+}
+
+/* Sector navigation — Hero Figma 562:11373, 1920 × 1002 reference. */
+.hero {
+  &__sector { position:absolute; z-index:2; left:calc(382 * var(--hero-u)); bottom:calc(48 * var(--hero-u)); display:flex; align-items:center; gap:calc(36 * var(--hero-u)); white-space:nowrap; font-family:var(--font-main); font-size:calc(18 * var(--hero-u)); font-weight:400; line-height:1.2; letter-spacing:-.02em;
+    > span:first-child { font-family:var(--font-pixel); font-size:calc(20 * var(--hero-u)); color:#DB7053; line-height:.8; letter-spacing:-.01em; }
+  }
+  &__next { position:absolute; z-index:2; right:var(--side); bottom:calc(34 * var(--hero-u)); display:flex; align-items:center; gap:calc(20 * var(--hero-u)); color:#DB7053; font-family:var(--font-pixel); font-size:calc(20 * var(--hero-u)); line-height:.8; letter-spacing:-.01em; text-transform:uppercase; text-decoration:none; white-space:nowrap;
+    svg { width:calc(16 * var(--hero-u)); height:auto; flex:none; }
+  }
+}
+@media (max-width:700px) {
+  .hero {
+    &__security { bottom:58px; }
+    &__sector { left:var(--side); bottom:24px; font-size:12px; gap:8px; > span:first-child { font-size:13px; } }
+    &__next { bottom:24px; font-size:12px; gap:6px; svg { width:12px; } }
   }
 }

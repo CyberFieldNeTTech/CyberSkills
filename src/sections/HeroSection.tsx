@@ -12,7 +12,10 @@ import { useButtonScramble, ButtonScrambleText } from '../components/ButtonScram
 type Props = { active: boolean; brandActive: boolean; onVideoReady: () => void };
 
 export default function HeroSection({ active, brandActive, onVideoReady }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const english = i18n.resolvedLanguage === 'en';
+  const nextLabel = english ? 'NEXT SECTOR' : 'НАСТУПНИЙ SECTOR';
+  const nextText = useButtonScramble(nextLabel);
   const menuText = useButtonScramble(t('menu'));
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -131,7 +134,7 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
       <div ref={portal} className="hero__portal" aria-hidden="true" style={{ aspectRatio: "1 / 1" }} />
       <header className="hero__header">
         <a className="hero__brand" href="#home" onClick={() => setMenuOpen(false)}><HeroDecode text="CyberField NeT" active={brandActive} delay={0} step={60} scrambleTime={220} highlight={false} interval={60} noiseColor="#DB7053"/></a>
-        <p className="hero__course"><strong>{t('course')}</strong>{' '}{t('courseTail')}</p>
+        <p className="hero__course"><strong>{t('course')}</strong><br/>{t('courseTail')}</p>
         <div className="hero__header-actions"><LanguageSwitch />
         <button ref={menuButton} className="hero__menu" type="button" aria-expanded={menuOpen} aria-controls="hero-menu" aria-label={t('menu')} onPointerEnter={e => { if (e.pointerType === 'mouse') menuText.play(); }} onPointerLeave={menuText.stop} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) menuText.play(); }} onBlur={menuText.stop} onClick={() => { menuText.stop(); setMenuOpen(v => !v); }}>
           <ButtonScrambleText label={t('menu')} text={menuText.text} /> <MenuPlus open={menuOpen} />
@@ -145,6 +148,8 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
         </div>
       </div>
       <p className="hero__security">{t('security')}</p>
+      <div className="hero__sector" aria-label={english ? 'Current sector: Home' : 'Поточний сектор: Головна'}><span>001//</span><span>{english ? 'Home' : 'Головна'}</span></div>
+      <a className="hero__next" href="#about-course" onPointerEnter={e => { if (e.pointerType === 'mouse') nextText.play(); }} onPointerLeave={nextText.stop} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) nextText.play(); }} onBlur={nextText.stop} onClick={e => { const target = document.getElementById('about-course'); if (!target) return; e.preventDefault(); nextText.stop(); target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' }); }}><ButtonScrambleText label={nextLabel} text={nextText.text} /><MenuPlus open={false} /></a>
     </section>
   );
 }
