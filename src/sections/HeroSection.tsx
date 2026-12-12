@@ -11,6 +11,113 @@ import { useButtonScramble, ButtonScrambleText } from '../components/ButtonScram
 
 type Props = { active: boolean; brandActive: boolean; onVideoReady: () => void };
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const ACCENT = '#DB7053';
+
+function addPortalSignals(svg: SVGSVGElement, animations: gsap.core.Animation[]) {
+  const group = document.createElementNS(SVG_NS, 'g');
+  group.id = 'hero-motion-signals';
+  group.setAttribute('pointer-events', 'none');
+  group.setAttribute('fill', 'none');
+  group.setAttribute('stroke', ACCENT);
+  group.setAttribute('stroke-linecap', 'round');
+  group.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(group);
+
+  const path = (d: string, width: number, opacity = 0) => {
+    const node = document.createElementNS(SVG_NS, 'path');
+    node.setAttribute('d', d);
+    node.setAttribute('stroke-width', String(width));
+    node.setAttribute('opacity', String(opacity));
+    group.appendChild(node);
+    return node;
+  };
+  const polar = (radius: number, degrees: number) => {
+    const a = degrees * Math.PI / 180;
+    return [627 + radius * Math.cos(a), 627 + radius * Math.sin(a)];
+  };
+
+  // 01: independent short arcs on three concentric tracks, not a rotating portal.
+  const arcs = [
+    { r: 486, angle: -78, span: 22, duration: 18, direction: 1 },
+    { r: 434, angle: 150, span: 15, duration: 14, direction: -1 },
+    { r: 396, angle: 38, span: 12, duration: 12, direction: 1 },
+  ];
+  arcs.forEach(({r, angle, span, duration, direction}, i) => {
+    const a = polar(r, angle), b = polar(r, angle + span);
+    const arc = path('M'+a.join(' ')+' A'+r+' '+r+' 0 0 1 '+b.join(' '), i === 0 ? 2.5 : 1.8, .68);
+    animations.push(gsap.to(arc, {svgOrigin:'627 627', rotation:direction*360, duration, ease:'none', repeat:-1}));
+  });
+
+  // Use real vector outlines from the blueprint; do not redraw its geometry.
+  const contours = Array.from(svg.querySelectorAll<SVGPathElement>('#blueprint-tone-07 > path'))
+    .map(p => {
+      const b = p.getBBox();
+      const x = b.x + b.width / 2, y = b.y + b.height / 2;
+      return {p,b,x,y,r:Math.hypot(x-627,y-627),size:Math.max(b.width,b.height)};
+    });
+  const sample = (p: SVGPathElement, start: number, end: number) => {
+    const length = p.getTotalLength();
+    if (!Number.isFinite(length) || length < 2) return '';
+    const n = Math.max(2, Math.min(28, Math.ceil(length*(end-start)/4)));
+    return Array.from({length:n+1},(_,i) => {
+      const point = p.getPointAtLength(length*(start+(end-start)*i/n));
+      return (i?'L':'M')+point.x.toFixed(2)+' '+point.y.toFixed(2);
+    }).join(' ');
+  };
+
+  // 02: highlights progress from the larger inner contours towards the opening.
+  const depth = gsap.timeline({repeat:-1, repeatDelay:1.6});
+  const chosen = new Set<SVGPathElement>();
+  [310,245,185,125].forEach((radius,i) => {
+    [-1,1].forEach(side => {
+      const match = contours.filter(c=>!chosen.has(c.p) && c.size>=28 && c.size<=155 &&
+        c.y<627-20 && (c.x-627)*side>12 && Math.abs(c.r-radius)<52)
+        .sort((a,b)=>Math.abs(a.r-radius)-Math.abs(b.r-radius) || b.size-a.size)[0];
+      if (!match) return;
+      chosen.add(match.p);
+      const d = sample(match.p,0,.42);
+      if (!d) return;
+      const line = path(d, 1.7);
+      depth.fromTo(line,{opacity:0},{opacity:.83,duration:.34,ease:'sine.out'},i*.48)
+        .to(line,{opacity:0,duration:.75,ease:'sine.inOut'},i*.48+.48);
+    });
+  });
+  if (depth.duration()) animations.push(depth); else depth.kill();
+
+  // 03: short moving packets follow existing guide/outline paths.
+  const routes = Array.from(svg.querySelectorAll<SVGPathElement>(
+    '#upper-left-main, #lower-left-main, #upper-right-outline, #upper-left-secondary'
+  ));
+  routes.forEach((source,i) => {
+    const d = sample(source,0,source.id==='upper-right-outline'?.46:1);
+    if (!d) return;
+    const signal = path(d, 2.1);
+    const length = signal.getTotalLength();
+    const dash = Math.min(26,length*.22);
+    signal.setAttribute('stroke-dasharray', dash+' '+(length+dash));
+    const tl = gsap.timeline({repeat:-1,repeatDelay:1.4+i*.45,delay:i*.65});
+    tl.fromTo(signal,{strokeDashoffset:dash,opacity:0},{strokeDashoffset:-length,opacity:.85,duration:2.5+i*.15,ease:'none'},0)
+      .to(signal,{opacity:0,duration:.35},2.15+i*.15);
+    animations.push(tl);
+  });
+
+  // 04: selected original small technical marks briefly turn coral.
+  const ticks = contours.filter(c=>c.r>350 && c.r<540 && c.size>=5 && c.size<=19 &&
+    Math.min(c.b.width,c.b.height)<c.size*.45);
+  const selected: typeof ticks = [];
+  for (const tick of ticks) {
+    if (selected.every(t=>Math.hypot(t.x-tick.x,t.y-tick.y)>65)) selected.push(tick);
+    if (selected.length>=9) break;
+  }
+  selected.forEach((tick,i)=>{
+    const mark = path(sample(tick.p,0,.5),1.6);
+    animations.push(gsap.fromTo(mark,{opacity:0},{opacity:.85,duration:1.3+(i%3)*.35,
+      delay:i*.37,repeat:-1,repeatDelay:1.4+(i%4)*.3,yoyo:true,ease:'sine.inOut'}));
+  });
+}
+
+
 export default function HeroSection({ active, brandActive, onVideoReady }: Props) {
   const { t, i18n } = useTranslation();
   const english = i18n.resolvedLanguage === 'en';
@@ -30,11 +137,12 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
     let context: gsap.Context | undefined;
     let observer: IntersectionObserver | undefined;
     let visible = true;
-    const animations: gsap.core.Tween[] = [];
+    const animations: gsap.core.Animation[] = [];
     const sync = () => animations.forEach(a => a.paused(media.matches || document.hidden || !visible));
     const setup = () => {
       context?.revert();
       animations.length = 0;
+      host.querySelector('#hero-motion-signals')?.remove();
       if (media.matches) return;
       context = gsap.context(() => {
         const svg = host.querySelector('svg');
@@ -76,6 +184,7 @@ export default function HeroSection({ active, brandActive, onVideoReady }: Props
             duration: 2.4 + (i % 4) * .45, ease: 'sine.inOut',
             repeat: -1, yoyo: true, delay: i * .12 }));
         });
+        addPortalSignals(svg, animations);
       }, host);
       sync();
     };
