@@ -184,7 +184,7 @@ export default function WhyThisCourseSection({ onNavigate }: { onNavigate: (id: 
         <>{
           [
             ['NODE :', '024', '\u00a0', 'MODE :', 'SECURE', '\u00a0', 'ACCESS :', 'FULL', '\u00a0', 'STATUS :', 'READY'],
-            ['SYSTEM :   CF-NET', '\u00a0', 'MODULE :   LEARNING', 'STATUS :   ONLINE'],
+            ['SYSTEM :   CF-NET', '\u00a0', '\u00a0', 'MODULE :   LEARNING', 'STATUS :   ONLINE'],
             ['//         KNOWLEDGE', '//         PRACTICE', '\u00a0', '//         EXPERIENCE'],
             ['CF-NET', '\u00a0', 'AUTH  :', 'VERIFIED', '\u00a0', 'LEVEL :', '03'],
             ['SECTOR /', '002', '\u00a0', 'LEARNING', 'ENVIRONMENT', '\u00a0', 'ACCESS :', 'GRANTED'],

@@ -154,5 +154,5 @@ main { position:relative; overflow-x:clip; }
 .sector-shell__menu--about:is(:hover,:focus) {color:#DB7053;}
 @media(min-width:1101px){
  .sector-shell__menu--about {position:absolute;top:calc(40 * max(740px,100svh) / 1002);right:calc(max(0px,(100vw - 1920px)/2) + 60 * min(1px,100vw / 1920));font-size:calc(20 * min(1px,100vw / 1920));gap:calc(20 * min(1px,100vw / 1920));line-height:.8;}
- .sector-shell__menu--about svg {width:calc(16 * min(1px,100vw / 1920));height:auto;}
+ .sector-shell__menu--about svg {width:calc(16 * min(1px,100vw / 1920));height:auto;flex:none;}
 }
