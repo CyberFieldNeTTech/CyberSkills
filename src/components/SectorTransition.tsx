@@ -36,7 +36,7 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
       line(cx,y,'x',0,distance);
       line(cx,y,'x',w,distance);
     }
-    // Pixel Core: raster mask rather than thousands of animated SVG nodes.
+    // Diagonal Pixel Wave: raster mask rather than thousands of animated SVG nodes.
     // The existing 80px grid stays intact; every grid cell contains 2x2 pixels.
     const defs=document.createElementNS(ns,'defs');
     const mask=document.createElementNS(ns,'mask');
@@ -61,28 +61,32 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
     Object.assign(accent.style,{position:'fixed',inset:'0',width:'100%',height:'100%',zIndex:'9001',pointerEvents:'none',opacity:'0'});
     const accentContext=accent.getContext('2d');
     document.body.appendChild(accent);
-    const maxDistance=Math.max(1,Math.hypot(cx,cy));
+    // Diagonal Wave: top-left to bottom-right, with a slightly stepped edge.
     const pixels:Array<{x:number;y:number;at:number}>=[];
+    const extent=Math.max(1,cols+rowsCount-2);
     for(let row=0;row<rowsCount;row++){
       for(let col=0;col<cols;col++){
         const x=col*step,y=row*step;
-        // Small deterministic irregularities give the expanding ring a digital edge.
         const jitter=((Math.imul(col+1,73856093)^Math.imul(row+1,19349663))>>>0)%100/100;
-        const distance=Math.hypot(x+step/2-cx,y+step/2-cy)/maxDistance;
-        pixels.push({x,y,at:distance*.86+jitter*.07});
+        const diagonal=(col+row)/extent;
+        pixels.push({x,y,at:diagonal*.79+jitter*.035});
       }
     }
+    const palette=['#607986','#AFC3CC','#E3E9EA'];
     const renderPixels=(p:number)=>{
       if(!maskContext||!accentContext)return;
       maskContext.clearRect(0,0,w,h);
       maskContext.fillStyle='#fff';
       maskContext.fillRect(0,0,w,h);
       accentContext.clearRect(0,0,w,h);
-      accentContext.fillStyle='#DB7053';
-      pixels.forEach(({x,y,at},i)=>{
-        if(p>=at){
+      pixels.forEach(({x,y,at})=>{
+        const age=p-at;
+        if(age>=0){
           maskContext.clearRect(x,y,step,step);
-          if(p<at+.055 && i%5===0)accentContext.fillRect(x,y,step,step);
+          if(age<.15){
+            accentContext.fillStyle=palette[Math.min(2,Math.floor(age/.05))];
+            accentContext.fillRect(x,y,step,step);
+          }
         }
       });
       raster.setAttribute('href',canvas.toDataURL('image/png'));
@@ -124,7 +128,7 @@ export default function SectorTransition({target,onLand,onComplete}:{target:Sect
       const reveal={p:-.04};
       tl.to(reveal,{p:1.04,duration:1.08,ease:'none',onUpdate:()=>{
         if(maskContext&&accentContext)renderPixels(reveal.p);
-        else node.style.clipPath='inset(0 '+Math.max(0,Math.min(100,reveal.p*100))+'% 0 0)';
+        else node.style.clipPath='inset(0 0 0 '+Math.max(0,Math.min(100,reveal.p*100))+'%)';
       }},2.84);
       tl.set(node,{visibility:'hidden'},3.92);
       typeCorner(0,.60,.65);
