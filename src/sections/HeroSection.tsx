@@ -99,6 +99,101 @@ function addPortalSignals(svg: SVGSVGElement, animations: gsap.core.Animation[])
   });
 }
 
+
+function addPortalChoreography(svg: SVGSVGElement, animations: gsap.core.Animation[]) {
+  const effects = document.createElementNS(SVG_NS, 'g');
+  effects.id = 'hero-choreography';
+  effects.setAttribute('pointer-events', 'none');
+  effects.setAttribute('aria-hidden', 'true');
+  svg.appendChild(effects);
+
+  // Energy packets travel on existing repaired technical lines, never on
+  // invented paths. The original line remains visible below each packet.
+  const routes = ['upper-left-main', 'upper-left-secondary', 'lower-left-main',
+    'lower-left-secondary', 'coral-upper-left-arc'];
+  routes.forEach((id, i) => {
+    const source = svg.querySelector<SVGPathElement>('#' + id);
+    if (!source) return;
+    const length = source.getTotalLength();
+    if (length < 20) return;
+    const packet = document.createElementNS(SVG_NS, 'path');
+    packet.setAttribute('d', source.getAttribute('d') || '');
+    packet.setAttribute('fill', 'none');
+    packet.setAttribute('stroke', i % 2 ? '#607986' : ACCENT);
+    packet.setAttribute('stroke-width', '2.6');
+    packet.setAttribute('stroke-linecap', 'round');
+    const size = Math.min(42, length * .18);
+    packet.setAttribute('stroke-dasharray', size + ' ' + (length + size));
+    packet.setAttribute('stroke-dashoffset', String(size));
+    packet.setAttribute('opacity', '0');
+    effects.appendChild(packet);
+    const state = { offset: size, alpha: 0 };
+    const draw = () => {
+      packet.setAttribute('stroke-dashoffset', String(state.offset));
+      packet.setAttribute('opacity', String(state.alpha));
+    };
+    const tl = gsap.timeline({ repeat: -1, delay: .4 + i * .65, repeatDelay: 2.8 + i * .45 });
+    tl.to(state, { offset: -length, duration: 2.4 + i * .12, ease: 'none', onUpdate: draw }, 0)
+      .to(state, { alpha: .95, duration: .35, ease: 'sine.inOut', onUpdate: draw }, 0)
+      .to(state, { alpha: 0, duration: .4, ease: 'sine.inOut', onUpdate: draw }, 2 + i * .12)
+      .set(state, { offset: size, alpha: 0 });
+    animations.push(tl);
+  });
+
+  // Select small, independent original vector details. Keep the heavy base
+  // artwork untouched; cap the animated overlay to a modest number of paths.
+  const candidates = Array.from(svg.querySelectorAll<SVGPathElement>('#blueprint-tone-07 > path'))
+    .filter(p => (p.getAttribute('d') || '').length < 4500)
+    .map(p => {
+      const b = p.getBBox();
+      const x = b.x + b.width / 2 - 627, y = b.y + b.height / 2 - 627;
+      return { p, b, r: Math.hypot(x, y), angle: (Math.atan2(y, x) + Math.PI * 2) % (Math.PI * 2) };
+    })
+    .filter(({b, r}) => r > 70 && r < 600 && Math.max(b.width, b.height) >= 5 &&
+      Math.max(b.width, b.height) <= 95 && b.width > 0 && b.height > 0);
+  const chosen: typeof candidates = [];
+  for (let ring = 0; ring < 4; ring++) {
+    for (let sector = 0; sector < 12; sector++) {
+      const match = candidates.find(c => Math.floor((c.r - 70) / 140) === ring &&
+        Math.floor(c.angle / (Math.PI / 6)) === sector);
+      if (match) chosen.push(match);
+    }
+  }
+  const highlights = chosen.map(({p, r, angle}, i) => {
+    const node = document.createElementNS(SVG_NS, 'path');
+    node.setAttribute('d', p.getAttribute('d') || '');
+    node.setAttribute('fill-rule', 'evenodd');
+    node.setAttribute('fill', i % 3 === 0 ? ACCENT : '#607986');
+    node.setAttribute('opacity', '0');
+    effects.appendChild(node);
+    return { node, r, angle };
+  });
+
+  // System activity, angular scan and outward core pulse share one clock.
+  // Their envelopes are combined, so independent effects never fight over opacity.
+  const clock = { time: 0 };
+  const envelope = (d: number, width: number) => {
+    const t = Math.max(0, 1 - Math.abs(d) / width);
+    return t * t * (3 - 2 * t);
+  };
+  const render = () => {
+    const time = clock.time;
+    const scan = (time / 8 * Math.PI * 2) % (Math.PI * 2);
+    const wave = ((time + 1.8) % 12) / 3.2;
+    highlights.forEach(({node, r, angle}, i) => {
+      const delta = Math.atan2(Math.sin(angle - scan), Math.cos(angle - scan));
+      const sweep = envelope(delta, .48) * .55;
+      const pulse = wave <= 1 ? envelope(r - (70 + wave * 540), 95) * .8 : 0;
+      const activity = (.5 + .5 * Math.sin(time * (Math.PI * 2 / 24) * (4 + i % 5) + i * 2.4)) ** 4 * .42;
+      node.setAttribute('opacity', Math.min(.95, Math.max(sweep, pulse, activity)).toFixed(3));
+    });
+  };
+  render();
+  // 24 seconds is a seamless common cycle for the scan and core wave.
+  // Marker activity also uses integer cycles over that interval.
+  animations.push(gsap.to(clock, { time: 24, duration: 24, ease: 'none', repeat: -1, onUpdate: render }));
+}
+
 export default function HeroSection({ active, brandActive, onVideoReady, onNavigate }: Props) {
   const { t, i18n } = useTranslation();
   const english = i18n.resolvedLanguage === 'en';
@@ -124,6 +219,7 @@ export default function HeroSection({ active, brandActive, onVideoReady, onNavig
       context?.revert();
       animations.length = 0;
       host.querySelector('#hero-motion-signals')?.remove();
+      host.querySelector('#hero-choreography')?.remove();
       if (media.matches) return;
       context = gsap.context(() => {
         const svg = host.querySelector('svg');
@@ -161,6 +257,7 @@ export default function HeroSection({ active, brandActive, onVideoReady, onNavig
             duration: 2.4 + (i % 4) * .45, ease: 'sine.inOut',
             repeat: -1, yoyo: true, delay: i * .12 }));
         });
+        addPortalChoreography(svg, animations);
         addPortalSignals(svg, animations);
       }, host);
       sync();
