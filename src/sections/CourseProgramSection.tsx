@@ -66,6 +66,8 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
   const {i18n}=useTranslation();
   const [headingReady,setHeadingReady]=useState(false);
   const [activeMask,setActiveMask]=useState(0);
+  const [finalReady,setFinalReady]=useState(false);
+  const finalCopy=i18n.resolvedLanguage==='en'?['Hackers',' — they are not in films, they are all around us. ','You can stop them. ','We will give you the tools, practice and confidence at every step.']:['Хакери',' — не у фільмах, вони поруч. ','Саме ти можеш їх зупинити. ','Ми дамо інструменти, практику і впевненість у кожному кроці.'];
   const sectionRef=useRef<HTMLElement>(null);
   const sceneRef=useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{
@@ -90,16 +92,22 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
       span=(narrow?cardHeight:cardWidth)+(narrow?12:32);
     };
     measure();
-    const readScroll=()=>clamp((window.scrollY-sectionStart)/travel)*2.78;
+    const readScroll=()=>clamp((window.scrollY-sectionStart)/travel)*3.35;
     let current=readScroll(),last=0,frame=0,disposed=false,visible=false,interacted=false,mask=0,heading=false;
+    let finaleStarted=false;
+    const finale=scene.querySelector<HTMLElement>('.curriculum__final')!;
     let unmountEngine:((()=>void)&{wake:()=>void})|undefined;let loadingEngine=false,engineFailed=false;
     const timeline=(i:number):PortalState=>{
-      if(media.matches){const stage=Math.min(2,Math.floor(current+.11));return {local:1,exit:0,entry:1,alpha:i===stage?1:0,visible:i===stage};}
-      const x=current-i,entry=i===0?1:ease((x+.34)/.34),exit=i===2?0:ease((x-.78)/.22),alpha=1-exit;
+      if(media.matches){const stage=Math.min(2,Math.floor(current+.11)),show=current<3;return {local:1,exit:0,entry:1,alpha:i===stage&&show?1:0,visible:i===stage&&show};}
+      const x=current-i,entry=i===0?1:ease((x+.34)/.34),exit=ease((x-.78)/.22),alpha=1-exit;
       return {local:clamp(x/.78),exit,entry,alpha,visible:(i===0||x>-.34)&&alpha>.0001};
     };
     const paint=()=>{
       let nextMask=mask;
+      const finalAlpha=media.matches?Number(current>=3):ease((current-2.94)/.12);
+      finale.style.opacity=String(finalAlpha);
+      finale.style.visibility=finalAlpha>0?'visible':'hidden';
+      if(finalAlpha>.08&&!finaleStarted){finaleStarted=true;setFinalReady(true);}
       parts.forEach(({layer,fallback,card,second,depth},i)=>{
         const state=timeline(i),q=state.local,flight=ease(q/.66);
         const layerAlpha=String(state.alpha);if(layer.style.opacity!==layerAlpha)layer.style.opacity=layerAlpha;
@@ -208,7 +216,7 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
           <span data-role="depth" hidden>00.00</span><div className="curriculum__portal-error" data-role="error" hidden/>
         </div>)}
       </div>
-
+      <div className="curriculum__final" style={{opacity:0,visibility:'hidden'}}><p className="curriculum__final-copy">{finalCopy.map((part,i)=><span key={i} className={i===0||i===2?'curriculum__final-accent':undefined}><TextType text={part} active={finalReady} typingSpeed={20} initialDelay={Math.max(0,finalCopy.slice(0,i).reduce((n,s)=>n+Array.from(s).length*20,0))}/></span>)}</p></div>
     </div>
   </section>
 }
