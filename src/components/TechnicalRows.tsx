@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 
-export default function TechnicalRows({lines,active=true,delay=0,scramble=false,diagnostic=false}:{lines:readonly string[];active?:boolean;delay?:number;scramble?:boolean;diagnostic?:boolean}){
+export default function TechnicalRows({lines,active=true,delay=0,scramble=false,diagnostic=false,profileStatuses=false}:{lines:readonly string[];active?:boolean;delay?:number;scramble?:boolean;diagnostic?:boolean;profileStatuses?:boolean}){
   const root=useRef<HTMLSpanElement>(null);
   const signature=JSON.stringify(lines);
   useLayoutEffect(()=>{
@@ -33,14 +33,16 @@ export default function TechnicalRows({lines,active=true,delay=0,scramble=false,
       tl.call(()=>{
         rows.forEach(row=>{
           const full=row.dataset.techRow||'';
-          row.replaceChildren(...full.split(/(\b(?:ONLINE|ACTIVE|READY)\b)/).map(part=>{
-            if(!/^(ONLINE|ACTIVE|READY)$/.test(part))return document.createTextNode(part);
+          const split=profileStatuses?/(\b(?:ONLINE|ACTIVE|READY|VERIFIED|ENABLED)\b)/:/(\b(?:ONLINE|ACTIVE|READY)\b)/;
+          const match=profileStatuses?/^(ONLINE|ACTIVE|READY|VERIFIED|ENABLED)$/:/^(ONLINE|ACTIVE|READY)$/;
+          row.replaceChildren(...full.split(split).map(part=>{
+            if(!match.test(part))return document.createTextNode(part);
             const status=document.createElement('span');status.className='tech-status-pulse';status.textContent=part;return status;
           }));
         });
       });
     }
     return()=>{tl.kill();rows.forEach(row=>row.classList.remove('tech-typing'));};
-  },[signature,active,delay,scramble,diagnostic]);
+  },[signature,active,delay,scramble,diagnostic,profileStatuses]);
   return <span ref={root} className="technical-rows" aria-hidden="true">{lines.map((line,i)=><span className="technical-rows__row" key={i}><span className="technical-rows__measure">{line||' '}</span><span data-tech-row={line}></span></span>)}</span>;
 }
