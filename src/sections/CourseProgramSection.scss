@@ -216,10 +216,11 @@
 
 /* Figma 679:38 — stationary observation interface; portal is the only moving world. */
 .sector-shell > .curriculum-journey{margin-top:0;}
-.curriculum-journey .curriculum{background:#EFF4F3;}
+.curriculum-journey .curriculum{background-color:#F1F6F4;background-image:var(--site-grid-tile);background-repeat:repeat;background-size:80px 80px;background-position:0 var(--sector-grid-offset,0px);}
 .curriculum-journey .curriculum__header h2{left:3.125%;top:4.79%;display:flex;align-items:center;gap:36px;font:400 16px/1.3 var(--font-main);letter-spacing:0;}
 .curriculum-journey .curriculum__header h2 span:first-child{color:#DB7053;font:400 20px/1 var(--font-pixel);}
-.curriculum__hud{position:absolute;z-index:9;pointer-events:none;color:#AFC3CC;font:400 12px/1.35 var(--font-pixel);opacity:.65;white-space:pre;}
+.curriculum__hud{position:absolute;z-index:9;pointer-events:none;color:#D7E1E5;font:400 12px/1.3 var(--font-pixel);letter-spacing:-.72px;opacity:1;white-space:pre;}
+.curriculum__hud .tech-status-pulse{color:inherit;opacity:1;}
 .curriculum__hud--0{left:33.85%;top:4.19%;}
 .curriculum__hud--1{left:63.12%;top:4.19%;}
 .curriculum__hud--2{left:8.85%;top:19.76%;}
