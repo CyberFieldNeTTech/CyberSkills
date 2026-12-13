@@ -187,8 +187,8 @@ export default function WhyThisCourseSection({ onNavigate, techActive, assemblyA
               {back && <MenuPlus />}<ButtonScrambleText label={label} text={motion.text} />{!back && <MenuPlus />}
             </a>)}
         </nav>
-        <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true"><TechnicalRows lines={['Cyber','Field','NeT']} active={techActive} delay={0}/></div>
-        <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true"><TechnicalRows lines={['The','Grand','Cyber','Skills']} active={techActive} delay={.18} scramble/></div>
+        <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true"><TechnicalRows lines={['Cyber','Field','NeT']} active={techActive} delay={.45} diagnostic/></div>
+        <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true"><TechnicalRows lines={['The','Grand','Cyber','Skills']} active={techActive} delay={.67} diagnostic/></div>
         <>{
           [
             ['NODE :', '024', '\u00a0', 'MODE :', 'SECURE', '\u00a0', 'ACCESS :', 'FULL', '\u00a0', 'STATUS :', 'READY'],
@@ -202,12 +202,11 @@ export default function WhyThisCourseSection({ onNavigate, techActive, assemblyA
             ['TRAINING', 'PROTOCOL', '\u00a0', '[ 001 —', '003 ]', '\u00a0', 'INITIALIZED'],
           ].map((lines, index) => {
             const id = 'system-' + index;
-            const rightOrder = [0, 3, 8];
-            const rightIndex = rightOrder.indexOf(index);
-            const rightDelay = [0.30, 0.30 + 0.022 * 45 + 0.16 + 0.22, 0.30 + 0.022 * (45 + 33) + 0.24 + 0.44][rightIndex];
+            // Stagger the diagnostic wave by the actual vertical Figma positions.
+            const diagnosticDelays = [0.52, 0.10, 0.89, 2.00, 0.10, 2.45, 1.65, 1.65, 3.03];
             return (
               <div key={id} className={'why-course__system why-course__system--' + (index + 1) + (revealed.has(id) ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id={id}>
-                <TechnicalRows lines={lines} active={techActive} delay={rightIndex >= 0 ? rightDelay : .30+index*.13} scramble={rightIndex < 0 && index%3===1} diagnostic={rightIndex >= 0}/>
+                <TechnicalRows lines={lines} active={techActive} delay={diagnosticDelays[index]} diagnostic/>
               </div>
             );
           })
