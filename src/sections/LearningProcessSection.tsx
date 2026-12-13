@@ -40,6 +40,8 @@ function Footer(){return <span className="learning__footer" aria-hidden="true"><
 function LearningCard({i,ready,active,english,onOpen,onClose,onToggle}:{i:number;ready:boolean;active:boolean;english:boolean;onOpen:()=>void;onClose:()=>void;onToggle:()=>void}){
  const ref=useRef<HTMLSpanElement>(null);
  const [printed,setPrinted]=useState(false);
+ const motion=useRef<gsap.core.Timeline|null>(null);
+ const cardDelay=[.16,.34,.52,.62,.80,.98][i];
  const title=(english?enTitles:titles)[i],copy=(english?enDescriptions:descriptions)[i];
  useLayoutEffect(()=>{if(active)setPrinted(true);},[active]);
  useLayoutEffect(()=>{
@@ -47,23 +49,25 @@ function LearningCard({i,ready,active,english,onOpen,onClose,onToggle}:{i:number
   const paths=Array.from(root.querySelectorAll<SVGPathElement>('path'));
   const get=(indices:number[])=>indices.map(n=>paths[n]).filter(Boolean);
   const ctx=gsap.context(()=>{
-   const t=gsap.timeline({repeat:-1,repeatDelay:active?.25:1.5,defaults:{ease:'sine.inOut'}});
-   const pulse=(indices:number[],at:number,duration=.32)=>{const nodes=get(indices);t.to(nodes,{stroke:'#DB7053',opacity:1,duration},at).to(nodes,{clearProps:'stroke,opacity',duration:.35},at+duration+.25);};
+   const t=gsap.timeline({repeat:-1,repeatDelay:.6,delay:cardDelay+1.05,defaults:{ease:'sine.inOut'}});
+   motion.current=t;
+   const pulse=(indices:number[],at:number,duration=.32)=>{const nodes=get(indices);nodes.forEach(node=>{const original=node.getAttribute('stroke')||'#607986';t.to(node,{stroke:'#DB7053',opacity:1,duration},at).to(node,{stroke:original,duration:.35},at+duration+.25);});};
    if(i===0){[15,19,23,27,31].forEach((n,j)=>pulse([n],j*.48));}
    if(i===1){const box=paths[35];if(box)t.to(box,{y:-35,duration:.45}).to(box,{y:23,duration:1.6,ease:'steps(5)'}).to(box,{y:0,duration:.5});[17,20,23,26,29,32].forEach((n,j)=>pulse([n,n+1],j*.32));}
    if(i===2){[[16,17,18,19],[21,22,23,24],[26,27,28,29],[31,32,33,34]].forEach((n,j)=>pulse(n,j*.55));}
    if(i===3){t.to(get([16,17]),{scaleY:1.16,transformOrigin:'50% 50%',duration:.42}).to(get([16,17]),{scaleY:.83,duration:.42}).to(get([16,17]),{scaleY:1,duration:.42});t.to(get([18,19]),{x:-65,duration:1.1},0).to(get([18,19]),{x:33,duration:1.5},1.1).to(get([18,19]),{x:0,duration:.5});}
    if(i===4){[17,19,21,23,25,27,29].forEach((n,j)=>pulse([n],j*.32));t.to(get([31,32]),{y:-45,duration:.5},0).to(get([31,32]),{y:20,duration:1.65,ease:'steps(6)'},.5).to(get([31,32]),{y:0,duration:.4});}
    if(i===5){[19,23,27,32].forEach((n,j)=>{const p=paths[n];if(!p)return;const length=p.getTotalLength();t.fromTo(p,{strokeDasharray:length,strokeDashoffset:length},{strokeDashoffset:0,duration:.5},j*.4);});t.to(get([32,35]),{opacity:1,duration:.4}).to(get([32,35]),{clearProps:'opacity',duration:.4});}
-   t.timeScale(active?1:.36);
+   t.timeScale(.52);
   },root);
-  return()=>ctx.revert();
- },[i,ready,active]);
- return <button type="button" className={'learning__card'+(active?' is-open':'')} style={{'--x':positions[i][0],'--y':positions[i][1],'--delay':[.4,.62,.84,.9,1.12,1.34][i]+'s'} as CSSProperties} aria-label={title} aria-expanded={active} aria-describedby={'learning-desc-'+i} data-cursor-theme="dark" onPointerEnter={e=>{if(e.pointerType==='mouse')onOpen();}} onPointerLeave={e=>{if(e.pointerType==='mouse')onClose();}} onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))onOpen();}} onBlur={onClose} onClick={e=>{if(e.detail===0||!matchMedia('(hover: hover) and (pointer: fine)').matches)onToggle();}} onKeyDown={e=>{if(e.key==='Escape')onClose();}}>
+  return()=>{motion.current=null;ctx.revert();};
+ },[i,ready,cardDelay]);
+ useLayoutEffect(()=>{const t=motion.current;if(!t)return;const change=gsap.to(t,{timeScale:active?.85:.52,duration:.4,ease:'sine.inOut'});return()=>{change.kill();};},[active,ready]);
+ return <button type="button" className={'learning__card'+(active?' is-open':'')} style={{'--x':positions[i][0],'--y':positions[i][1],'--delay':cardDelay+'s'} as CSSProperties} aria-label={title} aria-expanded={active} aria-describedby={'learning-desc-'+i} data-cursor-theme="dark" onPointerEnter={e=>{if(e.pointerType==='mouse')onOpen();}} onPointerLeave={e=>{if(e.pointerType==='mouse')onClose();}} onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))onOpen();}} onBlur={onClose} onClick={e=>{if(e.detail===0||!matchMedia('(hover: hover) and (pointer: fine)').matches)onToggle();}} onKeyDown={e=>{if(e.key==='Escape')onClose();}}>
   <span className="learning__number">00{i+1}//</span><span className="learning__code">MODULE :<br/>{codes[i]}</span>
   <span className="learning__art" ref={ref} aria-hidden="true" dangerouslySetInnerHTML={{__html:art[i]}}/>
-  <span className="learning__title"><HeroDecode text={title} active={ready} delay={0} step={25} scrambleTime={140} interval={40} highlight={false}/></span><Footer/>
-  <span className="learning__panel"><span className="learning__description" id={'learning-desc-'+i}><TextType text={copy} active={printed} typingSpeed={20} initialDelay={350}/></span><Footer/></span>
+  <span className="learning__title"><HeroDecode text={title} active={ready} delay={Math.round((cardDelay+.70)*1000)} step={25} scrambleTime={140} interval={40} highlight={false}/></span><Footer/>
+  <span className="learning__panel"><span className="learning__description" id={'learning-desc-'+i}><TextType text={copy} active={printed} typingSpeed={20} initialDelay={500}/></span><Footer/></span>
  </button>;
 }
 export default function LearningProcessSection({assemblyActive}:{assemblyActive:boolean}){
