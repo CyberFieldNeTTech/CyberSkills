@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { gsap } from 'gsap';
 import { useTranslation } from 'react-i18next';
 import TechnicalRows from '../components/TechnicalRows';
 import HeroDecode from '../components/HeroDecode';
@@ -27,21 +28,60 @@ const cards=[
 ] as const;
 
 const tech=[
- [483,40,['SYSTEM','UPGRADE','','','[ CF-NET /','EVOLUTION ]']],
- [1045,40,['UPGRADE','MODULES :','008','','SYSTEM :','ACTIVE']],
- [1526,40,['STAGE :     RESULT','MODE :      ADVANCED','STATUS :    ONLINE']],
- [723,180,['KNOWLEDGE','EXPANSION','','','','CORE :','ENHANCED']],
- [164,650,['SKILL','EVOLUTION','','PROCESS :','ACTIVE']],
- [723,765,['COMPETENCE','DEVELOPMENT','','LEVEL :','NEXT']],
+ [483,40,['SYSTEM UPGRADE','[ CF-NET / EVOLUTION ]']],
+ [1045,40,['UPGRADE MODULES : 008','SYSTEM : ACTIVE']],
+ [1526,40,['STAGE : RESULT','STATUS : ONLINE']],
+ [92,290,['KNOWLEDGE','EXPANSION','','CORE :','ENHANCED']],
+ [92,690,['SKILL','EVOLUTION','','PROCESS :','ACTIVE']],
+ [1710,290,['COMPETENCE','DEVELOPMENT','','LEVEL :','NEXT']],
+ [1710,690,['CAREER','TRAJECTORY','','VECTOR :','FORWARD']],
+ [800,947,['[ UPGRADE SEQUENCE / 001—008 ]']],
 ] as const;
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 const smooth=(v:number)=>{const t=clamp(v);return t*t*(3-2*t);};
 
 function UpgradeCard({i,active,english}:{i:number;active:boolean;english:boolean}){
  const c=cards[i],title=english?c.en:c.title,copy=english?c.enCopy:c.copy;
+ const artRef=useRef<HTMLSpanElement>(null);
+ useLayoutEffect(()=>{
+  const root=artRef.current,svg=root?.querySelector('svg');
+  if(!root||!svg||!active||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const paths=Array.from(svg.querySelectorAll('path'));
+  const NS='http://www.w3.org/2000/svg';
+  const overlay=document.createElementNS(NS,'g');
+  overlay.setAttribute('pointer-events','none');svg.appendChild(overlay);
+  const cycle=gsap.timeline({repeat:-1,repeatDelay:.55,delay:i*.13});
+  const color=i===4?'#EFF4F3':'#DB7053';
+  // A moving segment follows the original path geometry. The source remains intact.
+  const travel=(index:number,at:number,duration:number,from=0,to=1)=>{
+   const p=paths[index];if(!p)return;
+   const length=p.getTotalLength();if(length<1)return;
+   const dot=document.createElementNS(NS,'rect');dot.setAttribute('width','6');dot.setAttribute('height','6');dot.setAttribute('fill',color);dot.setAttribute('opacity','0');overlay.appendChild(dot);
+   const v={p:from};
+   const update=()=>{const q=p.getPointAtLength(length*v.p);dot.setAttribute('x',String(q.x-3));dot.setAttribute('y',String(q.y-3));};
+   cycle.set(dot,{attr:{opacity:1}},at).fromTo(v,{p:from},{p:to,duration,ease:'none',onUpdate:update,immediateRender:false},at).set(dot,{attr:{opacity:0}},at+duration);
+  };
+  const trace=(index:number,at:number,duration:number)=>{
+   const p=paths[index];if(!p)return;
+   const length=p.getTotalLength();if(length<1)return;
+   const line=document.createElementNS(NS,'path');line.setAttribute('d',p.getAttribute('d')||'');line.setAttribute('fill','none');line.setAttribute('stroke',color);line.setAttribute('stroke-width','2');line.setAttribute('stroke-dasharray',length+' '+length);line.setAttribute('stroke-dashoffset',String(length));line.setAttribute('opacity','0');overlay.appendChild(line);
+   cycle.set(line,{attr:{opacity:1, 'stroke-dashoffset':length}},at).to(line,{attr:{'stroke-dashoffset':0},duration,ease:'none'},at).to(line,{attr:{opacity:0},duration:.3},at+duration+.15);
+  };
+  switch(i){
+   case 0:travel(10,0,1.9);trace(10,0,1.9);break;
+   case 1:[1,2,3,5,6,7].forEach((n,j)=>{travel(n,j*.12,.85,0,.5);travel(n,.95+j*.12,.85,1,.5);});trace(4,1.95,.65);break;
+   case 2:travel(71,0,2.3);trace(71,0,2.3);break;
+   case 3:[2,3,4,5,6].forEach((n,j)=>trace(n,j*.28,.48));break;
+   case 4:travel(6,0,1.9);[1,2,3,4,5,7].forEach((n,j)=>trace(n,.12+j*.29,.44));break;
+   case 5:[5,8,11,14].forEach((n,j)=>travel(n,j*.38,1.15));break;
+   case 6:travel(3,0,1.55);[1,2,4,5].forEach((n,j)=>travel(n,.45+j*.24,1.2));break;
+   case 7:[1,2,3,4].forEach((n,j)=>travel(n,j*.1,.85));[5,7,9].forEach((n,j)=>travel(n,1.18+j*.09,1.05));break;
+  }
+  return()=>{cycle.kill();overlay.remove();};
+ },[i,active]);
  return <article className={'upgrade__card tone-'+c.tone+(active?' is-active':'')} data-cursor-theme={c.tone==='dark'?'dark':'light'}>
   <span className="upgrade__code">UPG {String(i+1).padStart(3,'0')}</span>
-  <span className="upgrade__art" aria-hidden="true" dangerouslySetInnerHTML={{__html:arts[i]}}/>
+  <span ref={artRef} className="upgrade__art" aria-hidden="true" dangerouslySetInnerHTML={{__html:arts[i]}}/>
   <h3><HeroDecode text={title} active={active} delay={100} step={28} interval={40} scrambleTime={160} highlight={false} noiseColor={c.tone==='dark'?'#AFC3CC':'#607986'}/></h3>
   <div className="upgrade__copy"><TextType text={copy} active={active} initialDelay={350} typingSpeed={16}/></div>
  </article>
@@ -133,7 +173,7 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
      {cards.map((_,j)=><UpgradeCard key={j} i={j} english={english} active={!!(mask&(1<<j))}/> )}
     </div>
     <h2 className="upgrade__sector"><span>007//</span><span>{english?'Your upgrade':'Твій апгрейд'}</span></h2>
-    {tech.map(([x,y,lines],i)=><div key={i} className="upgrade__tech" style={{left:x,top:y}}><TechnicalRows lines={lines} active={assemblyActive} diagnostic profileStatuses scramble={i%2===0} delay={[.15,.42,.65,.95,1.3,1.65][i]}/></div>)}
+    {tech.map(([x,y,lines],i)=><div key={i} className="upgrade__tech" style={{left:x,top:y}}><TechnicalRows lines={lines} active={assemblyActive} diagnostic profileStatuses scramble={i%2===0} delay={[.15,.42,.65,.95,1.3,1.65,1.85,2.1][i]}/></div>)}
    </div>
   </div>
  </section>;

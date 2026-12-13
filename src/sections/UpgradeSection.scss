@@ -61,18 +61,11 @@
  .upgrade__fallback-graph{display:none;}
 }
 
-/* Native vector elements retain their original geometry and paint. */
 .upgrade__art svg{display:block;width:240px;height:180px;}
-@media(prefers-reduced-motion:no-preference){
- .upgrade__card.is-active .upgrade__art{animation:none;}
- .upgrade__card.is-active .upgrade__art svg path{animation:upgrade-element-in .55s ease both;}
- .upgrade__card.is-active .upgrade__art svg path:nth-of-type(3n){animation-delay:.11s;}
- .upgrade__card.is-active .upgrade__art svg path:nth-of-type(3n+1){animation-delay:.22s;}
- .upgrade__card.is-active .upgrade__art svg path[stroke="#DB7053"],.upgrade__card.is-active .upgrade__art svg path[fill="#DB7053"]{animation:upgrade-accent-flow 3.6s ease-in-out infinite;animation-delay:.65s;}
- .upgrade__card:nth-of-type(2n) .upgrade__art svg path[stroke="#DB7053"],.upgrade__card:nth-of-type(2n) .upgrade__art svg path[fill="#DB7053"]{animation-duration:4.7s;}
-}
-@keyframes upgrade-element-in{from{opacity:0}}
-@keyframes upgrade-accent-flow{0%,100%{opacity:1}50%{opacity:.42}}
+@media(prefers-reduced-motion:no-preference){.upgrade__card.is-active .upgrade__art{animation:upgrade-vector-activate .72s cubic-bezier(.22,1,.36,1) both;}}
+/* HUD stays behind opaque cards, never on top of text or artwork. */
+.upgrade__tech{z-index:0;}
+.upgrade__rows{z-index:1;}
 /* The exact source network is visible in the final composition, independently
    of WebGL. It uses the same uniform scale as the card positions. */
 .upgrade__fallback-graph{inset:auto;left:355.2px;top:-28.56px;width:1209.6px;height:977.76px;background-size:1209.6px 977.76px;background-position:0 0;clip-path:inset(0 10.42% 0 10.42%);opacity:calc(var(--finale,0));}
