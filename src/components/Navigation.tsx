@@ -12,6 +12,7 @@ const items = [
   ['nav.audience', 'audience'],
   ['nav.curriculum', 'curriculum'],
   ['nav.learning','learning'],
+  ['nav.upgrade','upgrade'],
   ['nav.awareness', 'cyber-awareness'],
 ] as const;
 
@@ -52,7 +53,7 @@ type Props = { open: boolean; onClose: () => void; onNavigate: (id:string)=>void
 export default function Navigation({ open, onClose, onNavigate }: Props) {
   const { t, i18n } = useTranslation();
   const english=i18n.resolvedLanguage==='en';
-  const names:Record<string,string>={home:english?'Home':'Головна','about-course':english?'About the course':'Про курс','course-benefits':english?'Benefits':'Переваги',learning:english?'Learning':'Навчання','cyber-awareness':english?'Cyber awareness':'Кіберобізнаність'};
+  const names:Record<string,string>={home:english?'Home':'Головна','about-course':english?'About the course':'Про курс','course-benefits':english?'Benefits':'Переваги',learning:english?'Learning':'Навчання',upgrade:english?'Your upgrade':'Твій апгрейд','cyber-awareness':english?'Cyber awareness':'Кіберобізнаність'};
   const closeText = useButtonScramble(t('close'));
   const [triggers, setTriggers] = useState<number[]>(() => items.map(() => 0));
   const animateItem = (index: number) => setTriggers(values => values.map((value, i) => i === index ? value + 1 : value));
