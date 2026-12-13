@@ -50,22 +50,22 @@ function UpgradeCard({i,active,english}:{i:number;active:boolean;english:boolean
   const NS='http://www.w3.org/2000/svg';
   const overlay=document.createElementNS(NS,'g');
   overlay.setAttribute('pointer-events','none');svg.appendChild(overlay);
-  const cycle=gsap.timeline({repeat:-1,repeatDelay:.55,delay:i*.13});
+  const cycle=gsap.timeline({repeat:-1,repeatDelay:.65,delay:i*.13});
   const color=i===4?'#EFF4F3':'#DB7053';
   // A moving segment follows the original path geometry. The source remains intact.
   const travel=(index:number,at:number,duration:number,from=0,to=1)=>{
    const p=paths[index];if(!p)return;
    const length=p.getTotalLength();if(length<1)return;
-   const dot=document.createElementNS(NS,'rect');dot.setAttribute('width','6');dot.setAttribute('height','6');dot.setAttribute('fill',color);dot.setAttribute('opacity','0');overlay.appendChild(dot);
+   const dot=document.createElementNS(NS,'rect');dot.setAttribute('width','4');dot.setAttribute('height','4');dot.setAttribute('fill',color);dot.setAttribute('opacity','0');overlay.appendChild(dot);
    const v={p:from};
-   const update=()=>{const q=p.getPointAtLength(length*v.p);dot.setAttribute('x',String(q.x-3));dot.setAttribute('y',String(q.y-3));};
-   cycle.set(dot,{attr:{opacity:1}},at).fromTo(v,{p:from},{p:to,duration,ease:'none',onUpdate:update,immediateRender:false},at).set(dot,{attr:{opacity:0}},at+duration);
+   const update=()=>{const q=p.getPointAtLength(length*v.p);dot.setAttribute('x',String(q.x-2));dot.setAttribute('y',String(q.y-2));};
+   cycle.set(dot,{attr:{opacity:.60}},at).fromTo(v,{p:from},{p:to,duration,ease:'none',onUpdate:update,immediateRender:false},at).set(dot,{attr:{opacity:0}},at+duration);
   };
   const trace=(index:number,at:number,duration:number)=>{
    const p=paths[index];if(!p)return;
    const length=p.getTotalLength();if(length<1)return;
-   const line=document.createElementNS(NS,'path');line.setAttribute('d',p.getAttribute('d')||'');line.setAttribute('fill','none');line.setAttribute('stroke',color);line.setAttribute('stroke-width','2');line.setAttribute('stroke-dasharray',length+' '+length);line.setAttribute('stroke-dashoffset',String(length));line.setAttribute('opacity','0');overlay.appendChild(line);
-   cycle.set(line,{attr:{opacity:1, 'stroke-dashoffset':length}},at).to(line,{attr:{'stroke-dashoffset':0},duration,ease:'none'},at).to(line,{attr:{opacity:0},duration:.3},at+duration+.15);
+   const line=document.createElementNS(NS,'path');line.setAttribute('d',p.getAttribute('d')||'');line.setAttribute('fill','none');line.setAttribute('stroke',color);line.setAttribute('stroke-width','1.2');line.setAttribute('stroke-dasharray',length+' '+length);line.setAttribute('stroke-dashoffset',String(length));line.setAttribute('opacity','0');overlay.appendChild(line);
+   cycle.set(line,{attr:{opacity:.55, 'stroke-dashoffset':length}},at).to(line,{attr:{'stroke-dashoffset':0},duration,ease:'none'},at).to(line,{attr:{opacity:0},duration:.3},at+duration+.15);
   };
   switch(i){
    case 0:travel(10,0,1.9);trace(10,0,1.9);break;
@@ -77,7 +77,7 @@ function UpgradeCard({i,active,english}:{i:number;active:boolean;english:boolean
    case 6:travel(3,0,1.55);[1,2,4,5].forEach((n,j)=>travel(n,.45+j*.24,1.2));break;
    case 7:[1,2,3,4].forEach((n,j)=>travel(n,j*.1,.85));[5,7,9].forEach((n,j)=>travel(n,1.18+j*.09,1.05));break;
   }
-  cycle.timeScale(.5);
+  cycle.timeScale(.25);
   return()=>{cycle.kill();overlay.remove();};
  },[i]);
  return <article className={'upgrade__card tone-'+c.tone+(active?' is-active':'')} data-cursor-theme={c.tone==='dark'?'dark':'light'}>
