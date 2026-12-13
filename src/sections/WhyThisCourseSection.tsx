@@ -36,7 +36,7 @@ export default function WhyThisCourseSection({ onNavigate, techActive, assemblyA
   useEffect(()=>{
     setArtReady(new Set());
     if(!assemblyActive || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    const timers=cards.map((name,i)=>window.setTimeout(()=>setArtReady(old=>new Set(old).add(name)),750+i*300));
+    const timers=cards.map((name,i)=>window.setTimeout(()=>setArtReady(old=>new Set(old).add(name)),950+i*350));
     return()=>timers.forEach(timer=>window.clearTimeout(timer));
   },[assemblyActive]);
   const [visibleCards, setVisibleCards] = useState<Set<string>>(() => new Set());
@@ -238,7 +238,7 @@ export default function WhyThisCourseSection({ onNavigate, techActive, assemblyA
                   <span className="why-course__icon" aria-hidden="true">
                     <span className="why-course__art" dangerouslySetInnerHTML={{ __html: graphics[name] }} />
                   </span>
-                  <span className="why-course__card-title" aria-hidden="true"><TextType text={title} active={assemblyActive} initialDelay={1050+index*300} typingSpeed={20} /></span>
+                  <span className="why-course__card-title" aria-hidden="true"><TextType text={title} active={assemblyActive} initialDelay={1350+index*350} typingSpeed={20} /></span>
                   <span className={'why-course__description' + (english ? ' why-course__description--en' : '')} id={'why-course-' + name}><TextType key={description + String(active)} text={description} active={active} typingSpeed={20} initialDelay={350} /></span>
                 </span>
               </button>

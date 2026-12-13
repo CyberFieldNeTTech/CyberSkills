@@ -74,7 +74,7 @@ export default function CourseBenefitsSection({techActive,assemblyActive}:{techA
   const [elapsed, setElapsed] = useState(0);
   const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const matrixActive = assemblyActive && !reduced;
-  const activation: Record<string,number> = {modules:800,community:800,cases:1000,access:1100,lessons:1250,mentor:1250,practice:1450,career:1650,project:1850,jobs:2600};
+  const activation: Record<string,number> = {modules:1000,community:1000,cases:1200,access:1300,lessons:1450,mentor:1450,practice:1650,career:1850,project:2050,jobs:3000};
   useLayoutEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const change = () => setReduced(media.matches);
@@ -98,7 +98,7 @@ export default function CourseBenefitsSection({techActive,assemblyActive}:{techA
     if (!matrixActive || !grid.current) return;
     const target=grid.current;
     let dispose:ReturnType<typeof startDashboardMotion>|undefined;
-    const timer=window.setTimeout(()=>{dispose=startDashboardMotion(target);},3100);
+    const timer=window.setTimeout(()=>{dispose=startDashboardMotion(target);},3600);
     return()=>{window.clearTimeout(timer);dispose?.();};
   },[matrixActive]);
   const counterProgress = (name:string) => {
