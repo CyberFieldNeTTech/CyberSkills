@@ -253,3 +253,14 @@
 @media(max-width:1300px){.curriculum__final-copy{width:min(1049px,76vw);font-size:clamp(24px,3.7vw,48px);letter-spacing:-.02em;}}
 @media(max-width:650px){.curriculum__final-copy{width:100%;font-size:clamp(20px,5.5vw,32px);}}
 @media(prefers-reduced-motion:reduce){.curriculum-journey{height:460svh;}}
+
+/* Finale CTA uses the existing hero booking artwork and shared hover motion. */
+.curriculum-journey .curriculum__final{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:60px;}
+.curriculum__final-booking{--booking-u:calc(100vw / 1920);display:inline-flex;align-items:center;justify-content:center;gap:calc(12 * var(--booking-u));border:0;padding:0;background:none;color:#DB7053;font:500 calc(40 * var(--booking-u))/.8 var(--font-main);letter-spacing:-.01em;text-transform:uppercase;white-space:nowrap;opacity:0;visibility:hidden;}
+.curriculum__final-booking img{width:calc(48 * var(--booking-u));height:auto;}
+.curriculum__final-booking .booking-cta__label{padding:calc(8 * var(--booking-u));}
+.curriculum__final-booking[data-ready='true']{animation:curriculum-booking-reveal 300ms ease var(--booking-delay) both;pointer-events:auto;}
+@keyframes curriculum-booking-reveal{from{opacity:0;visibility:hidden;}to{opacity:1;visibility:visible;}}
+@media(max-width:650px){.curriculum-journey .curriculum__final{gap:32px;}.curriculum__final-booking{font-size:clamp(17px,4.7vw,24px);gap:6px;}.curriculum__final-booking img{width:36px;}.curriculum__final-booking .booking-cta__label{padding:4px;}}
+@media(prefers-reduced-motion:reduce){.curriculum__final-booking[data-ready='true']{animation:none;opacity:1;visibility:visible;}}
+.curriculum__final[style*="visibility: hidden"] .curriculum__final-booking{visibility:hidden!important;pointer-events:none;}

@@ -7,6 +7,7 @@ import background4Art from '../assets/curriculum/background4.svg';
 import background5Art from '../assets/curriculum/background5.svg';
 import background6Art from '../assets/curriculum/background6.svg';
 import TechnicalRows from '../components/TechnicalRows';
+import bookingArt from '../assets/curriculum/booking.svg';
 import brArt from '../assets/curriculum/br.svg';
 import trArt from '../assets/curriculum/tr.svg';
 import blArt from '../assets/curriculum/bl.svg';
@@ -63,7 +64,7 @@ const ease=(v:number)=>{const p=clamp(v);return p*p*(3-2*p);};
 type PortalState={global?:number;local:number;exit:number;entry:number;alpha:number;visible:boolean};
 
 export default function CourseProgramSection({assemblyActive=true}:{assemblyActive?:boolean}){
-  const {i18n}=useTranslation();
+  const {i18n,t}=useTranslation();
   const [headingReady,setHeadingReady]=useState(false);
   const [activeMask,setActiveMask]=useState(0);
   const [finalReady,setFinalReady]=useState(false);
@@ -216,7 +217,7 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
           <span data-role="depth" hidden>00.00</span><div className="curriculum__portal-error" data-role="error" hidden/>
         </div>)}
       </div>
-      <div className="curriculum__final" style={{opacity:0,visibility:'hidden'}}><p className="curriculum__final-copy">{finalCopy.map((part,i)=><span key={i} className={i===0||i===2?'curriculum__final-accent':undefined}><TextType text={part} active={finalReady} typingSpeed={20} initialDelay={Math.max(0,finalCopy.slice(0,i).reduce((n,s)=>n+Array.from(s).length*20,0))}/></span>)}</p></div>
+      <div className="curriculum__final" style={{opacity:0,visibility:'hidden'}}><p className="curriculum__final-copy">{finalCopy.map((part,i)=><span key={i} className={i===0||i===2?'curriculum__final-accent':undefined}><TextType text={part} active={finalReady} typingSpeed={20} initialDelay={Math.max(0,finalCopy.slice(0,i).reduce((n,s)=>n+Array.from(s).length*20,0))}/></span>)}</p><button className="curriculum__final-booking booking-cta" type="button" aria-disabled="true" aria-label={t('booking')} title={t('bookingHint')} style={{'--booking-delay':(finalCopy.reduce((n,s)=>n+Array.from(s).length*20,0)+300)+'ms'} as CSSProperties} data-ready={finalReady}><img className="booking-cta__icon" src={bookingArt} alt="" width="48" height="48"/><span className="booking-cta__label">{t('booking')}</span></button></div>
     </div>
   </section>
 }
