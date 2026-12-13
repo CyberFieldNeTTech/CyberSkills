@@ -56,8 +56,8 @@
       .hero__header-actions, .hero__details { opacity: 0; }
     }
     &--revealed {
-      .hero__header-actions { animation: hero-fade-in 400ms ease 100ms both; }
-      .hero__details { animation: hero-details-in 500ms cubic-bezier(.22, 1, .36, 1) 1800ms both; }
+      .hero__header-actions { animation: hero-fade-in 250ms ease 650ms both; }
+      .hero__details { animation: hero-fade-in 350ms ease 2050ms both; }
     }
   }
 }
@@ -141,3 +141,29 @@
  .hero__brand {position:absolute;left:67%;top:43%;transform:translate(-50%,-50%);font-size:clamp(16px,5vw,26px);line-height:1;text-align:center;pointer-events:none;}
  .hero__brand > span {display:block;}
 }
+
+/* Hero entrance only; existing portal motion and hover behavior stay intact. */
+.hero {
+  &__intro-menu,&__intro-next {display:none;}
+  &__idle-menu,&__idle-next {display:inline-flex;}
+}
+@media (prefers-reduced-motion:no-preference) {
+ .hero:not(.hero--revealed) {
+   .hero__portal,.hero__sector,.hero__next {visibility:hidden;}
+ }
+ .hero.hero--revealed {
+   .hero__portal {animation:hero-fade-in 700ms ease 100ms both;}
+   .hero__next {animation:hero-fade-in 260ms ease 2500ms both;}
+   .hero__intro-menu,.hero__intro-next {display:inline-flex;grid-area:1/1;}
+   .hero__idle-menu,.hero__idle-next {display:inline-flex;grid-area:1/1;}
+   .hero__menu,.hero__next {display:grid;grid-template-columns:auto auto;align-items:center;}
+   .hero__intro-menu {animation:hero-intro-hide 1ms 1200ms forwards;}
+   .hero__intro-next {animation:hero-intro-hide 1ms 3250ms forwards;}
+   .hero__idle-menu {animation:hero-intro-show 1ms 1200ms both;}
+   .hero__idle-next {animation:hero-intro-show 1ms 3250ms both;}
+   .hero__menu > svg,.hero__next > svg {grid-area:1/2;}
+ }
+}
+
+@keyframes hero-intro-hide {to{visibility:hidden;}}
+@keyframes hero-intro-show {from{visibility:hidden;}to{visibility:visible;}}
