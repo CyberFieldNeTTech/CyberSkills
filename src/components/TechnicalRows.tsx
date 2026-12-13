@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 
-export default function TechnicalRows({lines,active=true,delay=0,scramble=false}:{lines:readonly string[];active?:boolean;delay?:number;scramble?:boolean}){
+export default function TechnicalRows({lines,active=true,delay=0,scramble=false,diagnostic=false}:{lines:readonly string[];active?:boolean;delay?:number;scramble?:boolean;diagnostic?:boolean}){
   const root=useRef<HTMLSpanElement>(null);
   const signature=JSON.stringify(lines);
   useLayoutEffect(()=>{
@@ -9,7 +9,7 @@ export default function TechnicalRows({lines,active=true,delay=0,scramble=false}
     if(!node)return;
     const rows=Array.from(node.querySelectorAll<HTMLElement>('[data-tech-row]'));
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    rows.forEach(row=>{row.textContent=reduced?row.dataset.techRow||'':'';});
+    rows.forEach(row=>{row.textContent=reduced?row.dataset.techRow||'':'';row.classList.remove('tech-typing');});
     if(reduced||!active)return;
     const tl=gsap.timeline({delay:delay+.25});
     // Normalize each group's sequential rows to the same total duration.
@@ -19,12 +19,28 @@ export default function TechnicalRows({lines,active=true,delay=0,scramble=false}
     rows.forEach((row,i)=>{
       const full=row.dataset.techRow||'';
       const count={n:0};
+      if(diagnostic){
+        tl.call(()=>{if(full.trim())row.classList.add('tech-typing');});
+        tl.to(count,{n:full.length,duration:full.trim()?full.length*.022:.08,ease:'none',onUpdate:()=>{row.textContent=full.slice(0,Math.floor(count.n));},onComplete:()=>{row.textContent=full;row.classList.remove('tech-typing');}});
+        return;
+      }
       tl.to(count,{n:full.length,duration:groupDuration*weights[i]/total,ease:'none',onUpdate:()=>{
         const n=Math.floor(count.n);
         row.textContent=full.slice(0,n)+(scramble?full.slice(n).replace(/[^\s]/g,()=> '0123456789ABCDEF'[Math.floor(Math.random()*16)]):'');
       },onComplete:()=>{row.textContent=full;}});
     });
-    return()=>{tl.kill();};
-  },[signature,active,delay,scramble]);
+    if(diagnostic){
+      tl.call(()=>{
+        rows.forEach(row=>{
+          const full=row.dataset.techRow||'';
+          row.replaceChildren(...full.split(/(\b(?:ONLINE|ACTIVE|READY)\b)/).map(part=>{
+            if(!/^(ONLINE|ACTIVE|READY)$/.test(part))return document.createTextNode(part);
+            const status=document.createElement('span');status.className='tech-status-pulse';status.textContent=part;return status;
+          }));
+        });
+      });
+    }
+    return()=>{tl.kill();rows.forEach(row=>row.classList.remove('tech-typing'));};
+  },[signature,active,delay,scramble,diagnostic]);
   return <span ref={root} className="technical-rows" aria-hidden="true">{lines.map((line,i)=><span className="technical-rows__row" key={i}><span className="technical-rows__measure">{line||' '}</span><span data-tech-row={line}></span></span>)}</span>;
 }
