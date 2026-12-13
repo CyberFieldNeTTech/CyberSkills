@@ -140,159 +140,59 @@ function addPortalChoreography(svg: SVGSVGElement, animations: gsap.core.Animati
     animations.push(tl);
   });
 
-  // Preserve the actual blueprint contours: no scaling, shifting, or new
-  // circles. A masked duplicate of the original artwork carries the depth
-  // waves, including long compound contours that cannot be split safely.
-  const source = svg.querySelector<SVGGElement>('#blueprint');
-  const defs = document.createElementNS(SVG_NS, 'defs');
-  effects.appendChild(defs);
-  const ns = SVG_NS;
-  const makeMask = (id: string, stops: [string, string][]) => {
-    const gradient = document.createElementNS(ns, 'radialGradient');
-    gradient.id = id + '-gradient';
-    gradient.setAttribute('gradientUnits', 'userSpaceOnUse');
-    gradient.setAttribute('cx', '627');
-    gradient.setAttribute('cy', '627');
-    gradient.setAttribute('r', '600');
-    stops.forEach(([offset, opacity]) => {
-      const stop = document.createElementNS(ns, 'stop');
-      stop.setAttribute('offset', offset);
-      stop.setAttribute('stop-color', 'white');
-      stop.setAttribute('stop-opacity', opacity);
-      gradient.appendChild(stop);
-    });
-    defs.appendChild(gradient);
-    const mask = document.createElementNS(ns, 'mask');
-    mask.id = id;
-    mask.setAttribute('maskUnits', 'userSpaceOnUse');
-    mask.setAttribute('x', '0');
-    mask.setAttribute('y', '0');
-    mask.setAttribute('width', '1254');
-    mask.setAttribute('height', '1254');
-    const rect = document.createElementNS(ns, 'rect');
-    rect.setAttribute('width', '1254');
-    rect.setAttribute('height', '1254');
-    rect.setAttribute('fill', 'url(#' + gradient.id + ')');
-    mask.appendChild(rect);
-    defs.appendChild(mask);
-    return gradient;
-  };
-  const wave = makeMask('hero-depth-wave', [['0','0'],['.2','0'],['.34','1'],['.48','0'],['1','0']]);
-  const core = makeMask('hero-core-wave', [['0','0'],['.08','.85'],['.24','1'],['.42','0'],['1','0']]);
-  const createOverlay = (id: string, color: string) => {
-    if (!source) return null;
-    const layer = document.createElementNS(ns, 'g');
-    layer.setAttribute('mask', 'url(#' + id + ')');
-    layer.setAttribute('clip-path', 'url(#repair-blueprint-cut)');
-    // Use references, not millions of duplicate path coordinates.
-    // Source has its own explicit fill: use CSS on a small referenced
-    // subset instead of modifying the base source's paint.
-    const tones = ['blueprint-tone-07','blueprint-tone-08','blueprint-tone-09'];
-    const ink = document.createElementNS(ns, 'g');
-    ink.setAttribute('fill', color);
-    ink.setAttribute('fill-rule', 'evenodd');
-    ink.setAttribute('clip-path', 'url(#labels-6)');
-    tones.forEach(tone => {
-      if (!svg.querySelector('#' + tone)) return;
-      const ref = document.createElementNS(ns, 'use');
-      ref.setAttribute('href', '#' + tone);
-      ink.appendChild(ref);
-    });
-    layer.appendChild(ink);
+  // Three independently moving perspective levels, traced directly from
+  // verified original vector components. The structural artwork stays fixed.
+  const levels = [
+    { ids: [174,216,253,319,354,725,726,829,830], scale: 1.075, phase: 0 },
+    { ids: [202,335,375,398,407,421,422,426,428,459,700], scale: 1.105, phase: .32 },
+    { ids: [269,310,349,417,440,460,466,479,509,535,703], scale: 1.15, phase: .64 },
+  ];
+  const rings = levels.map(({ids, scale, phase}) => {
+    const layer = document.createElementNS(SVG_NS, 'g');
+    layer.setAttribute('fill', ACCENT);
+    layer.setAttribute('fill-rule', 'evenodd');
     layer.setAttribute('opacity', '0');
     effects.appendChild(layer);
-    return layer;
-  };
-  const depthLayer = createOverlay('hero-depth-wave', ACCENT);
-  const coreLayer = createOverlay('hero-core-wave', ACCENT);
-  // Individual accents remain attached to their own original geometry.
-  const candidates = Array.from(svg.querySelectorAll<SVGPathElement>('#blueprint-tone-07 > path'))
-    .filter(p => (p.getAttribute('d') || '').length < 8000)
-    .map(p => {
-      const b = p.getBBox();
-      const x = b.x + b.width / 2 - 627, y = b.y + b.height / 2 - 627;
-      return { p, b, r: Math.hypot(x, y), angle: (Math.atan2(y, x) + Math.PI * 2) % (Math.PI * 2) };
-    })
-    .filter(({b, r}) => r > 65 && r < 600 && Math.max(b.width, b.height) >= 5 &&
-      Math.max(b.width, b.height) <= 135 && b.width > 0 && b.height > 0);
-  const chosen: typeof candidates = [];
-  for (let ring = 0; ring < 4; ring++) {
-    for (let sector = 0; sector < 12; sector++) {
-      const match = candidates.find(c => Math.floor((c.r - 65) / 140) === ring &&
-        Math.floor(c.angle / (Math.PI / 6)) === sector);
-      if (match) chosen.push(match);
-    }
-  }
-  const markers = document.createElementNS(ns, 'g');
-  markers.setAttribute('clip-path', 'url(#repair-blueprint-cut)');
-  effects.appendChild(markers);
-  const highlights = chosen.map(({p, r, angle}, i) => {
-    const node = document.createElementNS(ns, 'path');
-    node.setAttribute('d', p.getAttribute('d') || '');
-    node.setAttribute('fill-rule', 'evenodd');
-    node.setAttribute('fill', i % 4 === 3 ? '#607986' : ACCENT);
-    node.setAttribute('opacity', '0');
-    markers.appendChild(node);
-    return { node, r, angle };
+    ids.forEach(id => {
+      const original = svg.querySelector('#blueprint-tone-07-part-' + id);
+      if (!original) return;
+      const p = document.createElementNS(SVG_NS, 'path');
+      p.setAttribute('d', original.getAttribute('d') || '');
+      layer.appendChild(p);
+    });
+    return {layer, scale, phase};
   });
+  // Strong, directed inward travel. Fade at the endpoints so the loop never
+  // jumps. A second packet follows the first; no artificial orbit geometry.
   const clock = { time: 0 };
-  const pointer = { x: 0, y: 0, active: 0 };
-  const target = { x: 0, y: 0, active: 0 };
-  const envelope = (d: number, width: number) => {
-    const t = Math.max(0, 1 - Math.abs(d) / width);
-    return t * t * (3 - 2 * t);
-  };
   const render = () => {
-    const time = clock.time;
-    const scan = time / 8 * Math.PI * 2;
-    const beat = (time + 1.1) % 12;
-    const travel = Math.max(0, Math.min(1, (beat - .9) / 3.4));
-    const front = 60 + travel * 570;
-    const strength = envelope(beat - 2.6, 2.15);
-    const breath = .5 + .5 * Math.sin(time * Math.PI / 2);
-    // A core charge precedes the major outward activation every 12 seconds.
-    coreLayer?.setAttribute('opacity', (.16 + .28 * breath + .52 * envelope(beat - .8, 1.3)).toFixed(3));
-    const stops = wave.querySelectorAll('stop');
-    const center = front / 600;
-    [Math.max(0, center - .15), Math.max(0, center - .07), Math.min(1, center), Math.min(1, center + .12), 1]
-      .forEach((v, i) => stops[i]?.setAttribute('offset', String(Math.min(1, v))));
-    depthLayer?.setAttribute('opacity', (.96 * strength).toFixed(3));
-    pointer.x += (target.x - pointer.x) * .075;
-    pointer.y += (target.y - pointer.y) * .075;
-    pointer.active += (target.active - pointer.active) * .075;
-    highlights.forEach(({node, r, angle}, i) => {
-      const delta = Math.atan2(Math.sin(angle - scan), Math.cos(angle - scan));
-      const sweep = envelope(delta, .55) * .58;
-      const pulse = envelope(r - front, 105) * strength * .96;
-      const activity = (.5 + .5 * Math.sin(time * Math.PI * 2 / 24 * (4 + i % 5) + i * 2.4)) ** 4 * .42;
-      const x = r * Math.cos(angle), y = r * Math.sin(angle);
-      const response = envelope(Math.hypot(x - pointer.x, y - pointer.y), 190) * pointer.active * .68;
-      node.setAttribute('opacity', Math.min(.98, Math.max(sweep, pulse, activity, response)).toFixed(3));
+    const t = clock.time;
+    const cycle = t % 6;
+    rings.forEach(({layer, scale, phase}, i) => {
+      const local = (cycle + 6 - phase) % 6;
+      const p = Math.min(1, local / 2.7);
+      const alpha = local < 2.7 ? Math.sin(Math.PI * p) ** .65 : 0;
+      const s = scale - (scale - .87) * p;
+      layer.setAttribute('transform', 'translate(627 627) scale(' + s.toFixed(4) + ') translate(-627 -627)');
+      layer.setAttribute('opacity', (alpha * (.85 + i * .06)).toFixed(3));
     });
   };
-  // Pointer reaction is ink-only: no geometric distortion or parallax
-  // that would separate adjacent contour layers.
-  const onPointer = (event: PointerEvent) => {
-    if (event.pointerType !== 'mouse') return;
-    const matrix = svg.getScreenCTM();
-    if (!matrix) return;
-    const point = svg.createSVGPoint();
-    point.x = event.clientX; point.y = event.clientY;
-    const local = point.matrixTransform(matrix.inverse());
-    target.x = local.x - 627; target.y = local.y - 627;
-    target.active = Math.hypot(target.x, target.y) < 630 ? 1 : 0;
-  };
-  const onLeave = () => { target.active = 0; };
-  const section = svg.closest('.hero');
-  section?.addEventListener('pointermove', onPointer as EventListener);
-  section?.addEventListener('pointerleave', onLeave);
   render();
-  const timeline = gsap.to(clock, { time: 24, duration: 24, ease: 'none', repeat: -1, onUpdate: render });
-  animations.push(timeline);
-  return () => {
-    section?.removeEventListener('pointermove', onPointer as EventListener);
-    section?.removeEventListener('pointerleave', onLeave);
-  };
+  animations.push(gsap.to(clock, {time: 12, duration: 12, ease: 'none', repeat: -1, onUpdate: render}));
+
+  // Core and the existing brand respond together at the end of each inward
+  // sequence, without changing text position or triggering the decoder again.
+  const brand = svg.closest('.hero')?.querySelector<HTMLElement>('.hero__brand');
+  if (brand) {
+    const tl = gsap.timeline({repeat: -1});
+    tl.to(brand, {opacity: .68, duration: 1.8, ease: 'sine.inOut'})
+      .to(brand, {opacity: 1, duration: .65, ease: 'power2.out'})
+      .to(brand, {opacity: .85, duration: .7, ease: 'sine.inOut'})
+      .to(brand, {opacity: 1, duration: .65, ease: 'sine.inOut'})
+      .to({}, {duration: 2.2});
+    animations.push(tl);
+  }
+  return () => { effects.remove(); };
 }
 
 export default function HeroSection({ active, brandActive, onVideoReady, onNavigate }: Props) {
