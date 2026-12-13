@@ -39,7 +39,6 @@ const tech=[
 function Footer(){return <span className="learning__footer" aria-hidden="true"><i/><b/><b/><b/></span>}
 function LearningCard({i,ready,active,english,onOpen,onClose,onToggle}:{i:number;ready:boolean;active:boolean;english:boolean;onOpen:()=>void;onClose:()=>void;onToggle:()=>void}){
  const ref=useRef<HTMLSpanElement>(null);
- const [printed,setPrinted]=useState(false);
  const [assembled,setAssembled]=useState(false);
  const motion=useRef<gsap.core.Timeline|null>(null);
  const delay=[.12,.28,.44,.60,.76,.92][i];
@@ -51,7 +50,6 @@ function LearningCard({i,ready,active,english,onOpen,onClose,onToggle}:{i:number
   return()=>window.clearTimeout(timer);
  },[ready,delay]);
  const title=(english?enTitles:titles)[i],copy=(english?enDescriptions:descriptions)[i];
- useLayoutEffect(()=>{if(active)setPrinted(true);},[active]);
  useLayoutEffect(()=>{
   const root=ref.current;if(!root||!assembled||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const paths=Array.from(root.querySelectorAll<SVGPathElement>('path'));
@@ -76,7 +74,7 @@ function LearningCard({i,ready,active,english,onOpen,onClose,onToggle}:{i:number
   <span className="learning__signal"><span className="learning__number">00{i+1}//</span><span className="learning__code">MODULE :<br/>{codes[i]}</span><Footer/></span>
   <span className="learning__art" ref={ref} aria-hidden="true" dangerouslySetInnerHTML={{__html:art[i]}}/>
   <span className="learning__title"><HeroDecode text={title} active={ready} delay={Math.round((delay+.88)*1000)} step={25} scrambleTime={140} interval={40} highlight={false}/></span>
-  <span className="learning__panel"><span className="learning__description" id={'learning-desc-'+i}><TextType text={copy} active={printed} typingSpeed={20} initialDelay={350}/></span><Footer/></span>
+  <span className="learning__panel"><span className="learning__description" id={'learning-desc-'+i}><TextType text={copy} active={active&&assembled} typingSpeed={20} initialDelay={550}/></span><Footer/></span>
  </button>;
 }
 export default function LearningProcessSection({assemblyActive}:{assemblyActive:boolean}){
