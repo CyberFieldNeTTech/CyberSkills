@@ -4,6 +4,7 @@ import { MenuPlus } from '../components/PlusIcons';
 import bookingArt from '../assets/curriculum/booking.svg';
 import './HeroSection.scss';
 import HeroDecode from '../components/HeroDecode';
+import TextType from '../components/TextType';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitch from '../components/LanguageSwitch';
 import Navigation from '../components/Navigation';
@@ -203,7 +204,7 @@ function addPortalChoreography(svg: SVGSVGElement, animations: gsap.core.Animati
   return () => { effects.remove(); };
 }
 
-export default function HeroSection({ active, brandActive, onVideoReady, onNavigate }: Props) {
+export default function HeroSection({ active, onVideoReady, onNavigate }: Props) {
   const { t, i18n } = useTranslation();
   const english = i18n.resolvedLanguage === 'en';
   const nextLabel = english ? 'NEXT SECTOR' : 'НАСТУПНИЙ SECTOR';
@@ -322,23 +323,23 @@ export default function HeroSection({ active, brandActive, onVideoReady, onNavig
     <section className={`hero${active ? ' hero--revealed' : ''}`} id="home" aria-labelledby="hero-title">
       <div ref={portal} className="hero__portal" aria-hidden="true" style={{ aspectRatio: "1 / 1" }} />
       <header className="hero__header">
-        <p className="hero__security">{t('security')}</p>
-        <p className="hero__course"><strong>{t('course')}</strong><br/>{t('courseTail')}</p>
-        <div className="hero__header-actions"><LanguageSwitch />
+        <p className="hero__security"><TextType text={t('security')} active={active} initialDelay={400} typingSpeed={20}/></p>
+        <p className="hero__course"><strong><TextType text={t('course')} active={active} initialDelay={500} typingSpeed={20}/></strong><TextType text={t('courseTail')} active={active} initialDelay={700} typingSpeed={20}/></p>
+        <div className="hero__header-actions"><LanguageSwitch introActive={active} />
         <button ref={menuButton} className="hero__menu" type="button" aria-expanded={menuOpen} aria-controls="hero-menu" aria-label={t('menu')} onPointerEnter={e => { if (e.pointerType === 'mouse') menuText.play(); }} onPointerLeave={menuText.stop} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) menuText.play(); }} onBlur={menuText.stop} onClick={() => { menuText.stop(); setMenuOpen(v => !v); }}>
-          <ButtonScrambleText label={t('menu')} text={menuText.text} /> <MenuPlus open={menuOpen} />
+          <span className="hero__intro-menu"><TextType text={t('menu')} active={active} initialDelay={850} typingSpeed={20}/></span><span className="hero__idle-menu"><ButtonScrambleText label={t('menu')} text={menuText.text} /></span> <MenuPlus open={menuOpen} />
         </button></div>
       </header>
       <Navigation open={menuOpen} onClose={closeMenu} onNavigate={onNavigate} />
       <div className="hero__content">
-        <h1 className="hero__title" id="hero-title"><span className="hero__eyebrow"><HeroDecode text="THE GRAND" active={brandActive} delay={100} step={35} scrambleTime={170}/></span><span className="hero__headline"><HeroDecode text="CYBER" active={brandActive} delay={350} step={85} scrambleTime={315}/><HeroDecode text="SKILLS" active={brandActive} delay={775} step={85} scrambleTime={315}/></span></h1>
+        <h1 className="hero__title" id="hero-title"><span className="hero__eyebrow"><HeroDecode text="THE GRAND" active={active} delay={600} step={45} scrambleTime={180} highlight={false} noiseColor="#172B36"/></span><span className="hero__headline"><HeroDecode text="CYBER" active={active} delay={1000} step={85} scrambleTime={315} highlight={false} noiseColor="#172B36"/><HeroDecode text="SKILLS" active={active} delay={1400} step={85} scrambleTime={315} highlight={false} noiseColor="#172B36"/></span></h1>
         <div className="hero__details">
-        <button className="hero__booking booking-cta" type="button" aria-disabled="true" aria-label={t('booking')}><img className="booking-cta__icon" src={bookingArt} alt="" width="48" height="48"/><span className="hero__booking-label booking-cta__label">{t('booking')}</span></button>
+        <button className="hero__booking booking-cta" type="button" aria-disabled="true" aria-label={t('booking')}><img className="booking-cta__icon" src={bookingArt} alt="" width="48" height="48"/><span className="hero__booking-label booking-cta__label"><TextType text={t('booking')} active={active} initialDelay={2200} typingSpeed={20}/></span></button>
         </div>
       </div>
-      <div className="hero__brand" aria-label="CyberField NeT">{['Cyber','Field','NeT'].map((word,i)=><span key={word}><HeroDecode text={word} active={brandActive} delay={i*110} step={60} scrambleTime={220} highlight={false} interval={60} noiseColor="#DB7053"/></span>)}</div>
-      <div className="hero__sector" aria-label={english ? 'Current sector: Home' : 'Поточний сектор: Головна'}><span>001//</span><span>{english ? 'Home' : 'Головна'}</span></div>
-      <a className="hero__next" aria-label={nextLabel} href="#about-course" onPointerEnter={e => { if (e.pointerType === 'mouse') nextText.play(); }} onPointerLeave={nextText.stop} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) nextText.play(); }} onBlur={nextText.stop} onClick={e => { e.preventDefault(); nextText.stop(); onNavigate('about-course'); }}><ButtonScrambleText label={nextLabel} text={nextText.text} /><MenuPlus open={false} /></a>
+      <div className="hero__brand" aria-label="CyberField NeT">{['Cyber','Field','NeT'].map((word,i)=><span key={word}><HeroDecode text={word} active={active} delay={1800+i*110} step={60} scrambleTime={220} highlight={false} interval={60} noiseColor="#DB7053"/></span>)}</div>
+      <div className="hero__sector" aria-label={english ? 'Current sector: Home' : 'Поточний сектор: Головна'}><span><TextType text="001//" active={active} initialDelay={2500} typingSpeed={20}/></span><span><TextType text={english ? 'Home' : 'Головна'} active={active} initialDelay={2650} typingSpeed={20}/></span></div>
+      <a className="hero__next" aria-label={nextLabel} href="#about-course" onPointerEnter={e => { if (e.pointerType === 'mouse') nextText.play(); }} onPointerLeave={nextText.stop} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) nextText.play(); }} onBlur={nextText.stop} onClick={e => { e.preventDefault(); nextText.stop(); onNavigate('about-course'); }}><span className="hero__intro-next"><TextType text={nextLabel} active={active} initialDelay={2600} typingSpeed={20}/></span><span className="hero__idle-next"><ButtonScrambleText label={nextLabel} text={nextText.text} /></span><MenuPlus open={false} /></a>
     </section>
   );
 }
