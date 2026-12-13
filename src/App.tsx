@@ -57,7 +57,7 @@ export default function App(){
     setMenuOpen(false);
     if(!historyAlready)history.pushState(null,'','#'+id);
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      activeRef.current=target.id;setActive(target.id);return;
+      setAssemblyReady(true);activeRef.current=target.id;setActive(target.id);return;
     }
     lock.current=true;
     setTransfer({from:activeRef.current,id:target.id,number:String(index+1).padStart(3,'0'),title:english?target.en:target.uk});
@@ -100,8 +100,8 @@ export default function App(){
     {transfer&&<SectorTransition target={transfer} onLand={land} onAssembly={startAssembly} onComplete={finishTransfer}/>}
     <main className={'sector-shell'+(longSector?' sector-shell--journey':'')} inert={loading||!!transfer}>
       {active==='home'&&<div className="intro-overlap"><HeroSection active={videoActive||!loading} brandActive={!loading} onVideoReady={ready} onNavigate={navigate}/></div>}
-      {active==='about-course'&&<div className="intro-overlap"><WhyThisCourseSection onNavigate={navigate} techActive={!loading&&!transfer} assemblyActive={!loading&&assemblyReady}/></div>}
-      {active==='course-benefits'&&<CourseBenefitsSection techActive={!loading&&!transfer} assemblyActive={!loading}/>}
+      {active==='about-course'&&<div className="intro-overlap"><WhyThisCourseSection onNavigate={navigate} techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/></div>}
+      {active==='course-benefits'&&<CourseBenefitsSection techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/>}
       {active==='audience'&&<AudienceSection/>}
       {active==='curriculum'&&<CourseProgramSection/>}
       {active==='cyber-awareness'&&<CyberAwarenessSection/>}
