@@ -79,3 +79,10 @@
  .upgrade__card.is-active .upgrade__art{transform:translate3d(0,0,0);}
  .upgrade__card:not(.is-active) h3,.upgrade__card:not(.is-active) .upgrade__copy{visibility:hidden;}
 }
+
+/* Peripheral HUD is outside the protected flight area. No clipped card fragments. */
+@media(min-width:1001px) and (prefers-reduced-motion:no-preference){
+ .upgrade__canvas{clip-path:inset(90px 270px 82px 270px);}
+ .upgrade__tech{z-index:3;}
+ .upgrade__fallback-graph{clip-path:inset(0 10.42% 0 10.42%);}
+}

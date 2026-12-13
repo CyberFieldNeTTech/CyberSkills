@@ -19,14 +19,31 @@ export function mountUpgradeFlow(canvas,_url,onReady){
  function draw(frames,finale=0){
   const projected=frames.map(f=>{v.set(f.x,f.y,f.z).project(camera);return {x:(v.x+1)*960,y:(1-v.y)*501,scale:1400/(1400-f.z)};});
   if(disposed||frames.length!==8)return projected;
+  const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
   links.forEach(([a,b],i)=>{
-   const p=frames[a],q=frames[b],{l,marker}=lines[i];l.visible=p.visible&&q.visible&&finale<.995;marker.visible=l.visible;
+   const p=frames[a],q=frames[b],A=projected[a],B=projected[b],{l,marker}=lines[i];
+   const dx=B.x-A.x,dy=B.y-A.y;
+   const distance=Math.hypot(dx,dy);
+   // End the route on the real rectangular boundaries of both cards.
+   const ax=Math.abs(dx),ay=Math.abs(dy);
+   const edgeA=Math.min(ax>0?160*A.scale/ax:Infinity,ay>0?200*A.scale/ay:Infinity);
+   const edgeB=Math.min(ax>0?160*B.scale/ax:Infinity,ay>0?200*B.scale/ay:Infinity);
+   const strength=Math.min(p.opacity,q.opacity)*(1-finale)*(1-smooth((distance-650)/350));
+   const gap=1-edgeA-edgeB;
+   l.visible=p.visible&&q.visible&&strength>.005&&gap>.035;marker.visible=l.visible;
    if(!l.visible)return;
-   const mid=(p.x+q.x)/2,depth=(p.z+q.z)/2;
+   const x1=A.x+dx*edgeA,y1=A.y+dy*edgeA,x2=B.x-dx*edgeB,y2=B.y-dy*edgeB;
+   // Retract smoothly as the connection loses strength, instead of trailing beyond the viewport.
+   const retract=smooth(Math.min(p.opacity,q.opacity));
+   const mx=(x1+x2)/2,my=(y1+y2)/2;
+   const sx=mx+(x1-mx)*retract,sy=my+(y1-my)*retract;
+   const ex=mx+(x2-mx)*retract,ey=my+(y2-my)*retract;
+   const points=[[sx,sy],[mx,sy],[mx,ey],[ex,ey]];
    const attr=l.geometry.attributes.position;
-   attr.setXYZ(0,p.x,p.y,p.z);attr.setXYZ(1,mid,p.y,depth);attr.setXYZ(2,mid,q.y,depth);attr.setXYZ(3,q.x,q.y,q.z);attr.needsUpdate=true;
-   l.material.opacity=.48*(1-finale);marker.material.opacity=.85*(1-finale);
-   marker.position.set(mid,(p.y+q.y)/2,depth);
+   points.forEach(([x,y],j)=>attr.setXYZ(j,x-960,501-y,0));
+   attr.needsUpdate=true;
+   l.material.opacity=.48*strength;marker.material.opacity=.85*strength;
+   marker.position.set(mx-960,501-my,0);
   });
   renderer.render(scene,camera);return projected;
  }

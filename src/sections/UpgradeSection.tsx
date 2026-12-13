@@ -30,11 +30,11 @@ const cards=[
 const tech=[
  [483,40,['SYSTEM UPGRADE','[ CF-NET / EVOLUTION ]']],
  [1045,40,['UPGRADE MODULES : 008','SYSTEM : ACTIVE']],
- [1526,40,['STAGE : RESULT','STATUS : ONLINE']],
+ [1450,40,['STAGE : RESULT','STATUS : ONLINE']],
  [92,290,['KNOWLEDGE','EXPANSION','','CORE :','ENHANCED']],
  [92,690,['SKILL','EVOLUTION','','PROCESS :','ACTIVE']],
- [1710,290,['COMPETENCE','DEVELOPMENT','','LEVEL :','NEXT']],
- [1710,690,['CAREER','TRAJECTORY','','VECTOR :','FORWARD']],
+ [1730,290,['COMPETENCE','DEVELOPMENT','','LEVEL :','NEXT']],
+ [1730,690,['CAREER','TRAJECTORY','','VECTOR :','FORWARD']],
  [800,947,['[ UPGRADE SEQUENCE / 001—008 ]']],
 ] as const;
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
@@ -121,7 +121,9 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
     const depth=d<0?d*1250:Math.min(d,.60)/.60*280-depart*220;
     const scale=1400/(1400-depth);
     const side=lane<0?-1:1;
-    const x=lane+side*depart*1450;
+    const halfWidth=160*scale;
+    const safeLane=Math.max(300+halfWidth,Math.min(1620-halfWidth,960+lane*scale));
+    const x=(safeLane-960)/scale+side*depart*1450;
     const y=elevation*(1-depart*.70);
     const inQueue=d>=-2.20&&depart<.999;
     // The Figma composition is preserved at the end, scaled uniformly into
@@ -133,21 +135,21 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
     const sourceY=inQueue?501-y*scale:fy;
     const sourceScale=inQueue?scale:.84;
     const px=lerp(sourceX,fx,finale),py=lerp(sourceY,fy,finale),s=lerp(sourceScale,finalScale,finale);
-    const visible=assemblyActive&&(inQueue||finale>0);
-    return {x:(px-960)/s,y:(501-py)/s,z:1400*(1-1/s),visible,scale:s};
+    const edge=Math.min(px-160*s-270,1650-px-160*s,py-200*s-90,920-py-200*s);
+    const entry=smooth((d+2.20)/.30);
+    const opacity=smooth(edge/lerp(52,5,finale))*lerp(entry,1,finale);
+    const visible=assemblyActive&&(inQueue||finale>0)&&opacity>.001;
+    return {x:(px-960)/s,y:(501-py)/s,z:1400*(1-1/s),visible,scale:s,opacity:visible?opacity:0};
    });
    const projected=engine?.draw(frames,finale)??frames.map(f=>({x:960+f.x*f.scale,y:501-f.y*f.scale,scale:f.scale}));
    frames.forEach((f,i)=>{
     const node=nodes[i],p=projected[i];
     const visible=f.visible&&p.x+160*p.scale>0&&p.x-160*p.scale<1920;
-    const edge=Math.min(p.x-160*p.scale,1920-p.x-160*p.scale,p.y-200*p.scale,1002-p.y-200*p.scale);
-    const opacity=smooth((edge+12)/92);
-    const entry=smooth((Math.min(current,finaleStart)-layout[i][2]+2.20)/.30);
-    node.style.opacity=String(opacity*lerp(entry,1,finale));
+    node.style.opacity=String(f.opacity);
     node.style.visibility=visible?'visible':'hidden';
     node.style.zIndex=String(Math.round(f.z+12000)*10+i);
     node.style.transform='translate3d('+(p.x-160)+'px,'+(p.y-200)+'px,0) scale('+p.scale+')';
-    node.inert=!visible||p.scale<.60;
+    node.inert=!visible||p.scale<.60||f.opacity<.85;
     if(visible&&(p.scale>=.77||finale>.35))bits|=1<<i;
    });
    if(bits!==previous){previous=bits;setMask(bits);}
