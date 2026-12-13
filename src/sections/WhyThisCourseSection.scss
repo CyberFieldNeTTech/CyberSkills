@@ -470,9 +470,9 @@
   .why-course__activation-frame {position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;fill:none;overflow:visible;}
   .why-course__frame-outline {stroke:#607986;stroke-width:1;opacity:0;}
   .why-course__frame-signal {stroke:#DB7053;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:.12 .88;opacity:0;}
-  .why-course__card {--module-delay:200ms;}
-  .why-course__card--interview {--module-delay:350ms;}
-  .why-course__card--methods {--module-delay:500ms;}
+  .why-course__card {--module-delay:300ms;}
+  .why-course__card--interview {--module-delay:650ms;}
+  .why-course__card--methods {--module-delay:1000ms;}
   .why-course__card-title .hero-decode {white-space:normal;}
   .why-course__card-title .hero-decode__word {display:inline-block;white-space:nowrap;}
   .why-course__card-title .hero-decode__overlay {white-space:normal;}
@@ -485,15 +485,15 @@
    opacity:1;animation:none;transform:none;clip-path:none;
  }
  .why-course.knowledge-sector.knowledge-live {
-   .why-course__sector > span:first-child {animation:knowledge-id 200ms ease-out both;}
-   .why-course__sector > span:last-child {animation:knowledge-id 260ms ease-out 100ms both;}
-   .why-course__navigation {animation:knowledge-id 300ms ease-out 850ms both;}
+   .why-course__sector > span:first-child {animation:knowledge-id 300ms ease-out both;}
+   .why-course__sector > span:last-child {animation:knowledge-id 400ms ease-out 150ms both;}
+   .why-course__navigation {animation:knowledge-id 450ms ease-out 1800ms both;}
    .why-course__card {background:transparent;}
-   .why-course__card::before {content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--color-card-light,#E3E9EA);animation:knowledge-surface 350ms cubic-bezier(.22,1,.36,1) var(--module-delay) both;transition:background-color 350ms ease;}
+   .why-course__card::before {content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--color-card-light,#E3E9EA);animation:knowledge-surface 650ms cubic-bezier(.22,1,.36,1) var(--module-delay) both;transition:background-color 350ms ease;}
    .why-course__card:is(.is-active,:focus-visible)::before {background:#AFC3CC;}
-   .why-course__frame-outline {stroke-dasharray:1;animation:knowledge-frame 650ms ease var(--module-delay) both;}
-   .why-course__card-meta,.why-course__slashes,.why-course__card-line {animation:knowledge-id 260ms ease-out calc(var(--module-delay) + 180ms) both;}
-   .why-course__art {animation:knowledge-art 400ms cubic-bezier(.22,1,.36,1) calc(var(--module-delay) + 350ms) both;}
+   .why-course__frame-outline {stroke-dasharray:1;animation:knowledge-frame 1000ms ease var(--module-delay) both;}
+   .why-course__card-meta,.why-course__slashes,.why-course__card-line {animation:knowledge-id 400ms ease-out calc(var(--module-delay) + 250ms) both;}
+   .why-course__art {animation:knowledge-art 800ms cubic-bezier(.22,1,.36,1) calc(var(--module-delay) + 650ms) both;}
    .why-course__card:is(.is-active,:focus-visible) .why-course__frame-signal {opacity:1;animation:knowledge-signal 1.65s linear infinite;}
    .why-course__card:is(.is-active,:focus-visible) .why-course__slashes {color:#DB7053;}
  }
