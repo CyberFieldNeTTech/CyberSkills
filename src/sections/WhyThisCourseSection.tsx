@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import TextType from '../components/TextType';
 import TechnicalRows from '../components/TechnicalRows';
-import HeroDecode from '../components/HeroDecode';
 import { useTranslation } from 'react-i18next';
 import practiceGraphic from '../assets/why-course/practice.svg?raw';
 import interviewGraphic from '../assets/why-course/interview.svg?raw';
@@ -237,7 +236,7 @@ export default function WhyThisCourseSection({ onNavigate, techActive, assemblyA
                   <span className="why-course__icon" aria-hidden="true">
                     <span className="why-course__art" dangerouslySetInnerHTML={{ __html: graphics[name] }} />
                   </span>
-                  <span className="why-course__card-title" aria-hidden="true"><HeroDecode text={title} active={assemblyActive} delay={1350+index*350} step={Math.max(10, Math.floor(480/Math.max(1,title.length-1)))} scrambleTime={180} interval={45} highlight={false} wordWrap/></span>
+                  <span className="why-course__card-title" aria-hidden="true"><TextType text={title} active={assemblyActive} initialDelay={1350+index*350} typingSpeed={20} /></span>
                   <span className={'why-course__description' + (english ? ' why-course__description--en' : '')} id={'why-course-' + name}><TextType key={description + String(active)} text={description} active={active} typingSpeed={20} initialDelay={350} /></span>
                 </span>
               </button>
