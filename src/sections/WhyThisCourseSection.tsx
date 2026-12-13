@@ -187,8 +187,8 @@ export default function WhyThisCourseSection({ onNavigate, techActive, assemblyA
               {back && <MenuPlus />}<ButtonScrambleText label={label} text={motion.text} />{!back && <MenuPlus />}
             </a>)}
         </nav>
-        <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true"><TechnicalRows lines={['Cyber','Field','NeT']} active={techActive} delay={.45} diagnostic/></div>
-        <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true"><TechnicalRows lines={['The','Grand','Cyber','Skills']} active={techActive} delay={.67} diagnostic/></div>
+        <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true"><TechnicalRows lines={['Cyber','Field','NeT']} active={techActive} delay={.45} diagnostic scramble/></div>
+        <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true"><TechnicalRows lines={['The','Grand','Cyber','Skills']} active={techActive} delay={.67} diagnostic scramble/></div>
         <>{
           [
             ['NODE :', '024', '\u00a0', 'MODE :', 'SECURE', '\u00a0', 'ACCESS :', 'FULL', '\u00a0', 'STATUS :', 'READY'],
@@ -206,7 +206,7 @@ export default function WhyThisCourseSection({ onNavigate, techActive, assemblyA
             const diagnosticDelays = [0.52, 0.10, 0.89, 2.00, 0.10, 2.45, 1.65, 1.65, 3.03];
             return (
               <div key={id} className={'why-course__system why-course__system--' + (index + 1) + (revealed.has(id) ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id={id}>
-                <TechnicalRows lines={lines} active={techActive} delay={diagnosticDelays[index]} diagnostic/>
+                <TechnicalRows lines={lines} active={techActive} delay={diagnosticDelays[index]} diagnostic scramble={[2,3,7].includes(index)}/>
               </div>
             );
           })
