@@ -503,3 +503,27 @@
 @keyframes knowledge-frame {0%{stroke-dashoffset:1;opacity:0;}12%{opacity:1;}55%{stroke-dashoffset:0;opacity:1;}100%{stroke-dashoffset:0;opacity:0;}}
 @keyframes knowledge-art {from{clip-path:inset(50% 0 50% 0);opacity:0;}to{clip-path:inset(0);}}
 @keyframes knowledge-signal {from{stroke-dashoffset:0;}to{stroke-dashoffset:-1;}}
+
+/* Right-hand diagnostic column: preserve approved positions and type size. */
+.why-course.knowledge-sector {
+  .why-course__layout > :is(.why-course__system--1,.why-course__system--4,.why-course__system--9) {
+    color:#AFC3CC;
+    opacity:1;
+    [data-tech-row].tech-typing::after {
+      content:'';
+      display:inline-block;
+      width:.55em;
+      height:2px;
+      background:#DB7053;
+      vertical-align:baseline;
+      animation:knowledge-tech-caret .8s step-end infinite;
+    }
+    .tech-status-pulse { animation:knowledge-tech-status 650ms ease-out both; }
+  }
+}
+@keyframes knowledge-tech-caret { 50% {opacity:0;} }
+@keyframes knowledge-tech-status { 0%,35% {color:#DB7053;} 100% {color:inherit;} }
+@media(prefers-reduced-motion:reduce) {
+  .why-course.knowledge-sector [data-tech-row].tech-typing::after {display:none;}
+  .why-course.knowledge-sector .tech-status-pulse {animation:none!important;}
+}
