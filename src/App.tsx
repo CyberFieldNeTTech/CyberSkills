@@ -27,8 +27,8 @@ const sectors = [
 ] as const;
 const readSector=()=>sectors.find(s=>s.id===window.location.hash.slice(1))?.id ?? 'home';
 
-function SectorLink({id,back=false,onNavigate,english}:{id:string;back?:boolean;onNavigate:(id:string)=>void;english:boolean}){
-  const label=english?(back?'PREVIOUS SECTOR':'NEXT SECTOR'):(back?'ПОПЕРЕДНІЙ СЕКТОР':'НАСТУПНИЙ СЕКТОР');
+function SectorLink({id,back=false,onNavigate,english,learning=false}:{id:string;back?:boolean;onNavigate:(id:string)=>void;english:boolean;learning?:boolean}){
+  const label=english?(back?'PREVIOUS SECTOR':'NEXT SECTOR'):(learning?(back?'ПОПЕРЕДНІЙ SECTOR':'НАСТУПНИЙ SECTOR'):(back?'ПОПЕРЕДНІЙ СЕКТОР':'НАСТУПНИЙ СЕКТОР'));
   const motion=useButtonScramble(label);
   return <a className="sector-shell__link" href={'#'+id} aria-label={label}
     onPointerEnter={e=>{if(e.pointerType==='mouse')motion.play();}} onPointerLeave={motion.stop}
@@ -116,8 +116,8 @@ export default function App(){
         onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))menuText.play();}} onBlur={menuText.stop}
         onClick={()=>{menuText.stop();setMenuOpen(true);}}><ButtonScrambleText label={t('menu')} text={menuText.text}/><MenuPlus/></button>}
       {index>=2&&<nav className={"sector-shell__controls"+(active==='course-benefits'||active==='audience'?' sector-shell__controls--benefits':'')} aria-label={english?'Sector navigation':'Навігація секторами'}>
-        {index+1<sectors.length&&<SectorLink id={sectors[index+1].id} onNavigate={navigate} english={english}/>}
-        <SectorLink id={sectors[index-1].id} back onNavigate={navigate} english={english}/>
+        {index+1<sectors.length&&<SectorLink id={sectors[index+1].id} onNavigate={navigate} english={english} learning={active==='learning'}/>}
+        <SectorLink id={sectors[index-1].id} back onNavigate={navigate} english={english} learning={active==='learning'}/>
       </nav>}
     </main>
     {active!=='home'&&<Navigation open={menuOpen} onClose={closeMenu} onNavigate={navigate}/>}

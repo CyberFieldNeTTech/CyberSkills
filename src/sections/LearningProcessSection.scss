@@ -1,5 +1,5 @@
 .learning{position:relative;isolation:isolate;box-sizing:border-box;min-height:max(740px,100svh);--lu:min(calc(100vw / 1920),calc(max(740px,100svh) / 1002));--ly:calc(max(740px,100svh) / 1002);--lx:max(0px,(100vw - 1920 * var(--lu))/2);background-color:#F1F6F4;background-image:var(--site-grid-tile);background-size:80px 80px;background-repeat:repeat;color:#172B36;font-family:var(--font-main);}
-.learning__sector{position:absolute;left:calc(var(--lx) + 60 * var(--lu));top:calc(46 * var(--ly));margin:0;display:flex;align-items:center;gap:36px;font:400 16px/1.3 var(--font-main);letter-spacing:-.32px;}
+.learning__sector{position:absolute;left:calc(var(--lx) + 60 * var(--lu));top:calc(40 * var(--ly));margin:0;display:flex;align-items:center;gap:36px;font:400 16px/1.3 var(--font-main);letter-spacing:-.32px;}
 .learning__sector span:first-child{color:#DB7053;font:400 20px/.8 var(--font-pixel);letter-spacing:-.2px;}
 .learning__tech{position:absolute;left:calc(var(--lx) + var(--x) * var(--lu));top:calc(var(--y) * var(--ly));color:#D7E1E5;font:400 12px/1.3 var(--font-pixel);letter-spacing:-.72px;white-space:pre;pointer-events:none;}
 .learning__tech .tech-typing::after{content:'';display:inline-block;width:.55em;height:2px;background:#DB7053;vertical-align:baseline;animation:learning-caret .8s step-end infinite;}
@@ -21,9 +21,9 @@
 .learning__card.is-open .learning__panel{transform:translateY(0);}
 .learning__description{position:absolute;top:12.013cqw;left:6.4935cqw;right:6.4935cqw;font:400 5.8442cqw/1.3 var(--font-main);letter-spacing:-.1753cqw;white-space:pre-line;}
 .learning__panel .learning__footer{bottom:6.4935cqw;}
-.sector-shell--learning .sector-shell__menu{position:absolute;top:calc(48 * max(740px,100svh) / 1002);right:3.125%;padding:0;background:none;color:#172B36;line-height:.8;}
+.sector-shell--learning .sector-shell__menu{position:absolute;top:calc(40 * max(740px,100svh) / 1002);right:3.125%;padding:0;background:none;color:#172B36;line-height:.8;}
 .sector-shell--learning .sector-shell__menu svg path{fill:#DB7053}
-.sector-shell--learning .sector-shell__controls{position:absolute;right:3.125%;top:calc(899 * max(740px,100svh) / 1002);bottom:auto;left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:30px;background:none;padding:0;line-height:.8;}
+.sector-shell--learning .sector-shell__controls{position:absolute;right:3.125%;top:calc(900 * max(740px,100svh) / 1002);bottom:auto;left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:30px;background:none;padding:0;line-height:.8;}
 .sector-shell--learning .sector-shell__link{line-height:.8}
 /* MULTILAYER INTERFACE: four real layers, one shared vanishing point.
    The button's layout never moves; only its internal layers are projected. */
@@ -74,4 +74,41 @@
 
 @media(max-width:1000px) and (prefers-reduced-motion:no-preference){
  .learning--live .learning__card:not(.is-assembled){perspective:1500px;overflow:hidden;}
+}
+
+/* Figma 690:548 — one coordinate space for the desktop sector and its sibling navigation. */
+@media(min-width:1001px){
+ .sector-shell--learning{
+  --learning-u:min(calc(100vw / 1920),calc(max(740px,100svh) / 1002));
+  --learning-x:max(0px,(100vw - 1920 * var(--learning-u))/2);
+  --learning-y:max(0px,(max(740px,100svh) - 1002 * var(--learning-u))/2);
+ }
+ .sector-shell--learning .learning{
+  --lu:var(--learning-u);--ly:var(--learning-u);--lx:var(--learning-x);
+ }
+ .sector-shell--learning .learning__sector{
+  top:calc(var(--learning-y) + 40 * var(--lu));gap:calc(36 * var(--lu));
+  font-size:calc(16 * var(--lu));letter-spacing:calc(-.32 * var(--lu));
+ }
+ .sector-shell--learning .learning__sector span:first-child{
+  width:calc(63 * var(--lu));flex:none;font-size:calc(20 * var(--lu));letter-spacing:calc(-.2 * var(--lu));
+ }
+ .sector-shell--learning .learning__tech{
+  top:calc(var(--learning-y) + var(--y) * var(--lu));
+  font-size:calc(12 * var(--lu));letter-spacing:calc(-.72 * var(--lu));
+ }
+ .sector-shell--learning .learning__card{top:calc(var(--learning-y) + var(--y) * var(--lu));}
+ .sector-shell--learning .sector-shell__menu{
+  left:calc(var(--learning-x) + 1773 * var(--learning-u));right:auto;
+  top:calc(var(--learning-y) + 40 * var(--learning-u));
+  font-size:calc(20 * var(--learning-u));letter-spacing:calc(-.2 * var(--learning-u));gap:calc(20 * var(--learning-u));
+ }
+ .sector-shell--learning .sector-shell__controls{position:absolute;inset:0;display:block;padding:0;pointer-events:none;background:none;}
+ .sector-shell--learning .sector-shell__link{
+  position:absolute;pointer-events:auto;font-size:calc(20 * var(--learning-u));letter-spacing:calc(-.2 * var(--learning-u));
+  gap:calc(20 * var(--learning-u));line-height:.8;
+ }
+ .sector-shell--learning .sector-shell__link:first-child{left:calc(var(--learning-x) + 1623 * var(--learning-u));top:calc(var(--learning-y) + 900 * var(--learning-u));}
+ .sector-shell--learning .sector-shell__link:last-child{left:calc(var(--learning-x) + 1587 * var(--learning-u));top:calc(var(--learning-y) + 946 * var(--learning-u));}
+ .sector-shell--learning .sector-shell__menu svg,.sector-shell--learning .sector-shell__link svg{width:calc(16 * var(--learning-u));height:calc(16 * var(--learning-u));flex:none;}
 }
