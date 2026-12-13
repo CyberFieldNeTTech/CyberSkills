@@ -45,10 +45,10 @@ export default function Preloader({ ready, onReveal, onComplete }: Props) {
           setStatus('VERIFYING ACCESS');
           reveal = window.setTimeout(() => {
             setStatus('ACCESS GRANTED');
-            onReveal();
             finish = window.setTimeout(() => {
+              onReveal();
               setExiting(true);
-              tick = window.setTimeout(onComplete,reduced?0:850);
+              tick = window.setTimeout(onComplete,reduced?0:750);
             },reduced?0:420);
           },reduced?0:420);
         },reduced?0:100);
@@ -58,7 +58,8 @@ export default function Preloader({ ready, onReveal, onComplete }: Props) {
     return () => { cancelled=true; [tick,verify,reveal,finish].forEach(id=>window.clearTimeout(id)); document.body.style.overflow=previous; };
   },[onReveal,onComplete]);
   const {w,h}=size;
-  const cells=Array.from({length:Math.ceil(w/80)*Math.ceil(h/80)},(_,i)=>({x:i%Math.ceil(w/80)*80,y:Math.floor(i/Math.ceil(w/80))*80,delay:((Math.imul(i+1,73856093)>>>0)%1000)/1000*.48}));
+  const cols=Math.ceil(w/80),rows=Math.ceil(h/80);
+  const cells=Array.from({length:cols*rows},(_,i)=>({x:i%cols*80,y:Math.floor(i/cols)*80,delay:((i%cols+.5)/cols*.72+(Math.floor(i/cols)+.5)/rows*.28)*.38,accent:(i%cols+2*Math.floor(i/cols))%7===0}));
   return <div className={'preloader'+(exiting?' preloader--exit':'')} data-cursor-theme="dark" role="status" aria-label={t('loading')}>
     <svg className="preloader__grid" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
       {Array.from({length:Math.floor(w/80)},(_,i)=><line key={'v'+i} x1={(i+1)*80} x2={(i+1)*80} y1="0" y2={h} pathLength="1" style={{animationDelay:Math.abs((i+1)*80-w/2)/w*.6+'s'}}/>)}
@@ -73,6 +74,6 @@ export default function Preloader({ ready, onReveal, onComplete }: Props) {
       <div className="preloader__line"><div className="preloader__fill" style={{width:progress+'%'}}/></div>
       <div className="preloader__secure">[ SECURE ENVIRONMENT ]</div>
     </div>
-    {exiting&&<svg className="preloader__scatter" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">{cells.map(({x,y,delay},i)=><rect key={i} x={x} y={y} width="80" height="80" style={{animationDelay:delay+'s'}}/>)}</svg>}
+    {exiting&&<svg className="preloader__scatter" viewBox={`0 0 ${w} ${h}`} aria-hidden="true">{cells.map(({x,y,delay,accent},i)=><g key={i}><rect x={x} y={y} width="80" height="80" style={{animationDelay:delay+'s'}}/><path d={'M'+(x+.5)+' '+(y+.5)+' h24'} stroke={accent?'#DB7053':'#AFC3CC'} style={{animationDelay:delay+'s'}}/></g>)}</svg>}
   </div>;
 }
