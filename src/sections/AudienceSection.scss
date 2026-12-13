@@ -129,3 +129,61 @@
   .audience__card.is-active .audience__line::after {animation:audience-line-flow 3.8s linear .55s infinite;}
 }
 @keyframes audience-line-flow {0%{transform:translateX(-100%);opacity:0;}12%{opacity:1;}78%{opacity:1;}100%{transform:translateX(460%);opacity:0;}}
+
+/* Figma 34:691 — profile identification, independent from other sector entrances. */
+.audience.profile-sector {
+  .audience__sector {margin:0;display:flex;align-items:center;gap:36px;font:400 16px/1.3 var(--font-main);letter-spacing:-.32px;white-space:nowrap;}
+  .audience__sector > span:first-child {font:400 20px/.8 var(--font-pixel);letter-spacing:-.2px;color:#DB7053;}
+  .audience__tech {color:#D7E1E5;opacity:1;height:auto;width:max-content;white-space:pre;font:400 12px/1.3 var(--font-pixel);letter-spacing:-.72px;}
+  .audience__scan {position:absolute;left:var(--card-padding);right:var(--card-padding);top:0;height:1px;background:#DB7053;opacity:0;pointer-events:none;z-index:2;}
+  .audience__system,.audience__tech { .tech-typing::after {content:'';display:inline-block;width:.55em;height:2px;background:#DB7053;vertical-align:baseline;animation:profile-caret .8s step-end infinite;} }
+  .audience__tech .tech-status-pulse {animation:profile-status 650ms ease-out both;}
+  .audience__card.is-active .audience__slashes {color:#DB7053;}
+  .audience__card-title .hero-decode {white-space:nowrap;}
+}
+@media(min-width:1101px){
+ .audience.profile-sector {
+   --u:min(1px,calc(100vw / 1920));
+   --profile-y:calc(max(740px,100svh) / 1002);
+   height:max(740px,100svh);min-height:0;padding:0;
+   .audience__sector {position:absolute;left:calc(max(0px,(100vw - 1920px)/2) + 60 * var(--u));top:calc(46 * var(--profile-y));gap:calc(36 * var(--u));}
+   .audience__sector > span:first-child {font-size:calc(20 * var(--u));}
+   .audience__cards {position:absolute;left:calc(max(0px,(100vw - 1920px)/2) + 102 * var(--u));right:auto;top:calc(50% - 23 * var(--profile-y));transform:translateY(-50%);width:calc(1716 * var(--u));margin:0;gap:calc(24 * var(--u));}
+   .audience__card {height:calc(674 * var(--profile-y));border-radius:calc(20 * var(--u));}
+   .audience__system,.audience__slashes {top:calc(30 * var(--profile-y));}
+   .audience__system {font-size:calc(12 * var(--u));}
+   .audience__cards:not(.has-active) .audience__slashes {left:auto;right:var(--card-padding);}
+   .audience__icon {top:calc(180 * var(--profile-y));}
+   .audience__card-title {top:calc(592 * var(--profile-y));}
+   .audience__description {top:calc(526 * var(--profile-y));}
+   .audience__footer {bottom:calc(30 * var(--profile-y));}
+   .audience__tech--group-0 {left:calc(max(0px,(100vw - 1920px)/2) + 650 * var(--u));top:calc(40 * var(--profile-y));}
+   .audience__tech--group-1 {left:calc(max(0px,(100vw - 1920px)/2) + 1212 * var(--u));top:calc(40 * var(--profile-y));}
+   .audience__tech--group-2 {left:calc(max(0px,(100vw - 1920px)/2) + 90 * var(--u));top:calc(898 * var(--profile-y));}
+   .audience__tech--group-3 {left:calc(max(0px,(100vw - 1920px)/2) + 835 * var(--u));top:calc(898 * var(--profile-y));}
+ }
+}
+@media(max-width:1100px){
+ .audience.profile-sector {padding-top:90px;}
+ .audience.profile-sector .audience__sector {position:absolute;top:24px;left:24px;}
+ .audience.profile-sector .audience__tech {display:none;}
+}
+@media(prefers-reduced-motion:no-preference){
+ .audience.profile-sector:not(.profile-live) .audience__cards,
+ .audience.profile-sector:not(.profile-live) .audience__sector {visibility:hidden;}
+ .audience.profile-sector.profile-live {
+   .audience__sector > span:first-child {animation:profile-label 300ms ease-out both;}
+   .audience__sector > span:last-child {animation:profile-label 400ms ease-out 150ms both;}
+   .audience__card:not(.is-revealed) {animation:profile-surface 650ms cubic-bezier(.22,1,.36,1) calc(200ms + var(--profile-index)*160ms) both;}
+   .audience__card:not(.is-revealed) .audience__slashes {animation:profile-label 450ms ease-out calc(650ms + var(--profile-index)*160ms) both;}
+   .audience__card:not(.is-revealed) .audience__icon {animation:profile-art 800ms ease-out calc(1000ms + var(--profile-index)*200ms) both;}
+   .audience__card .audience__scan {animation:profile-scan 950ms linear calc(950ms + var(--profile-index)*200ms) both;}
+   .audience__card .audience__footer {animation:profile-label 350ms ease-out calc(2150ms + var(--profile-index)*200ms) both;}
+ }
+}
+@keyframes profile-surface {from{clip-path:inset(0 0 100% 0);opacity:0;}to{clip-path:inset(0);opacity:1;}}
+@keyframes profile-label {from{clip-path:inset(0 100% 0 0);opacity:0;}to{clip-path:inset(0);opacity:1;}}
+@keyframes profile-art {from{clip-path:inset(0 0 100% 0);opacity:0;}to{clip-path:inset(0);opacity:1;}}
+@keyframes profile-scan {0%{top:26%;opacity:0;}10%{opacity:1;}90%{opacity:1;}100%{top:66%;opacity:0;}}
+@keyframes profile-caret {50%{opacity:0;}}
+@keyframes profile-status {0%,35%{color:#DB7053;}100%{color:inherit;}}
