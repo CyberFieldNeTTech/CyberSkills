@@ -6,6 +6,7 @@ import WhyThisCourseSection from './sections/WhyThisCourseSection';
 import CourseBenefitsSection from './sections/CourseBenefitsSection';
 import AudienceSection from './sections/AudienceSection';
 import CourseProgramSection from './sections/CourseProgramSection';
+import LearningProcessSection from './sections/LearningProcessSection';
 import CyberAwarenessSection from './sections/CyberAwarenessSection';
 import Preloader from './components/Preloader';
 import CustomCursor from './components/CustomCursor';
@@ -19,6 +20,7 @@ const sectors = [
   {id:'course-benefits',uk:'Переваги',en:'Benefits',transitionUk:'DATA MATRIX',transitionEn:'DATA MATRIX'},
   {id:'audience',uk:'Для кого',en:'Who it is for',transitionUk:'PROFILE IDENTIFICATION',transitionEn:'PROFILE IDENTIFICATION'},
   {id:'curriculum',uk:'Програма курсу',en:'Course program',transitionUk:'SKILL ARCHITECTURE',transitionEn:'SKILL ARCHITECTURE'},
+  {id:'learning',uk:'Навчання',en:'Learning',transitionUk:'LEARNING PROTOCOL',transitionEn:'LEARNING PROTOCOL'},
   {id:'cyber-awareness',uk:'Кіберобізнаність',en:'Cyber awareness',transitionUk:'Кіберобізнаність',transitionEn:'Cyber awareness'},
 ] as const;
 const readSector=()=>sectors.find(s=>s.id===window.location.hash.slice(1))?.id ?? 'home';
@@ -98,12 +100,13 @@ export default function App(){
     {loading&&<Preloader ready={videoReady} onReveal={startVideo} onComplete={complete}/>}
     <CustomCursor/>
     {transfer&&<SectorTransition target={transfer} onLand={land} onAssembly={startAssembly} onComplete={finishTransfer}/>}
-    <main className={'sector-shell'+(longSector?' sector-shell--journey':'')+(active==='curriculum'?' sector-shell--curriculum':'')} inert={loading||!!transfer}>
+    <main className={'sector-shell'+(longSector?' sector-shell--journey':'')+(active==='curriculum'?' sector-shell--curriculum':'')+(active==='learning'?' sector-shell--learning':'')} inert={loading||!!transfer}>
       {active==='home'&&<div className="intro-overlap"><HeroSection active={videoActive||!loading} brandActive={!loading} onVideoReady={ready} onNavigate={navigate}/></div>}
       {active==='about-course'&&<div className="intro-overlap"><WhyThisCourseSection onNavigate={navigate} techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/></div>}
       {active==='course-benefits'&&<CourseBenefitsSection techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/>}
       {active==='audience'&&<AudienceSection techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/>}
       {active==='curriculum'&&<CourseProgramSection assemblyActive={!loading&&assemblyReady}/>}
+      {active==='learning'&&<LearningProcessSection assemblyActive={!loading&&assemblyReady}/>}
       {active==='cyber-awareness'&&<CyberAwarenessSection/>}
       {active!=='home'&&<button className={"sector-shell__menu"+((active==='about-course'||active==='course-benefits'||active==='audience')?' sector-shell__menu--about':'')} type="button" aria-label={t('menu')} aria-expanded={menuOpen}
         onPointerEnter={e=>{if(e.pointerType==='mouse')menuText.play();}} onPointerLeave={menuText.stop}

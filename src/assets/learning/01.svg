@@ -1,0 +1,45 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="learning-0-01-step-learning 1" opacity="0.6">
+<path id="learning-0-Vector" d="M23.3335 43.3335V23.3335H43.3335M156.667 23.3335H176.667V43.3335M23.3335 156.667V176.667H43.3335M156.667 176.667H176.667V156.667" stroke-width="0.8" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_2" opacity="0.24" d="M40 35.8335V164.167" stroke-width="0.4" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_3" opacity="0.24" d="M60 35.8335V164.167" stroke-width="0.4" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_4" opacity="0.24" d="M80 35.8335V164.167" stroke-width="0.4" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_5" opacity="0.24" d="M100 35.8335V164.167" stroke-width="0.4" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_6" opacity="0.24" d="M120 35.8335V164.167" stroke-width="0.4" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_7" opacity="0.24" d="M140 35.8335V164.167" stroke-width="0.4" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_8" opacity="0.24" d="M160 35.8335V164.167" stroke-width="0.4" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_9" opacity="0.24" d="M35.8335 40H164.167" stroke-width="0.4" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_10" opacity="0.24" d="M35.8335 60H164.167" stroke-width="0.4" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_11" opacity="0.24" d="M35.8335 80H164.167" stroke-width="0.4" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_12" opacity="0.24" d="M35.8335 100H164.167" stroke-width="0.4" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_13" opacity="0.24" d="M35.8335 120H164.167" stroke-width="0.4" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_14" opacity="0.24" d="M35.8335 140H164.167" stroke-width="0.4" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_15" opacity="0.24" d="M35.8335 160H164.167" stroke-width="0.4" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_16" d="M40.8335 114.167H60.0002V147.5H40.8335V114.167Z" stroke-linecap="square" stroke="#AFC3CC"/>
+<path id="learning-0-Vector_17" d="M45 120.833H55.8333" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_18" d="M45 125H51.6667" stroke-linecap="square" stroke="#607986"/>
+<text id="learning-0-01" fill="#607986" style="white-space: pre" xml:space="preserve" font-family="Inter" font-size="7" letter-spacing="0em"><tspan x="41" y="110.545">01</tspan></text>
+<path id="learning-0-Vector_19" d="M60 130.833H62.5V116.667H65" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_20" d="M65 100H84.1667V133.333H65V100Z" stroke-linecap="square" stroke="#AFC3CC"/>
+<path id="learning-0-Vector_21" d="M69.1665 106.667H79.9998" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_22" d="M69.1665 110.833H75.8332" stroke-linecap="square" stroke="#607986"/>
+<text id="learning-0-02" fill="#607986" style="white-space: pre" xml:space="preserve" font-family="Inter" font-size="7" letter-spacing="0em"><tspan x="65" y="96.5455">02</tspan></text>
+<path id="learning-0-Vector_23" d="M84.1665 116.667H86.6665V102.5H89.1665" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_24" d="M89.1665 85.8335H108.333V119.167H89.1665V85.8335Z" stroke-linecap="square" stroke="#AFC3CC"/>
+<path id="learning-0-Vector_25" d="M93.3335 92.5H104.167" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_26" d="M93.3335 96.6665H100" stroke-linecap="square" stroke="#607986"/>
+<text id="learning-0-03" fill="#607986" style="white-space: pre" xml:space="preserve" font-family="Inter" font-size="7" letter-spacing="0em"><tspan x="89" y="82.5455">03</tspan></text>
+<path id="learning-0-Vector_27" d="M108.333 102.5H110.833V88.3335H113.333" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_28" d="M113.333 71.6665H132.5V105H113.333V71.6665Z" stroke-linecap="square" stroke="#AFC3CC"/>
+<path id="learning-0-Vector_29" d="M117.5 78.3335H128.333" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_30" d="M117.5 82.5H124.167" stroke-linecap="square" stroke="#607986"/>
+<text id="learning-0-04" fill="#607986" style="white-space: pre" xml:space="preserve" font-family="Inter" font-size="7" letter-spacing="0em"><tspan x="113" y="68.5455">04</tspan></text>
+<path id="learning-0-Vector_31" d="M132.5 88.3332H135V74.1665H137.5" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_32" d="M137.5 57.5H156.667V90.8333H137.5V57.5Z" stroke-linecap="square" stroke="#DB7053"/>
+<path id="learning-0-Vector_33" d="M141.667 64.1665H152.5" stroke-linecap="square" stroke="#DB7053"/>
+<path id="learning-0-Vector_34" d="M141.667 68.3335H148.333" stroke-linecap="square" stroke="#607986"/>
+<text id="learning-0-05" fill="#607986" style="white-space: pre" xml:space="preserve" font-family="Inter" font-size="7" letter-spacing="0em"><tspan x="138" y="54.5455">05</tspan></text>
+<path id="learning-0-Vector_35" d="M40.8335 158.333H156.667" stroke-width="0.6" stroke-linecap="square" stroke="#607986"/>
+<path id="learning-0-Vector_36" d="M40.8335 158.333H108.333" stroke-width="1.3" stroke-linecap="square" stroke="#DB7053"/>
+</g>
+</svg>
