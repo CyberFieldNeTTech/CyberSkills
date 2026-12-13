@@ -14,11 +14,11 @@ import { MenuPlus } from './components/PlusIcons';
 import { useButtonScramble, ButtonScrambleText } from './components/ButtonScramble';
 
 const sectors = [
-  {id:'home',uk:'Головна',en:'Home',transitionUk:'По той бік екрана',transitionEn:'Beyond the screen'},
-  {id:'about-course',uk:'Про курс',en:'About the course',transitionUk:'Чого тебе ще не навчили?',transitionEn:'What haven’t you been taught yet?'},
-  {id:'course-benefits',uk:'Переваги',en:'Benefits',transitionUk:'Що стоїть за знаннями?',transitionEn:'What lies behind knowledge?'},
-  {id:'audience',uk:'Для кого',en:'Who it is for',transitionUk:'Неважливо, з чого ти починаєш',transitionEn:'It doesn’t matter where you start'},
-  {id:'curriculum',uk:'Програма курсу',en:'Course program',transitionUk:'Що ти навчишся робити?',transitionEn:'What will you learn to do?'},
+  {id:'home',uk:'Головна',en:'Home',transitionUk:'THE GATEWAY',transitionEn:'THE GATEWAY'},
+  {id:'about-course',uk:'Про курс',en:'About the course',transitionUk:'KNOWLEDGE INTERFACE',transitionEn:'KNOWLEDGE INTERFACE'},
+  {id:'course-benefits',uk:'Переваги',en:'Benefits',transitionUk:'DATA MATRIX',transitionEn:'DATA MATRIX'},
+  {id:'audience',uk:'Для кого',en:'Who it is for',transitionUk:'PROFILE IDENTIFICATION',transitionEn:'PROFILE IDENTIFICATION'},
+  {id:'curriculum',uk:'Програма курсу',en:'Course program',transitionUk:'SKILL ARCHITECTURE',transitionEn:'SKILL ARCHITECTURE'},
   {id:'cyber-awareness',uk:'Кіберобізнаність',en:'Cyber awareness',transitionUk:'Кіберобізнаність',transitionEn:'Cyber awareness'},
 ] as const;
 const readSector=()=>sectors.find(s=>s.id===window.location.hash.slice(1))?.id ?? 'home';
