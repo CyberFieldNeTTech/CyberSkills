@@ -56,7 +56,7 @@ function ModuleCard({index,active}:{index:number;active:boolean}){
 }
 
 
-const portalSources=['module-01-core-gateway-clean-separated.svg?v=7','module-02-identity-vault.svg?v=9bae3d4b6536','module-03-network-mesh-v3.svg?v=58491367149d'];
+const portalSources=['module-01-core-gateway-clean-separated.svg?v=dc61e82a','module-02-identity-vault.svg?v=70d37f2c','module-03-network-mesh-v3.svg?v=e8d74999'];
 const portalBase=import.meta.env.BASE_URL+'portal-3d/';
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 const ease=(v:number)=>{const p=clamp(v);return p*p*(3-2*p);};
