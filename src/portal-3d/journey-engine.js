@@ -8,7 +8,7 @@ async function init0(layer,stage){
 const el=layer,card=layer.querySelector('[data-role="card"]'),depth=layer.querySelector('[data-role="depth"]'),err=layer.querySelector('[data-role="error"]');
 const fallback=layer.querySelector('[data-role="clean-fallback"]');
 const requestedMode='approved'||'approved';
-const approvedSource=portalBase+"module-01-core-gateway-clean-separated.svg?v=7";
+const approvedSource=portalBase+"module-01-core-gateway-clean-separated.svg?v=dc61e82a";
 if(('approved'||'refined')==='clean')fallback.style.display='block';
 if(requestedMode!=='clean'){fallback.src=requestedMode==='approved'?approvedSource:'https://raw.githubusercontent.com/CyberFieldNeTTech/CyberSkills/main/src/assets/curriculum/module-01-core-gateway.svg';fallback.style.display='block';}
 // Approved mode reveals only the ready animated scene, never the mismatched static artwork.
@@ -359,9 +359,9 @@ async function init1(layer,stage){
 const el=layer,card=layer.querySelector('[data-role="card"]'),depth=layer.querySelector('[data-role="depth"]'),err=layer.querySelector('[data-role="error"]');
 const fallback=layer.querySelector('[data-role="clean-fallback"]');
 const requestedMode='approved'||'approved';
-const approvedSource=portalBase+"module-02-identity-vault.svg?v=9bae3d4b6536";
+const approvedSource=portalBase+"module-02-identity-vault.svg?v=70d37f2c";
 if(('approved'||'refined')==='clean')fallback.style.display='block';
-if(requestedMode!=='clean'){fallback.src=requestedMode==='approved'?approvedSource:portalBase+"module-02-identity-vault.svg?v=9bae3d4b6536";fallback.style.display='block';}
+if(requestedMode!=='clean'){fallback.src=requestedMode==='approved'?approvedSource:portalBase+"module-02-identity-vault.svg?v=70d37f2c";fallback.style.display='block';}
 // Approved mode reveals only the ready animated scene, never the mismatched static artwork.
 if(requestedMode==='approved'){fallback.style.display='block';el.dataset.loading='true';}
 try{
@@ -370,7 +370,7 @@ const scene=new T.Scene();scene.fog=new T.Fog('#F1F6F4',10,42);
 const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);el.prepend(renderer.domElement);cleanups.push(()=>{const geometries=new Set(),materials=new Set();scene.traverse(object=>{if(object.geometry)geometries.add(object.geometry);if(object.material)for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);});geometries.forEach(geometry=>geometry.dispose());materials.forEach(material=>material.dispose());renderer.renderLists.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();});if(requestedMode==='approved')renderer.domElement.style.visibility='hidden';
 const camera=new T.PerspectiveCamera(42,1,.1,100);
 // Preserve the approved SVG; split its rasterization into complementary depth bands.
-const source=portalBase+"module-02-identity-vault.svg?v=9bae3d4b6536";
+const source=portalBase+"module-02-identity-vault.svg?v=70d37f2c";
 const mode='approved'||"approved";
 const approvedMode=mode==="approved";
 const detailMode=mode==="detail";
@@ -699,9 +699,9 @@ async function init2(layer,stage){
 const el=layer,card=layer.querySelector('[data-role="card"]'),depth=layer.querySelector('[data-role="depth"]'),err=layer.querySelector('[data-role="error"]');
 const fallback=layer.querySelector('[data-role="clean-fallback"]');
 const requestedMode='approved';
-const approvedSource=portalBase+"module-03-network-mesh-v3.svg?v=58491367149d";
+const approvedSource=portalBase+"module-03-network-mesh-v3.svg?v=e8d74999";
 if(('approved'||'refined')==='clean')fallback.style.display='block';
-if(requestedMode!=='clean'){fallback.src=requestedMode==='approved'?approvedSource:portalBase+"module-03-network-mesh-v3.svg?v=58491367149d";fallback.style.display='block';}
+if(requestedMode!=='clean'){fallback.src=requestedMode==='approved'?approvedSource:portalBase+"module-03-network-mesh-v3.svg?v=e8d74999";fallback.style.display='block';}
 // Approved mode reveals only the ready animated scene, never the mismatched static artwork.
 if(requestedMode==='approved'){fallback.style.display='block';el.dataset.loading='true';}
 try{
@@ -710,7 +710,7 @@ const scene=new T.Scene();scene.fog=new T.Fog('#F1F6F4',10,42);
 const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);el.prepend(renderer.domElement);cleanups.push(()=>{const geometries=new Set(),materials=new Set();scene.traverse(object=>{if(object.geometry)geometries.add(object.geometry);if(object.material)for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);});geometries.forEach(geometry=>geometry.dispose());materials.forEach(material=>material.dispose());renderer.renderLists.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();});if(requestedMode==='approved')renderer.domElement.style.visibility='hidden';
 const camera=new T.PerspectiveCamera(42,1,.1,100);
 // Preserve the approved SVG; split its rasterization into complementary depth bands.
-const source=portalBase+"module-03-network-mesh-v3.svg?v=58491367149d";
+const source=portalBase+"module-03-network-mesh-v3.svg?v=e8d74999";
 const mode="approved";
 const approvedMode=mode==="approved";
 const detailMode=mode==="detail";
