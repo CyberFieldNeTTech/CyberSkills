@@ -76,39 +76,19 @@
  .learning--live .learning__card:not(.is-assembled){perspective:1500px;overflow:hidden;}
 }
 
-/* Figma 690:548 — one coordinate space for the desktop sector and its sibling navigation. */
+/* Anchor HUD to the viewport, not a centered letterboxed artboard.
+   Card geometry retains its uniform scale; x/y anchors follow the full viewport. */
 @media(min-width:1001px){
- .sector-shell--learning{
-  --learning-u:min(calc(100vw / 1920),calc(max(740px,100svh) / 1002));
-  --learning-x:max(0px,(100vw - 1920 * var(--learning-u))/2);
-  --learning-y:max(0px,(max(740px,100svh) - 1002 * var(--learning-u))/2);
- }
- .sector-shell--learning .learning{
-  --lu:var(--learning-u);--ly:var(--learning-u);--lx:var(--learning-x);
- }
- .sector-shell--learning .learning__sector{
-  top:calc(var(--learning-y) + 40 * var(--lu));gap:calc(36 * var(--lu));
-  font-size:calc(16 * var(--lu));letter-spacing:calc(-.32 * var(--lu));
- }
- .sector-shell--learning .learning__sector span:first-child{
-  width:calc(63 * var(--lu));flex:none;font-size:calc(20 * var(--lu));letter-spacing:calc(-.2 * var(--lu));
- }
- .sector-shell--learning .learning__tech{
-  top:calc(var(--learning-y) + var(--y) * var(--lu));
-  font-size:calc(12 * var(--lu));letter-spacing:calc(-.72 * var(--lu));
- }
- .sector-shell--learning .learning__card{top:calc(var(--learning-y) + var(--y) * var(--lu));}
- .sector-shell--learning .sector-shell__menu{
-  left:calc(var(--learning-x) + 1773 * var(--learning-u));right:auto;
-  top:calc(var(--learning-y) + 40 * var(--learning-u));
-  font-size:calc(20 * var(--learning-u));letter-spacing:calc(-.2 * var(--learning-u));gap:calc(20 * var(--learning-u));
- }
- .sector-shell--learning .sector-shell__controls{position:absolute;inset:0;display:block;padding:0;pointer-events:none;background:none;}
- .sector-shell--learning .sector-shell__link{
-  position:absolute;pointer-events:auto;font-size:calc(20 * var(--learning-u));letter-spacing:calc(-.2 * var(--learning-u));
-  gap:calc(20 * var(--learning-u));line-height:.8;
- }
- .sector-shell--learning .sector-shell__link:first-child{left:calc(var(--learning-x) + 1623 * var(--learning-u));top:calc(var(--learning-y) + 900 * var(--learning-u));}
- .sector-shell--learning .sector-shell__link:last-child{left:calc(var(--learning-x) + 1587 * var(--learning-u));top:calc(var(--learning-y) + 946 * var(--learning-u));}
- .sector-shell--learning .sector-shell__menu svg,.sector-shell--learning .sector-shell__link svg{width:calc(16 * var(--learning-u));height:calc(16 * var(--learning-u));flex:none;}
+ .sector-shell--learning{position:relative;--learning-xu:calc(100vw / 1920);--learning-yu:calc(max(740px,100svh) / 1002);}
+ .sector-shell--learning .learning{--lu:min(var(--learning-xu),var(--learning-yu));--ly:var(--learning-yu);--lx:0px;}
+ .sector-shell--learning .learning__sector{left:60px;top:40px;gap:36px;font-size:16px;letter-spacing:-.32px;}
+ .sector-shell--learning .learning__sector span:first-child{width:63px;flex:none;font-size:20px;letter-spacing:-.2px;}
+ .sector-shell--learning .learning__tech{left:calc(var(--x) * var(--learning-xu));top:calc(var(--y) * var(--learning-yu));font-size:12px;letter-spacing:-.72px;opacity:1;}
+ .sector-shell--learning .learning__tech:nth-of-type(4),.sector-shell--learning .learning__tech:nth-of-type(5),.sector-shell--learning .learning__tech:nth-of-type(6){left:auto;right:66px;}
+ .sector-shell--learning .learning__card{left:calc(60px + (var(--x) - 60) * var(--lu));top:calc(200 * var(--ly) + (var(--y) - 200) * var(--lu));}
+ .sector-shell--learning .sector-shell__menu{left:auto;right:60px;top:40px;font-size:20px;letter-spacing:-.2px;gap:20px;}
+ .sector-shell--learning .sector-shell__controls{position:absolute;inset:auto 60px 40px auto;display:flex;flex-direction:column;align-items:flex-end;gap:30px;padding:0;pointer-events:none;background:none;}
+ .sector-shell--learning .sector-shell__link{position:relative;pointer-events:auto;font-size:20px;letter-spacing:-.2px;gap:20px;line-height:.8;}
+ .sector-shell--learning .sector-shell__link:last-child{margin-right:23px;}
+ .sector-shell--learning .sector-shell__menu svg,.sector-shell--learning .sector-shell__link svg{width:16px;height:16px;flex:none;}
 }
