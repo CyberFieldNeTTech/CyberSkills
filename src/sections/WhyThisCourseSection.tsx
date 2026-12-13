@@ -37,7 +37,7 @@ export default function WhyThisCourseSection({ onNavigate, techActive, assemblyA
   useEffect(()=>{
     setArtReady(new Set());
     if(!assemblyActive || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    const timers=cards.map((name,i)=>window.setTimeout(()=>setArtReady(old=>new Set(old).add(name)),550+i*150));
+    const timers=cards.map((name,i)=>window.setTimeout(()=>setArtReady(old=>new Set(old).add(name)),950+i*350));
     return()=>timers.forEach(timer=>window.clearTimeout(timer));
   },[assemblyActive]);
   const [visibleCards, setVisibleCards] = useState<Set<string>>(() => new Set());
@@ -189,7 +189,7 @@ export default function WhyThisCourseSection({ onNavigate, techActive, assemblyA
             </a>)}
         </nav>
         <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true"><TechnicalRows lines={['Cyber','Field','NeT']} active={techActive} delay={0}/></div>
-        <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true"><TechnicalRows lines={['The','Grand','Cyber','Skills']} active={techActive} delay={.03} scramble/></div>
+        <div className={'why-course__course-label' + (revealed.has('course') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="course" aria-hidden="true"><TechnicalRows lines={['The','Grand','Cyber','Skills']} active={techActive} delay={.18} scramble/></div>
         <>{
           [
             ['NODE :', '024', '\u00a0', 'MODE :', 'SECURE', '\u00a0', 'ACCESS :', 'FULL', '\u00a0', 'STATUS :', 'READY'],
@@ -205,7 +205,7 @@ export default function WhyThisCourseSection({ onNavigate, techActive, assemblyA
             const id = 'system-' + index;
             return (
               <div key={id} className={'why-course__system why-course__system--' + (index + 1) + (revealed.has(id) ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id={id}>
-                <TechnicalRows lines={lines} active={techActive} delay={(index%3)*.035} scramble={index%3===1}/>
+                <TechnicalRows lines={lines} active={techActive} delay={.30+index*.13} scramble={index%3===1}/>
               </div>
             );
           })
@@ -237,7 +237,7 @@ export default function WhyThisCourseSection({ onNavigate, techActive, assemblyA
                   <span className="why-course__icon" aria-hidden="true">
                     <span className="why-course__art" dangerouslySetInnerHTML={{ __html: graphics[name] }} />
                   </span>
-                  <span className="why-course__card-title" aria-hidden="true"><HeroDecode text={title} active={assemblyActive} delay={850+index*150} step={12} scrambleTime={90} interval={40} highlight={false} wordWrap/></span>
+                  <span className="why-course__card-title" aria-hidden="true"><HeroDecode text={title} active={assemblyActive} delay={1350+index*350} step={Math.max(10, Math.floor(480/Math.max(1,title.length-1)))} scrambleTime={180} interval={45} highlight={false} wordWrap/></span>
                   <span className={'why-course__description' + (english ? ' why-course__description--en' : '')} id={'why-course-' + name}><TextType key={description + String(active)} text={description} active={active} typingSpeed={20} initialDelay={350} /></span>
                 </span>
               </button>
