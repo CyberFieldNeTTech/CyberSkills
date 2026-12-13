@@ -202,9 +202,12 @@ export default function WhyThisCourseSection({ onNavigate, techActive, assemblyA
             ['TRAINING', 'PROTOCOL', '\u00a0', '[ 001 —', '003 ]', '\u00a0', 'INITIALIZED'],
           ].map((lines, index) => {
             const id = 'system-' + index;
+            const rightOrder = [0, 3, 8];
+            const rightIndex = rightOrder.indexOf(index);
+            const rightDelay = [0.30, 0.30 + 0.022 * 45 + 0.16 + 0.22, 0.30 + 0.022 * (45 + 33) + 0.24 + 0.44][rightIndex];
             return (
               <div key={id} className={'why-course__system why-course__system--' + (index + 1) + (revealed.has(id) ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id={id}>
-                <TechnicalRows lines={lines} active={techActive} delay={.30+index*.13} scramble={index%3===1}/>
+                <TechnicalRows lines={lines} active={techActive} delay={rightIndex >= 0 ? rightDelay : .30+index*.13} scramble={rightIndex < 0 && index%3===1} diagnostic={rightIndex >= 0}/>
               </div>
             );
           })
