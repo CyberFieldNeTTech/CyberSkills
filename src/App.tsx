@@ -60,7 +60,7 @@ export default function App(){
       activeRef.current=target.id;setActive(target.id);return;
     }
     lock.current=true;
-    setTransfer({id:target.id,number:String(index+1).padStart(3,'0'),title:english?target.en:target.uk});
+    setTransfer({from:activeRef.current,id:target.id,number:String(index+1).padStart(3,'0'),title:english?target.en:target.uk});
   },[english]);
   useEffect(()=>{
     const onHistory=()=>{
