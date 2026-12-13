@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import './SectorTransition.scss';
 
-export type SectorTarget = { id: string; number: string; title: string };
-export default function SectorTransition({target,onLand,onAssembly,onComplete}:{target:SectorTarget;onLand:(id:string)=>void;onAssembly:()=>void;onComplete:(id:string)=>void}) {
+export type SectorTarget = { id: string; number: string; title: string; from?: string };
+function LegacySectorTransition({target,onLand,onAssembly,onComplete}:{target:SectorTarget;onLand:(id:string)=>void;onAssembly:()=>void;onComplete:(id:string)=>void}) {
   const root=useRef<HTMLDivElement>(null);
   const grid=useRef<SVGSVGElement>(null);
   const title=useRef<HTMLSpanElement>(null);
@@ -166,4 +166,75 @@ export default function SectorTransition({target,onLand,onAssembly,onComplete}:{
     <div className="sector-transfer__number"><span className="sector-transfer__measure">{'SECTOR '+target.number+'//'}</span><span ref={number}/></div>
     <div className="sector-transfer__title"><span className="sector-transfer__measure">{target.title}</span><span ref={title}/></div>
   </div>;
+}
+
+function GridTransfer({target,onLand,onAssembly,onComplete}:{target:SectorTarget;onLand:(id:string)=>void;onAssembly:()=>void;onComplete:(id:string)=>void}) {
+  const root=useRef<HTMLDivElement>(null);
+  const grid=useRef<SVGSVGElement>(null);
+  const label=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const node=root.current,svg=grid.current;
+    if(!node||!svg)return;
+    const ns='http://www.w3.org/2000/svg';
+    const w=window.innerWidth,h=window.innerHeight,cx=w/2,cy=h/2;
+    svg.setAttribute('viewBox','0 0 '+w+' '+h);
+    const vertical: {x:number;el:SVGPathElement}[]=[];
+    const horizontal: {y:number;el:SVGPathElement}[]=[];
+    const path=(color:string,width:number,opacity:number)=>{
+      const p=document.createElementNS(ns,'path');
+      p.setAttribute('fill','none');p.setAttribute('stroke',color);
+      p.setAttribute('stroke-width',String(width));p.setAttribute('opacity',String(opacity));
+      svg.appendChild(p);return p;
+    };
+    for(let x=0;x<=w+80;x+=80)vertical.push({x,el:path('#607986',.8,.46)});
+    for(let y=0;y<=h+80;y+=80)horizontal.push({y,el:path('#607986',.8,.46)});
+    const signal=path('#DB7053',2,0);
+    signal.setAttribute('stroke-linecap','round');
+    const state={bend:0,run:0,alpha:0};
+    const draw=()=>{
+      vertical.forEach(({x,el})=>{
+        const mid=cx+(x-cx)*(1-.32*state.bend);
+        el.setAttribute('d','M'+x+' 0 L'+mid+' '+cy+' L'+x+' '+h);
+      });
+      horizontal.forEach(({y,el})=>{
+        const mid=cy+(y-cy)*(1-.32*state.bend);
+        el.setAttribute('d','M0 '+y+' L'+cx+' '+mid+' L'+w+' '+y);
+      });
+      const y=Math.round(cy/80)*80;
+      const mid=cy+(y-cy)*(1-.32*state.bend);
+      const route='M0 '+y+' L'+cx+' '+mid+' L'+w+' '+y;
+      signal.setAttribute('d',route);
+      const len=Math.hypot(cx,mid-y)*2;
+      const packet=Math.min(180,w*.22);
+      signal.setAttribute('stroke-dasharray',packet+' '+(len+packet));
+      signal.setAttribute('stroke-dashoffset',String(packet-(len+packet)*state.run));
+      signal.setAttribute('opacity',String(state.alpha));
+    };
+    draw();
+    const oldOverflow=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    const ctx=gsap.context(()=>{
+      const tl=gsap.timeline({onComplete:()=>onComplete(target.id)});
+      tl.fromTo(node,{opacity:0},{opacity:1,duration:.24,ease:'power2.inOut'},0)
+        .to(state,{bend:1,duration:.33,ease:'power2.inOut',onUpdate:draw},.15)
+        .fromTo(label.current,{opacity:0,y:8},{opacity:1,y:0,duration:.18,ease:'power2.out'},.30)
+        .to(state,{run:1,alpha:1,duration:.32,ease:'none',onUpdate:draw},.27)
+        .call(()=>onLand(target.id),[],.48)
+        .to(state,{bend:0,alpha:0,duration:.34,ease:'power2.inOut',onUpdate:draw},.56)
+        .to(label.current,{opacity:0,y:-8,duration:.18,ease:'power2.in'},.72)
+        .call(onAssembly,[],.80)
+        .to(node,{opacity:0,duration:.27,ease:'power2.inOut'},.83);
+    },node);
+    return()=>{ctx.revert();svg.replaceChildren();document.body.style.overflow=oldOverflow;};
+  },[target,onLand,onAssembly,onComplete]);
+  return <div ref={root} className="sector-transfer sector-transfer--grid" role="status" aria-label={target.title}>
+    <svg ref={grid} className="sector-transfer__grid" aria-hidden="true"/>
+    <div ref={label} className="sector-transfer__coordinate">
+      <span>ACCESS GRANTED</span><strong>SECTOR {target.number}//</strong><span>{target.title}</span>
+    </div>
+  </div>;
+}
+
+export default function SectorTransition(props:{target:SectorTarget;onLand:(id:string)=>void;onAssembly:()=>void;onComplete:(id:string)=>void}) {
+  return props.target.from==='home'&&props.target.id==='about-course' ? <GridTransfer {...props}/> : <LegacySectorTransition {...props}/>;
 }
