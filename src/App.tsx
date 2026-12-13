@@ -91,7 +91,6 @@ export default function App(){
   },[navigate]);
   // Capture native section links too, without mounting any hidden sectors.
   const index=sectors.findIndex(s=>s.id===active);
-  const finishCurriculum=useCallback(()=>navigate('cyber-awareness'),[navigate]);
   const closeMenu=useCallback(()=>setMenuOpen(false),[]);
   const menuText=useButtonScramble(t('menu'));
   const longSector=active==='curriculum'||active==='cyber-awareness';
@@ -104,7 +103,7 @@ export default function App(){
       {active==='about-course'&&<div className="intro-overlap"><WhyThisCourseSection onNavigate={navigate} techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/></div>}
       {active==='course-benefits'&&<CourseBenefitsSection techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/>}
       {active==='audience'&&<AudienceSection techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/>}
-      {active==='curriculum'&&<CourseProgramSection assemblyActive={!loading&&assemblyReady} onComplete={finishCurriculum}/>}
+      {active==='curriculum'&&<CourseProgramSection assemblyActive={!loading&&assemblyReady}/>}
       {active==='cyber-awareness'&&<CyberAwarenessSection/>}
       {active!=='home'&&<button className={"sector-shell__menu"+((active==='about-course'||active==='course-benefits'||active==='audience')?' sector-shell__menu--about':'')} type="button" aria-label={t('menu')} aria-expanded={menuOpen}
         onPointerEnter={e=>{if(e.pointerType==='mouse')menuText.play();}} onPointerLeave={menuText.stop}

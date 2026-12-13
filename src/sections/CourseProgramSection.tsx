@@ -62,7 +62,7 @@ const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 const ease=(v:number)=>{const p=clamp(v);return p*p*(3-2*p);};
 type PortalState={global?:number;local:number;exit:number;entry:number;alpha:number;visible:boolean};
 
-export default function CourseProgramSection({assemblyActive=true,onComplete}:{assemblyActive?:boolean;onComplete?:()=>void}){
+export default function CourseProgramSection({assemblyActive=true}:{assemblyActive?:boolean}){
   const {i18n}=useTranslation();
   const [headingReady,setHeadingReady]=useState(false);
   const [activeMask,setActiveMask]=useState(0);
@@ -90,13 +90,12 @@ export default function CourseProgramSection({assemblyActive=true,onComplete}:{a
       span=(narrow?cardHeight:cardWidth)+(narrow?12:32);
     };
     measure();
-    const readScroll=()=>clamp((window.scrollY-sectionStart)/travel)*(media.matches?2.78:3);
+    const readScroll=()=>clamp((window.scrollY-sectionStart)/travel)*2.78;
     let current=readScroll(),last=0,frame=0,disposed=false,visible=false,interacted=false,mask=0,heading=false;
-    let completed=false;
     let unmountEngine:((()=>void)&{wake:()=>void})|undefined;let loadingEngine=false,engineFailed=false;
     const timeline=(i:number):PortalState=>{
       if(media.matches){const stage=Math.min(2,Math.floor(current+.11));return {local:1,exit:0,entry:1,alpha:i===stage?1:0,visible:i===stage};}
-      const x=current-i,entry=i===0?1:ease((x+.34)/.34),exit=ease((x-.78)/.22),alpha=1-exit;
+      const x=current-i,entry=i===0?1:ease((x+.34)/.34),exit=i===2?0:ease((x-.78)/.22),alpha=1-exit;
       return {local:clamp(x/.78),exit,entry,alpha,visible:(i===0||x>-.34)&&alpha>.0001};
     };
     const paint=()=>{
@@ -170,7 +169,6 @@ export default function CourseProgramSection({assemblyActive=true,onComplete}:{a
       current=!interacted||!visible||media.matches?target:current+(target-current)*(1-Math.exp(-dt/180));
       if(Math.abs(target-current)<.00001)current=target;
       if(current!==previous)paint();
-      if(!media.matches&&interacted&&visible&&target>=2.999&&current>=2.995&&!completed){completed=true;onComplete?.();}
       unmountEngine?.wake();
       if(visible&&current!==target)frame=requestAnimationFrame(tick);
       else last=0;
@@ -189,7 +187,7 @@ export default function CourseProgramSection({assemblyActive=true,onComplete}:{a
       events.forEach(event=>window.removeEventListener(event,interaction));
       window.removeEventListener('scroll',onScroll);window.removeEventListener('pageshow',restore);window.removeEventListener('resize',restore);media.removeEventListener('change',mode);
     };
-  },[onComplete]);
+  },[]);
   return <section ref={sectionRef} id="curriculum" className="curriculum-scroll curriculum-journey" data-cursor-theme="light">
     <div ref={sceneRef} className={'curriculum'+(headingReady?' heading-ready':'')}>
       <header className="curriculum__header"><h2><span>005//</span><span>{i18n.resolvedLanguage==='en'?'Program':'Програма'}</span></h2></header>
