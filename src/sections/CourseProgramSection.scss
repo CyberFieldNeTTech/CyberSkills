@@ -233,3 +233,7 @@
 .sector-shell--curriculum .sector-shell__controls{position:fixed;right:3.125%;bottom:3.6svh;left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:20px;background:none;padding:0;pointer-events:none;z-index:12;}
 .sector-shell--curriculum .sector-shell__link{pointer-events:auto;font-size:20px;line-height:1;}
 @media(max-width:1000px){.curriculum__hud{display:none;}.sector-shell--curriculum .sector-shell__link{font-size:14px;}.curriculum-journey .curriculum__header h2{gap:16px;font-size:14px;}}
+
+/* Shared world canvas is beneath the unchanged interactive card layers. */
+.curriculum-journey .curriculum__world{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+@media(prefers-reduced-motion:reduce){.curriculum-journey .curriculum__world{display:none!important;}}

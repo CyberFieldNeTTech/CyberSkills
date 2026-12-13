@@ -1,9 +1,49 @@
 const portalBase=import.meta.env.BASE_URL+'portal-3d/';
-// Approved three-portal WebGL renderer, extracted from the experimental journey.
+// Continuous Depth: one renderer, one world and one camera for all three portals.
 export function mountPortalJourney(layers,timeline){
-const abort=new AbortController(),cleanups=[],wakeups=[];let disposed=false;
+const abort=new AbortController(),cleanups=[],worlds=[];
+let disposed=false,renderer,scene,camera,T,raf=0,last=0;
+const START=9,GAP=17;
+const host=layers[0].parentElement;
+const clamp=x=>Math.max(0,Math.min(1,x));
+const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
 const yieldFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
-const idle=()=>new Promise(resolve=>{if('requestIdleCallback' in window)window.requestIdleCallback(resolve,{timeout:160});else setTimeout(resolve,32);});
+function resize(){
+ if(!renderer||!host)return;
+ const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
+ renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+ worlds.forEach(world=>world.resize());
+}
+function wake(){if(!disposed&&renderer&&!raf&&!document.hidden)raf=requestAnimationFrame(draw);}
+function draw(now){
+ raf=0;if(disposed||document.hidden||!renderer)return;
+ const states=[0,1,2].map(timeline);
+ if(!states.some(s=>s.visible)){last=0;return;}
+ const dt=last?Math.min(50,now-last):0;last=now;
+ const progress=clamp((states[0].global??0)/3)*3;
+ const stage=Math.min(2,Math.floor(progress)),local=progress-stage;
+ // The same camera travels forward along Z; it rests while the pair is being read.
+ const approach=ease(local/.515);
+ const depart=ease((local-.78)/.22);
+ const z=START-stage*GAP-7.1*approach-(GAP-7.1)*depart;
+ camera.position.set(0,0,z);camera.lookAt(0,0,z-1);
+ worlds.forEach((world,i)=>{
+  const distance=z-world.portal.position.z;
+  const near=distance>0?ease(distance/1.5):1-ease((-distance)/4.5);
+  const ahead=1-ease((distance-12)/32);
+  const state=states[i];
+  const reading=ease((state.local-.48)/.25);
+  // Incoming architecture is already present in the world, not a second canvas.
+  const behind=i<stage?0:1;
+  const opacity=near*ahead*behind*(i===stage?1-.91*reading*(1-depart):1-.91*ease((local-.48)/.25)*(1-depart));
+  world.portal.visible=opacity>.001&&distance>-5;
+  if(!world.portal.visible)return;
+  world.meshes.forEach(({object,opacity:base})=>{object.material.opacity=base*opacity;});
+  const motion=i===stage?1-ease((state.local-.52)/.2)*(1-depart):1;
+  world.movingArcs.forEach(mesh=>{mesh.rotation.z=(mesh.rotation.z+dt*.001*mesh.userData.angularSpeed*mesh.userData.direction*motion)%(Math.PI*2);});
+ });
+ renderer.render(scene,camera);raf=requestAnimationFrame(draw);
+}
 async function init0(layer,stage){
 const el=layer,card=layer.querySelector('[data-role="card"]'),depth=layer.querySelector('[data-role="depth"]'),err=layer.querySelector('[data-role="error"]');
 const fallback=layer.querySelector('[data-role="clean-fallback"]');
@@ -14,10 +54,7 @@ if(requestedMode!=='clean'){fallback.src=requestedMode==='approved'?approvedSour
 // Approved mode reveals only the ready animated scene, never the mismatched static artwork.
 if(requestedMode==='approved'){fallback.style.display='block';el.dataset.loading='true';}
 try{
-const T=await import('three');if(disposed)return;
-const scene=new T.Scene();scene.fog=new T.Fog('#F1F6F4',10,42);
-const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);el.prepend(renderer.domElement);cleanups.push(()=>{const geometries=new Set(),materials=new Set();scene.traverse(object=>{if(object.geometry)geometries.add(object.geometry);if(object.material)for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);});geometries.forEach(geometry=>geometry.dispose());materials.forEach(material=>material.dispose());renderer.renderLists.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();});if(requestedMode==='approved')renderer.domElement.style.visibility='hidden';
-const camera=new T.PerspectiveCamera(42,1,.1,100);
+if(disposed)return;
 // Preserve the approved SVG; split its rasterization into complementary depth bands.
 const source='https://raw.githubusercontent.com/CyberFieldNeTTech/CyberSkills/main/src/assets/curriculum/module-01-core-gateway.svg';
 const mode='approved'||"approved";
@@ -33,6 +70,8 @@ const response=await fetch(approvedMode?approvedSource:cleanMode?portalBase+"por
 const xml=await response.text();
 await yieldFrame();if(disposed)return;const doc=new DOMParser().parseFromString(xml,'image/svg+xml');await yieldFrame();if(disposed)return;
 if(doc.querySelector('parsererror'))throw new Error('Invalid SVG');
+// Remove semantic annotation layers without modifying source artwork or structural marks.
+doc.querySelectorAll('text, #module-labels, #technical-labels, #portal-labels, #annotations').forEach(node=>node.remove());
 const arcSpecs=[
  {r:324,a:-2.536,b:-2.076,w:3.1},
  {r:455.6,a:-2.876,b:-2.525,w:3.5},
@@ -175,8 +214,8 @@ const N=2048;
 async function raster(d){const blob=new Blob([new XMLSerializer().serializeToString(d)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').drawImage(img,0,0,N,N);return c;}finally{URL.revokeObjectURL(url);}}
 const base=cleanMode?null:await raster(baseDoc),accent=(!vectorMode||approvedMode)&&coral.length?await raster(accentDoc):null;
 if(approvedMode&&!accent)throw new Error('Orange layer missing from approved SVG');
-const portal=new T.Group();scene.add(portal);scene.fog=null;
-const bands=[{lo:0,hi:.25,z:-5.5},{lo:.25,hi:.43,z:-3.6},{lo:.43,hi:.64,z:-1.9},{lo:.64,hi:.82,z:-.8},{lo:.82,hi:1.5,z:0}];
+const portal=new T.Group();portal.position.z=-stage*GAP;portal.visible=false;scene.add(portal);
+const depthFactor=[1,1.15,.88][stage];const bands=[{lo:0,hi:.25,z:-5.5},{lo:.25,hi:.43,z:-3.6},{lo:.43,hi:.64,z:-1.9},{lo:.64,hi:.82,z:-.8},{lo:.82,hi:1.5,z:0}].map(b=>({...b,z:b.z*depthFactor}));
 const layers=[],signals=[],signalClocks=[],movingArcs=[],idleArchitecture=[],idleLines=[];
 const sharedTextures=new Map();
 function bandTexture(source,band){
@@ -323,34 +362,26 @@ if(approvedMode){
  }
  if(movingArcs.length!==arcSpecs.length)throw new Error('Independent arc count mismatch');
 }
-function alignBoundaryArcs(cameraZ){
+// A physical depth plane is assigned once per rail. No camera-dependent moving rail.
+function resizePortal(){
+ const h=host.clientHeight,w=host.clientWidth;
+ const size=Math.min(720,w-48,h-130);
+ const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/Math.max(1,h);
+ layers.forEach(g=>g.scale.setScalar(unit*(START-g.position.z)));
  for(const mesh of movingArcs){
-  const g=mesh.parent, b=g.userData.arcBoundary;if(!b)continue;
-  const near=(startZ-b.near)/(cameraZ-b.near),far=(startZ-b.far)/(cameraZ-b.far);
-  const projected=far*(1-b.weight)+near*b.weight;
-  const z=Math.abs(projected-1)<1e-8?b.far*(1-b.weight)+b.near*b.weight:(projected*cameraZ-startZ)/(projected-1);
-  g.position.z=z;
-  const h=el.clientHeight,w=el.clientWidth,size=Math.min(720,w-48,h-130);
-  const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;
-  g.scale.setScalar(unit*(startZ-z));
+  const g=mesh.parent,b=g.userData.arcBoundary;if(!b)continue;
+  g.position.z=b.far*(1-b.weight)+b.near*b.weight;
+  g.scale.setScalar(unit*(START-g.position.z));
  }
 }
-function animateIdle(t,p){
- const weight=media.matches?0:1-ease(p/.16);
- for(const {mesh,band} of idleArchitecture){
-  // Architecture only: leave every orange rail and its depth parent untouched.
-  mesh.rotation.z=band===4?weight*.035*Math.sin(t*.19):0;
-  const pulse=band<3?1+weight*(band===0?.004:.0025)*Math.sin(t*.85+band*.6):1;
-  mesh.scale.set(pulse,pulse,1);
-  mesh.position.z=band===0?weight*.012*Math.sin(t*.65):0;
- }
- for(const {mesh,opacity,phase} of idleLines)mesh.material.opacity=opacity*(1-weight*.10*(.5+.5*Math.sin(t*.8+phase)));
-}
-let startZ=9,progress=0,last=0,raf=0,arcTime=0,revealTime=null;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
-function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
-function wake(){if(!disposed&&!raf&&!document.hidden&&timeline(stage).visible)raf=requestAnimationFrame(draw);}
-function draw(now){raf=0;if(disposed)return;const state=timeline(stage);if(document.hidden||!state.visible){last=0;return;}raf=requestAnimationFrame(draw);const dt=last?Math.min(50,now-last):16;last=now;progress=state.local;const p=progress,flight=ease(p/.66),entry=state.entry??1,exit=state.exit??0;const approach=(1-entry)*24;camera.position.set(0,0,startZ+approach-7.1*flight-1.55*exit);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=entry*(1-(approvedMode?.93:1)*ease((p-.48)/.25))*(1-exit);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(g.rotation.z+dt*.001*g.userData.angularSpeed*g.userData.direction*(1-.92*ease((p-.5)/.22)))%(Math.PI*2);g.material.opacity=(g.userData.baseOpacity??1);});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode)animateIdle(arcTime,p);renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
-if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;for(const tex of sharedTextures.values()){await yieldFrame();if(disposed)return;renderer.initTexture(tex);}}addEventListener('resize',resize,{signal:abort.signal});wakeups.push(wake);wake();cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
+resizePortal();
+const meshes=[];
+portal.traverse(object=>{if(object.isMesh){object.renderOrder+=(2-stage)*1000;meshes.push({object,opacity:object.material.opacity});}});
+for(const tex of sharedTextures.values()){if(disposed)return;renderer.initTexture(tex);await yieldFrame();}
+if(disposed)return;
+worlds[stage]={portal,meshes,movingArcs,resize:resizePortal,layer,fallback};
+layer.dataset.ready='true';delete layer.dataset.loading;fallback.style.display='none';
+wake();
 }catch(e){if(disposed)return;layer.dataset.ready='error';delete el.dataset.loading;if(requestedMode==='approved')fallback.style.display='block';err.hidden=false;err.textContent='WebGL: '+String(e);}
 
 }
@@ -364,10 +395,7 @@ if(requestedMode!=='clean'){fallback.src=requestedMode==='approved'?approvedSour
 // Approved mode reveals only the ready animated scene, never the mismatched static artwork.
 if(requestedMode==='approved'){fallback.style.display='block';el.dataset.loading='true';}
 try{
-const T=await import('three');if(disposed)return;
-const scene=new T.Scene();scene.fog=new T.Fog('#F1F6F4',10,42);
-const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);el.prepend(renderer.domElement);cleanups.push(()=>{const geometries=new Set(),materials=new Set();scene.traverse(object=>{if(object.geometry)geometries.add(object.geometry);if(object.material)for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);});geometries.forEach(geometry=>geometry.dispose());materials.forEach(material=>material.dispose());renderer.renderLists.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();});if(requestedMode==='approved')renderer.domElement.style.visibility='hidden';
-const camera=new T.PerspectiveCamera(42,1,.1,100);
+if(disposed)return;
 // Preserve the approved SVG; split its rasterization into complementary depth bands.
 const source=portalBase+"module-02-identity-vault.svg?v=70d37f2c";
 const mode='approved'||"approved";
@@ -383,6 +411,8 @@ const response=await fetch(approvedMode?approvedSource:source);if(!response.ok)t
 const xml=await response.text();
 await yieldFrame();if(disposed)return;const doc=new DOMParser().parseFromString(xml,'image/svg+xml');await yieldFrame();if(disposed)return;
 if(doc.querySelector('parsererror'))throw new Error('Invalid SVG');
+// Remove semantic annotation layers without modifying source artwork or structural marks.
+doc.querySelectorAll('text, #module-labels, #technical-labels, #portal-labels, #annotations').forEach(node=>node.remove());
 const arcSpecs=[
  {r:499,a:-1.43,b:-1.00,w:3.4},
  {r:456,a:-2.88,b:-2.53,w:3.5},
@@ -518,8 +548,8 @@ const N=2048;
 async function raster(d){const blob=new Blob([new XMLSerializer().serializeToString(d)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').drawImage(img,0,0,N,N);return c;}finally{URL.revokeObjectURL(url);}}
 const base=cleanMode?null:await raster(baseDoc).catch(e=>{throw new Error('Base SVG raster: '+e.message)}),accent=(!vectorMode||approvedMode)&&coral.length?await raster(accentDoc).catch(e=>{throw new Error('Accent SVG raster: '+e.message)}):null;
 if(approvedMode&&!accent)throw new Error('Orange layer missing from approved SVG');
-const portal=new T.Group();scene.add(portal);scene.fog=null;
-const bands=[{lo:0,hi:.25,z:-5.5},{lo:.25,hi:.43,z:-3.6},{lo:.43,hi:.64,z:-1.9},{lo:.64,hi:.82,z:-.8},{lo:.82,hi:1.5,z:0}];
+const portal=new T.Group();portal.position.z=-stage*GAP;portal.visible=false;scene.add(portal);
+const depthFactor=[1,1.15,.88][stage];const bands=[{lo:0,hi:.25,z:-5.5},{lo:.25,hi:.43,z:-3.6},{lo:.43,hi:.64,z:-1.9},{lo:.64,hi:.82,z:-.8},{lo:.82,hi:1.5,z:0}].map(b=>({...b,z:b.z*depthFactor}));
 const layers=[],signals=[],signalClocks=[],movingArcs=[],idleArchitecture=[],idleLines=[];
 const sharedTextures=new Map();
 function bandTexture(source,band){
@@ -663,34 +693,26 @@ if(approvedMode){
  }
  if(movingArcs.length!==arcSpecs.length)throw new Error('Independent arc count mismatch');
 }
-function alignBoundaryArcs(cameraZ){
+// A physical depth plane is assigned once per rail. No camera-dependent moving rail.
+function resizePortal(){
+ const h=host.clientHeight,w=host.clientWidth;
+ const size=Math.min(720,w-48,h-130);
+ const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/Math.max(1,h);
+ layers.forEach(g=>g.scale.setScalar(unit*(START-g.position.z)));
  for(const mesh of movingArcs){
-  const g=mesh.parent, b=g.userData.arcBoundary;if(!b)continue;
-  const near=(startZ-b.near)/(cameraZ-b.near),far=(startZ-b.far)/(cameraZ-b.far);
-  const projected=far*(1-b.weight)+near*b.weight;
-  const z=Math.abs(projected-1)<1e-8?b.far*(1-b.weight)+b.near*b.weight:(projected*cameraZ-startZ)/(projected-1);
-  g.position.z=z;
-  const h=el.clientHeight,w=el.clientWidth,size=Math.min(720,w-48,h-130);
-  const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;
-  g.scale.setScalar(unit*(startZ-z));
+  const g=mesh.parent,b=g.userData.arcBoundary;if(!b)continue;
+  g.position.z=b.far*(1-b.weight)+b.near*b.weight;
+  g.scale.setScalar(unit*(START-g.position.z));
  }
 }
-function animateIdle(t,p){
- const weight=media.matches?0:1-ease(p/.16);
- for(const {mesh,band} of idleArchitecture){
-  // Architecture only: leave every orange rail and its depth parent untouched.
-  mesh.rotation.z=0;
-  const pulse=1;
-  mesh.scale.set(pulse,pulse,1);
-  mesh.position.z=0;
- }
- for(const {mesh,opacity,phase} of idleLines)mesh.material.opacity=opacity*(1-weight*.10*(.5+.5*Math.sin(t*.8+phase)));
-}
-let startZ=9,progress=0,last=0,raf=0,arcTime=0,revealTime=null;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
-function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
-function wake(){if(!disposed&&!raf&&!document.hidden&&timeline(stage).visible)raf=requestAnimationFrame(draw);}
-function draw(now){raf=0;if(disposed)return;const state=timeline(stage);if(document.hidden||!state.visible){last=0;return;}raf=requestAnimationFrame(draw);const dt=last?Math.min(50,now-last):16;last=now;progress=state.local;const p=progress,flight=ease(p/.66),entry=state.entry??1,exit=state.exit??0;const approach=(1-entry)*24;camera.position.set(0,0,startZ+approach-7.1*flight-1.55*exit);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=entry*(1-(approvedMode?.93:1)*ease((p-.48)/.25))*(1-exit);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(g.rotation.z+dt*.001*g.userData.angularSpeed*g.userData.direction*(1-.92*ease((p-.5)/.22)))%(Math.PI*2);g.material.opacity=(g.userData.baseOpacity??1);});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode){animateIdle(arcTime,p);for(const g of signals)g.material.opacity=media.matches?1:1-.09*(.5+.5*Math.sin(arcTime*1.1));}renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
-if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;for(const tex of sharedTextures.values()){await yieldFrame();if(disposed)return;renderer.initTexture(tex);}}addEventListener('resize',resize,{signal:abort.signal});wakeups.push(wake);wake();cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
+resizePortal();
+const meshes=[];
+portal.traverse(object=>{if(object.isMesh){object.renderOrder+=(2-stage)*1000;meshes.push({object,opacity:object.material.opacity});}});
+for(const tex of sharedTextures.values()){if(disposed)return;renderer.initTexture(tex);await yieldFrame();}
+if(disposed)return;
+worlds[stage]={portal,meshes,movingArcs,resize:resizePortal,layer,fallback};
+layer.dataset.ready='true';delete layer.dataset.loading;fallback.style.display='none';
+wake();
 }catch(e){if(disposed)return;layer.dataset.ready='error';delete el.dataset.loading;if(requestedMode==='approved')fallback.style.display='block';err.hidden=false;err.textContent='WebGL: '+String(e);}
 
 }
@@ -704,10 +726,7 @@ if(requestedMode!=='clean'){fallback.src=requestedMode==='approved'?approvedSour
 // Approved mode reveals only the ready animated scene, never the mismatched static artwork.
 if(requestedMode==='approved'){fallback.style.display='block';el.dataset.loading='true';}
 try{
-const T=await import('three');if(disposed)return;
-const scene=new T.Scene();scene.fog=new T.Fog('#F1F6F4',10,42);
-const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);el.prepend(renderer.domElement);cleanups.push(()=>{const geometries=new Set(),materials=new Set();scene.traverse(object=>{if(object.geometry)geometries.add(object.geometry);if(object.material)for(const material of Array.isArray(object.material)?object.material:[object.material])materials.add(material);});geometries.forEach(geometry=>geometry.dispose());materials.forEach(material=>material.dispose());renderer.renderLists.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();});if(requestedMode==='approved')renderer.domElement.style.visibility='hidden';
-const camera=new T.PerspectiveCamera(42,1,.1,100);
+if(disposed)return;
 // Preserve the approved SVG; split its rasterization into complementary depth bands.
 const source=portalBase+"module-03-network-mesh-v3.svg?v=e8d74999";
 const mode="approved";
@@ -723,6 +742,8 @@ const response=await fetch(approvedMode?approvedSource:source);if(!response.ok)t
 const xml=await response.text();
 await yieldFrame();if(disposed)return;const doc=new DOMParser().parseFromString(xml,'image/svg+xml');await yieldFrame();if(disposed)return;
 if(doc.querySelector('parsererror'))throw new Error('Invalid SVG');
+// Remove semantic annotation layers without modifying source artwork or structural marks.
+doc.querySelectorAll('text, #module-labels, #technical-labels, #portal-labels, #annotations').forEach(node=>node.remove());
 const arcSpecs=[
  {r:499,a:-1.43,b:-1.00,w:3.4},
  {r:456,a:-2.88,b:-2.53,w:3.5},
@@ -858,8 +879,8 @@ const N=2048;
 async function raster(d){const blob=new Blob([new XMLSerializer().serializeToString(d)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').drawImage(img,0,0,N,N);return c;}finally{URL.revokeObjectURL(url);}}
 const base=cleanMode?null:await raster(baseDoc).catch(e=>{throw new Error('Base SVG raster: '+e.message)}),accent=(!vectorMode||approvedMode)&&coral.length?await raster(accentDoc).catch(e=>{throw new Error('Accent SVG raster: '+e.message)}):null;
 if(approvedMode&&!accent)throw new Error('Orange layer missing from approved SVG');
-const portal=new T.Group();scene.add(portal);scene.fog=null;
-const bands=[{lo:0,hi:.25,z:-5.5},{lo:.25,hi:.43,z:-3.6},{lo:.43,hi:.64,z:-1.9},{lo:.64,hi:.82,z:-.8},{lo:.82,hi:1.5,z:0}];
+const portal=new T.Group();portal.position.z=-stage*GAP;portal.visible=false;scene.add(portal);
+const depthFactor=[1,1.15,.88][stage];const bands=[{lo:0,hi:.25,z:-5.5},{lo:.25,hi:.43,z:-3.6},{lo:.43,hi:.64,z:-1.9},{lo:.64,hi:.82,z:-.8},{lo:.82,hi:1.5,z:0}].map(b=>({...b,z:b.z*depthFactor}));
 const layers=[],signals=[],signalClocks=[],movingArcs=[],idleArchitecture=[],idleLines=[];
 const sharedTextures=new Map();
 function bandTexture(source,band){
@@ -1003,51 +1024,51 @@ if(approvedMode){
  }
  if(movingArcs.length!==arcSpecs.length)throw new Error('Independent arc count mismatch');
 }
-function alignBoundaryArcs(cameraZ){
+// A physical depth plane is assigned once per rail. No camera-dependent moving rail.
+function resizePortal(){
+ const h=host.clientHeight,w=host.clientWidth;
+ const size=Math.min(720,w-48,h-130);
+ const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/Math.max(1,h);
+ layers.forEach(g=>g.scale.setScalar(unit*(START-g.position.z)));
  for(const mesh of movingArcs){
-  const g=mesh.parent, b=g.userData.arcBoundary;if(!b)continue;
-  const near=(startZ-b.near)/(cameraZ-b.near),far=(startZ-b.far)/(cameraZ-b.far);
-  const projected=far*(1-b.weight)+near*b.weight;
-  const z=Math.abs(projected-1)<1e-8?b.far*(1-b.weight)+b.near*b.weight:(projected*cameraZ-startZ)/(projected-1);
-  g.position.z=z;
-  const h=el.clientHeight,w=el.clientWidth,size=Math.min(720,w-48,h-130);
-  const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;
-  g.scale.setScalar(unit*(startZ-z));
+  const g=mesh.parent,b=g.userData.arcBoundary;if(!b)continue;
+  g.position.z=b.far*(1-b.weight)+b.near*b.weight;
+  g.scale.setScalar(unit*(START-g.position.z));
  }
 }
-function animateIdle(t,p){
- const weight=media.matches?0:1-ease(p/.16);
- for(const {mesh,band} of idleArchitecture){
-  // Architecture only: leave every orange rail and its depth parent untouched.
-  mesh.rotation.z=0;
-  const pulse=1;
-  mesh.scale.set(pulse,pulse,1);
-  mesh.position.z=0;
- }
- for(const {mesh,opacity,phase} of idleLines)mesh.material.opacity=opacity*(1-weight*.10*(.5+.5*Math.sin(t*.8+phase)));
-}
-let startZ=9,progress=0,last=0,raf=0,arcTime=0,revealTime=null;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
-function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
-function wake(){if(!disposed&&!raf&&!document.hidden&&timeline(stage).visible)raf=requestAnimationFrame(draw);}
-function draw(now){raf=0;if(disposed)return;const state=timeline(stage);if(document.hidden||!state.visible){last=0;return;}raf=requestAnimationFrame(draw);const dt=last?Math.min(50,now-last):16;last=now;progress=state.local;const p=progress,flight=ease(p/.66),entry=state.entry??1,exit=state.exit??0;const approach=(1-entry)*24;camera.position.set(0,0,startZ+approach-7.1*flight-1.55*exit);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=entry*(1-(approvedMode?.93:1)*ease((p-.48)/.25))*(1-exit);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(g.rotation.z+dt*.001*g.userData.angularSpeed*g.userData.direction*(1-.92*ease((p-.5)/.22)))%(Math.PI*2);g.material.opacity=(g.userData.baseOpacity??1);});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode){animateIdle(arcTime,p);for(const g of signals)g.material.opacity=media.matches?1:1-.09*(.5+.5*Math.sin(arcTime*1.1));}renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
-if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;for(const tex of sharedTextures.values()){await yieldFrame();if(disposed)return;renderer.initTexture(tex);}}addEventListener('resize',resize,{signal:abort.signal});wakeups.push(wake);wake();cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
+resizePortal();
+const meshes=[];
+portal.traverse(object=>{if(object.isMesh){object.renderOrder+=(2-stage)*1000;meshes.push({object,opacity:object.material.opacity});}});
+for(const tex of sharedTextures.values()){if(disposed)return;renderer.initTexture(tex);await yieldFrame();}
+if(disposed)return;
+worlds[stage]={portal,meshes,movingArcs,resize:resizePortal,layer,fallback};
+layer.dataset.ready='true';delete layer.dataset.loading;fallback.style.display='none';
+wake();
 }catch(e){if(disposed)return;layer.dataset.ready='error';delete el.dataset.loading;if(requestedMode==='approved')fallback.style.display='block';err.hidden=false;err.textContent='WebGL: '+String(e);}
 
 }
 
-const initializers=[init0,init1,init2],started=new Set();let preparing=false,timer=0;
-async function prepare(){
- if(disposed||preparing)return;
- const candidates=[0,1,2].filter(i=>!started.has(i));
- if(!candidates.length)return;
- const active=[0,1,2].find(i=>timeline(i).visible)??0;
- const index=candidates.includes(active)?active:candidates[0];
- preparing=true;started.add(index);
- try{await idle();if(!disposed)await initializers[index](layers[index],index);}
- finally{preparing=false;if(!disposed&&started.size<3)timer=setTimeout(prepare,180);}
+
+async function boot(){
+ try{
+  T=await import('three');if(disposed||!host)return;
+  scene=new T.Scene();camera=new T.PerspectiveCamera(42,1,.1,120);
+  renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);
+  renderer.domElement.className='curriculum__world';renderer.domElement.setAttribute('aria-hidden','true');
+  host.prepend(renderer.domElement);resize();
+  addEventListener('resize',resize,{signal:abort.signal});
+  document.addEventListener('visibilitychange',wake,{signal:abort.signal});
+  const initializers=[init0,init1,init2];
+  for(let i=0;i<3;i++){if(disposed)return;await initializers[i](layers[i],i);}
+  wake();
+ }catch(error){if(!disposed)console.warn('Continuous portal world unavailable',error);}
 }
-timer=setTimeout(prepare,0);cleanups.push(()=>clearTimeout(timer));
-const wake=()=>wakeups.forEach(fn=>fn());
-document.addEventListener('visibilitychange',wake,{signal:abort.signal});
-return Object.assign(()=>{disposed=true;abort.abort();cleanups.forEach(fn=>fn());},{wake});
+void boot();
+return Object.assign(()=>{
+ disposed=true;abort.abort();cancelAnimationFrame(raf);
+ if(scene){const geometries=new Set(),materials=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)materials.add(o.material);});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}
+ cleanups.forEach(fn=>fn());
+ if(renderer){renderer.renderLists.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();}
+},{wake});
 }
