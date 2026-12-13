@@ -34,7 +34,7 @@ export default function SectorTransition({target,onLand,onAssembly,onComplete}:P
         // A coherent diagonal front, with restrained stepped timing on the site grid.
         const position=(reverse?1-u:u)*.72+v*.28;
         const close=smooth((t-position*.30)/.40);
-        const open=smooth((t-1.65-position*.38)/.32);
+        const open=smooth((t-2.85-position*.38)/.32);
         const coverage=close*(1-open);
         if(coverage<=0)continue;
         const width=Math.min(step,w-px),height=Math.min(step,h-py);
@@ -66,16 +66,16 @@ export default function SectorTransition({target,onLand,onAssembly,onComplete}:P
       const tl=gsap.timeline({onComplete:()=>onComplete(target.id)});
       tl.set(node,{opacity:1},0)
         .set(label,{opacity:0},0)
-        .to(state,{time:2.4,duration:2.4,ease:'none',onUpdate:render},0)
+        .to(state,{time:3.6,duration:3.6,ease:'none',onUpdate:render},0)
         .set(node,{background:ctx?'transparent':'#172B36'},.70)
         .call(()=>onLand(target.id),[],.72)
         .to(label,{opacity:1,duration:.15,ease:'none'},.75)
         .to(n,{value:fullNumber.length,duration:.25,ease:'none',onUpdate:()=>{if(number.current)number.current.textContent=fullNumber.slice(0,Math.floor(n.value));}},.75)
         .to(s,{value:target.title.length,duration:.50,ease:'none',onUpdate:()=>{if(title.current)title.current.textContent=target.title.slice(0,Math.floor(s.value));}},.95)
         .call(()=>{if(number.current)number.current.textContent=fullNumber;if(title.current)title.current.textContent=target.title;},[],1.45)
-        .to(label,{clipPath:'inset(0 100% 0 0)',duration:.28,ease:'power2.inOut'},1.58)
-        .call(onAssembly,[],1.78);
-      if(!ctx)tl.to(node,{opacity:0,duration:.60},1.80);
+        .to(label,{clipPath:'inset(0 100% 0 0)',duration:.28,ease:'power2.inOut'},2.78)
+        .call(onAssembly,[],2.98);
+      if(!ctx)tl.to(node,{opacity:0,duration:.60},3.00);
     },node);
     return()=>{scope.revert();window.removeEventListener('resize',resize);document.body.style.overflow=oldOverflow;};
   },[target,onLand,onAssembly,onComplete]);
