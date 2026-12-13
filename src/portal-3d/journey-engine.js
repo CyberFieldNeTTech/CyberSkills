@@ -280,16 +280,15 @@ if(approvedMode){
   {r:499,a:0,b:.35,w:3.4}
  );
  // Distribute four, five and six accents uniformly in their respective groups.
- const arcGroups=[
-  {indices:[3,4,5,9],speed:.26,direction:1,phase:0},
-  {indices:[0,6,1,10,11],speed:.23,direction:-1,phase:Math.PI/4.5},
-  {indices:[2,7,8,12,13,14],speed:.20,direction:1,phase:2*Math.PI/4.5}
- ];
- const arcMotion=new Map();
- for(const group of arcGroups){
-  group.indices.forEach((index,slot)=>arcMotion.set(index,{
-   speed:group.speed,direction:group.direction,
-   center:group.phase+slot*2*Math.PI/group.indices.length
+ // Every physical rail has one angular velocity and evenly spaced accents.
+ const arcMotion=new Map(),rails=new Map();
+ arcSpecs.forEach((a,index)=>{if(!rails.has(a.r))rails.set(a.r,[]);rails.get(a.r).push(index);});
+ for(const [radius,indices] of rails){
+  const inner=radius<350,middle=radius>=350&&radius<470;
+  const speed=2*Math.PI/(inner?13:middle?19:28),direction=middle?-1:1;
+  const first=arcSpecs[indices[0]],phase=-(first.a+first.b)/2;
+  indices.forEach((index,slot)=>arcMotion.set(index,{
+   speed,direction,center:phase+slot*2*Math.PI/indices.length
   }));
  }
  if(arcMotion.size!==arcSpecs.length)throw new Error('Unbalanced arc groups');
@@ -302,7 +301,7 @@ if(approvedMode){
   const material=new T.MeshBasicMaterial({color:0xDB7053,opacity:.94,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false});
   const mesh=new T.Mesh(geometry,material);
   // Draw before dark architecture in its depth band, rather than overlaying all foreground elements.
-  mesh.renderOrder=10+i*2+.5;
+  mesh.renderOrder=12+i*2;
   mesh.userData.baseOpacity=.94;
   mesh.userData.angularSpeed=motion.speed;
   mesh.userData.direction=motion.direction;
@@ -350,7 +349,7 @@ function animateIdle(t,p){
 let startZ=9,progress=0,last=0,raf=0,arcTime=0,revealTime=null;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
 function wake(){if(!disposed&&!raf&&!document.hidden&&timeline(stage).visible)raf=requestAnimationFrame(draw);}
-function draw(now){raf=0;if(disposed)return;const state=timeline(stage);if(document.hidden||!state.visible){last=0;return;}raf=requestAnimationFrame(draw);const dt=last?Math.min(50,now-last):16;last=now;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode)animateIdle(arcTime,p);renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
+function draw(now){raf=0;if(disposed)return;const state=timeline(stage);if(document.hidden||!state.visible){last=0;return;}raf=requestAnimationFrame(draw);const dt=last?Math.min(50,now-last):16;last=now;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;const activation=ease(p/.16)*(1-ease((p-.38)/.28));movingArcs.forEach(g=>{g.rotation.z=(g.rotation.z+dt*.001*g.userData.angularSpeed*g.userData.direction*(1+.35*activation))%(Math.PI*2);g.material.opacity=(g.userData.baseOpacity??1)+.04*activation;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode)animateIdle(arcTime,p);renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
 if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;for(const tex of sharedTextures.values()){await yieldFrame();if(disposed)return;renderer.initTexture(tex);}}addEventListener('resize',resize,{signal:abort.signal});wakeups.push(wake);wake();cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
 }catch(e){if(disposed)return;layer.dataset.ready='error';delete el.dataset.loading;if(requestedMode==='approved')fallback.style.display='block';err.hidden=false;err.textContent='WebGL: '+String(e);}
 
@@ -621,15 +620,15 @@ if(approvedMode){
   {r:488.9,a:0,b:.30,w:3.6},
   {r:499,a:0,b:.24,w:3.4}
  );
- const arcGroups=[
-  {indices:[3,5,1,6],speed:.23,direction:-1,phase:Math.PI/8},
-  {indices:[0,2,4,7,8,9],speed:.20,direction:1,phase:0}
- ];
- const arcMotion=new Map();
- for(const group of arcGroups){
-  group.indices.forEach((index,slot)=>arcMotion.set(index,{
-   speed:group.speed,direction:group.direction,
-   center:group.phase+slot*2*Math.PI/group.indices.length
+ // Every physical rail has one angular velocity and evenly spaced accents.
+ const arcMotion=new Map(),rails=new Map();
+ arcSpecs.forEach((a,index)=>{if(!rails.has(a.r))rails.set(a.r,[]);rails.get(a.r).push(index);});
+ for(const [radius,indices] of rails){
+  const inner=radius<350,middle=radius>=350&&radius<470;
+  const speed=2*Math.PI/(inner?13:middle?19:28),direction=middle?-1:1;
+  const first=arcSpecs[indices[0]],phase=-(first.a+first.b)/2;
+  indices.forEach((index,slot)=>arcMotion.set(index,{
+   speed,direction,center:phase+slot*2*Math.PI/indices.length
   }));
  }
  if(arcMotion.size!==arcSpecs.length)throw new Error('Unbalanced arc groups');
@@ -642,7 +641,7 @@ if(approvedMode){
   const material=new T.MeshBasicMaterial({color:0xDB7053,opacity:.94,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false});
   const mesh=new T.Mesh(geometry,material);
   // Draw before dark architecture in its depth band, rather than overlaying all foreground elements.
-  mesh.renderOrder=10+i*2+.5;
+  mesh.renderOrder=12+i*2;
   mesh.userData.baseOpacity=.94;
   mesh.userData.angularSpeed=motion.speed;
   mesh.userData.direction=motion.direction;
@@ -690,7 +689,7 @@ function animateIdle(t,p){
 let startZ=9,progress=0,last=0,raf=0,arcTime=0,revealTime=null;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
 function wake(){if(!disposed&&!raf&&!document.hidden&&timeline(stage).visible)raf=requestAnimationFrame(draw);}
-function draw(now){raf=0;if(disposed)return;const state=timeline(stage);if(document.hidden||!state.visible){last=0;return;}raf=requestAnimationFrame(draw);const dt=last?Math.min(50,now-last):16;last=now;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode){animateIdle(arcTime,p);for(const g of signals)g.material.opacity=media.matches?1:1-.09*(.5+.5*Math.sin(arcTime*1.1));}renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
+function draw(now){raf=0;if(disposed)return;const state=timeline(stage);if(document.hidden||!state.visible){last=0;return;}raf=requestAnimationFrame(draw);const dt=last?Math.min(50,now-last):16;last=now;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;const activation=ease(p/.16)*(1-ease((p-.38)/.28));movingArcs.forEach(g=>{g.rotation.z=(g.rotation.z+dt*.001*g.userData.angularSpeed*g.userData.direction*(1+.35*activation))%(Math.PI*2);g.material.opacity=(g.userData.baseOpacity??1)+.04*activation;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode){animateIdle(arcTime,p);for(const g of signals)g.material.opacity=media.matches?1:1-.09*(.5+.5*Math.sin(arcTime*1.1));}renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
 if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;for(const tex of sharedTextures.values()){await yieldFrame();if(disposed)return;renderer.initTexture(tex);}}addEventListener('resize',resize,{signal:abort.signal});wakeups.push(wake);wake();cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
 }catch(e){if(disposed)return;layer.dataset.ready='error';delete el.dataset.loading;if(requestedMode==='approved')fallback.style.display='block';err.hidden=false;err.textContent='WebGL: '+String(e);}
 
@@ -961,15 +960,15 @@ if(approvedMode){
   {r:488.9,a:0,b:.30,w:3.6},
   {r:499,a:0,b:.24,w:3.4}
  );
- const arcGroups=[
-  {indices:[3,5,1,6],speed:.23,direction:-1,phase:Math.PI/8},
-  {indices:[0,2,4,7,8,9],speed:.20,direction:1,phase:0}
- ];
- const arcMotion=new Map();
- for(const group of arcGroups){
-  group.indices.forEach((index,slot)=>arcMotion.set(index,{
-   speed:group.speed,direction:group.direction,
-   center:group.phase+slot*2*Math.PI/group.indices.length
+ // Every physical rail has one angular velocity and evenly spaced accents.
+ const arcMotion=new Map(),rails=new Map();
+ arcSpecs.forEach((a,index)=>{if(!rails.has(a.r))rails.set(a.r,[]);rails.get(a.r).push(index);});
+ for(const [radius,indices] of rails){
+  const inner=radius<350,middle=radius>=350&&radius<470;
+  const speed=2*Math.PI/(inner?13:middle?19:28),direction=middle?-1:1;
+  const first=arcSpecs[indices[0]],phase=-(first.a+first.b)/2;
+  indices.forEach((index,slot)=>arcMotion.set(index,{
+   speed,direction,center:phase+slot*2*Math.PI/indices.length
   }));
  }
  if(arcMotion.size!==arcSpecs.length)throw new Error('Unbalanced arc groups');
@@ -982,7 +981,7 @@ if(approvedMode){
   const material=new T.MeshBasicMaterial({color:0xDB7053,opacity:.94,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false});
   const mesh=new T.Mesh(geometry,material);
   // Draw before dark architecture in its depth band, rather than overlaying all foreground elements.
-  mesh.renderOrder=10+i*2+.5;
+  mesh.renderOrder=12+i*2;
   mesh.userData.baseOpacity=.94;
   mesh.userData.angularSpeed=motion.speed;
   mesh.userData.direction=motion.direction;
@@ -1030,7 +1029,7 @@ function animateIdle(t,p){
 let startZ=9,progress=0,last=0,raf=0,arcTime=0,revealTime=null;const media=matchMedia('(prefers-reduced-motion: reduce)');const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
 function resize(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const size=Math.min(720,w-48,h-130);startZ=9;const unit=2*Math.tan(T.MathUtils.degToRad(21))*Math.max(100,size)/h;layers.forEach(g=>g.scale.setScalar(unit*(startZ-g.position.z)));}
 function wake(){if(!disposed&&!raf&&!document.hidden&&timeline(stage).visible)raf=requestAnimationFrame(draw);}
-function draw(now){raf=0;if(disposed)return;const state=timeline(stage);if(document.hidden||!state.visible){last=0;return;}raf=requestAnimationFrame(draw);const dt=last?Math.min(50,now-last):16;last=now;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;movingArcs.forEach(g=>{g.rotation.z=(arcTime*g.userData.angularSpeed*g.userData.direction)%(Math.PI*2);g.material.opacity=g.userData.baseOpacity??1;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode){animateIdle(arcTime,p);for(const g of signals)g.material.opacity=media.matches?1:1-.09*(.5+.5*Math.sin(arcTime*1.1));}renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
+function draw(now){raf=0;if(disposed)return;const state=timeline(stage);if(document.hidden||!state.visible){last=0;return;}raf=requestAnimationFrame(draw);const dt=last?Math.min(50,now-last):16;last=now;progress=state.local;const p=progress,flight=ease(p/.66);camera.position.set(0,0,startZ-7.1*flight);camera.lookAt(0,0,camera.position.z-1);if(approvedMode)alignBoundaryArcs(camera.position.z);const fade=1-(approvedMode?.93:1)*ease((p-.48)/.25);renderer.domElement.style.opacity=String(fade*(approvedMode&&!media.matches?ease((now-(revealTime??(now-360)))/360):1));if(!media.matches){if(approvedMode){arcTime+=dt*.001;const activation=ease(p/.16)*(1-ease((p-.38)/.28));movingArcs.forEach(g=>{g.rotation.z=(g.rotation.z+dt*.001*g.userData.angularSpeed*g.userData.direction*(1+.35*activation))%(Math.PI*2);g.material.opacity=(g.userData.baseOpacity??1)+.04*activation;});}else signals.forEach((g,i)=>{g.material.opacity=(g.userData.baseOpacity??1)*(.83+.17*Math.sin(now*.0014-i*.15));});}else movingArcs.forEach(g=>{g.rotation.z=0;});if(approvedMode){animateIdle(arcTime,p);for(const g of signals)g.material.opacity=media.matches?1:1-.09*(.5+.5*Math.sin(arcTime*1.1));}renderer.render(scene,camera);if(revealTime===null){revealTime=now-360;delete el.dataset.loading;renderer.domElement.style.visibility='visible';layer.dataset.ready='true';}fallback.style.display='none';}
 if(disposed)return;resize();if(approvedMode){camera.position.set(0,0,startZ);camera.lookAt(0,0,0);alignBoundaryArcs(startZ);await yieldFrame();if(disposed)return;await renderer.compileAsync(scene,camera);if(disposed)return;for(const tex of sharedTextures.values()){await yieldFrame();if(disposed)return;renderer.initTexture(tex);}}addEventListener('resize',resize,{signal:abort.signal});wakeups.push(wake);wake();cleanups.push(()=>cancelAnimationFrame(raf));await yieldFrame();
 }catch(e){if(disposed)return;layer.dataset.ready='error';delete el.dataset.loading;if(requestedMode==='approved')fallback.style.display='block';err.hidden=false;err.textContent='WebGL: '+String(e);}
 
