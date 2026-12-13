@@ -102,14 +102,14 @@ export default function App(){
       {active==='home'&&<div className="intro-overlap"><HeroSection active={videoActive||!loading} brandActive={!loading} onVideoReady={ready} onNavigate={navigate}/></div>}
       {active==='about-course'&&<div className="intro-overlap"><WhyThisCourseSection onNavigate={navigate} techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/></div>}
       {active==='course-benefits'&&<CourseBenefitsSection techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/>}
-      {active==='audience'&&<AudienceSection/>}
+      {active==='audience'&&<AudienceSection techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/>}
       {active==='curriculum'&&<CourseProgramSection/>}
       {active==='cyber-awareness'&&<CyberAwarenessSection/>}
-      {active!=='home'&&<button className={"sector-shell__menu"+((active==='about-course'||active==='course-benefits')?' sector-shell__menu--about':'')} type="button" aria-label={t('menu')} aria-expanded={menuOpen}
+      {active!=='home'&&<button className={"sector-shell__menu"+((active==='about-course'||active==='course-benefits'||active==='audience')?' sector-shell__menu--about':'')} type="button" aria-label={t('menu')} aria-expanded={menuOpen}
         onPointerEnter={e=>{if(e.pointerType==='mouse')menuText.play();}} onPointerLeave={menuText.stop}
         onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))menuText.play();}} onBlur={menuText.stop}
         onClick={()=>{menuText.stop();setMenuOpen(true);}}><ButtonScrambleText label={t('menu')} text={menuText.text}/><MenuPlus/></button>}
-      {index>=2&&<nav className={"sector-shell__controls"+(active==='course-benefits'?' sector-shell__controls--benefits':'')} aria-label={english?'Sector navigation':'Навігація секторами'}>
+      {index>=2&&<nav className={"sector-shell__controls"+(active==='course-benefits'||active==='audience'?' sector-shell__controls--benefits':'')} aria-label={english?'Sector navigation':'Навігація секторами'}>
         {index+1<sectors.length&&<SectorLink id={sectors[index+1].id} onNavigate={navigate} english={english}/>}
         <SectorLink id={sectors[index-1].id} back onNavigate={navigate} english={english}/>
       </nav>}
