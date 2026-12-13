@@ -208,10 +208,14 @@ const strong=p=>cleanMode||isCoral(p)||ownOpacity(p)>=.20;
 const vectorDoc=vectorMode?doc.cloneNode(true):null;
 Array.from(vectorDoc?.querySelectorAll('path')??[]).filter(p=>!strong(p)||(approvedMode&&isCoral(p))).forEach(p=>p.remove());
 const baseDoc=doc.cloneNode(true),accentDoc=doc.cloneNode(true);
+// Label glyphs are traced into compound paths, not SVG text. Exclude their four known text-only regions at rasterization.
 Array.from(baseDoc.querySelectorAll('path')).filter(p=>vectorMode?strong(p):isCoral(p)).forEach(p=>p.remove());
 Array.from(accentDoc.querySelectorAll('path')).filter(p=>!isCoral(p)).forEach(p=>p.remove());
 const N=2048;
-async function raster(d){const blob=new Blob([new XMLSerializer().serializeToString(d)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').drawImage(img,0,0,N,N);return c;}finally{URL.revokeObjectURL(url);}}
+async function raster(d){const blob=new Blob([new XMLSerializer().serializeToString(d)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=c.height=N;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,N,N);
+ for(const [x,y,w,h] of [[62,115,112,40],[80,1112,194,39],[1090,115,148,40],[1090,1050,155,55]]){
+  const k=N/1254;ctx.clearRect(Math.floor(x*k),Math.floor(y*k),Math.ceil(w*k)+1,Math.ceil(h*k)+1);
+ }return c;}finally{URL.revokeObjectURL(url);}}
 const base=cleanMode?null:await raster(baseDoc),accent=(!vectorMode||approvedMode)&&coral.length?await raster(accentDoc):null;
 if(approvedMode&&!accent)throw new Error('Orange layer missing from approved SVG');
 const portal=new T.Group();portal.position.z=-stage*GAP;portal.visible=false;scene.add(portal);
@@ -542,10 +546,14 @@ const strong=p=>cleanMode||isCoral(p)||ownOpacity(p)>=.20;
 const vectorDoc=vectorMode?doc.cloneNode(true):null;
 Array.from(vectorDoc?.querySelectorAll('path')??[]).filter(p=>!strong(p)||(approvedMode&&isCoral(p))).forEach(p=>p.remove());
 const baseDoc=doc.cloneNode(true),accentDoc=doc.cloneNode(true);
+// Label glyphs are traced into compound paths, not SVG text. Exclude their four known text-only regions at rasterization.
 Array.from(baseDoc.querySelectorAll('path')).filter(p=>!p.closest('defs')&&(vectorMode?strong(p):isCoral(p))).forEach(p=>p.remove());
 Array.from(accentDoc.querySelectorAll('path')).filter(p=>!p.closest('defs')&&!isCoral(p)).forEach(p=>p.remove());if(approvedMode){accentDoc.querySelector('#module-labels')?.remove();const defs=accentDoc.querySelector('defs');if(defs){/* original clip definition stays in base */} }
 const N=2048;
-async function raster(d){const blob=new Blob([new XMLSerializer().serializeToString(d)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').drawImage(img,0,0,N,N);return c;}finally{URL.revokeObjectURL(url);}}
+async function raster(d){const blob=new Blob([new XMLSerializer().serializeToString(d)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=c.height=N;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,N,N);
+ for(const [x,y,w,h] of [[62,115,112,40],[80,1112,194,39],[1090,115,148,40],[1090,1050,155,55]]){
+  const k=N/1254;ctx.clearRect(Math.floor(x*k),Math.floor(y*k),Math.ceil(w*k)+1,Math.ceil(h*k)+1);
+ }return c;}finally{URL.revokeObjectURL(url);}}
 const base=cleanMode?null:await raster(baseDoc).catch(e=>{throw new Error('Base SVG raster: '+e.message)}),accent=(!vectorMode||approvedMode)&&coral.length?await raster(accentDoc).catch(e=>{throw new Error('Accent SVG raster: '+e.message)}):null;
 if(approvedMode&&!accent)throw new Error('Orange layer missing from approved SVG');
 const portal=new T.Group();portal.position.z=-stage*GAP;portal.visible=false;scene.add(portal);
@@ -873,10 +881,14 @@ const strong=p=>cleanMode||isCoral(p)||ownOpacity(p)>=.20;
 const vectorDoc=vectorMode?doc.cloneNode(true):null;
 Array.from(vectorDoc?.querySelectorAll('path')??[]).filter(p=>!strong(p)||(approvedMode&&isCoral(p))).forEach(p=>p.remove());
 const baseDoc=doc.cloneNode(true),accentDoc=doc.cloneNode(true);
+// Label glyphs are traced into compound paths, not SVG text. Exclude their four known text-only regions at rasterization.
 Array.from(baseDoc.querySelectorAll('path')).filter(p=>!p.closest('defs')&&(vectorMode?strong(p):isCoral(p))).forEach(p=>p.remove());
 Array.from(accentDoc.querySelectorAll('path')).filter(p=>!p.closest('defs')&&!isCoral(p)).forEach(p=>p.remove());if(approvedMode){accentDoc.querySelector('#module-labels')?.remove();const defs=accentDoc.querySelector('defs');if(defs){/* original clip definition stays in base */} }
 const N=2048;
-async function raster(d){const blob=new Blob([new XMLSerializer().serializeToString(d)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').drawImage(img,0,0,N,N);return c;}finally{URL.revokeObjectURL(url);}}
+async function raster(d){const blob=new Blob([new XMLSerializer().serializeToString(d)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=c.height=N;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,N,N);
+ for(const [x,y,w,h] of [[62,115,112,40],[80,1112,194,39],[1090,115,148,40],[1090,1050,155,55]]){
+  const k=N/1254;ctx.clearRect(Math.floor(x*k),Math.floor(y*k),Math.ceil(w*k)+1,Math.ceil(h*k)+1);
+ }return c;}finally{URL.revokeObjectURL(url);}}
 const base=cleanMode?null:await raster(baseDoc).catch(e=>{throw new Error('Base SVG raster: '+e.message)}),accent=(!vectorMode||approvedMode)&&coral.length?await raster(accentDoc).catch(e=>{throw new Error('Accent SVG raster: '+e.message)}):null;
 if(approvedMode&&!accent)throw new Error('Orange layer missing from approved SVG');
 const portal=new T.Group();portal.position.z=-stage*GAP;portal.visible=false;scene.add(portal);

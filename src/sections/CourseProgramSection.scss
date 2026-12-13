@@ -220,7 +220,7 @@
 .curriculum-journey .curriculum__header h2{left:3.125%;top:4.79%;display:flex;align-items:center;gap:36px;font:400 16px/1.3 var(--font-main);letter-spacing:0;}
 .curriculum-journey .curriculum__header h2 span:first-child{color:#DB7053;font:400 20px/1 var(--font-pixel);}
 .curriculum__hud{position:absolute;z-index:9;pointer-events:none;color:#D7E1E5;font:400 12px/1.3 var(--font-pixel);letter-spacing:-.72px;opacity:1;white-space:pre;}
-.curriculum__hud .tech-status-pulse{color:inherit;opacity:1;}
+
 .curriculum__hud--0{left:33.85%;top:4.19%;}
 .curriculum__hud--1{left:63.12%;top:4.19%;}
 .curriculum__hud--2{left:8.85%;top:19.76%;}
@@ -238,3 +238,10 @@
 /* Shared world canvas is beneath the unchanged interactive card layers. */
 .curriculum-journey .curriculum__world{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
 @media(prefers-reduced-motion:reduce){.curriculum-journey .curriculum__world{display:none!important;}}
+
+/* Match the diagnostic typography and motion used by sectors 02–04. */
+.curriculum__hud [data-tech-row].tech-typing::after{content:'';display:inline-block;width:.55em;height:2px;background:#DB7053;vertical-align:baseline;animation:curriculum-tech-caret .8s step-end infinite;}
+.curriculum__hud .tech-status-pulse{animation:curriculum-tech-status 650ms ease-out both;}
+@keyframes curriculum-tech-caret{50%{opacity:0;}}
+@keyframes curriculum-tech-status{0%,35%{color:#DB7053;}100%{color:inherit;}}
+@media(prefers-reduced-motion:reduce){.curriculum__hud [data-tech-row].tech-typing::after{display:none;}.curriculum__hud .tech-status-pulse{animation:none!important;}}
