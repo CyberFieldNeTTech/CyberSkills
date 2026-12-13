@@ -463,3 +463,43 @@
  .why-course.assembly-sector .why-course__card--interview{--assembly-delay:140ms;}
  .why-course.assembly-sector .why-course__card--methods{--assembly-delay:280ms;}
 }
+
+/* Sector 002: independent module choreography, synchronized with Sector Transfer.
+   No layout transforms; the Figma card geometry and existing SVGs stay intact. */
+.why-course.knowledge-sector {
+  .why-course__activation-frame {position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;fill:none;overflow:visible;}
+  .why-course__frame-outline {stroke:#607986;stroke-width:1;opacity:0;}
+  .why-course__frame-signal {stroke:#DB7053;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:.12 .88;opacity:0;}
+  .why-course__card {--module-delay:200ms;}
+  .why-course__card--interview {--module-delay:350ms;}
+  .why-course__card--methods {--module-delay:500ms;}
+  .why-course__card-title .hero-decode {white-space:normal;}
+  .why-course__card-title .hero-decode__word {display:inline-block;white-space:nowrap;}
+  .why-course__card-title .hero-decode__overlay {white-space:normal;}
+}
+@media(prefers-reduced-motion:no-preference){
+ .why-course.knowledge-sector:not(.knowledge-live) {
+   .why-course__card,.why-course__sector,.why-course__navigation,.why-course__logo {visibility:hidden;}
+ }
+ .why-course.knowledge-sector.reveal-ready [data-reveal="card"] {
+   opacity:1;animation:none;transform:none;clip-path:none;
+ }
+ .why-course.knowledge-sector.knowledge-live {
+   .why-course__sector > span:first-child {animation:knowledge-id 200ms ease-out both;}
+   .why-course__sector > span:last-child {animation:knowledge-id 260ms ease-out 100ms both;}
+   .why-course__navigation {animation:knowledge-id 300ms ease-out 850ms both;}
+   .why-course__card {background:transparent;}
+   .why-course__card::before {content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--color-card-light,#E3E9EA);animation:knowledge-surface 350ms cubic-bezier(.22,1,.36,1) var(--module-delay) both;transition:background-color 350ms ease;}
+   .why-course__card:is(.is-active,:focus-visible)::before {background:#AFC3CC;}
+   .why-course__frame-outline {stroke-dasharray:1;animation:knowledge-frame 650ms ease var(--module-delay) both;}
+   .why-course__card-meta,.why-course__slashes,.why-course__card-line {animation:knowledge-id 260ms ease-out calc(var(--module-delay) + 180ms) both;}
+   .why-course__art {animation:knowledge-art 400ms cubic-bezier(.22,1,.36,1) calc(var(--module-delay) + 350ms) both;}
+   .why-course__card:is(.is-active,:focus-visible) .why-course__frame-signal {opacity:1;animation:knowledge-signal 1.65s linear infinite;}
+   .why-course__card:is(.is-active,:focus-visible) .why-course__slashes {color:#DB7053;}
+ }
+}
+@keyframes knowledge-id {from{opacity:0;clip-path:inset(0 100% 0 0);}to{opacity:1;clip-path:inset(0);}}
+@keyframes knowledge-surface {from{clip-path:inset(0 100% 0 0 round 20px);}to{clip-path:inset(0 round 20px);}}
+@keyframes knowledge-frame {0%{stroke-dashoffset:1;opacity:0;}12%{opacity:1;}55%{stroke-dashoffset:0;opacity:1;}100%{stroke-dashoffset:0;opacity:0;}}
+@keyframes knowledge-art {from{clip-path:inset(50% 0 50% 0);opacity:0;}to{clip-path:inset(0);}}
+@keyframes knowledge-signal {from{stroke-dashoffset:0;}to{stroke-dashoffset:-1;}}
