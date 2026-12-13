@@ -20,8 +20,8 @@ export default function TechnicalRows({lines,active=true,delay=0,scramble=false,
       const full=row.dataset.techRow||'';
       const count={n:0};
       if(diagnostic){
-        tl.call(()=>{if(full.trim())row.classList.add('tech-typing');});
-        tl.to(count,{n:full.length,duration:full.trim()?full.length*.022:.08,ease:'none',onUpdate:()=>{row.textContent=full.slice(0,Math.floor(count.n));},onComplete:()=>{row.textContent=full;row.classList.remove('tech-typing');}});
+        tl.call(()=>{if(full.trim()&&!scramble)row.classList.add('tech-typing');});
+        tl.to(count,{n:full.length,duration:full.trim()?full.length*.022:.08,ease:'none',onUpdate:()=>{const n=Math.floor(count.n);row.textContent=full.slice(0,n)+(scramble?full.slice(n).replace(/[^\s]/g,()=> '0123456789ABCDEF'[Math.floor(Math.random()*16)]):'');},onComplete:()=>{row.textContent=full;row.classList.remove('tech-typing');}});
         return;
       }
       tl.to(count,{n:full.length,duration:groupDuration*weights[i]/total,ease:'none',onUpdate:()=>{
