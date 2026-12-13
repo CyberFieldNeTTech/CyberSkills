@@ -1,4 +1,4 @@
-.upgrade{position:relative;height:360svh;background:#F1F6F4;color:#172B36;font-family:var(--font-main);}
+.upgrade{position:relative;height:620svh;background:#F1F6F4;color:#172B36;font-family:var(--font-main);}
 .upgrade__viewport{position:sticky;top:0;height:100svh;overflow:hidden;background-color:#F1F6F4;background-image:var(--site-grid-tile);background-size:80px 80px;}
 .upgrade__stage{position:absolute;left:50%;top:50%;width:1920px;height:1002px;transform:translate(-50%,-50%) scale(var(--stage-scale,1));transform-origin:center;overflow:hidden;}
 .upgrade__canvas,.upgrade__rows{position:absolute;inset:0;width:1920px;height:1002px;pointer-events:none;}
@@ -10,7 +10,7 @@
 .upgrade__edge{position:absolute;top:0;width:150px;height:1002px;background-image:var(--upgrade-background);background-size:1920px 1002px;background-repeat:no-repeat;z-index:2;pointer-events:none;}
 .upgrade__edge--left{left:0;background-position:left top;}
 .upgrade__edge--right{right:0;background-position:right top;}
-.upgrade__card{position:absolute;left:calc(var(--card-x)*1px);top:calc(var(--card-y)*1px);width:320px;height:400px;border-radius:20px;overflow:hidden;background:#172B36;color:#E3E9EA;pointer-events:auto;}
+.upgrade__card{position:absolute;left:0;top:0;width:320px;height:400px;border-radius:20px;overflow:hidden;background:#172B36;color:#E3E9EA;pointer-events:auto;}
 .upgrade__card.tone-light{background:#E3E9EA;color:#172B36;}
 .upgrade__card.tone-blue{background:#AFC3CC;color:#172B36;}
 .upgrade__card.tone-accent{background:#DB7053;color:#172B36;}
@@ -50,3 +50,13 @@
  .sector-shell--upgrade .sector-shell__controls{position:relative;right:auto;bottom:auto;margin-top:-80px;padding:0 24px 30px;gap:16px;}
 }
 @media(max-width:370px){.upgrade__viewport{padding-inline:12px;}.upgrade__card{flex-basis:100%;}.upgrade__copy{width:calc(100% - 40px);font-size:16px;}.upgrade__art{left:50%;transform:translateX(-50%);}}
+
+/* Individual projected objects: no fading or transforms on their parent. */
+.upgrade__card{transform-origin:50% 50%;will-change:transform;visibility:hidden;}
+.upgrade__fallback-graph{position:absolute;inset:0 180px;background-image:var(--upgrade-background);background-repeat:no-repeat;background-size:1920px 1002px;background-position:center;pointer-events:none;}
+.upgrade__stage.has-webgl .upgrade__fallback-graph{visibility:hidden;}
+@media(max-width:1000px),(prefers-reduced-motion:reduce){
+ .upgrade__rows{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;pointer-events:auto;}
+ .upgrade__card{visibility:visible;will-change:auto;transform:none;}
+ .upgrade__fallback-graph{display:none;}
+}
