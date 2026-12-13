@@ -116,8 +116,8 @@ export default function App(){
         onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))menuText.play();}} onBlur={menuText.stop}
         onClick={()=>{menuText.stop();setMenuOpen(true);}}><ButtonScrambleText label={t('menu')} text={menuText.text}/><MenuPlus/></button>}
       {index>=2&&<nav className={"sector-shell__controls"+(active==='course-benefits'||active==='audience'?' sector-shell__controls--benefits':'')} aria-label={english?'Sector navigation':'Навігація секторами'}>
-        {index+1<sectors.length&&<SectorLink id={sectors[index+1].id} onNavigate={navigate} english={english} learning={active==='learning'}/>}
-        <SectorLink id={sectors[index-1].id} back onNavigate={navigate} english={english} learning={active==='learning'}/>
+        {index+1<sectors.length&&<SectorLink id={sectors[index+1].id} onNavigate={navigate} english={english} learning={active==='learning'||active==='upgrade'}/>}
+        <SectorLink id={sectors[index-1].id} back onNavigate={navigate} english={english} learning={active==='learning'||active==='upgrade'}/>
       </nav>}
     </main>
     {active!=='home'&&<Navigation open={menuOpen} onClose={closeMenu} onNavigate={navigate}/>}

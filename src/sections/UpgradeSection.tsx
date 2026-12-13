@@ -117,28 +117,28 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
    design.style.setProperty('--finale',String(finale));
    const frames=layout.map(([lane,elevation,arrival],i)=>{
     const d=Math.min(current,finaleStart)-arrival;
-    const depart=smooth((d-.58)/1.12);
-    const depth=d<0?d*1250:Math.min(d,.60)/.60*280-depart*220;
+    const depart=smooth((d-.68)/1.02);
+    const depth=d<0?d*920:Math.min(d,.60)/.60*280-depart*220;
     const scale=1400/(1400-depth);
     const side=lane<0?-1:1;
-    const halfWidth=160*scale;
-    const safeLane=Math.max(300+halfWidth,Math.min(1620-halfWidth,960+lane*scale));
-    const x=(safeLane-960)/scale+side*depart*1450;
-    const y=elevation*(1-depart*.70);
-    const inQueue=d>=-2.20&&depart<.999;
-    // The Figma composition is preserved at the end, scaled uniformly into
-    // the 1002px viewport; all original positions and proportions are retained.
+    const halfWidth=160*scale,halfHeight=200*scale;
+    const safeX=Math.max(230+halfWidth,Math.min(1690-halfWidth,960+lane*scale));
+    const safeY=Math.max(110+halfHeight,Math.min(860-halfHeight,501-elevation*scale));
+    const sourceX=safeX+side*depart*420;
+    const sourceY=lerp(safeY,501,depart*.35);
+    const entry=smooth((d+2.65)/.55);
+    const flightOpacity=entry*(1-smooth(depart/.55));
+    const inQueue=d>=-2.65&&depart<.999;
     const finalScale=.63;
     const fx=960+(cards[i].x+160-960)*finalScale;
-    const fy=105+(212+cards[i].row*440-212+200)*finalScale;
-    const sourceX=inQueue?960+x*scale:960+side*1220;
-    const sourceY=inQueue?501-y*scale:fy;
-    const sourceScale=inQueue?scale:.84;
-    const px=lerp(sourceX,fx,finale),py=lerp(sourceY,fy,finale),s=lerp(sourceScale,finalScale,finale);
-    const edge=Math.min(px-160*s-270,1650-px-160*s,py-200*s-90,920-py-200*s);
-    const entry=smooth((d+2.20)/.30);
-    const opacity=smooth(edge/lerp(52,5,finale))*lerp(entry,1,finale);
-    const visible=assemblyActive&&(inQueue||finale>0)&&opacity>.001;
+    const fy=105+(cards[i].row*440+200)*finalScale;
+    const sx=inQueue?sourceX:fx+side*280;
+    const sy=inQueue?sourceY:fy;
+    const ss=inQueue?scale:.63;
+    const px=lerp(sx,fx,finale),py=lerp(sy,fy,finale),s=lerp(ss,finalScale,finale);
+    const edge=Math.min(px-160*s-200,1720-px-160*s,py-200*s-80,940-py-200*s);
+    const opacity=lerp(inQueue?flightOpacity:0,1,finale)*smooth(edge/25);
+    const visible=assemblyActive&&opacity>.001;
     return {x:(px-960)/s,y:(501-py)/s,z:1400*(1-1/s),visible,scale:s,opacity:visible?opacity:0};
    });
    const projected=engine?.draw(frames,finale)??frames.map(f=>({x:960+f.x*f.scale,y:501-f.y*f.scale,scale:f.scale}));
@@ -150,7 +150,7 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
     node.style.zIndex=String(Math.round(f.z+12000)*10+i);
     node.style.transform='translate3d('+(p.x-160)+'px,'+(p.y-200)+'px,0) scale('+p.scale+')';
     node.inert=!visible||p.scale<.60||f.opacity<.85;
-    if(visible&&(p.scale>=.77||finale>.35))bits|=1<<i;
+    if(visible&&f.opacity>.5&&(p.scale>=.77||finale>.35))bits|=1<<i;
    });
    if(bits!==previous){previous=bits;setMask(bits);}
   };
@@ -179,9 +179,9 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
      <div className="upgrade__fallback-graph" aria-hidden="true"/>
      {cards.map((_,j)=><UpgradeCard key={j} i={j} english={english} active={!!(mask&(1<<j))}/> )}
     </div>
-    <h2 className="upgrade__sector"><span>007//</span><span>{english?'Your upgrade':'Твій апгрейд'}</span></h2>
-    {tech.map(([x,y,lines],i)=><div key={i} className="upgrade__tech" style={{left:x,top:y}}><TechnicalRows lines={lines} active={assemblyActive} diagnostic profileStatuses scramble={i%2===0} delay={[.15,.42,.65,.95,1.3,1.65,1.85,2.1][i]}/></div>)}
    </div>
+    <h2 className="upgrade__sector"><span>007//</span><span>{english?'Your upgrade':'Твій апгрейд'}</span></h2>
+    {tech.map(([x,y,lines],i)=><div key={i} className="upgrade__tech" style={{'--hud-x':x,'--hud-y':y} as CSSProperties} data-side={i===3||i===4?'left':i===5||i===6?'right':'none'}><TechnicalRows lines={lines} active={assemblyActive} diagnostic profileStatuses scramble={i%2===0} delay={[.15,.42,.65,.95,1.3,1.65,1.85,2.1][i]}/></div>)}
   </div>
  </section>;
 }

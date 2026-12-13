@@ -86,3 +86,20 @@
  .upgrade__tech{z-index:3;}
  .upgrade__fallback-graph{clip-path:inset(0 10.42% 0 10.42%);}
 }
+
+/* Match sector 006: HUD is in real CSS pixels, separate from the projected scene. */
+@media(min-width:1001px) and (prefers-reduced-motion:no-preference){
+ .upgrade__sector{left:60px;top:40px;gap:36px;font-size:16px;line-height:1.3;}
+ .upgrade__sector span:first-child{width:63px;flex:none;}
+ .upgrade__tech{left:calc(var(--hud-x) * 100vw / 1920);top:calc(var(--hud-y) * 100svh / 1002);font-size:12px;letter-spacing:-.72px;}
+ .upgrade__tech[data-side="left"]{left:60px;}
+ .upgrade__tech[data-side="right"]{left:auto;right:60px;}
+ .upgrade__tech[data-side="none"]:nth-last-child(1){top:auto;bottom:40px;left:50%;transform:translateX(-50%);}
+ .sector-shell--upgrade .sector-shell__menu{left:auto;right:60px;top:40px;font-size:20px;letter-spacing:-.2px;gap:20px;}
+ .sector-shell--upgrade .sector-shell__controls{inset:auto 60px 40px auto;display:flex;flex-direction:column;align-items:flex-end;gap:30px;padding:0;pointer-events:none;background:none;}
+ .sector-shell--upgrade .sector-shell__link{position:relative;pointer-events:auto;font-size:20px;letter-spacing:-.2px;gap:20px;line-height:.8;}
+ .sector-shell--upgrade .sector-shell__link:last-child{margin-right:23px;}
+ .sector-shell--upgrade .sector-shell__menu svg,.sector-shell--upgrade .sector-shell__link svg{width:16px;height:16px;flex:none;}
+ .upgrade__canvas{clip-path:inset(80px 200px 62px 200px);}
+}
+@media(min-width:1001px) and (prefers-reduced-motion:reduce){.upgrade__sector{top:40px;left:60px;}}
