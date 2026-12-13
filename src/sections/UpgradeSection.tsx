@@ -117,40 +117,42 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
    design.style.setProperty('--finale',String(finale));
    const frames=layout.map(([lane,elevation,arrival],i)=>{
     const d=Math.min(current,finaleStart)-arrival;
-    const depart=smooth((d-.68)/1.02);
-    const depth=d<0?d*920:Math.min(d,.60)/.60*280-depart*220;
+    const depart=smooth((d-.58)/1.12);
+    const depth=d<0?d*1250:Math.min(d,.60)/.60*280-depart*220;
     const scale=1400/(1400-depth);
     const side=lane<0?-1:1;
-    const halfWidth=160*scale,halfHeight=200*scale;
-    const safeX=Math.max(230+halfWidth,Math.min(1690-halfWidth,960+lane*scale));
-    const safeY=Math.max(110+halfHeight,Math.min(860-halfHeight,501-elevation*scale));
-    const sourceX=safeX+side*depart*420;
-    const sourceY=lerp(safeY,501,depart*.35);
-    const entry=smooth((d+2.65)/.55);
-    const flightOpacity=entry*(1-smooth(depart/.55));
-    const inQueue=d>=-2.65&&depart<.999;
+    const x=lane+side*depart*1450;
+    const y=elevation*(1-depart*.70);
+    const inQueue=d>=-2.20&&depart<.999;
+    // The Figma composition is preserved at the end, scaled uniformly into
+    // the 1002px viewport; all original positions and proportions are retained.
     const finalScale=.63;
     const fx=960+(cards[i].x+160-960)*finalScale;
-    const fy=105+(cards[i].row*440+200)*finalScale;
-    const sx=inQueue?sourceX:fx+side*280;
-    const sy=inQueue?sourceY:fy;
-    const ss=inQueue?scale:.63;
-    const px=lerp(sx,fx,finale),py=lerp(sy,fy,finale),s=lerp(ss,finalScale,finale);
-    const edge=Math.min(px-160*s-200,1720-px-160*s,py-200*s-80,940-py-200*s);
-    const opacity=lerp(inQueue?flightOpacity:0,1,finale)*smooth(edge/25);
-    const visible=assemblyActive&&opacity>.001;
+    const fy=105+(212+cards[i].row*440-212+200)*finalScale;
+    const sourceX=inQueue?960+x*scale:960+side*1220;
+    const sourceY=inQueue?501-y*scale:fy;
+    const sourceScale=inQueue?scale:.84;
+    const px=lerp(sourceX,fx,finale),py=lerp(sourceY,fy,finale),s=lerp(sourceScale,finalScale,finale);
+    const visible=assemblyActive&&(inQueue||finale>0);
+    // Share original card fade with the independent connection renderer.
+    const edge=Math.min(px-160*s,1920-px-160*s,py-200*s,1002-py-200*s);
+    const entry=smooth((d+2.20)/.30);
+    const opacity=smooth((edge+12)/92)*lerp(entry,1,finale);
     return {x:(px-960)/s,y:(501-py)/s,z:1400*(1-1/s),visible,scale:s,opacity:visible?opacity:0};
    });
    const projected=engine?.draw(frames,finale)??frames.map(f=>({x:960+f.x*f.scale,y:501-f.y*f.scale,scale:f.scale}));
    frames.forEach((f,i)=>{
     const node=nodes[i],p=projected[i];
     const visible=f.visible&&p.x+160*p.scale>0&&p.x-160*p.scale<1920;
-    node.style.opacity=String(f.opacity);
+    const edge=Math.min(p.x-160*p.scale,1920-p.x-160*p.scale,p.y-200*p.scale,1002-p.y-200*p.scale);
+    const opacity=smooth((edge+12)/92);
+    const entry=smooth((Math.min(current,finaleStart)-layout[i][2]+2.20)/.30);
+    node.style.opacity=String(opacity*lerp(entry,1,finale));
     node.style.visibility=visible?'visible':'hidden';
     node.style.zIndex=String(Math.round(f.z+12000)*10+i);
     node.style.transform='translate3d('+(p.x-160)+'px,'+(p.y-200)+'px,0) scale('+p.scale+')';
-    node.inert=!visible||p.scale<.60||f.opacity<.85;
-    if(visible&&f.opacity>.5&&(p.scale>=.77||finale>.35))bits|=1<<i;
+    node.inert=!visible||p.scale<.60;
+    if(visible&&(p.scale>=.77||finale>.35))bits|=1<<i;
    });
    if(bits!==previous){previous=bits;setMask(bits);}
   };
