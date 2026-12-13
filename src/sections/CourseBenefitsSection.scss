@@ -279,3 +279,53 @@
  .course-benefits.assembly-sector .tile--project,.course-benefits.assembly-sector .tile--jobs{--assembly-delay:500ms;}
  .course-benefits.assembly-sector.assembly-live .course-benefits__system{animation:assembly-content 950ms ease 200ms both;}
 }
+
+/* DATA MATRIX — independent entrance, with the original Figma geometry intact. */
+.course-benefits.matrix-sector {
+  .matrix-start-signals { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:-1; opacity:0; }
+  .matrix-start-signals path { fill:none; stroke:#DB7053; stroke-width:2; vector-effect:non-scaling-stroke; stroke-dasharray:.13 1.13; stroke-dashoffset:.13; stroke-linecap:round; }
+  .course-benefits__tech {color:#D7E1E5;opacity:1;}
+  .course-benefits__tech [data-tech-row].tech-typing::after {content:'';display:inline-block;width:.55em;height:2px;background:#DB7053;vertical-align:baseline;animation:matrix-caret .8s step-end infinite;}
+  .course-benefits__tech .tech-status-pulse {animation:matrix-status 650ms ease-out both;}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .course-benefits.matrix-sector:not(.matrix-live) {
+   .course-benefits__grid,.course-benefits__sector {visibility:hidden;}
+ }
+ .course-benefits.matrix-sector.matrix-live {
+   .course-benefits__sector > span:first-child {animation:matrix-label 300ms ease-out both;}
+   .course-benefits__sector > span:last-child {animation:matrix-label 400ms ease-out 150ms both;}
+   .course-benefits__system {animation:matrix-core 700ms cubic-bezier(.22,1,.36,1) 200ms both;}
+   .course-benefits__lines {animation:matrix-grid 800ms ease 550ms both;}
+   .matrix-start-signals {animation:matrix-signal-opacity 1650ms ease 600ms both;}
+   .matrix-start-signals path {animation:matrix-travel 1450ms linear 600ms both;}
+   .matrix-start-signals path:nth-child(3),.matrix-start-signals path:nth-child(4) {animation-delay:750ms;}
+   .course-benefits__tile {background:transparent;}
+   .course-benefits__tile::before {content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--matrix-surface);animation:matrix-surface 550ms cubic-bezier(.22,1,.36,1) var(--matrix-delay) both;}
+   .tile--dark {--matrix-surface:#172B36;}
+   .tile--light {--matrix-surface:#D7E1E5;}
+   .tile--accent {--matrix-surface:#DB7053;}
+   .course-benefits__tile,.course-benefits__stat {isolation:isolate;}
+   .course-benefits__meta,.course-benefits__slashes {animation:matrix-label 300ms ease calc(var(--matrix-delay) + 120ms) both;}
+   .course-benefits__tile-label,.course-benefits__stat-label {animation:matrix-visible 1ms linear calc(var(--matrix-delay) + 250ms) both;}
+   .course-benefits__tile .course-benefits__art {animation:matrix-art 650ms cubic-bezier(.22,1,.36,1) calc(var(--matrix-delay) + 350ms) both;}
+   .course-benefits__number-frame {animation:matrix-visible 1ms linear calc(var(--matrix-delay) + 150ms) both;}
+   .course-benefits__corner {animation:matrix-corner 300ms ease-out calc(var(--matrix-delay) + 150ms) both;}
+   .course-benefits__number,.course-benefits__year {animation:matrix-visible 1ms linear calc(var(--matrix-delay) + 450ms) both;}
+   .course-benefits__stat .course-benefits__indicator {animation:matrix-label 400ms ease calc(var(--matrix-delay) + 1500ms) both;}
+   .course-benefits__tile .course-benefits__indicator {animation:matrix-label 400ms ease calc(var(--matrix-delay) + 800ms) both;}
+ }
+}
+@keyframes matrix-label {from{opacity:0;clip-path:inset(0 100% 0 0);}to{opacity:1;clip-path:inset(0);}}
+@keyframes matrix-visible {from{opacity:0;}to{opacity:1;}}
+@keyframes matrix-core {from{opacity:0;clip-path:inset(50% 50% 50% 50%);}to{opacity:1;clip-path:inset(0);}}
+@keyframes matrix-grid {from{opacity:0;clip-path:inset(0 48% 50% 32%);}to{opacity:1;clip-path:inset(0);}}
+@keyframes matrix-signal-opacity {0%,100%{opacity:0;}12%,82%{opacity:1;}}
+@keyframes matrix-travel {from{stroke-dashoffset:.13;}to{stroke-dashoffset:-1;}}
+@keyframes matrix-surface {from{opacity:0;clip-path:inset(0 100% 0 0);}to{opacity:1;clip-path:inset(0);}}
+@keyframes matrix-art {from{opacity:0;clip-path:inset(50% 0 50% 0);}to{opacity:1;clip-path:inset(0);}}
+@keyframes matrix-corner {from{opacity:0;clip-path:inset(0 100% 0 0);}to{opacity:1;clip-path:inset(0);}}
+@keyframes matrix-caret {50%{opacity:0;}}
+@keyframes matrix-status {0%,35%{color:#DB7053;}100%{color:inherit;}}
+@media(max-width:1000px){.course-benefits.matrix-sector .matrix-start-signals {display:none;}}
+@media(prefers-reduced-motion:reduce){.course-benefits.matrix-sector .matrix-start-signals {display:none;}}
