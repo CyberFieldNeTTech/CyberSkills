@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import gridArt from '../assets/course-benefits/grid.svg';
 import practiceArt from '../assets/course-benefits/practice.svg?raw';
@@ -16,7 +16,7 @@ import statAccentArt from '../assets/course-benefits/statAccent.svg';
 import { startDashboardMotion } from './courseBenefitsMotion';
 import './CourseBenefitsSection.scss';
 import TechnicalRows from '../components/TechnicalRows';
-import AssemblyCorners from '../components/AssemblyCorners';
+import TextType from '../components/TextType';
 
 const tiles = [
   ['community','light','003','COMMUNITY',communityArt],
@@ -71,71 +71,46 @@ export default function CourseBenefitsSection({techActive,assemblyActive}:{techA
   const { t, i18n } = useTranslation();
   const section = useRef<HTMLElement>(null);
   const grid = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(false);
-  const [revealReady, setRevealReady] = useState(false);
-  const [progress, setProgress] = useState(1);
-
-  useEffect(() => {
-    const node = section.current;
-    const target = grid.current;
-    if (!node || !target || !assemblyActive || !('IntersectionObserver' in window)) return;
-    const arts = Array.from(target.querySelectorAll<HTMLElement>('.course-benefits__art'));
-    const artObserver = new IntersectionObserver(entries => entries.forEach(entry => entry.target.classList.toggle('is-visible', entry.isIntersecting)), {threshold:0});
-    arts.forEach(art => artObserver.observe(art));
+  const [elapsed, setElapsed] = useState(0);
+  const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const matrixActive = assemblyActive && !reduced;
+  const activation: Record<string,number> = {modules:1000,community:1000,cases:1200,access:1300,lessons:1450,mentor:1450,practice:1650,career:1850,project:2050,jobs:3000};
+  useLayoutEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (media.matches) { artObserver.disconnect(); return; }
-    let entered = false;
-    let started = false;
+    const change = () => setReduced(media.matches);
+    media.addEventListener('change',change);
+    return () => media.removeEventListener('change',change);
+  }, []);
+  useLayoutEffect(() => {
+    setElapsed(0);
+    if (!matrixActive) return;
     let frame = 0;
-    const reset = () => {
-      cancelAnimationFrame(frame);
-      started = false;
-      setActive(false);
-      setProgress(0);
+    const start = performance.now();
+    const tick = (now:number) => {
+      const ms = Math.min(3600,now-start);
+      setElapsed(ms);
+      if(ms<3600)frame=requestAnimationFrame(tick);
     };
-    setRevealReady(true);
-    reset();
-    const observer = new IntersectionObserver(([entry]) => {
-      const visibleHeight = Math.min(entry.boundingClientRect.height, window.innerHeight);
-      if (!entry.isIntersecting || started || entry.intersectionRect.height < visibleHeight * 0.7) return;
-      started = true;
-      setActive(true);
-      const start = performance.now() + 700;
-      const tick = (now: number) => {
-        const p = Math.max(0, Math.min(1, (now - start) / 2000));
-        setProgress(1 - Math.pow(1 - p, 3));
-        if (p < 1) frame = requestAnimationFrame(tick);
-      };
-      frame = requestAnimationFrame(tick);
-    }, { threshold: Array.from({ length: 101 }, (_, i) => i / 100) });
-    const boundary = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) entered = true;
-      else if (entered && entry.boundingClientRect.top >= window.innerHeight - 1) {
-        entered = false;
-        reset();
-      }
-    });
-    observer.observe(target);
-    boundary.observe(node);
-    return () => {
-      observer.disconnect();
-      boundary.disconnect();
-      artObserver.disconnect();
-      cancelAnimationFrame(frame);
-
-    };
-  }, [assemblyActive]);
-
+    frame=requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  },[matrixActive]);
   useEffect(() => {
-    if (!assemblyActive || !grid.current || (revealReady && !active)) return;
+    if (!matrixActive || !grid.current) return;
+    const target=grid.current;
     let dispose:ReturnType<typeof startDashboardMotion>|undefined;
-    const timer=window.setTimeout(()=>{if(grid.current)dispose=startDashboardMotion(grid.current);},1100);
+    const timer=window.setTimeout(()=>{dispose=startDashboardMotion(target);},3600);
     return()=>{window.clearTimeout(timer);dispose?.();};
-  }, [active, revealReady, assemblyActive]);
+  },[matrixActive]);
+  const counterProgress = (name:string) => {
+    if(reduced)return 1;
+    const p=Math.max(0,Math.min(1,(elapsed-activation[name]-450)/1050));
+    return 1-Math.pow(1-p,2);
+  };
+  const cellStyle=(name:string)=>({'--matrix-delay':activation[name]+'ms'} as CSSProperties);
 
   return (
     <section ref={section} id="course-benefits" aria-label={t('benefits.label')} data-cursor-theme="light"
-      className={'course-benefits assembly-sector' + (assemblyActive ? ' assembly-live' : '') + (revealReady ? ' reveal-ready' : '') + (active ? ' is-active' : '')}>
+      className={'course-benefits matrix-sector' + (assemblyActive ? ' matrix-live' : '')}>
       <h2 className="course-benefits__sector"><span>003//</span><span>{i18n.resolvedLanguage==='en'?'Benefits':'Переваги'}</span></h2>
       {[
         ['TRAINING   SYSTEM','','[ CF-NET / CORE ]','MODULE :   OVERVIEW'],
@@ -146,24 +121,25 @@ export default function CourseBenefitsSection({techActive,assemblyActive}:{techA
         ['SECTOR /','003','','DATA','MATRIX','','STATUS :','ACTIVE'],
         ['SKILL','SYSTEM','','KNOWLEDGE','PRACTICE','EXPERIENCE'],
         ['CAREER','ACCESS','','NETWORK :','ONLINE','RESOURCES :','READY'],
-      ].map((lines,i)=><div key={i} className={'course-benefits__tech course-benefits__tech--group-'+i}><TechnicalRows lines={lines} active={techActive} delay={(i%3)*.035} scramble={i%3===1}/></div>)}
+      ].map((lines,i)=><div key={i} className={'course-benefits__tech course-benefits__tech--group-'+i}><TechnicalRows lines={lines} active={techActive} delay={[.10,.32,1.9,1.75,2.1,.55,.95,1.35][i]} diagnostic scramble={[0,2,6].includes(i)}/></div>)}
       <div ref={grid} className="course-benefits__grid">
         <img className="course-benefits__lines" src={gridArt} alt="" aria-hidden="true"/>
-        {stats.map(([name,id,type,value])=><div key={name} className={'course-benefits__stat tile--'+name}>
-          <AssemblyCorners/><TechHeader id={id} type={type}/>
-          <span className="course-benefits__stat-label" aria-hidden="true">{t('benefits.'+name)}</span>
+        <svg className="matrix-start-signals" viewBox="0 0 1718 656" aria-hidden="true"><path pathLength="1" d="M573.5 328.5 V.5 H.5 V328.5"/><path pathLength="1" d="M859.5 328.5 V.5 H1717.5 V328.5"/><path pathLength="1" d="M573.5 328.5 H.5 V655.5 H573.5"/><path pathLength="1" d="M859.5 328.5 H1717.5 V655.5 H859.5"/></svg>
+        {stats.map(([name,id,type,value])=><div key={name} className={'course-benefits__stat tile--'+name} style={cellStyle(name)}>
+          <TechHeader id={id} type={type}/>
+          <span className="course-benefits__stat-label" aria-hidden="true"><TextType text={t('benefits.'+name)} active={assemblyActive} initialDelay={activation[name]+250} typingSpeed={20}/></span>
           <div className="course-benefits__number-frame" aria-hidden="true">
             {[0,1,2,3].map(i=><img key={i} className={'course-benefits__corner corner-'+i} src={cornerArt} alt=""/>)}
-            <span className="course-benefits__number"><CounterNumber name={name} value={value} progress={progress}/></span>
+            <span className="course-benefits__number"><CounterNumber name={name} value={value} progress={counterProgress(name)}/></span>
             {name==='access'&&<span className="course-benefits__year">{t('benefits.year')}</span>}
           </div>
           <span className="course-benefits__sr">{value} {t('benefits.'+name)} {name==='access'?t('benefits.year'):''}</span>
           <Indicators/>
         </div>)}
         <div className="course-benefits__system course-benefits__art" data-art="system" aria-hidden="true" dangerouslySetInnerHTML={{__html:systemArt}}/>
-        {tiles.map(([name,tone,id,type,art])=><div key={name} className={'course-benefits__tile tile--'+name+' tile--'+tone}>
-          <AssemblyCorners/><TechHeader id={id} type={type}/>
-          <span className="course-benefits__tile-label">{t('benefits.'+name)}</span>
+        {tiles.map(([name,tone,id,type,art])=><div key={name} className={'course-benefits__tile tile--'+name+' tile--'+tone} style={cellStyle(name)}>
+          <TechHeader id={id} type={type}/>
+          <span className="course-benefits__tile-label"><TextType text={t('benefits.'+name)} active={assemblyActive} initialDelay={activation[name]+250} typingSpeed={20}/></span>
           <span className="course-benefits__art" data-art={name} aria-hidden="true" dangerouslySetInnerHTML={{__html:art}}/>
           {name==='practice'&&<Indicators practice/>}
         </div>)}
