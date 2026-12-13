@@ -14,12 +14,12 @@ import { MenuPlus } from './components/PlusIcons';
 import { useButtonScramble, ButtonScrambleText } from './components/ButtonScramble';
 
 const sectors = [
-  {id:'home',uk:'Головна',en:'Home'},
-  {id:'about-course',uk:'Про курс',en:'About the course'},
-  {id:'course-benefits',uk:'Переваги',en:'Benefits'},
-  {id:'audience',uk:'Для кого',en:'Who it is for'},
-  {id:'curriculum',uk:'Програма курсу',en:'Course program'},
-  {id:'cyber-awareness',uk:'Кіберобізнаність',en:'Cyber awareness'},
+  {id:'home',uk:'Головна',en:'Home',transitionUk:'По той бік екрана',transitionEn:'Beyond the screen'},
+  {id:'about-course',uk:'Про курс',en:'About the course',transitionUk:'Чого тебе ще не навчили?',transitionEn:'What haven’t you been taught yet?'},
+  {id:'course-benefits',uk:'Переваги',en:'Benefits',transitionUk:'Що стоїть за знаннями?',transitionEn:'What lies behind knowledge?'},
+  {id:'audience',uk:'Для кого',en:'Who it is for',transitionUk:'Неважливо, з чого ти починаєш',transitionEn:'It doesn’t matter where you start'},
+  {id:'curriculum',uk:'Програма курсу',en:'Course program',transitionUk:'Що ти навчишся робити?',transitionEn:'What will you learn to do?'},
+  {id:'cyber-awareness',uk:'Кіберобізнаність',en:'Cyber awareness',transitionUk:'Кіберобізнаність',transitionEn:'Cyber awareness'},
 ] as const;
 const readSector=()=>sectors.find(s=>s.id===window.location.hash.slice(1))?.id ?? 'home';
 
@@ -60,7 +60,7 @@ export default function App(){
       setAssemblyReady(true);activeRef.current=target.id;setActive(target.id);return;
     }
     lock.current=true;
-    setTransfer({from:activeRef.current,id:target.id,number:String(index+1).padStart(3,'0'),title:english?target.en:target.uk});
+    setTransfer({from:activeRef.current,id:target.id,number:String(index+1).padStart(3,'0'),title:english?target.transitionEn:target.transitionUk});
   },[english]);
   useEffect(()=>{
     const onHistory=()=>{
