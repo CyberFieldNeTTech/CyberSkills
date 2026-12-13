@@ -77,25 +77,34 @@ function addPortalSignals(svg: SVGSVGElement, animations: gsap.core.Animation[])
     return (627 + radius * Math.cos(theta)).toFixed(3) + ' ' +
       (627 + radius * Math.sin(theta)).toFixed(3);
   };
-  tracks.forEach(({ rail, span, duration, reverse }) => {
-    const arc = document.createElementNS(SVG_NS, 'path');
-    arc.setAttribute('stroke-width', '2.5');
-    arc.setAttribute('opacity', '.9');
-    group.appendChild(arc);
+  tracks.forEach(({ rail, span, duration, reverse }, index) => {
     const min = rail[0][0];
-    const max = rail[rail.length - 1][0] - span;
-    const phase = { angle: reverse ? max : min };
-    const draw = () => {
-      const steps = Math.ceil(span / .5);
-      let d = 'M' + point(rail, phase.angle);
-      for (let i = 1; i <= steps; i++) d += ' L' + point(rail, phase.angle + span * i / steps);
-      arc.setAttribute('d', d);
-    };
-    draw();
-    animations.push(gsap.to(phase, {
-      angle: reverse ? min : max, duration, ease: 'sine.inOut', repeat: -1,
-      yoyo: true, onUpdate: draw,
-    }));
+    const end = rail[rail.length - 1][0];
+    const count = index === 2 || index === 3 || index === 4 ? 2 : 1;
+    const length = end - min;
+    const segment = length / count;
+    const arcSpan = Math.min(span, segment * .52);
+    for (let lane = 0; lane < count; lane++) {
+      const arc = document.createElementNS(SVG_NS, 'path');
+      arc.setAttribute('stroke-width', index % 2 ? '2.1' : '2.5');
+      arc.setAttribute('opacity', '.95');
+      arc.setAttribute('stroke-linejoin', 'round');
+      group.appendChild(arc);
+      const lo = min + lane * segment + .5;
+      const hi = min + (lane + 1) * segment - arcSpan - .5;
+      const phase = { angle: reverse ? hi : lo };
+      const draw = () => {
+        const steps = Math.ceil(arcSpan / .35);
+        let d = 'M' + point(rail, phase.angle);
+        for (let i = 1; i <= steps; i++) d += ' L' + point(rail, phase.angle + arcSpan * i / steps);
+        arc.setAttribute('d', d);
+      };
+      draw();
+      animations.push(gsap.to(phase, {
+        angle: reverse ? lo : hi, duration: duration * .5 / count,
+        ease: 'sine.inOut', repeat: -1, yoyo: true, onUpdate: draw,
+      }));
+    }
   });
 }
 
@@ -109,8 +118,7 @@ function addPortalChoreography(svg: SVGSVGElement, animations: gsap.core.Animati
 
   // Energy packets travel on existing repaired technical lines, never on
   // invented paths. The original line remains visible below each packet.
-  const routes = ['upper-left-main', 'upper-left-secondary', 'lower-left-main',
-    'lower-left-secondary', 'coral-upper-left-arc'];
+  const routes = ['lower-left-main', 'lower-left-secondary'];
   routes.forEach((id, i) => {
     const source = svg.querySelector<SVGPathElement>('#' + id);
     if (!source) return;
@@ -143,7 +151,7 @@ function addPortalChoreography(svg: SVGSVGElement, animations: gsap.core.Animati
   // Three independently moving perspective levels, traced directly from
   // verified original vector components. The structural artwork stays fixed.
   const levels = [
-    { ids: [174,216,253,319,354,725,726,829,830], scale: 1.075, phase: 0 },
+    { ids: [174,253,319,354,725,726,829,830], scale: 1.075, phase: 0 },
     { ids: [202,335,375,398,407,421,422,426,428,459,700], scale: 1.105, phase: .32 },
     { ids: [269,310,349,417,440,460,466,479,509,535,703], scale: 1.15, phase: .64 },
   ];
