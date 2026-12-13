@@ -6,7 +6,7 @@ import background3Art from '../assets/curriculum/background3.svg';
 import background4Art from '../assets/curriculum/background4.svg';
 import background5Art from '../assets/curriculum/background5.svg';
 import background6Art from '../assets/curriculum/background6.svg';
-import bookingArt from '../assets/curriculum/booking.svg';
+import TechnicalRows from '../components/TechnicalRows';
 import brArt from '../assets/curriculum/br.svg';
 import trArt from '../assets/curriculum/tr.svg';
 import blArt from '../assets/curriculum/bl.svg';
@@ -60,10 +60,10 @@ const portalSources=['module-01-core-gateway-clean-separated.svg?v=dc61e82a','mo
 const portalBase=import.meta.env.BASE_URL+'portal-3d/';
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 const ease=(v:number)=>{const p=clamp(v);return p*p*(3-2*p);};
-type PortalState={local:number;exit:number;alpha:number;visible:boolean};
+type PortalState={local:number;exit:number;entry:number;alpha:number;visible:boolean};
 
-export default function CourseProgramSection(){
-  const {t}=useTranslation();
+export default function CourseProgramSection({assemblyActive=true}:{assemblyActive?:boolean}){
+  const {i18n}=useTranslation();
   const [headingReady,setHeadingReady]=useState(false);
   const [activeMask,setActiveMask]=useState(0);
   const sectionRef=useRef<HTMLElement>(null);
@@ -94,9 +94,9 @@ export default function CourseProgramSection(){
     let current=readScroll(),last=0,frame=0,disposed=false,visible=false,interacted=false,mask=0,heading=false;
     let unmountEngine:((()=>void)&{wake:()=>void})|undefined;let loadingEngine=false,engineFailed=false;
     const timeline=(i:number):PortalState=>{
-      if(media.matches){const stage=Math.min(2,Math.floor(current+.11));return {local:1,exit:0,alpha:i===stage?1:0,visible:i===stage};}
-      const x=current-i,incoming=i===0?1:ease((x+.22)/.22),exit=i===2?0:ease((x-.78)/.22),alpha=incoming*(1-exit);
-      return {local:clamp(x/.78),exit,alpha,visible:alpha>.0001};
+      if(media.matches){const stage=Math.min(2,Math.floor(current+.11));return {local:1,exit:0,entry:1,alpha:i===stage?1:0,visible:i===stage};}
+      const x=current-i,entry=i===0?1:ease((x+.34)/.34),exit=i===2?0:ease((x-.78)/.22),alpha=1-exit;
+      return {local:clamp(x/.78),exit,entry,alpha,visible:(i===0||x>-.34)&&alpha>.0001};
     };
     const paint=()=>{
       let nextMask=mask;
@@ -104,7 +104,7 @@ export default function CourseProgramSection(){
         const state=timeline(i),q=state.local,flight=ease(q/.66);
         const layerAlpha=String(state.alpha);if(layer.style.opacity!==layerAlpha)layer.style.opacity=layerAlpha;
         const layerVisibility=state.visible?'visible':'hidden';if(layer.style.visibility!==layerVisibility)layer.style.visibility=layerVisibility;
-        const order=String(i+1);if(layer.style.zIndex!==order)layer.style.zIndex=order;
+        const order=String(3-i);if(layer.style.zIndex!==order)layer.style.zIndex=order;
         const a=ease((q-.24)/.28),b=ease((q-.42)/.28),spreadA=ease((q-.39)/.25),spreadB=ease((q-.52)/.25);
         const cards=[{node:card,enter:a,spread:spreadA,sign:-1,start:.24},{node:second,enter:b,spread:spreadB,sign:1,start:.42}];
         cards.forEach(({node,enter,spread,sign,start},j)=>{
@@ -130,8 +130,8 @@ export default function CourseProgramSection(){
         });
         depth.textContent=(flight*100).toFixed(2);
         if(layer.dataset.ready!=='true'){
-          fallback.style.opacity=String(1-.93*ease((q-.48)/.25));
-          fallback.style.transform='translate(-50%,-50%) scale('+(1+flight*.45)+')';
+          fallback.style.opacity=String(state.entry*(1-.93*ease((q-.48)/.25))*(1-state.exit));
+          fallback.style.transform='translate(-50%,-50%) scale('+(Math.max(.15,state.entry)*(1+flight*.45+state.exit*2))+')';
         }
       });
       if(mask!==nextMask){mask=nextMask;setActiveMask(nextMask);}
@@ -190,8 +190,17 @@ export default function CourseProgramSection(){
   },[]);
   return <section ref={sectionRef} id="curriculum" className="curriculum-scroll curriculum-journey" data-cursor-theme="light">
     <div ref={sceneRef} className={'curriculum'+(headingReady?' heading-ready':'')}>
-      <header className="curriculum__header"><h2><HeroDecode text={t('curriculum.title').toLocaleLowerCase().replace(/^./u,c=>c.toLocaleUpperCase())} active={headingReady} step={45} scrambleTime={180} interval={55} highlight={false} wordWrap/></h2>
-      </header>
+      <header className="curriculum__header"><h2><span>005//</span><span>{i18n.resolvedLanguage==='en'?'Program':'Програма'}</span></h2></header>
+      {[
+        ['SKILL ARCHITECTURE','[ CF-NET / LEARNING ]'],
+        ['MODULES : 006','GATEWAYS : 003'],
+        ['LEARNING   SEQUENCE','','STAGE :   01–03','MODULE :  01–06','MODE :    PROGRESSIVE'],
+        ['CORE','CONNECTION','','SIGNAL :','STABLE','','LINK :','ESTABLISHED'],
+        ['ACCESS','PROTOCOL','','MODE :','SEQUENTIAL','','STATUS :','ENABLED'],
+        ['SYSTEM','TOPOLOGY','','NODES :','006','','LAYERS :','003','','TYPE :','MODULAR'],
+        ['TRANSFER','PROTOCOL','','CHANNEL :','SECURE','','STATUS :','READY'],
+        ['KNOWLEDGE TRANSFER','','PATH : INITIALIZED','SYSTEM : ACTIVE']
+      ].map((lines,i)=><div key={i} className={'curriculum__hud curriculum__hud--'+i}><TechnicalRows lines={lines} active={assemblyActive&&headingReady} diagnostic delay={i*.08}/></div>)}
       <div className="curriculum__stage">
         {portalSources.map((source,i)=><div key={i} className="curriculum__journey-layer" data-stage={i} style={{visibility:i===0?'visible':'hidden',opacity:i===0?1:0}}>
           <img className="fallback" data-role="clean-fallback" src={portalBase+source} alt="" draggable={false}/>
@@ -199,9 +208,7 @@ export default function CourseProgramSection(){
           <span data-role="depth" hidden>00.00</span><div className="curriculum__portal-error" data-role="error" hidden/>
         </div>)}
       </div>
-    <span className="curriculum__matrix curriculum__matrix--label" aria-hidden="true">LEARNING    MATRIX</span>
-    <span className="curriculum__matrix curriculum__matrix--core" aria-hidden="true">[ CORE /    001–006 ]</span>
-    <footer className="curriculum__footer"><span className="curriculum__system curriculum__system--1" aria-hidden="true">COURSE  : CYBER SKILLS</span><span className="curriculum__system curriculum__system--2" aria-hidden="true">MODULES : 006</span><span className="curriculum__system curriculum__system--3" aria-hidden="true">LEVEL   : BEGINNER</span><span className="curriculum__system curriculum__system--4" aria-hidden="true">FORMAT  : ONLINE</span><span className="curriculum__system curriculum__system--5" aria-hidden="true">ACCESS  : ENABLED</span><span className="curriculum__system curriculum__system--6" aria-hidden="true">STATUS  : READY</span><button className="curriculum__booking booking-cta" type="button" aria-disabled="true" title={t('bookingHint')}><img className="booking-cta__icon" src={bookingArt} alt="" width="48" height="48"/><span className="booking-cta__label">{t('booking')}</span></button></footer>
+
     </div>
   </section>
 }

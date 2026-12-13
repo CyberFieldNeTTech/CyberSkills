@@ -24,7 +24,7 @@ const sectors = [
 const readSector=()=>sectors.find(s=>s.id===window.location.hash.slice(1))?.id ?? 'home';
 
 function SectorLink({id,back=false,onNavigate,english}:{id:string;back?:boolean;onNavigate:(id:string)=>void;english:boolean}){
-  const label=english?(back?'PREVIOUS SECTOR':'NEXT SECTOR'):(back?'ПОПЕРЕДНІЙ SECTOR':'НАСТУПНИЙ SECTOR');
+  const label=english?(back?'PREVIOUS SECTOR':'NEXT SECTOR'):(back?'ПОПЕРЕДНІЙ СЕКТОР':'НАСТУПНИЙ СЕКТОР');
   const motion=useButtonScramble(label);
   return <a className="sector-shell__link" href={'#'+id} aria-label={label}
     onPointerEnter={e=>{if(e.pointerType==='mouse')motion.play();}} onPointerLeave={motion.stop}
@@ -98,12 +98,12 @@ export default function App(){
     {loading&&<Preloader ready={videoReady} onReveal={startVideo} onComplete={complete}/>}
     <CustomCursor/>
     {transfer&&<SectorTransition target={transfer} onLand={land} onAssembly={startAssembly} onComplete={finishTransfer}/>}
-    <main className={'sector-shell'+(longSector?' sector-shell--journey':'')} inert={loading||!!transfer}>
+    <main className={'sector-shell'+(longSector?' sector-shell--journey':'')+(active==='curriculum'?' sector-shell--curriculum':'')} inert={loading||!!transfer}>
       {active==='home'&&<div className="intro-overlap"><HeroSection active={videoActive||!loading} brandActive={!loading} onVideoReady={ready} onNavigate={navigate}/></div>}
       {active==='about-course'&&<div className="intro-overlap"><WhyThisCourseSection onNavigate={navigate} techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/></div>}
       {active==='course-benefits'&&<CourseBenefitsSection techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/>}
       {active==='audience'&&<AudienceSection techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/>}
-      {active==='curriculum'&&<CourseProgramSection/>}
+      {active==='curriculum'&&<CourseProgramSection assemblyActive={!loading&&assemblyReady}/>}
       {active==='cyber-awareness'&&<CyberAwarenessSection/>}
       {active!=='home'&&<button className={"sector-shell__menu"+((active==='about-course'||active==='course-benefits'||active==='audience')?' sector-shell__menu--about':'')} type="button" aria-label={t('menu')} aria-expanded={menuOpen}
         onPointerEnter={e=>{if(e.pointerType==='mouse')menuText.play();}} onPointerLeave={menuText.stop}

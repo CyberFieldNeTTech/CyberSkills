@@ -213,3 +213,23 @@
  .curriculum-journey {height:400svh;min-height:0;}
  .curriculum-journey > .curriculum {position:sticky;top:0;height:100svh;min-height:0;}
 }
+
+/* Figma 679:38 — stationary observation interface; portal is the only moving world. */
+.sector-shell > .curriculum-journey{margin-top:0;}
+.curriculum-journey .curriculum{background:#EFF4F3;}
+.curriculum-journey .curriculum__header h2{left:3.125%;top:4.79%;display:flex;align-items:center;gap:36px;font:400 16px/1.3 var(--font-main);letter-spacing:0;}
+.curriculum-journey .curriculum__header h2 span:first-child{color:#DB7053;font:400 20px/1 var(--font-pixel);}
+.curriculum__hud{position:absolute;z-index:9;pointer-events:none;color:#AFC3CC;font:400 12px/1.35 var(--font-pixel);opacity:.65;white-space:pre;}
+.curriculum__hud--0{left:33.85%;top:4.19%;}
+.curriculum__hud--1{left:63.12%;top:4.19%;}
+.curriculum__hud--2{left:8.85%;top:19.76%;}
+.curriculum__hud--3{left:8.85%;top:52.1%;}
+.curriculum__hud--4{left:8.85%;top:83.47%;}
+.curriculum__hud--5{left:87.75%;top:23.1%;}
+.curriculum__hud--6{left:87.75%;top:59.6%;}
+.curriculum__hud--7{left:43.49%;top:89.92%;}
+.sector-shell--curriculum .sector-shell__menu{position:fixed;top:4.79svh;right:3.125%;background:none;color:#172B36;padding:0;}
+.sector-shell--curriculum .sector-shell__menu svg path{fill:#DB7053;}
+.sector-shell--curriculum .sector-shell__controls{position:fixed;right:3.125%;bottom:3.6svh;left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:20px;background:none;padding:0;pointer-events:none;z-index:12;}
+.sector-shell--curriculum .sector-shell__link{pointer-events:auto;font-size:20px;line-height:1;}
+@media(max-width:1000px){.curriculum__hud{display:none;}.sector-shell--curriculum .sector-shell__link{font-size:14px;}.curriculum-journey .curriculum__header h2{gap:16px;font-size:14px;}}
