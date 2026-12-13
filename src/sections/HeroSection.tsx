@@ -110,7 +110,7 @@ function addPortalSignals(svg: SVGSVGElement, animations: gsap.core.Animation[])
 }
 
 
-function addPortalChoreography(svg: SVGSVGElement, animations: gsap.core.Animation[]) {
+function addPortalChoreography(svg: SVGSVGElement, animations: gsap.core.Animation[], coreAnimations: gsap.core.Animation[]) {
   const effects = document.createElementNS(SVG_NS, 'g');
   effects.id = 'hero-choreography';
   effects.setAttribute('pointer-events', 'none');
@@ -187,19 +187,20 @@ function addPortalChoreography(svg: SVGSVGElement, animations: gsap.core.Animati
     });
   };
   render();
-  animations.push(gsap.to(clock, {time: 12, duration: 12, ease: 'none', repeat: -1, onUpdate: render}));
+  const coreMotion = gsap.to(clock, {time: 12, duration: 12, ease: 'none', repeat: -1, onUpdate: render, paused: true});
+  coreAnimations.push(coreMotion);
 
   // Core and the existing brand respond together at the end of each inward
   // sequence, without changing text position or triggering the decoder again.
   const brand = svg.closest('.hero')?.querySelector<HTMLElement>('.hero__brand');
   if (brand) {
-    const tl = gsap.timeline({repeat: -1});
+    const tl = gsap.timeline({repeat: -1, paused: true});
     tl.to(brand, {opacity: .68, duration: 1.8, ease: 'sine.inOut'})
       .to(brand, {opacity: 1, duration: .65, ease: 'power2.out'})
       .to(brand, {opacity: .85, duration: .7, ease: 'sine.inOut'})
       .to(brand, {opacity: 1, duration: .65, ease: 'sine.inOut'})
       .to({}, {duration: 2.2});
-    animations.push(tl);
+    coreAnimations.push(tl);
   }
   return () => { effects.remove(); };
 }
@@ -213,6 +214,13 @@ export default function HeroSection({ active, onVideoReady, onNavigate }: Props)
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const portal = useRef<HTMLDivElement>(null);
+  const entranceTime = useRef<number | null>(null);
+  const coreStart = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (!active) { entranceTime.current = null; return; }
+    entranceTime.current = performance.now();
+    coreStart.current?.();
+  }, [active]);
   const ready = useRef(onVideoReady);
   ready.current = onVideoReady;
   useEffect(() => {
@@ -225,12 +233,28 @@ export default function HeroSection({ active, onVideoReady, onNavigate }: Props)
     let observer: IntersectionObserver | undefined;
     let visible = true;
     const animations: gsap.core.Animation[] = [];
-    const sync = () => animations.forEach(a => a.paused(media.matches || document.hidden || !visible));
+    const coreAnimations: gsap.core.Animation[] = [];
+    let coreTimer = 0;
+    let coreStarted = false;
+    const startCore = () => {
+      window.clearTimeout(coreTimer);
+      if (entranceTime.current === null || coreStarted || !coreAnimations.length) return;
+      coreTimer = window.setTimeout(() => { coreStarted = true; sync(); }, Math.max(0, 1800 - (performance.now() - entranceTime.current)));
+    };
+    coreStart.current = startCore;
+    const sync = () => {
+      const paused = media.matches || document.hidden || !visible;
+      animations.forEach(a => a.paused(paused));
+      coreAnimations.forEach(a => a.paused(paused || !coreStarted));
+    };
     const setup = () => {
       cleanupChoreography?.();
       cleanupChoreography = undefined;
       context?.revert();
       animations.length = 0;
+      coreAnimations.length = 0;
+      coreStarted = false;
+      window.clearTimeout(coreTimer);
       host.querySelector('#hero-motion-signals')?.remove();
       host.querySelector('#hero-choreography')?.remove();
       if (media.matches) return;
@@ -270,10 +294,11 @@ export default function HeroSection({ active, onVideoReady, onNavigate }: Props)
             duration: 2.4 + (i % 4) * .45, ease: 'sine.inOut',
             repeat: -1, yoyo: true, delay: i * .12 }));
         });
-        cleanupChoreography = addPortalChoreography(svg, animations);
+        cleanupChoreography = addPortalChoreography(svg, animations, coreAnimations);
         addPortalSignals(svg, animations);
       }, host);
       sync();
+      startCore();
     };
     fetch(import.meta.env.BASE_URL + 'portal-3d/hero-project-convergence.svg?v=8', { signal: controller.signal })
       .then(response => { if (!response.ok) throw new Error('Hero SVG unavailable'); return response.text(); })
@@ -308,7 +333,7 @@ export default function HeroSection({ active, onVideoReady, onNavigate }: Props)
     media.addEventListener('change', setup);
     document.addEventListener('visibilitychange', sync);
     return () => {
-      controller.abort(); observer?.disconnect(); cleanupChoreography?.(); context?.revert();
+      window.clearTimeout(coreTimer); coreStart.current = null; controller.abort(); observer?.disconnect(); cleanupChoreography?.(); context?.revert();
       media.removeEventListener('change', setup);
       document.removeEventListener('visibilitychange', sync);
       host.replaceChildren();
@@ -332,7 +357,7 @@ export default function HeroSection({ active, onVideoReady, onNavigate }: Props)
       </header>
       <Navigation open={menuOpen} onClose={closeMenu} onNavigate={onNavigate} />
       <div className="hero__content">
-        <h1 className="hero__title" id="hero-title"><span className="hero__eyebrow"><HeroDecode text="THE GRAND" active={active} delay={600} step={45} scrambleTime={180} highlight={false} noiseColor="#172B36"/></span><span className="hero__headline"><HeroDecode text="CYBER" active={active} delay={1000} step={85} scrambleTime={315} highlight={false} noiseColor="#172B36"/><HeroDecode text="SKILLS" active={active} delay={1400} step={85} scrambleTime={315} highlight={false} noiseColor="#172B36"/></span></h1>
+        <h1 className="hero__title" id="hero-title"><span className="hero__eyebrow"><HeroDecode text="THE GRAND" active={active} delay={600} step={45} scrambleTime={180} highlight={false} noiseColor="#172B36"/></span><span className="hero__headline"><HeroDecode text="CYBER" active={active} delay={1000} step={85} scrambleTime={315} highlight={false} noiseColor="#172B36"/><HeroDecode text="SKILLS" active={active} delay={1600} step={85} scrambleTime={315} highlight={false} noiseColor="#172B36"/></span></h1>
         <div className="hero__details">
         <button className="hero__booking booking-cta" type="button" aria-disabled="true" aria-label={t('booking')}><img className="booking-cta__icon" src={bookingArt} alt="" width="48" height="48"/><span className="hero__booking-label booking-cta__label"><TextType text={t('booking')} active={active} initialDelay={2200} typingSpeed={20}/></span></button>
         </div>
