@@ -34,7 +34,7 @@
 .sector-shell--upgrade .sector-shell__link{line-height:.8;}
 @media(prefers-reduced-motion:no-preference){
  .upgrade:not(.upgrade--live) .upgrade__rows{visibility:hidden;}
- .upgrade__card.is-active .upgrade__art{animation:upgrade-vector-activate .72s cubic-bezier(.22,1,.36,1) both;}
+ 
  @keyframes upgrade-vector-activate{from{clip-path:inset(0 100% 0 0);opacity:.5;}to{clip-path:inset(0);opacity:1;}}
 }
 @media(max-width:1000px),(prefers-reduced-motion:reduce){
@@ -62,7 +62,7 @@
 }
 
 .upgrade__art svg{display:block;width:240px;height:180px;}
-@media(prefers-reduced-motion:no-preference){.upgrade__card.is-active .upgrade__art{animation:upgrade-vector-activate .72s cubic-bezier(.22,1,.36,1) both;}}
+@media(prefers-reduced-motion:no-preference){}
 /* HUD stays behind opaque cards, never on top of text or artwork. */
 .upgrade__tech{z-index:0;}
 .upgrade__rows{z-index:1;}
@@ -71,3 +71,11 @@
 .upgrade__fallback-graph{inset:auto;left:355.2px;top:-28.56px;width:1209.6px;height:977.76px;background-size:1209.6px 977.76px;background-position:0 0;clip-path:inset(0 10.42% 0 10.42%);opacity:calc(var(--finale,0));}
 .upgrade__stage.has-webgl .upgrade__fallback-graph{visibility:visible;}
 @media(max-width:1000px),(prefers-reduced-motion:reduce){.upgrade__fallback-graph{display:none;}}
+
+/* Distant modules display their live vector at the true card center.
+   Copy activation moves it into the exact original Figma slot. */
+@media(min-width:1001px) and (prefers-reduced-motion:no-preference){
+ .upgrade__art{transform:translate3d(-20px,90px,0);transition:transform 680ms cubic-bezier(.22,1,.36,1);}
+ .upgrade__card.is-active .upgrade__art{transform:translate3d(0,0,0);}
+ .upgrade__card:not(.is-active) h3,.upgrade__card:not(.is-active) .upgrade__copy{visibility:hidden;}
+}

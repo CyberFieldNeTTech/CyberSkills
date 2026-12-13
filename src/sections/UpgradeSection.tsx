@@ -45,7 +45,7 @@ function UpgradeCard({i,active,english}:{i:number;active:boolean;english:boolean
  const artRef=useRef<HTMLSpanElement>(null);
  useLayoutEffect(()=>{
   const root=artRef.current,svg=root?.querySelector('svg');
-  if(!root||!svg||!active||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!root||!svg||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const paths=Array.from(svg.querySelectorAll('path'));
   const NS='http://www.w3.org/2000/svg';
   const overlay=document.createElementNS(NS,'g');
@@ -77,13 +77,14 @@ function UpgradeCard({i,active,english}:{i:number;active:boolean;english:boolean
    case 6:travel(3,0,1.55);[1,2,4,5].forEach((n,j)=>travel(n,.45+j*.24,1.2));break;
    case 7:[1,2,3,4].forEach((n,j)=>travel(n,j*.1,.85));[5,7,9].forEach((n,j)=>travel(n,1.18+j*.09,1.05));break;
   }
+  cycle.timeScale(.5);
   return()=>{cycle.kill();overlay.remove();};
- },[i,active]);
+ },[i]);
  return <article className={'upgrade__card tone-'+c.tone+(active?' is-active':'')} data-cursor-theme={c.tone==='dark'?'dark':'light'}>
   <span className="upgrade__code">UPG {String(i+1).padStart(3,'0')}</span>
   <span ref={artRef} className="upgrade__art" aria-hidden="true" dangerouslySetInnerHTML={{__html:arts[i]}}/>
-  <h3><HeroDecode text={title} active={active} delay={100} step={28} interval={40} scrambleTime={160} highlight={false} noiseColor={c.tone==='dark'?'#AFC3CC':'#607986'}/></h3>
-  <div className="upgrade__copy"><TextType text={copy} active={active} initialDelay={350} typingSpeed={16}/></div>
+  <h3><HeroDecode text={title} active={active} delay={720} step={28} interval={40} scrambleTime={160} highlight={false} noiseColor={c.tone==='dark'?'#AFC3CC':'#607986'}/></h3>
+  <div className="upgrade__copy"><TextType text={copy} active={active} initialDelay={1120} typingSpeed={16}/></div>
  </article>
 }
 export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}){
@@ -117,19 +118,19 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
    const frames=layout.map(([lane,elevation,arrival],i)=>{
     const d=Math.min(current,finaleStart)-arrival;
     const depart=smooth((d-.58)/1.12);
-    const depth=d<0?d*1250:Math.min(d,.60)/.60*280+depart*220;
+    const depth=d<0?d*1250:Math.min(d,.60)/.60*280-depart*220;
     const scale=1400/(1400-depth);
     const side=lane<0?-1:1;
     const x=lane+side*depart*1450;
-    const y=elevation+depart*(elevation>0?180:-180);
+    const y=elevation*(1-depart*.70);
     const inQueue=d>=-2.20&&depart<.999;
     // The Figma composition is preserved at the end, scaled uniformly into
     // the 1002px viewport; all original positions and proportions are retained.
     const finalScale=.63;
     const fx=960+(cards[i].x+160-960)*finalScale;
     const fy=105+(212+cards[i].row*440-212+200)*finalScale;
-    const sourceX=inQueue?960+x*scale:fx+(cards[i].x+160<960?-1:1)*1050;
-    const sourceY=inQueue?501-y*scale:fy+(i%2===0?-130:130);
+    const sourceX=inQueue?960+x*scale:960+side*1220;
+    const sourceY=inQueue?501-y*scale:fy;
     const sourceScale=inQueue?scale:.84;
     const px=lerp(sourceX,fx,finale),py=lerp(sourceY,fy,finale),s=lerp(sourceScale,finalScale,finale);
     const visible=assemblyActive&&(inQueue||finale>0);
@@ -139,11 +140,15 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
    frames.forEach((f,i)=>{
     const node=nodes[i],p=projected[i];
     const visible=f.visible&&p.x+160*p.scale>0&&p.x-160*p.scale<1920;
+    const edge=Math.min(p.x-160*p.scale,1920-p.x-160*p.scale,p.y-200*p.scale,1002-p.y-200*p.scale);
+    const opacity=smooth((edge+12)/92);
+    const entry=smooth((Math.min(current,finaleStart)-layout[i][2]+2.20)/.30);
+    node.style.opacity=String(opacity*lerp(entry,1,finale));
     node.style.visibility=visible?'visible':'hidden';
     node.style.zIndex=String(Math.round(f.z+12000)*10+i);
     node.style.transform='translate3d('+(p.x-160)+'px,'+(p.y-200)+'px,0) scale('+p.scale+')';
     node.inert=!visible||p.scale<.60;
-    if(visible&&(p.scale>=.53||finale>.1))bits|=1<<i;
+    if(visible&&(p.scale>=.77||finale>.35))bits|=1<<i;
    });
    if(bits!==previous){previous=bits;setMask(bits);}
   };
