@@ -28,13 +28,13 @@
   &__secure { top:calc(50% + 145px); font-size:14px; line-height:.8; letter-spacing:-.14px; opacity:0; animation:boot-text .4s ease 1s forwards; }
   &--exit { background:transparent; pointer-events:none; }
   &--exit &__inner, &--exit &__grid { opacity:0; transition:opacity .15s ease; }
-  &__scatter rect { fill:#172B36; animation:boot-cell .32s cubic-bezier(.4,0,.2,1) both; }
+  &__scatter rect { fill:#172B36; animation:boot-cell .46s cubic-bezier(.4,0,.2,1) both; }
 }
 @keyframes boot-grid { to { stroke-dashoffset:0; } }
 @keyframes boot-text { to { opacity:1; } }
 @keyframes boot-corner { from { opacity:0; transform:translate(var(--dx),var(--dy)); } to { opacity:1; transform:translate(0,0); } }
 @keyframes boot-cell { from { opacity:1; } to { opacity:0; } }
-.preloader__scatter path { fill:none;stroke-width:1;opacity:0;animation:boot-edge .32s ease both; }
+.preloader__scatter path { fill:none;stroke-width:1;opacity:0;animation:boot-edge .46s ease both; }
 @keyframes boot-edge { 0%,100% { opacity:0; } 50% { opacity:.75; } }
 @media (max-width: 900px), (max-height: 700px) {
   .preloader {
