@@ -68,7 +68,7 @@ export default function AudienceSection({assemblyActive,techActive}:{assemblyAct
         ['TARGET :    AUDIENCE','STATUS :    VERIFIED'],
         ['ENTRY      PROTOCOL','','LEVEL  :   ANY','ACCESS :   ENABLED'],
         ['DEVELOPMENT PATH','','MODE    :ADAPTIVE','STATUS  :ACTIVE'],
-      ].map((lines,i)=><div key={i} className={'audience__tech audience__tech--group-'+i}><TechnicalRows lines={lines} active={techActive} diagnostic scramble={i%2===0} delay={[.15,.42,1.3,1.65][i]}/></div>)}
+      ].map((lines,i)=><div key={i} className={'audience__tech audience__tech--group-'+i}><TechnicalRows lines={lines} active={techActive} diagnostic profileStatuses scramble={i%2===0} delay={[.15,.42,1.3,1.65][i]}/></div>)}
       <div className={'audience__cards' + (active ? ' has-active' : '')}
         onPointerLeave={() => setHovered(null)}
         onKeyDown={event => {
