@@ -32,14 +32,20 @@ export default function MentorSection({assemblyActive}:{assemblyActive:boolean})
  const root=useRef<HTMLElement>(null),profile=useRef<HTMLDivElement>(null);
  const [nameActive,setNameActive]=useState(false),[closingActive,setClosingActive]=useState(false);
  const [loaded,setLoaded]=useState(false);
+ const [typingStage,setTypingStage]=useState(0);
+ const paragraphsText=english?en:uk;
+ const typingSpeed=12;
+ const secondStart=3.12;
+ const thirdStart=secondStart+paragraphsText[1].length*typingSpeed/1000+.12;
+ const closingStart=thirdStart+paragraphsText[2].length*typingSpeed/1000+.20;
  useLayoutEffect(()=>{
   const node=root.current,frame=profile.current;
   if(!node||!frame)return;
-  setNameActive(false);setClosingActive(false);
+  setNameActive(false);setClosingActive(false);setTypingStage(0);
   if(!assemblyActive||!loaded)return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const narrow=matchMedia('(max-width:1000px)').matches;
-  if(reduced){setNameActive(true);setClosingActive(true);return;}
+  if(reduced){setNameActive(true);setTypingStage(2);setClosingActive(true);return;}
   const scope=gsap.context(()=>{
    const tl=gsap.timeline();
    const tiles=gsap.utils.toArray<HTMLElement>('.mentor__tile');
@@ -61,11 +67,13 @@ export default function MentorSection({assemblyActive}:{assemblyActive:boolean})
      .call(()=>setNameActive(true),[],1.86)
      .to('.mentor__roles',{opacity:1,y:0,duration:.55,ease:'power2.out'},2.10)
      .fromTo('.mentor__rule',{scaleX:0},{scaleX:1,duration:.55,ease:'power2.inOut'},2.32)
-     .to(paragraphs,{opacity:1,y:0,clipPath:'inset(0 0 0 0)',duration:.65,stagger:.26,ease:'power3.out'},2.58)
-     .call(()=>setClosingActive(true),[],3.72);
+     .to(paragraphs[0],{opacity:1,y:0,clipPath:'inset(0 0 0 0)',duration:.50,ease:'power3.out'},2.58)
+     .call(()=>setTypingStage(1),[],secondStart)
+     .call(()=>setTypingStage(2),[],thirdStart)
+     .call(()=>setClosingActive(true),[],closingStart);
   },node);
   return()=>scope.revert();
- },[assemblyActive,loaded]);
+ },[assemblyActive,loaded,secondStart,thirdStart,closingStart]);
  return <section id="mentor" ref={root} className={'mentor'+(assemblyActive&&loaded?' mentor--live':'')} data-cursor-theme="light">
   <h2 className="mentor__sector"><span>008//</span><span>{english?'Your mentor':'Твій ментор'}</span></h2>
   {tech.map(([x,y,lines],i)=><div className="mentor__tech" key={i} style={{'--x':x,'--y':y} as CSSProperties}><TechnicalRows lines={lines} active={assemblyActive} diagnostic profileStatuses scramble={i%2===0} delay={[.15,.42,.65,.95,1.3,1.65,1.85,2.1][i]}/></div>)}
@@ -82,7 +90,7 @@ export default function MentorSection({assemblyActive}:{assemblyActive:boolean})
     <h3 className="mentor__name"><HeroDecode text={english?'Olha Hunko':'Ольга Гунько'} active={nameActive} delay={0} step={42} interval={45} scrambleTime={150} highlight={false}/></h3>
     <div className="mentor__roles">CEO, COO<br/>Cybersecurity Specialist &amp; Educator</div>
     <div className="mentor__rule" aria-hidden="true"/>
-    <div className="mentor__description">{(english?en:uk).map((p,i)=><p key={i} className="mentor__paragraph">{p}</p>)}<p className="mentor__closing"><TextType text={english?'And we’ll figure out the rest together.':'А з усім іншим розберемося разом.'} active={closingActive} initialDelay={0} typingSpeed={20}/></p></div>
+    <div className="mentor__description">{paragraphsText.map((p,i)=><p key={i} className={i===0?'mentor__paragraph':'mentor__typed-paragraph'}>{i===0?p:<TextType text={p} active={typingStage>=i} initialDelay={0} typingSpeed={typingSpeed}/>}</p>)}<p className="mentor__closing"><TextType text={english?'And we’ll figure out the rest together.':'А з усім іншим розберемося разом.'} active={closingActive} initialDelay={0} typingSpeed={20}/></p></div>
    </div>
   </div>
  </section>;
