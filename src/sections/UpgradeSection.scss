@@ -103,3 +103,9 @@
  .upgrade__canvas{clip-path:inset(80px 200px 62px 200px);}
 }
 @media(min-width:1001px) and (prefers-reduced-motion:reduce){.upgrade__sector{top:40px;left:60px;}}
+
+/* Perspective corridor: keep card faces crisp and preserve original SVG layers. */
+@media(min-width:1001px) and (prefers-reduced-motion:no-preference){
+ .upgrade__card{backface-visibility:hidden;transform-origin:center;}
+ .upgrade__canvas{clip-path:none;}
+}
