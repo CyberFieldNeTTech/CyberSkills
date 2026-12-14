@@ -43,7 +43,7 @@ export function mountUpgradeFlow(canvas,_url,onReady){
    const attr=l.geometry.attributes.position;
    points.forEach(([x,y],j)=>attr.setXYZ(j,cam.x+x-960,cam.y+501-y,cam.z-1400));
    attr.needsUpdate=true;
-   l.material.opacity=.48*strength;marker.material.opacity=.85*strength;
+   l.material.opacity=.57*strength;marker.material.opacity=.88*strength;
    marker.position.set(cam.x+mx-960,cam.y+501-my,cam.z-1400);
   });
   renderer.render(scene,camera);return projected;

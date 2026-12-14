@@ -111,7 +111,8 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
     if(assemblyActive&&bits!==255){bits=255;setMask(bits);}return;
    }
    const journey=Math.min(current,7.15)/7.15;
-   const finale=smooth((current-7.15)/1.45);
+   const p=clamp((current-7.15)/1.45);
+   const finale=p*p*p*(10+p*(-15+6*p));
    const travel=journey*3*stationSpacing;
    const cam={x:Math.sin(journey*Math.PI*3)*38,y:Math.sin(journey*Math.PI*2)*22,z:1120-travel};
    design.style.setProperty('--finale',String(smooth((finale-.75)/.25)));
@@ -123,14 +124,18 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
     const scale=Math.min(1.38,k);
     const px=960+(w.x-cam.x)*k,py=501-(w.y-cam.y)*k;
     const edge=Math.min(px-160*scale,1920-px-160*scale,py-200*scale,1002-py-200*scale);
-    const flightOpacity=smooth((distance-430)/240)*smooth(edge/65);
+    const flightOpacity=smooth((distance-430)/170)*smooth((edge+2)/38);
     const fx=960+(cards[i].x+160-960)*.63,fy=105+(cards[i].row*440+200)*.63;
     // The corridor unfolds into the original asymmetric overview at its end.
-    const sx=flightOpacity>.001?px:fx+(i%2===0?-1:1)*180;
-    const sy=flightOpacity>.001?py:fy;
-    const s=lerp(flightOpacity>.001?scale:.63,.63,finale);
-    const x=lerp(sx,fx,finale),y=lerp(sy,fy,finale);
-    const opacity=lerp(flightOpacity,1,finale);
+    const returnWeight=flightOpacity<=.001?1:0;
+    const reveal=smooth((finale-.10)/.90);
+    const blend=finale;
+    const sx=lerp(px,fx+(i%2===0?-1:1)*180,returnWeight);
+    const sy=lerp(py,fy,returnWeight);
+    const s=lerp(lerp(scale,.63,returnWeight),.63,blend);
+    const x=lerp(sx,fx,blend),y=lerp(sy,fy,blend);
+    // Keep the approved flight coordinates until the finale begins.
+    const opacity=lerp(flightOpacity,1,reveal);
     const visible=assemblyActive&&opacity>.001;
     return {x:(x-960)/s,y:(501-y)/s,z:1400*(1-1/s),size:1,scale:s,opacity:visible?opacity:0,visible,yaw:angle*(1-finale),focus};
    });
