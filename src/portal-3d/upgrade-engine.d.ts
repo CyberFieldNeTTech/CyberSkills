@@ -1,1 +1,1 @@
-export function mountUpgradeFlow(canvas:HTMLCanvasElement,url:string,onReady:()=>void):{draw:(frames:{x:number;y:number;z:number;visible:boolean;scale:number;opacity:number}[],finale?:number)=>{x:number;y:number;scale:number}[];dispose:()=>void};
+export function mountUpgradeFlow(canvas:HTMLCanvasElement,url:string,onReady:()=>void):{draw:(frames:{x:number;y:number;z:number;visible:boolean;scale:number;opacity:number;size:number}[],finale?:number,cam?:{x:number;y:number;z:number})=>{x:number;y:number;scale:number}[];dispose:()=>void};

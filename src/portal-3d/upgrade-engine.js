@@ -16,8 +16,9 @@ export function mountUpgradeFlow(canvas,_url,onReady){
   return {l,marker};
  });
  const v=new THREE.Vector3();
- function draw(frames,finale=0){
-  const projected=frames.map(f=>{v.set(f.x,f.y,f.z).project(camera);return {x:(v.x+1)*960,y:(1-v.y)*501,scale:1400/(1400-f.z)};});
+ function draw(frames,finale=0,cam={x:0,y:0,z:1400}){
+  camera.position.set(cam.x,cam.y,cam.z);camera.updateMatrixWorld();
+  const projected=frames.map(f=>{v.set(f.x,f.y,f.z).project(camera);return {x:(v.x+1)*960,y:(1-v.y)*501,scale:f.scale};});
   if(disposed||frames.length!==8)return projected;
   const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
   links.forEach(([a,b],i)=>{
@@ -40,10 +41,10 @@ export function mountUpgradeFlow(canvas,_url,onReady){
    const ex=mx+(x2-mx)*retract,ey=my+(y2-my)*retract;
    const points=[[sx,sy],[mx,sy],[mx,ey],[ex,ey]];
    const attr=l.geometry.attributes.position;
-   points.forEach(([x,y],j)=>attr.setXYZ(j,x-960,501-y,0));
+   points.forEach(([x,y],j)=>attr.setXYZ(j,cam.x+x-960,cam.y+501-y,cam.z-1400));
    attr.needsUpdate=true;
    l.material.opacity=.48*strength;marker.material.opacity=.85*strength;
-   marker.position.set(mx-960,501-my,0);
+   marker.position.set(cam.x+mx-960,cam.y+501-my,cam.z-1400);
   });
   renderer.render(scene,camera);return projected;
  }

@@ -100,59 +100,67 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
   let engine:ReturnType<typeof import('../portal-3d/upgrade-engine.js').mountUpgradeFlow>|undefined;
   const measure=()=>{design.style.setProperty('--stage-scale',String(Math.min(view.clientWidth/1920,view.clientHeight/1002)));};
   const read=()=>{const start=root.getBoundingClientRect().top+scrollY;target=clamp((scrollY-start)/Math.max(1,root.offsetHeight-view.offsetHeight))*8.6;};
-  // Separate lanes alternate between upper and lower portions of the viewport.
-  // A bounded queue prevents the distant cards from piling up at the vanishing point.
-  const layout=[
-   [-550,145,0], [30,-155,.98], [545,150,1.96], [-350,-150,2.94],
-   [520,155,3.92], [-535,-145,4.90], [35,155,5.88], [525,-145,6.86]
-  ];
-  const finaleStart=7.15,finaleEnd=8.25;
+  // Fixed spatial architecture. Only the camera moves; the eight modules
+  // never change lanes, fly away or return independently.
+  const finalZ=3000;
+  const depths=[0,-180,-360,-620,-780,-1080,-1260,-1440];
+  const world=cards.map((card,i)=>{
+   const z=depths[i],scale=1400/(finalZ-z);
+   const fx=(card.x+160-960)*.63;
+   const fy=501-(105+(card.row*440+200)*.63);
+   return {x:fx/scale,y:fy/scale,z,size:.63/scale};
+  });
   const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
+  // Camera stops are deliberately framed around pairs of modules, not isolated cards.
+  const stops=[
+   {t:0,x:0,y:480,z:1950},
+   {t:1.55,x:110,y:480,z:1740},
+   {t:3.1,x:250,y:145,z:1580},
+   {t:4.7,x:130,y:-240,z:1450},
+   {t:6.25,x:0,y:-580,z:1370},
+   {t:7.15,x:80,y:-470,z:1530},
+   {t:8.6,x:0,y:0,z:finalZ}
+  ];
+  const cameraAt=(t:number)=>{
+   let i=0;while(i<stops.length-2&&t>stops[i+1].t)i++;
+   const a=stops[i],b=stops[i+1],p=clamp((t-a.t)/(b.t-a.t));
+   // Cubic Hermite: continuous velocity through the camera stops.
+   const prev=stops[Math.max(0,i-1)],next=stops[Math.min(stops.length-1,i+2)];
+   const interpolate=(key:'x'|'y'|'z')=>{
+    const span=b.t-a.t;
+    const m0=i===0?0:(b[key]-prev[key])/(b.t-prev.t)*span;
+    const m1=i===stops.length-2?0:(next[key]-a[key])/(next.t-a.t)*span;
+    return (2*p*p*p-3*p*p+1)*a[key]+(p*p*p-2*p*p+p)*m0+(-2*p*p*p+3*p*p)*b[key]+(p*p*p-p*p)*m1;
+   };
+   return {x:interpolate('x'),y:interpolate('y'),z:interpolate('z')};
+  };
   const paint=()=>{
    if(mobile.matches||reduce.matches){
     nodes.forEach(node=>{node.style.cssText='';node.inert=false;});
     if(assemblyActive&&bits!==255){bits=255;setMask(bits);}return;
    }
-   const finale=smooth((current-finaleStart)/(finaleEnd-finaleStart));
-   design.style.setProperty('--finale',String(finale));
-   const frames=layout.map(([lane,elevation,arrival],i)=>{
-    const d=Math.min(current,finaleStart)-arrival;
-    const depart=smooth((d-.58)/1.12);
-    const depth=d<0?d*1250:Math.min(d,.60)/.60*280-depart*220;
-    const scale=1400/(1400-depth);
-    const side=lane<0?-1:1;
-    const x=lane+side*depart*1450;
-    const y=elevation*(1-depart*.70);
-    const inQueue=d>=-2.20&&depart<.999;
-    // The Figma composition is preserved at the end, scaled uniformly into
-    // the 1002px viewport; all original positions and proportions are retained.
-    const finalScale=.63;
-    const fx=960+(cards[i].x+160-960)*finalScale;
-    const fy=105+(212+cards[i].row*440-212+200)*finalScale;
-    const sourceX=inQueue?960+x*scale:960+side*1220;
-    const sourceY=inQueue?501-y*scale:fy;
-    const sourceScale=inQueue?scale:.84;
-    const px=lerp(sourceX,fx,finale),py=lerp(sourceY,fy,finale),s=lerp(sourceScale,finalScale,finale);
-    const visible=assemblyActive&&(inQueue||finale>0);
-    // Share original card fade with the independent connection renderer.
-    const edge=Math.min(px-160*s,1920-px-160*s,py-200*s,1002-py-200*s);
-    const entry=smooth((d+2.20)/.30);
-    const opacity=smooth((edge+12)/92)*lerp(entry,1,finale);
-    return {x:(px-960)/s,y:(501-py)/s,z:1400*(1-1/s),visible,scale:s,opacity:visible?opacity:0};
+   const cam=cameraAt(current);
+   const finale=smooth((current-7.15)/1.45);
+   design.style.setProperty('--finale',String(smooth((finale-.90)/.10)));
+   const frames=world.map(w=>{
+    const factor=1400/(cam.z-w.z);
+    const scale=factor*w.size;
+    const px=960+(w.x-cam.x)*factor,py=501-(w.y-cam.y)*factor;
+    const edge=Math.min(px-160*scale,1920-px-160*scale,py-200*scale,1002-py-200*scale);
+    const opacity=smooth(edge/65);
+    const visible=assemblyActive&&opacity>.001;
+    // The WebGL renderer and DOM use identical perspective projection.
+    return {x:w.x,y:w.y,z:w.z,size:w.size,scale,opacity:visible?opacity:0,visible};
    });
-   const projected=engine?.draw(frames,finale)??frames.map(f=>({x:960+f.x*f.scale,y:501-f.y*f.scale,scale:f.scale}));
+   const projected=engine?.draw(frames,finale,cam)??frames.map(f=>{const k=1400/(cam.z-f.z);return {x:960+(f.x-cam.x)*k,y:501-(f.y-cam.y)*k,scale:f.scale};});
    frames.forEach((f,i)=>{
     const node=nodes[i],p=projected[i];
-    const visible=f.visible&&p.x+160*p.scale>0&&p.x-160*p.scale<1920;
-    const edge=Math.min(p.x-160*p.scale,1920-p.x-160*p.scale,p.y-200*p.scale,1002-p.y-200*p.scale);
-    const opacity=smooth((edge+12)/92);
-    const entry=smooth((Math.min(current,finaleStart)-layout[i][2]+2.20)/.30);
-    node.style.opacity=String(opacity*lerp(entry,1,finale));
-    node.style.visibility=visible?'visible':'hidden';
-    node.style.zIndex=String(Math.round(f.z+12000)*10+i);
+    node.style.opacity=String(f.opacity);
+    node.style.visibility=f.visible?'visible':'hidden';
+    node.style.zIndex=String(10000+Math.round(f.z));
     node.style.transform='translate3d('+(p.x-160)+'px,'+(p.y-200)+'px,0) scale('+p.scale+')';
-    node.inert=!visible||p.scale<.60;
-    if(visible&&(p.scale>=.77||finale>.35))bits|=1<<i;
+    node.inert=!f.visible||f.opacity<.85;
+    if(f.visible&&f.opacity>.7&&(p.scale>=.77||finale>.35))bits|=1<<i;
    });
    if(bits!==previous){previous=bits;setMask(bits);}
   };
