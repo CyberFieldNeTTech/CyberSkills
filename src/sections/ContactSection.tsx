@@ -28,7 +28,7 @@ export default function ContactSection({assemblyActive,onNavigate,canOpenModal}:
   const autoOpened=useRef(false);
   const [plan,setPlan]=useState('');
   const close=useCallback(()=>setModal(false),[]);
-  const previous=en?'PREVIOUS SECTOR':'ПОПЕРЕДНІЙ СЕКТОР';
+  const previous=en?'PREVIOUS SECTOR':'ПОПЕРЕДНІЙ SECTOR';
   const booking=en?'BOOK YOUR PLACE':'ЗАБРОНЮВАТИ МІСЦЕ';
   const backMotion=useButtonScramble(previous);
   const bookMotion=useButtonScramble(booking);
@@ -96,8 +96,8 @@ export default function ContactSection({assemblyActive,onNavigate,canOpenModal}:
       </form>
       <PixelArt src={titleSmall} width={446} height={56} className="contact__logo-small" label="The Grand"/>
       <PixelArt src={titleLarge} width={1920} height={222} className="contact__logo-large" label="Cyber Skills"/>
-      <div className="contact__slogan">{en?<><p><strong>Cybersecurity</strong> waits. <strong>Hackers</strong> do not.</p><p>Choose: <strong>observe</strong> or act.</p></>:<><p><strong>Кібербезпека</strong> чекає. <strong>Хакери</strong> - ні.</p><p>Обери: <strong>спостерігати</strong> чи діяти.</p></>}</div>
-      <div className="contact__socials"><span>Instagram</span><span>LinkedIn</span><span>Telegram</span><span>Facebook</span></div>
+      <div className="contact__slogan">{en?<><p><strong>Cybersecurity</strong> waits. <strong>Hackers</strong> do not.</p><p>Choose: <strong>observe</strong> or act.</p></>:<><p><strong>Кібербезпека</strong> чекає. <strong>Хакери</strong> - ні.</p><p>Обери: <strong>спостерігати</strong> <span className="contact__slogan-action">чи діяти.</span></p></>}</div>
+      <div className="contact__socials"><span>Instagram</span><span>Linkedin</span><span>Telegram</span><span>Facebook</span></div>
       <div className="contact__legal"><span>© 2026 CyberField NeT. {en?'All rights reserved.':'Всі права захищено.'}</span><span>{en?'Privacy policy.':'Політика конфіденційності.'}</span><span>{en?'Terms of offer.':'Оферта.'}</span></div>
     </div>
     <ConnectionModal open={modal&&preview} verified={preview} onClose={close} english={en} preview={preview}/>
