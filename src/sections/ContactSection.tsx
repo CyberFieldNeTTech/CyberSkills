@@ -9,8 +9,8 @@ import ConnectionModal from '../components/ConnectionModal';
 import menuIcon from '../assets/connection/menu-icon.svg';
 import bookIcon from '../assets/connection/booking-icon.svg';
 import rule from '../assets/connection/field-rule.svg';
-import titleLarge from '../assets/connection/title-large.svg';
-import titleSmall from '../assets/connection/title-small.svg';
+import titleLarge from '../assets/connection/title-large.svg?raw';
+import titleSmall from '../assets/connection/title-small.svg?raw';
 import './ContactSection.scss';
 
 const diagnostics=['CONNECTION PROTOCOL // 011','SECURE CHANNEL: ACTIVE'];
@@ -43,14 +43,25 @@ export default function ContactSection({assemblyActive,onNavigate,canOpenModal}:
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){setReady(true);return;}
     const tl=gsap.timeline({onComplete:()=>setReady(true)});
     const ctx=gsap.context(()=>{
-      // Final signature first: a single continuous reveal of the original artwork.
-      tl.fromTo('.contact__logo-small',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.60,ease:'power3.inOut'},.06);
-      tl.fromTo('.contact__logo-large',{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0% 0 0 0)',duration:1.04,ease:'power3.inOut'},.25);
-      tl.fromTo('.contact__sector,.contact__previous',{autoAlpha:0},{autoAlpha:1,duration:.32},.12);
-      tl.fromTo('.contact__rule',{scaleX:0},{scaleX:1,duration:.55,stagger:.09,ease:'power3.inOut'},.78);
-      tl.fromTo('.contact__field-control',{autoAlpha:0},{autoAlpha:1,duration:.30,stagger:.09},.98);
-      tl.fromTo('.contact__book',{autoAlpha:0},{autoAlpha:1,duration:.42,ease:'power2.out'},1.40);
-      tl.fromTo('.contact__slogan,.contact__socials span,.contact__legal span',{autoAlpha:0},{autoAlpha:1,duration:.4,stagger:.055},1.20);
+      const large=Array.from(node.querySelectorAll<SVGPathElement>('.contact__logo-large svg path'));
+      const small=Array.from(node.querySelectorAll<SVGPathElement>('.contact__logo-small svg path'));
+      tl.fromTo('.contact__sector,.contact__previous',{autoAlpha:0},{autoAlpha:1,duration:.28},0);
+      tl.fromTo('.contact__rule',{scaleX:0},{scaleX:1,duration:.52,stagger:.07,ease:'power2.inOut'},.24);
+      tl.fromTo('.contact__field-control',{autoAlpha:0},{autoAlpha:1,duration:.25,stagger:.07},.48);
+      // Original glyph geometry converges from both sides; no image masks.
+      large.forEach((glyph,i)=>{
+        const side=i<5?-1:1;
+        const rank=i<5?i:large.length-1-i;
+        tl.fromTo(glyph,{x:side*(110+rank*34),y:24,opacity:0,fill:'#DB7053'},
+          {x:0,y:0,opacity:1,fill:'#AFC3CC',duration:.82,ease:'power3.out'},.16+rank*.095);
+      });
+      small.forEach((glyph,i)=>{
+        tl.fromTo(glyph,{y:-18,opacity:0,fill:'#DB7053'},
+          {y:0,opacity:1,fill:'#AFC3CC',duration:.45,ease:'power2.out'},.83+i*.038);
+      });
+      tl.fromTo('.contact__slogan,.contact__socials span,.contact__legal span',{autoAlpha:0},{autoAlpha:1,duration:.35,stagger:.045},1.06);
+      tl.fromTo('.contact__book',{autoAlpha:0},{autoAlpha:1,duration:.35,ease:'power2.out'},1.36);
+      tl.fromTo('.contact__book img',{rotation:-90},{rotation:0,duration:.42,ease:'power3.out',clearProps:'transform'},1.36);
     },node);
     return()=>{tl.kill();ctx.revert();};
   },[assemblyActive]);
@@ -89,8 +100,8 @@ export default function ContactSection({assemblyActive,onNavigate,canOpenModal}:
       <a className="contact__previous" href="#support" onClick={e=>{e.preventDefault();onNavigate('support');}} aria-label={previous} onPointerEnter={e=>{if(e.pointerType==='mouse')backMotion.play();}} onPointerLeave={backMotion.stop} onFocus={backMotion.play} onBlur={backMotion.stop}><img src={menuIcon} alt=""/><ButtonScrambleText label={previous} text={backMotion.text}/></a>
       <div className="contact__tech contact__tech--left"><TechnicalRows lines={diagnostics} active={assemblyActive} diagnostic profileStatuses/></div>
       <div className="contact__tech contact__tech--right"><TechnicalRows lines={transmission} active={assemblyActive} delay={.2} diagnostic/></div>
-      <h1 className="contact__heading"><TextType text={en?'Initiate your future.':'Ініціюй своє майбутнє.'} active={assemblyActive} initialDelay={520} typingSpeed={23}/></h1>
-      <p className="contact__subtitle"><TextType text={en?'Your next version starts here.':'Твоя наступна версія починається тут.'} active={assemblyActive} initialDelay={650} typingSpeed={18}/></p>
+      <h1 className="contact__heading"><TextType text={en?'Initiate your future.':'Ініціюй своє майбутнє.'} active={assemblyActive} initialDelay={120} typingSpeed={23}/></h1>
+      <p className="contact__subtitle"><TextType text={en?'Your next version starts here.':'Твоя наступна версія починається тут.'} active={assemblyActive} initialDelay={350} typingSpeed={18}/></p>
       <form className="contact__form" onSubmit={submit}>
         <div className="contact__fields">
           {labels.slice(0,3).map((label,i)=><label className="contact__field" key={i}>
@@ -113,8 +124,8 @@ export default function ContactSection({assemblyActive,onNavigate,canOpenModal}:
         </button>
         {notice&&<p className="contact__notice" role="status">{en?'The form is not connected yet. No data has been sent.':'Форма ще не підключена. Дані не надіслано.'}</p>}
       </form>
-      <img src={titleSmall} width={446} height={56} className="contact__logo-small" alt="The Grand"/>
-      <img src={titleLarge} width={1920} height={222} className="contact__logo-large" alt="Cyber Skills"/>
+      <div className="contact__logo-small" role="img" aria-label="The Grand" dangerouslySetInnerHTML={{__html:titleSmall}}/>
+      <div className="contact__logo-large" role="img" aria-label="Cyber Skills" dangerouslySetInnerHTML={{__html:titleLarge}}/>
       <div className="contact__slogan">{en?<><p><strong>Cybersecurity</strong> waits. <strong>Hackers</strong> do not.</p><p>Choose: <strong>observe</strong> or act.</p></>:<><p><strong>Кібербезпека</strong> чекає. <strong>Хакери</strong> - ні.</p><p>Обери: <strong>спостерігати</strong> <span className="contact__slogan-action">чи діяти.</span></p></>}</div>
       <div className="contact__socials"><span>Instagram</span><span>Linkedin</span><span>Telegram</span><span>Facebook</span></div>
       <div className="contact__legal"><span>© 2026 CyberField NeT. {en?'All rights reserved.':'Всі права захищено.'}</span><span>{en?'Privacy policy.':'Політика конфіденційності.'}</span><span>{en?'Terms of offer.':'Оферта.'}</span></div>
