@@ -43,25 +43,14 @@ export default function ContactSection({assemblyActive,onNavigate,canOpenModal}:
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){setReady(true);return;}
     const tl=gsap.timeline({onComplete:()=>setReady(true)});
     const ctx=gsap.context(()=>{
-      const large=Array.from(node.querySelectorAll<SVGPathElement>('.contact__logo-large svg path'));
-      const small=Array.from(node.querySelectorAll<SVGPathElement>('.contact__logo-small svg path'));
-      tl.fromTo('.contact__sector,.contact__previous',{autoAlpha:0},{autoAlpha:1,duration:.28},0);
-      tl.fromTo('.contact__rule',{scaleX:0},{scaleX:1,duration:.52,stagger:.07,ease:'power2.inOut'},.24);
-      tl.fromTo('.contact__field-control',{autoAlpha:0},{autoAlpha:1,duration:.25,stagger:.07},.48);
-      // Original glyph geometry converges from both sides; no image masks.
-      large.forEach((glyph,i)=>{
-        const side=i<5?-1:1;
-        const rank=i<5?i:large.length-1-i;
-        tl.fromTo(glyph,{x:side*(110+rank*34),y:24,opacity:0,fill:'#DB7053'},
-          {x:0,y:0,opacity:1,fill:'#AFC3CC',duration:.82,ease:'power3.out'},.16+rank*.095);
-      });
-      small.forEach((glyph,i)=>{
-        tl.fromTo(glyph,{y:-18,opacity:0,fill:'#DB7053'},
-          {y:0,opacity:1,fill:'#AFC3CC',duration:.45,ease:'power2.out'},.83+i*.038);
-      });
-      tl.fromTo('.contact__slogan,.contact__socials span,.contact__legal span',{autoAlpha:0},{autoAlpha:1,duration:.35,stagger:.045},1.06);
-      tl.fromTo('.contact__book',{autoAlpha:0},{autoAlpha:1,duration:.35,ease:'power2.out'},1.36);
-      tl.fromTo('.contact__book img',{rotation:-90},{rotation:0,duration:.42,ease:'power3.out',clearProps:'transform'},1.36);
+      // Cinematic signature: preserve the entire logo as one rigid visual object.
+      tl.fromTo('.contact__logo-large',{scale:.72,y:18,autoAlpha:0,transformOrigin:'50% 50%'},{scale:1,y:0,autoAlpha:1,duration:.85,ease:'power3.out',clearProps:'transform'},0);
+      tl.fromTo('.contact__logo-small',{autoAlpha:0,y:8},{autoAlpha:1,y:0,duration:.45,ease:'power2.out',clearProps:'transform'},.82);
+      tl.fromTo('.contact__sector,.contact__previous',{autoAlpha:0},{autoAlpha:1,duration:.32},1.05);
+      tl.fromTo('.contact__slogan,.contact__socials span,.contact__legal span',{autoAlpha:0},{autoAlpha:1,duration:.38,stagger:.045},1.12);
+      tl.fromTo('.contact__rule',{scaleX:0},{scaleX:1,duration:.45,stagger:.05,ease:'power2.inOut'},2.18);
+      tl.fromTo('.contact__field-control',{autoAlpha:0},{autoAlpha:1,duration:.26,stagger:.05},2.42);
+      tl.fromTo('.contact__book',{autoAlpha:0},{autoAlpha:1,duration:.4,ease:'power2.out'},2.8);
     },node);
     return()=>{tl.kill();ctx.revert();};
   },[assemblyActive]);
@@ -98,10 +87,10 @@ export default function ContactSection({assemblyActive,onNavigate,canOpenModal}:
     <div ref={stage} className="contact__stage">
       <div className="contact__sector"><span>011//</span><span>{en?'Connection point':'Точка зв’язку'}</span></div>
       <a className="contact__previous" href="#support" onClick={e=>{e.preventDefault();onNavigate('support');}} aria-label={previous} onPointerEnter={e=>{if(e.pointerType==='mouse')backMotion.play();}} onPointerLeave={backMotion.stop} onFocus={backMotion.play} onBlur={backMotion.stop}><img src={menuIcon} alt=""/><ButtonScrambleText label={previous} text={backMotion.text}/></a>
-      <div className="contact__tech contact__tech--left"><TechnicalRows lines={diagnostics} active={assemblyActive} diagnostic profileStatuses/></div>
-      <div className="contact__tech contact__tech--right"><TechnicalRows lines={transmission} active={assemblyActive} delay={.2} diagnostic/></div>
-      <h1 className="contact__heading"><TextType text={en?'Initiate your future.':'Ініціюй своє майбутнє.'} active={assemblyActive} initialDelay={120} typingSpeed={23}/></h1>
-      <p className="contact__subtitle"><TextType text={en?'Your next version starts here.':'Твоя наступна версія починається тут.'} active={assemblyActive} initialDelay={350} typingSpeed={18}/></p>
+      <div className="contact__tech contact__tech--left"><TechnicalRows lines={diagnostics} active={assemblyActive} delay={1.05} diagnostic profileStatuses/></div>
+      <div className="contact__tech contact__tech--right"><TechnicalRows lines={transmission} active={assemblyActive} delay={1.25} diagnostic/></div>
+      <h1 className="contact__heading"><TextType text={en?'Initiate your future.':'Ініціюй своє майбутнє.'} active={assemblyActive} initialDelay={1300} typingSpeed={23}/></h1>
+      <p className="contact__subtitle"><TextType text={en?'Your next version starts here.':'Твоя наступна версія починається тут.'} active={assemblyActive} initialDelay={1450} typingSpeed={18}/></p>
       <form className="contact__form" onSubmit={submit}>
         <div className="contact__fields">
           {labels.slice(0,3).map((label,i)=><label className="contact__field" key={i}>
