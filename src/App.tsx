@@ -11,6 +11,7 @@ import UpgradeSection from './sections/UpgradeSection';
 import MentorSection from './sections/MentorSection';
 import PricingSection from './sections/PricingSection';
 import SupportSection from './sections/SupportSection';
+import ContactSection from './sections/ContactSection';
 import CyberAwarenessSection from './sections/CyberAwarenessSection';
 import Preloader from './components/Preloader';
 import CustomCursor from './components/CustomCursor';
@@ -29,6 +30,7 @@ const sectors = [
   {id:'mentor',uk:'Твій ментор',en:'Your mentor',transitionUk:'MENTOR PROFILE',transitionEn:'MENTOR PROFILE'},
   {id:'pricing',uk:'Рівні доступу',en:'Access levels',transitionUk:'ACCESS PROTOCOL',transitionEn:'ACCESS PROTOCOL'},
   {id:'support',uk:'Центр підтримки',en:'Support Center',transitionUk:'SUPPORT INTERFACE',transitionEn:'SUPPORT INTERFACE'},
+  {id:'contact',uk:'Точка зв’язку',en:'Connection point',transitionUk:'CONNECTION PROTOCOL',transitionEn:'CONNECTION PROTOCOL'},
   {id:'cyber-awareness',uk:'Кіберобізнаність',en:'Cyber awareness',transitionUk:'Кіберобізнаність',transitionEn:'Cyber awareness'},
 ] as const;
 const readSector=()=>sectors.find(s=>s.id===window.location.hash.slice(1))?.id ?? 'home';
@@ -119,12 +121,13 @@ export default function App(){
       {active==='mentor'&&<MentorSection assemblyActive={!loading&&assemblyReady}/>}
       {active==='pricing'&&<PricingSection assemblyActive={!loading&&assemblyReady}/>}
       {active==='support'&&<SupportSection assemblyActive={!loading&&assemblyReady}/>}
+      {active==='contact'&&<ContactSection assemblyActive={!loading&&assemblyReady} canOpenModal={!loading&&!transfer} onNavigate={navigate}/>}
       {active==='cyber-awareness'&&<CyberAwarenessSection/>}
-      {active!=='home'&&<button className={"sector-shell__menu"+((active==='about-course'||active==='course-benefits'||active==='audience')?' sector-shell__menu--about':'')} type="button" aria-label={t('menu')} aria-expanded={menuOpen}
+      {active!=='home'&&active!=='contact'&&<button className={"sector-shell__menu"+((active==='about-course'||active==='course-benefits'||active==='audience')?' sector-shell__menu--about':'')} type="button" aria-label={t('menu')} aria-expanded={menuOpen}
         onPointerEnter={e=>{if(e.pointerType==='mouse')menuText.play();}} onPointerLeave={menuText.stop}
         onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))menuText.play();}} onBlur={menuText.stop}
         onClick={()=>{menuText.stop();setMenuOpen(true);}}><ButtonScrambleText label={t('menu')} text={menuText.text}/><MenuPlus/></button>}
-      {index>=2&&<nav className={"sector-shell__controls"+(active==='course-benefits'||active==='audience'?' sector-shell__controls--benefits':'')} aria-label={english?'Sector navigation':'Навігація секторами'}>
+      {index>=2&&active!=='contact'&&<nav className={"sector-shell__controls"+(active==='course-benefits'||active==='audience'?' sector-shell__controls--benefits':'')} aria-label={english?'Sector navigation':'Навігація секторами'}>
         {index+1<sectors.length&&<SectorLink id={sectors[index+1].id} onNavigate={navigate} english={english} learning={active==='learning'||active==='upgrade'||active==='mentor'||active==='pricing'||active==='support'}/>}
         <SectorLink id={sectors[index-1].id} back onNavigate={navigate} english={english} learning={active==='learning'||active==='upgrade'||active==='mentor'||active==='pricing'||active==='support'}/>
       </nav>}

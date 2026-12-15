@@ -16,7 +16,7 @@ const items = [
   ['nav.mentor','mentor'],
   ['nav.pricing','pricing'],
   ['nav.support','support'],
-  ['nav.awareness', 'cyber-awareness'],
+  ['nav.contact', 'contact'],
 ] as const;
 
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -56,7 +56,7 @@ type Props = { open: boolean; onClose: () => void; onNavigate: (id:string)=>void
 export default function Navigation({ open, onClose, onNavigate }: Props) {
   const { t, i18n } = useTranslation();
   const english=i18n.resolvedLanguage==='en';
-  const names:Record<string,string>={home:english?'Home':'Головна','about-course':english?'About the course':'Про курс','course-benefits':english?'Benefits':'Переваги',learning:english?'Learning':'Навчання',upgrade:english?'Your upgrade':'Твій апгрейд',mentor:english?'Your mentor':'Твій ментор',pricing:english?'Access levels':'Рівні доступу',support:english?'Support Center':'Центр підтримки','cyber-awareness':english?'Cyber awareness':'Кіберобізнаність'};
+  const names:Record<string,string>={home:english?'Home':'Головна','about-course':english?'About the course':'Про курс','course-benefits':english?'Benefits':'Переваги',learning:english?'Learning':'Навчання',upgrade:english?'Your upgrade':'Твій апгрейд',mentor:english?'Your mentor':'Твій ментор',pricing:english?'Access levels':'Рівні доступу',support:english?'Support Center':'Центр підтримки',contact:english?'Connection point':'Точка зв’язку'};
   const closeText = useButtonScramble(t('close'));
   const [triggers, setTriggers] = useState<number[]>(() => items.map(() => 0));
   const animateItem = (index: number) => setTriggers(values => values.map((value, i) => i === index ? value + 1 : value));
