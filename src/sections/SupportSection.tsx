@@ -42,9 +42,9 @@ const tech=[
 
 export default function SupportSection({assemblyActive}:{assemblyActive:boolean}){
  const {i18n}=useTranslation(),english=i18n.resolvedLanguage==='en';
- const root=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),surface=useRef<HTMLDivElement>(null),scan=useRef<HTMLDivElement>(null),copy=useRef<HTMLDivElement>(null);
+ const root=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),surface=useRef<HTMLDivElement>(null),segments=useRef<HTMLDivElement>(null),copy=useRef<HTMLDivElement>(null);
  const timeline=useRef<gsap.core.Timeline|null>(null),shownRef=useRef(0);
- const [selected,setSelected]=useState(0),[shown,setShown]=useState(0),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[hover,setHover]=useState<number|null>(null);
+ const [selected,setSelected]=useState(0),[shown,setShown]=useState(0),[ready,setReady]=useState(false),[busy,setBusy]=useState(false);
  const [scale,setScale]=useState(1);
  const [typing,setTyping]=useState(false);
  const item=entries[shown];
@@ -72,26 +72,38 @@ export default function SupportSection({assemblyActive}:{assemblyActive:boolean}
  useLayoutEffect(()=>()=>{timeline.current?.kill();},[]);
  const choose=(i:number)=>{
    if(!ready||i===selected)return;
-   const content=copy.current,bg=surface.current,beam=scan.current;if(!content||!bg||!beam)return;
+   const content=copy.current,bg=surface.current,layer=segments.current;
+   if(!content||!bg||!layer)return;
+   const strips=Array.from(layer.querySelectorAll<HTMLElement>('.support__segment'));
    timeline.current?.kill();
-   setSelected(i);setHover(null);
+   setSelected(i);
+   // Normalize to the last committed response before starting a new reconstruction.
+   const previous=entries[shownRef.current];
+   gsap.set(bg,{backgroundColor:previous.bg,opacity:1});
+   gsap.set(layer,{opacity:0});
+   gsap.set(strips,{xPercent:0,scaleY:1,backgroundColor:previous.bg});
+   gsap.set(content,{opacity:1});
    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
      shownRef.current=i;setShown(i);setBusy(false);setTyping(true);
-     gsap.set(content,{opacity:1});gsap.set(bg,{backgroundColor:entries[i].bg});gsap.set(beam,{opacity:0});return;
+     gsap.set(bg,{backgroundColor:entries[i].bg});return;
    }
    setBusy(true);
-   const fromLeft=i<3;
-   // Continue from the actual current surface color and opacity, including interrupted requests.
+   const direction=i<3?1:-1;
+   const offset=(index:number)=>direction*(index%2===0?1:-1)*(3.2+((index*7)%4)*.85);
    const tl=gsap.timeline({onComplete:()=>setBusy(false)});
    timeline.current=tl;
-   tl.to(content,{opacity:0,duration:.13,ease:'power2.inOut'},.10)
-     .to(bg,{backgroundColor:entries[i].bg,duration:.36,ease:'power2.inOut'},.16)
-     .fromTo(beam,{opacity:0,xPercent:fromLeft?-110:110},{opacity:.44,xPercent:0,duration:.16,ease:'power1.out'},.16)
-     .to(beam,{xPercent:fromLeft?110:-110,opacity:0,duration:.24,ease:'power2.out'},.32)
-     .call(()=>{shownRef.current=i;setShown(i);setTyping(true);},[],.37)
-     .to(content,{opacity:1,duration:.15,ease:'power2.out'},.41);
+   tl.to(content,{opacity:0,duration:.14,ease:'power2.inOut'},.06)
+     .set(layer,{opacity:1},.20)
+     .set(bg,{opacity:0},.20)
+     .to(strips,{xPercent:(index:number)=>offset(index),scaleY:.48,duration:.22,stagger:.013,ease:'power2.inOut'},.20)
+     .to(strips,{backgroundColor:entries[i].bg,duration:.17,stagger:.009,ease:'none'},.37)
+     .to(strips,{xPercent:0,scaleY:1,duration:.28,stagger:.012,ease:'power3.inOut'},.45)
+     .call(()=>{shownRef.current=i;setShown(i);setTyping(true);},[],.82)
+     .set(bg,{backgroundColor:entries[i].bg,opacity:1},.82)
+     .set(layer,{opacity:0},.82)
+     .to(content,{opacity:1,duration:.10,ease:'power2.out'},.82);
  };
- const signal=busy?selected:hover??selected;
+ const signal=selected;
  return <section ref={root} id="support" className={'support'+(assemblyActive?' support--live':'')+(busy?' support--busy':'')} data-cursor-theme="light">
  <h2 className="support__sector"><span>010//</span><span>{english?'Support Center':'Центр підтримки'}</span></h2>
  {tech.map(([x,y,lines],i)=><div className="support__tech" key={i} style={{'--x':x,'--y':y} as CSSProperties}>{busy&&(i===2||i===4)?<span className="support__processing">{i===2?'STATUS :\nPROCESSING\n\n\nMODE :\nINTERACTIVE':'RESPONSE :\nLOADING\n\n\n\nSESSION :\nACTIVE'}</span>:<TechnicalRows lines={lines} active={assemblyActive} diagnostic profileStatuses delay={i*.17}/>}</div>)}
@@ -101,7 +113,7 @@ export default function SupportSection({assemblyActive}:{assemblyActive:boolean}
  <div className={'support__signal '+(signal<3?'support__signal--left':'support__signal--right')} style={{'--row':signal%3} as CSSProperties} aria-hidden="true"><i key={selected}/></div>
  {busy&&<div key={selected} className={'support__transmission '+(selected<3?'support__transmission--left':'support__transmission--right')} style={{'--row':selected%3} as CSSProperties} aria-hidden="true"><span/><i/></div>}
  <div className="support__selectors" aria-label={english?'Select question':'Обрати запитання'}>
- {numbers.map((src,i)=><button key={i} type="button" className={'support__number support__number--'+i+(selected===i?' is-selected':'')} aria-pressed={selected===i} aria-controls="support-response" aria-label={String(i+1).padStart(2,'0')+' — '+(english?entries[i].enQ:entries[i].q)} disabled={!ready} onClick={()=>choose(i)} onPointerEnter={e=>{if(e.pointerType==='mouse')setHover(i);}} onPointerLeave={()=>setHover(null)} onFocus={()=>setHover(i)} onBlur={()=>setHover(null)}>
+ {numbers.map((src,i)=><button key={i} type="button" className={'support__number support__number--'+i+(selected===i?' is-selected':'')} aria-pressed={selected===i} aria-controls="support-response" aria-label={String(i+1).padStart(2,'0')+' — '+(english?entries[i].enQ:entries[i].q)} disabled={!ready} onClick={()=>choose(i)}>
  <img className="support__number-art" src={src} width="81" height="81" alt=""/>
  <span className="support__number-color" style={{'--number-art':'url("'+src+'")'} as CSSProperties} aria-hidden="true"/>
  </button>)}
@@ -113,7 +125,7 @@ export default function SupportSection({assemblyActive}:{assemblyActive:boolean}
  <img className="support__corner support__corner--br" src={br} width="40" height="40" alt=""/>
  <article className="support__panel" id="support-response" aria-live="polite" aria-busy={busy} style={{color:item.ink}}>
  <div ref={surface} className="support__surface" aria-hidden="true"/>
- <div ref={scan} className="support__scan" aria-hidden="true"/>
+ <div ref={segments} className="support__segments" aria-hidden="true">{Array.from({length:8},(_,i)=><span className="support__segment" key={i}/>)}</div>
  <div ref={copy} className="support__copy">
  <span className="support__label" style={{color:item.label}}>QUERY 00{shown+1} // RESPONSE</span>
  <h3 className="support__question"><TextType key={shown+'-q-'+english} text={question} active={typing} typingSpeed={17} initialDelay={0}/></h3>
