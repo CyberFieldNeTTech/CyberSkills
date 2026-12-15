@@ -94,3 +94,9 @@
 .sector-shell--support .sector-shell__link:last-child{margin-right:0;}
 }
 @media(prefers-reduced-motion:reduce){.support *{animation:none!important;transition:none!important;}}
+
+/* Clarify the active query path without increasing the idle visual noise. */
+.support__rail img{opacity:.9;filter:contrast(1.12);}
+.support__signal{height:2px;box-shadow:0 0 5px rgba(219,112,83,.25);}
+.support__transmission span{height:2px;box-shadow:0 0 5px rgba(219,112,83,.25);}
+.support__transmission i{width:6px;height:6px;box-shadow:0 0 6px rgba(219,112,83,.45);}
