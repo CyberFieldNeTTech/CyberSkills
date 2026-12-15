@@ -124,13 +124,13 @@ export default function SupportSection({assemblyActive}:{assemblyActive:boolean}
  <img className="support__corner support__corner--br" src={br} width="40" height="40" alt=""/>
  <article className="support__panel" id="support-response" aria-live="polite" aria-busy={busy} style={{color:item.ink}}>
  <div ref={surface} className="support__surface" aria-hidden="true"/>
- <span className="support__axis-pulse" aria-hidden="true" style={{position:"absolute",left:0,right:0,top:"50%",height:2,background:"#DB7053",opacity:0,pointerEvents:"none",zIndex:2}}/>
+ <span className="support__axis-pulse" aria-hidden="true" style={{position:"absolute",left:0,right:0,top:"50%",height:3,background:"#DB7053",boxShadow:"0 0 8px rgba(219,112,83,.55)",opacity:0,pointerEvents:"none",zIndex:2}}/>
  <div ref={segments} className="support__segments" aria-hidden="true">{Array.from({length:8},(_,i)=><span className="support__segment" key={i}/>)}</div>
  <div ref={copy} className="support__copy">
  <span className="support__label" style={{color:item.label}}>QUERY 00{shown+1} // RESPONSE</span>
  <h3 className="support__question"><TextType key={shown+'-q-'+english} text={question} active={typing} typingSpeed={17} initialDelay={0}/></h3>
  <img className="support__rule" src={item.rule} width="752" height="1" alt=""/>
- <p className="support__answer"><TextType key={shown+'-a-'+english} text={answer} active={typing} typingSpeed={12} initialDelay={Array.from(question).length*17+90}/></p>
+ <p className="support__answer"><TextType key={shown+'-a-'+english} text={answer} active={typing} typingSpeed={8} initialDelay={Array.from(question).length*17+90}/></p>
  </div>
  </article>
  </div>
