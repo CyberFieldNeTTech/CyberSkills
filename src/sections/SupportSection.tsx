@@ -62,10 +62,11 @@ export default function SupportSection({assemblyActive}:{assemblyActive:boolean}
      tl.fromTo('.support__rail--left',{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0 0 0 0%)',duration:.65,ease:'power2.inOut'},0)
        .fromTo('.support__rail--right',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.65,ease:'power2.inOut'},0);
      for(let i=0;i<3;i++)tl.fromTo('.support__number--'+i+', .support__number--'+(i+3),{opacity:0,y:8},{opacity:1,y:0,duration:.32,ease:'power2.out'},.30+i*.15);
-     tl.fromTo('.support__corner',{opacity:0,scale:.82},{opacity:1,scale:1,duration:.38,ease:'power2.out'},.55)
-       .fromTo('.support__panel',{clipPath:'inset(50% 0 50% 0)'},{clipPath:'inset(0% 0 0% 0)',duration:.64,ease:'power3.inOut'},.75)
-       .fromTo('.support__label,.support__rule',{opacity:0},{opacity:1,duration:.25,ease:'power2.out'},1.13)
-       .call(()=>{setTyping(true);setReady(true);},[],1.38);
+     tl.fromTo('.support__signal',{opacity:0,scaleX:0},{opacity:1,scaleX:1,duration:.25,ease:'power2.out'},.85)
+       .fromTo('.support__corner',{opacity:0,y:(i:number)=>i<2?190:-190},{opacity:1,y:0,duration:.55,ease:'power3.inOut'},1.10)
+       .fromTo('.support__panel',{clipPath:'inset(50% 0 50% 0)'},{clipPath:'inset(0% 0 0% 0)',duration:.55,ease:'power3.inOut'},1.10)
+       .fromTo('.support__label,.support__rule',{opacity:0},{opacity:1,duration:.20,ease:'power2.out'},1.65)
+       .call(()=>{setTyping(true);setReady(true);},[],1.85);
    },stage);
    return()=>ctx.revert();
  },[assemblyActive]);
@@ -83,25 +84,30 @@ export default function SupportSection({assemblyActive}:{assemblyActive:boolean}
    gsap.set(layer,{opacity:0});
    gsap.set(strips,{xPercent:0,scaleY:1,backgroundColor:previous.bg});
    gsap.set(content,{opacity:1});
+   gsap.set(bg.parentElement,{clipPath:'inset(0% 0 0% 0)'});
+   gsap.set(stage.current?.querySelectorAll('.support__corner')??[],{y:0,opacity:1});
    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
      shownRef.current=i;setShown(i);setBusy(false);setTyping(true);
      gsap.set(bg,{backgroundColor:entries[i].bg});return;
    }
    setBusy(true);
-   const direction=i<3?1:-1;
-   const offset=(index:number)=>direction*(index%2===0?1:-1)*(3.2+((index*7)%4)*.85);
+   const panel=bg.parentElement;
+   const corners=stage.current?.querySelectorAll<HTMLElement>('.support__corner');
+   if(!panel||!corners)return;
+   gsap.set(panel,{clipPath:'inset(0% 0 0% 0)'});
+   gsap.set(corners,{y:0,opacity:1});
+   setTyping(false);
    const tl=gsap.timeline({onComplete:()=>setBusy(false)});
    timeline.current=tl;
-   tl.to(content,{opacity:0,duration:.14,ease:'power2.inOut'},.06)
-     .set(layer,{opacity:1},.20)
-     .set(bg,{opacity:0},.20)
-     .to(strips,{xPercent:(index:number)=>offset(index),scaleY:.48,duration:.22,stagger:.013,ease:'power2.inOut'},.20)
-     .to(strips,{backgroundColor:entries[i].bg,duration:.17,stagger:.009,ease:'none'},.37)
-     .to(strips,{xPercent:0,scaleY:1,duration:.28,stagger:.012,ease:'power3.inOut'},.45)
-     .call(()=>{shownRef.current=i;setShown(i);setTyping(true);},[],.82)
-     .set(bg,{backgroundColor:entries[i].bg,opacity:1},.82)
-     .set(layer,{opacity:0},.82)
-     .to(content,{opacity:1,duration:.10,ease:'power2.out'},.82);
+   tl.to(content,{opacity:0,duration:.13,ease:'power2.inOut'},.16)
+     .to(panel,{clipPath:'inset(49.7% 0 49.7% 0)',duration:.24,ease:'power3.inOut'},.27)
+     .to(corners,{y:(index:number)=>index<2?190:-190,opacity:.65,duration:.24,ease:'power3.inOut'},.27)
+     .set(bg,{backgroundColor:entries[i].bg},.51)
+     .call(()=>{shownRef.current=i;setShown(i);},[],.51)
+     .to(panel,{clipPath:'inset(0% 0 0% 0)',duration:.29,ease:'power3.inOut'},.54)
+     .to(corners,{y:0,opacity:1,duration:.29,ease:'power3.inOut'},.54)
+     .to(content,{opacity:1,duration:.12,ease:'power2.out'},.83)
+     .call(()=>setTyping(true),[],.95);
  };
  const signal=selected;
  return <section ref={root} id="support" className={'support'+(assemblyActive?' support--live':'')+(busy?' support--busy':'')} data-cursor-theme="light">
