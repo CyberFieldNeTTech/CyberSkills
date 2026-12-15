@@ -2,6 +2,7 @@ import { useLayoutEffect,useRef,useState,type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { gsap } from 'gsap';
 import TechnicalRows from '../components/TechnicalRows';
+import TextType from '../components/TextType';
 import num01 from '../assets/support/01.svg';
 import num02 from '../assets/support/02.svg';
 import num03 from '../assets/support/03.svg';
@@ -41,19 +42,21 @@ const tech=[
 
 export default function SupportSection({assemblyActive}:{assemblyActive:boolean}){
  const {i18n}=useTranslation(),english=i18n.resolvedLanguage==='en';
- const root=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),wipe=useRef<HTMLDivElement>(null),copy=useRef<HTMLDivElement>(null);
+ const root=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),surface=useRef<HTMLDivElement>(null),scan=useRef<HTMLDivElement>(null),copy=useRef<HTMLDivElement>(null);
  const timeline=useRef<gsap.core.Timeline|null>(null),shownRef=useRef(0);
  const [selected,setSelected]=useState(0),[shown,setShown]=useState(0),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[hover,setHover]=useState<number|null>(null);
  const [scale,setScale]=useState(1);
+ const [typing,setTyping]=useState(false);
  const item=entries[shown];
+ const question=english?item.enQ:item.q,answer=english?item.enA:item.a;
  useLayoutEffect(()=>{
    const resize=()=>{const r=root.current;if(r)setScale(Math.min(r.clientWidth/1920,r.clientHeight/1002));};
    resize();window.addEventListener('resize',resize);return()=>window.removeEventListener('resize',resize);
  },[]);
  useLayoutEffect(()=>{
    if(!assemblyActive||!stage.current)return;
-   setReady(false);
-   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){setReady(true);return;}
+   setReady(false);setTyping(false);
+   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){setReady(true);setTyping(true);return;}
    const ctx=gsap.context(()=>{
      const tl=gsap.timeline({onComplete:()=>setReady(true)});
      tl.fromTo('.support__rail--left',{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0 0 0 0%)',duration:.65,ease:'power2.inOut'},0)
@@ -61,34 +64,34 @@ export default function SupportSection({assemblyActive}:{assemblyActive:boolean}
      for(let i=0;i<3;i++)tl.fromTo('.support__number--'+i+', .support__number--'+(i+3),{opacity:0,y:8},{opacity:1,y:0,duration:.32,ease:'power2.out'},.30+i*.15);
      tl.fromTo('.support__corner',{opacity:0,scale:.82},{opacity:1,scale:1,duration:.38,ease:'power2.out'},.55)
        .fromTo('.support__panel',{clipPath:'inset(50% 0 50% 0)'},{clipPath:'inset(0% 0 0% 0)',duration:.64,ease:'power3.inOut'},.75)
-       .fromTo('.support__label,.support__question,.support__rule,.support__answer',{opacity:0,y:7},{opacity:1,y:0,duration:.32,stagger:.10,ease:'power2.out'},1.13);
+       .fromTo('.support__label,.support__rule',{opacity:0},{opacity:1,duration:.25,ease:'power2.out'},1.13)
+       .call(()=>{setTyping(true);setReady(true);},[],1.38);
    },stage);
    return()=>ctx.revert();
  },[assemblyActive]);
  useLayoutEffect(()=>()=>{timeline.current?.kill();},[]);
  const choose=(i:number)=>{
    if(!ready||i===selected)return;
-   const panel=copy.current,cover=wipe.current;if(!panel||!cover)return;
+   const content=copy.current,bg=surface.current,beam=scan.current;if(!content||!bg||!beam)return;
    timeline.current?.kill();
    setSelected(i);setHover(null);
    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-     shownRef.current=i;setShown(i);setBusy(false);gsap.set([panel,cover],{clearProps:'all'});return;
+     shownRef.current=i;setShown(i);setBusy(false);setTyping(true);
+     gsap.set(content,{opacity:1});gsap.set(bg,{backgroundColor:entries[i].bg});gsap.set(beam,{opacity:0});return;
    }
    setBusy(true);
    const fromLeft=i<3;
-   // On rapid input, complete from the last committed panel, never queue transitions.
-   gsap.set(panel,{opacity:1,clipPath:'inset(0 0 0 0)'});
-   gsap.set(cover,{backgroundColor:entries[i].bg,opacity:1,clipPath:fromLeft?'inset(0 100% 0 0)':'inset(0 0 0 100%)'});
-   const tl=gsap.timeline({onComplete:()=>{setBusy(false);gsap.set(cover,{opacity:0});}});
+   // Continue from the actual current surface color and opacity, including interrupted requests.
+   const tl=gsap.timeline({onComplete:()=>setBusy(false)});
    timeline.current=tl;
-   tl.to(panel,{opacity:0,duration:.16,ease:'power1.out'},.14)
-     .to(cover,{clipPath:'inset(0 0% 0 0%)',duration:.42,ease:'power3.inOut'},.22)
-     .call(()=>{shownRef.current=i;setShown(i);},[],.65)
-     .set(cover,{opacity:0},.69)
-     .set(panel,{opacity:1},.69)
-     .fromTo(panel.querySelectorAll('.support__label,.support__question,.support__rule,.support__answer'),{opacity:0,clipPath:'inset(0 0 100% 0)'},{opacity:1,clipPath:'inset(0 0 0% 0)',duration:.24,stagger:.045,ease:'power2.out'},.69);
+   tl.to(content,{opacity:0,duration:.13,ease:'power2.inOut'},.10)
+     .to(bg,{backgroundColor:entries[i].bg,duration:.36,ease:'power2.inOut'},.16)
+     .fromTo(beam,{opacity:0,xPercent:fromLeft?-110:110},{opacity:.44,xPercent:0,duration:.16,ease:'power1.out'},.16)
+     .to(beam,{xPercent:fromLeft?110:-110,opacity:0,duration:.24,ease:'power2.out'},.32)
+     .call(()=>{shownRef.current=i;setShown(i);setTyping(true);},[],.37)
+     .to(content,{opacity:1,duration:.15,ease:'power2.out'},.41);
  };
- const signal=hover??selected;
+ const signal=busy?selected:hover??selected;
  return <section ref={root} id="support" className={'support'+(assemblyActive?' support--live':'')+(busy?' support--busy':'')} data-cursor-theme="light">
  <h2 className="support__sector"><span>010//</span><span>{english?'Support Center':'Центр підтримки'}</span></h2>
  {tech.map(([x,y,lines],i)=><div className="support__tech" key={i} style={{'--x':x,'--y':y} as CSSProperties}>{busy&&(i===2||i===4)?<span className="support__processing">{i===2?'STATUS :\nPROCESSING\n\n\nMODE :\nINTERACTIVE':'RESPONSE :\nLOADING\n\n\n\nSESSION :\nACTIVE'}</span>:<TechnicalRows lines={lines} active={assemblyActive} diagnostic profileStatuses delay={i*.17}/>}</div>)}
@@ -96,6 +99,7 @@ export default function SupportSection({assemblyActive}:{assemblyActive:boolean}
  <div className="support__rail support__rail--left"><img src={left} width="180" height="468" alt=""/><span className="support__neutral-tick"/></div>
  <div className="support__rail support__rail--right"><img src={right} width="180" height="468" alt=""/></div>
  <div className={'support__signal '+(signal<3?'support__signal--left':'support__signal--right')} style={{'--row':signal%3} as CSSProperties} aria-hidden="true"><i key={selected}/></div>
+ {busy&&<div key={selected} className={'support__transmission '+(selected<3?'support__transmission--left':'support__transmission--right')} style={{'--row':selected%3} as CSSProperties} aria-hidden="true"><span/><i/></div>}
  <div className="support__selectors" aria-label={english?'Select question':'Обрати запитання'}>
  {numbers.map((src,i)=><button key={i} type="button" className={'support__number support__number--'+i+(selected===i?' is-selected':'')} aria-pressed={selected===i} aria-controls="support-response" aria-label={String(i+1).padStart(2,'0')+' — '+(english?entries[i].enQ:entries[i].q)} disabled={!ready} onClick={()=>choose(i)} onPointerEnter={e=>{if(e.pointerType==='mouse')setHover(i);}} onPointerLeave={()=>setHover(null)} onFocus={()=>setHover(i)} onBlur={()=>setHover(null)}>
  <img className="support__number-art" src={src} width="81" height="81" alt=""/>
@@ -107,14 +111,15 @@ export default function SupportSection({assemblyActive}:{assemblyActive:boolean}
  <img className="support__corner support__corner--tr" src={tr} width="40" height="40" alt=""/>
  <img className="support__corner support__corner--bl" src={bl} width="40" height="40" alt=""/>
  <img className="support__corner support__corner--br" src={br} width="40" height="40" alt=""/>
- <article className="support__panel" id="support-response" aria-live="polite" aria-busy={busy} style={{backgroundColor:item.bg,color:item.ink}}>
+ <article className="support__panel" id="support-response" aria-live="polite" aria-busy={busy} style={{color:item.ink}}>
+ <div ref={surface} className="support__surface" aria-hidden="true"/>
+ <div ref={scan} className="support__scan" aria-hidden="true"/>
  <div ref={copy} className="support__copy">
  <span className="support__label" style={{color:item.label}}>QUERY 00{shown+1} // RESPONSE</span>
- <h3 className="support__question">{english?item.enQ:item.q}</h3>
+ <h3 className="support__question"><TextType key={shown+'-q-'+english} text={question} active={typing} typingSpeed={17} initialDelay={0}/></h3>
  <img className="support__rule" src={item.rule} width="752" height="1" alt=""/>
- <p className="support__answer">{english?item.enA:item.a}</p>
+ <p className="support__answer"><TextType key={shown+'-a-'+english} text={answer} active={typing} typingSpeed={12} initialDelay={Array.from(question).length*17+90}/></p>
  </div>
- <div ref={wipe} className="support__wipe" aria-hidden="true"/>
  </article>
  </div>
  </div>

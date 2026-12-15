@@ -34,10 +34,11 @@
 .support__number:is(.is-selected,:hover,:focus-visible) .support__number-color{background:#DB7053;}
 .support__number:focus-visible{outline:2px solid #DB7053;outline-offset:6px;}
 .support__number-art{transition:transform .23s ease;}
-.support__number:not(.is-selected):is(:hover,:focus-visible) .support__number-art{transform:scale(1.055);}
+ .support__number:not(.is-selected):is(:hover,:focus-visible) .support__number-art{transform:scale(1.035);}
+.support__number.is-selected .support__number-art{transform:none;}
 .support__panel-frame{position:absolute;left:524px;top:291px;width:872px;height:420px;}
 .support__panel{position:absolute;inset:0;overflow:hidden;}
-.support__copy{position:absolute;inset:0;}
+ .support__copy{position:absolute;inset:0;z-index:1;}
 .support__corner{position:absolute;width:40px;height:40px;z-index:3;pointer-events:none;}
 .support__corner--tl{left:-10px;top:-10px;}.support__corner--tr{right:-10px;top:-10px;}
 .support__corner--bl{left:-10px;bottom:-10px;}.support__corner--br{right:-10px;bottom:-10px;}
@@ -45,7 +46,22 @@
 .support__question{position:absolute;left:60px;top:201px;width:752px;margin:0;font:400 30px/1 var(--font-main);letter-spacing:-.6px;}
 .support__rule{position:absolute;left:60px;top:270px;width:752px;height:1px;}
 .support__answer{position:absolute;left:60px;top:311px;width:752px;margin:0;font:400 18px/1.3 var(--font-main);letter-spacing:-.54px;}
-.support__wipe{position:absolute;inset:0;opacity:0;pointer-events:none;}
+.support__surface{position:absolute;inset:0;background:#AFC3CC;pointer-events:none;}
+.support__scan{position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent 28%,rgba(227,233,234,.09) 44%,rgba(227,233,234,.35) 50%,rgba(227,233,234,.09) 56%,transparent 72%),repeating-linear-gradient(0deg,transparent 0 7px,rgba(227,233,234,.13) 7px 8px);mix-blend-mode:screen;}
+.support__transmission{position:absolute;top:calc(345px + 156px * var(--row));width:276px;height:1px;z-index:2;pointer-events:none;}
+.support__transmission--left{left:248px;}.support__transmission--right{right:248px;}
+.support__transmission span{position:absolute;inset:0;background:linear-gradient(90deg,transparent,#DB7053);transform-origin:left center;animation:support-trace .38s ease-out both;}
+.support__transmission--right span{transform-origin:right center;background:linear-gradient(270deg,transparent,#DB7053);}
+.support__transmission i{position:absolute;top:-2px;left:0;width:5px;height:5px;background:#DB7053;animation:support-transmit .27s cubic-bezier(.3,0,.4,1) both;}
+.support__transmission--right i{animation-name:support-transmit-back;}
+@keyframes support-trace{0%{transform:scaleX(0);opacity:0}55%{transform:scaleX(1);opacity:.85}100%{transform:scaleX(1);opacity:0}}
+@keyframes support-transmit{0%{transform:translateX(0);opacity:1}90%{opacity:1}100%{transform:translateX(271px);opacity:0}}
+@keyframes support-transmit-back{0%{transform:translateX(271px);opacity:1}90%{opacity:1}100%{transform:translateX(0);opacity:0}}
+@media(max-width:1100px){.support__transmission{display:none;}}
+.support__question .text-type,.support__answer .text-type{font:inherit;letter-spacing:inherit;line-height:inherit;}
+/* Keep the original cursor visible on the orange question panel too. */
+.support__panel:has(.support__label[style*="rgb(23, 43, 54)"]) .text-type__char.has-caret::before{outline:1px solid rgba(23,43,54,.28);}
+
 .support:not(.support--live) .support__stage{visibility:hidden;}
 .sector-shell--support{position:relative;}
 .sector-shell--support .sector-shell__menu{position:absolute;left:auto;right:60px;top:40px;background:none;color:#172B36;padding:0;line-height:.8;gap:20px;}
