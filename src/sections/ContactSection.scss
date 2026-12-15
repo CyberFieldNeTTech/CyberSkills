@@ -85,3 +85,37 @@
 @media(prefers-reduced-motion:reduce){.contact *{animation:none!important;transition:none!important;}}
 .contact__book:not(:disabled):is(:hover,:focus-visible) img,.connection-modal__close:not(:disabled):is(:hover,:focus-visible) img{transform:rotate(90deg);}
 .contact__book img,.connection-modal__close img{transition:filter .2s,transform .3s ease;}
+
+/* Desktop footer: full viewport canvas, fixed HUD and form typography.
+   Only the artwork and its embedded labels follow the horizontal logo scale. */
+@media(min-width:1101px){
+.contact__stage{inset:0;width:100%;height:100%;transform:none;--logo-u:calc(100vw / 1920);}
+.contact__sector{left:60px;top:40px;}
+.contact__previous{right:60px;top:42px;}
+.contact__heading{left:60px;top:16%;font-size:48px;}
+.contact__subtitle{left:auto;right:60px;top:16.87%;}
+.contact__tech--left{left:40.573%;}
+.contact__tech--right{left:58.177%;}
+.contact__form{left:60px;right:60px;width:auto;top:37.625%;}
+.contact__fields{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(24px,4.1667vw,80px);}
+.contact__book{top:85px;font-size:40px;}
+.contact__logo-large{left:0;top:auto;bottom:calc(80 * var(--logo-u));width:100%;height:auto;aspect-ratio:1920/222;}
+.contact__logo-small{left:24.6875%;top:auto;bottom:calc(312 * var(--logo-u));width:23.229167%;height:auto;aspect-ratio:446/56;}
+.contact__slogan{left:40.364583%;top:auto;bottom:calc(149.2 * var(--logo-u));width:calc(301 * var(--logo-u));font-size:calc(16 * var(--logo-u));letter-spacing:calc(-.32 * var(--logo-u));}
+.contact__slogan-action{letter-spacing:calc(-.8 * var(--logo-u));}
+.contact__socials span{font-size:calc(16 * var(--logo-u));letter-spacing:calc(-.48 * var(--logo-u));}
+.contact__socials span:nth-child(1){left:78.020833%;top:auto;bottom:calc(281.2 * var(--logo-u));}
+.contact__socials span:nth-child(2){left:78.020833%;top:auto;bottom:calc(248.2 * var(--logo-u));}
+.contact__socials span:nth-child(3){left:86.458333%;top:auto;bottom:calc(148.2 * var(--logo-u));}
+.contact__socials span:nth-child(4){left:86.458333%;top:auto;bottom:calc(115.2 * var(--logo-u));}
+.contact__legal span{top:auto;bottom:20px;font-size:14px;}
+.contact__legal span:nth-child(1){left:60px;}
+.contact__legal span:nth-child(2){left:auto;right:160px;}
+.contact__legal span:nth-child(3){left:auto;right:60px;}
+}
+@media(min-width:1101px) and (max-height:850px){
+.contact__heading{top:13%;}
+.contact__subtitle{top:14%;}
+.contact__form{top:32%;}
+.contact__book{top:65px;}
+}
