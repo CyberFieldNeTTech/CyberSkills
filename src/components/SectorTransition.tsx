@@ -19,6 +19,7 @@ export default function SectorTransition({target,onLand,onAssembly,onComplete}:P
     document.body.style.overflow='hidden';
     let w=0,h=0,ratio=1;
     const state={time:0};
+    const contact=target.id==='contact';
     const clamp=(n:number)=>Math.max(0,Math.min(1,n));
     const smooth=(n:number)=>{const t=clamp(n);return t*t*(3-2*t);};
     const step=80;
@@ -34,21 +35,31 @@ export default function SectorTransition({target,onLand,onAssembly,onComplete}:P
         // A coherent diagonal front, with restrained stepped timing on the site grid.
         const position=(reverse?1-u:u)*.72+v*.28;
         const close=smooth((t-position*.30)/.40);
-        const open=smooth((t-2.85-position*.38)/.32);
+        const open=contact?smooth((t-2.72)/.18):smooth((t-2.85-position*.38)/.32);
         const coverage=close*(1-open);
         if(coverage<=0)continue;
         const width=Math.min(step,w-px),height=Math.min(step,h-py);
         ctx.globalAlpha=coverage;
         ctx.fillStyle='#172B36';
         ctx.fillRect(px,py,width,height);
-        ctx.globalAlpha=coverage*.33;
-        ctx.strokeStyle='#607986';ctx.lineWidth=1;
+        ctx.globalAlpha=coverage*(contact?.12:.33);
+        ctx.strokeStyle=contact?'#AFC3CC':'#607986';ctx.lineWidth=1;
         ctx.beginPath();ctx.moveTo(px+.5,py+height);ctx.lineTo(px+.5,py+.5);ctx.lineTo(px+width,py+.5);ctx.stroke();
         const edge=Math.max(Math.sin(Math.PI*close)*(1-open),Math.sin(Math.PI*open));
         if(edge>.08){
           ctx.globalAlpha=edge*.75;
           ctx.strokeStyle=(x+2*y)%7===0?'#DB7053':'#AFC3CC';
           ctx.beginPath();ctx.moveTo(px+.5,py+.5);ctx.lineTo(px+Math.min(width,24),py+.5);ctx.stroke();
+        }
+      }
+      if(contact&&t>=2.12){
+        const grow=smooth((t-2.12)/.40), split=smooth((t-2.55)/.76);
+        const alpha=1-smooth((t-3.18)/.42);
+        const half=w*.5*grow;
+        ctx.globalAlpha=alpha;ctx.strokeStyle='#DB7053';ctx.lineWidth=1;
+        for(const y of [h*.5*(1-split),h*.5*(1+split)]){
+          ctx.beginPath();ctx.moveTo(w*.5-half,y);ctx.lineTo(w*.5+half,y);ctx.stroke();
+          if(split===0)break;
         }
       }
       ctx.globalAlpha=1;
@@ -73,9 +84,15 @@ export default function SectorTransition({target,onLand,onAssembly,onComplete}:P
         .to(n,{value:fullNumber.length,duration:.25,ease:'none',onUpdate:()=>{if(number.current)number.current.textContent=fullNumber.slice(0,Math.floor(n.value));}},.75)
         .to(s,{value:target.title.length,duration:.50,ease:'none',onUpdate:()=>{if(title.current)title.current.textContent=target.title.slice(0,Math.floor(s.value));}},.95)
         .call(()=>{if(number.current)number.current.textContent=fullNumber;if(title.current)title.current.textContent=target.title;},[],1.45)
-        .to(label,{clipPath:'inset(0 100% 0 0)',duration:.28,ease:'power2.inOut'},2.78)
-        .call(onAssembly,[],2.98);
-      if(!ctx)tl.to(node,{opacity:0,duration:.60},3.00);
+                ;
+      if(contact){
+        tl.to(label,{scaleY:.015,opacity:0,duration:.38,ease:'power2.inOut'},2.12)
+          .call(onAssembly,[],2.53);
+      }else{
+        tl.to(label,{clipPath:'inset(0 100% 0 0)',duration:.28,ease:'power2.inOut'},2.78)
+          .call(onAssembly,[],2.98);
+      }
+      if(!ctx)tl.to(node,{opacity:0,duration:.60},contact?2.72:3.00);
     },node);
     return()=>{scope.revert();window.removeEventListener('resize',resize);document.body.style.overflow=oldOverflow;};
   },[target,onLand,onAssembly,onComplete]);

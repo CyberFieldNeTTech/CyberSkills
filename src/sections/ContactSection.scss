@@ -153,7 +153,3 @@
 
 /* Footer-only grid: exact 12% stroke opacity, not multiplied by the global 30%. */
 .contact{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M80 0H0V80' fill='none' stroke='%23AFC3CC' stroke-width='1' opacity='.12'/%3E%3C/svg%3E");}
-.contact__transmission{position:absolute;left:0;right:0;top:0;height:1px;background:#DB7053;opacity:0;pointer-events:none;z-index:5;transform-origin:left center;}
-.contact__transmission i{position:absolute;right:0;top:-2px;width:5px;height:5px;background:#DB7053;}
-@media(max-width:1100px){.contact__transmission{left:-24px;right:-24px;}}
-@media(prefers-reduced-motion:reduce){.contact__transmission{display:none;}}
