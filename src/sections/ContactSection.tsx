@@ -14,7 +14,7 @@ import './ContactSection.scss';
 
 const diagnostics=['CONNECTION PROTOCOL // 011','SECURE CHANNEL: ACTIVE'];
 const transmission=['TRANSMISSION MODE: STANDBY','AWAITING USER INPUT_'];
-export default function ContactSection({assemblyActive,onNavigate,canOpenModal}:{assemblyActive:boolean;onNavigate:(id:string)=>void;canOpenModal:boolean}){
+export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOpenModal}:{assemblyActive:boolean;onOpenMenu:()=>void;menuOpen:boolean;canOpenModal:boolean}){
   const {i18n}=useTranslation();
   const en=i18n.resolvedLanguage==='en';
   const root=useRef<HTMLElement>(null);
@@ -31,7 +31,7 @@ export default function ContactSection({assemblyActive,onNavigate,canOpenModal}:
   const autoOpened=useRef(false);
   const [plan,setPlan]=useState('');
   const close=useCallback(()=>setModal(false),[]);
-  const previous=en?'SUPPORT CENTER //010':'ЦЕНТР ПІДТРИМКИ //010';
+  const previous=en?'MENU':'МЕНЮ';
   const booking=en?'BOOK YOUR PLACE':'ЗАБРОНЮВАТИ МІСЦЕ';
   const backMotion=useButtonScramble(previous);
   const bookMotion=useButtonScramble(booking);
@@ -84,7 +84,7 @@ export default function ContactSection({assemblyActive,onNavigate,canOpenModal}:
   return <section ref={root} id="contact" data-cursor-theme="dark" className={'contact'+(assemblyActive?' contact--live':'')}>
     <div ref={stage} className="contact__stage">
       <div className="contact__sector"><span>011//</span><span>{en?'Connection point':'Точка зв’язку'}</span></div>
-      <a className="contact__previous" href="#support" onClick={e=>{e.preventDefault();onNavigate('support');}} aria-label={previous} onPointerEnter={e=>{if(e.pointerType==='mouse')backMotion.play();}} onPointerLeave={backMotion.stop} onFocus={backMotion.play} onBlur={backMotion.stop}><svg className="menu-plus" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 7V0H7V7H0V9H7V16H9V9H16V7H9Z" fill="#172B36"/></svg><ButtonScrambleText label={previous} text={backMotion.text}/></a>
+      <button type="button" className="contact__previous" aria-expanded={menuOpen} onClick={()=>{backMotion.stop();onOpenMenu();}} aria-label={previous} onPointerEnter={e=>{if(e.pointerType==='mouse')backMotion.play();}} onPointerLeave={backMotion.stop} onFocus={backMotion.play} onBlur={backMotion.stop}><ButtonScrambleText label={previous} text={backMotion.text}/><svg className="menu-plus" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 7V0H7V7H0V9H7V16H9V9H16V7H9Z" fill="#DB7053"/></svg></button>
       <div className="contact__tech contact__tech--left"><TechnicalRows lines={diagnostics} active={assemblyActive} delay={.12} diagnostic profileStatuses/></div>
       <div className="contact__tech contact__tech--right"><TechnicalRows lines={transmission} active={assemblyActive} delay={.28} diagnostic/></div>
       <h1 className="contact__heading"><TextType text={en?'Initiate your future.':'Ініціюй своє майбутнє.'} active={assemblyActive} initialDelay={300} typingSpeed={23}/></h1>

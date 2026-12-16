@@ -126,7 +126,7 @@ export default function App(){
       {active==='mentor'&&<MentorSection assemblyActive={!loading&&assemblyReady}/>}
       {active==='pricing'&&<PricingSection assemblyActive={!loading&&assemblyReady}/>}
       {active==='support'&&<SupportSection assemblyActive={!loading&&assemblyReady}/>}
-      {active==='contact'&&<ContactSection assemblyActive={!loading&&assemblyReady} canOpenModal={!loading&&!transfer} onNavigate={navigate}/>}
+      {active==='contact'&&<ContactSection assemblyActive={!loading&&assemblyReady} canOpenModal={!loading&&!transfer} onOpenMenu={()=>setMenuOpen(true)} menuOpen={menuOpen}/>}
       {active==='cyber-awareness'&&<CyberAwarenessSection/>}
       {active!=='home'&&active!=='contact'&&<button className={"sector-shell__menu"+((active==='about-course'||active==='course-benefits'||active==='audience')?' sector-shell__menu--about':'')} type="button" aria-label={t('menu')} aria-expanded={menuOpen}
         onPointerEnter={e=>{if(e.pointerType==='mouse')menuText.play();}} onPointerLeave={menuText.stop}
