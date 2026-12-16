@@ -12,6 +12,35 @@ import titleLarge from '../assets/connection/title-large.svg?raw';
 import titleSmall from '../assets/connection/title-small.svg?raw';
 import './ContactSection.scss';
 
+type TurnstileApi = {render:(node:HTMLElement,options:Record<string,unknown>)=>string;execute:(id:string)=>void;remove:(id:string)=>void};
+let turnstileLoad:Promise<TurnstileApi>|undefined;
+function loadTurnstile():Promise<TurnstileApi>{
+  const get=()=> (window as unknown as {turnstile?:TurnstileApi}).turnstile;
+  if(get())return Promise.resolve(get()!);
+  if(!turnstileLoad)turnstileLoad=new Promise<TurnstileApi>((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async=true;
+    const timer=window.setTimeout(()=>{script.remove();reject(new Error('Verification timeout'));},15000);
+    script.onload=()=>{clearTimeout(timer);const api=get();if(api)resolve(api);else reject(new Error('Verification unavailable'));};
+    script.onerror=()=>{clearTimeout(timer);script.remove();reject(new Error('Verification unavailable'));};
+    document.head.appendChild(script);
+  }).catch(error=>{turnstileLoad=undefined;throw error;});
+  return turnstileLoad;
+}
+async function verifyVisitor(node:HTMLElement):Promise<string>{
+  const api=await loadTurnstile();
+  return new Promise<string>((resolve,reject)=>{
+    let id:string|undefined;
+    const finish=(token?:string)=>{clearTimeout(timer);if(id!==undefined)api.remove(id);if(token)resolve(token);else reject(new Error('Verification failed'));};
+    const timer=window.setTimeout(()=>finish(),30000);
+    try{
+      id=api.render(node,{sitekey:'0x4AAAAAAGzKrIFBlpA-_n5r',execution:'execute',callback:(token:string)=>finish(token),'error-callback':()=>finish(),'expired-callback':()=>finish(),'timeout-callback':()=>finish()});
+      api.execute(id);
+    }catch{finish();}
+  });
+}
+
 const diagnostics=['CONNECTION PROTOCOL // 011','SECURE CHANNEL: ACTIVE'];
 const transmission=['TRANSMISSION MODE: STANDBY','AWAITING USER INPUT_'];
 export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOpenModal}:{assemblyActive:boolean;onOpenMenu:()=>void;menuOpen:boolean;canOpenModal:boolean}){
@@ -27,6 +56,12 @@ export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOp
   const [ready,setReady]=useState(false);
   const [modal,setModal]=useState(false);
   const [notice,setNotice]=useState(false);
+  const [sending,setSending]=useState(false);
+  const busy=useRef(false);
+  const challenge=useRef<HTMLDivElement>(null);
+  const [privacy,setPrivacy]=useState(false);
+  const privacyDialog=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{const d=privacyDialog.current;if(privacy&&d&&!d.open)d.showModal();else if(!privacy&&d?.open)d.close();},[privacy]);
   const preview=new URLSearchParams(location.search).get('preview')==='connection';
   const autoOpened=useRef(false);
   const [plan,setPlan]=useState('');
@@ -75,10 +110,24 @@ export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOp
       if(planOpen){e.preventDefault();setActivePlan(e.key==='Home'?0:2);}
     }else if(planOpen&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickPlan(options[activePlan]);}
   };
-  const submit=(e:FormEvent<HTMLFormElement>)=>{
+  const submit=async(e:FormEvent<HTMLFormElement>)=>{
     e.preventDefault();
     if(preview){setModal(true);return;}
-    setNotice(true);
+    if(busy.current||!challenge.current)return;
+    const form=e.currentTarget;
+    const data=Object.fromEntries(new FormData(form));
+    busy.current=true;setSending(true);setNotice(false);setPlanOpen(false);
+    try{
+      const token=await verifyVisitor(challenge.current);
+      const response=await fetch('https://cyberfieldnet-mail.cyberfieldnettech.workers.dev/',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({...data,token}),signal:AbortSignal.timeout(20000)
+      });
+      const result=await response.json();
+      if(!response.ok||result.success!==true)throw new Error('Submission failed');
+      form.reset();setPlan('');setModal(true);
+    }catch{setNotice(true);}
+    finally{busy.current=false;setSending(false);}
   };
   const labels=en?['Your name','Phone number','Social media profile','Selected plan']:['Твоє ім’я','Номер телефону','Профіль у соцмережі','Обраний тариф'];
   return <section ref={root} id="contact" data-cursor-theme="dark" className={'contact'+(assemblyActive?' contact--live':'')}>
@@ -89,14 +138,16 @@ export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOp
       <div className="contact__tech contact__tech--right"><TechnicalRows lines={transmission} active={assemblyActive} delay={.28} diagnostic/></div>
       <h1 className="contact__heading"><TextType text={en?'Initiate your future.':'Ініціюй своє майбутнє.'} active={assemblyActive} initialDelay={300} typingSpeed={23}/></h1>
       <p className="contact__subtitle"><TextType text={en?'Your next version starts here.':'Твоя наступна версія починається тут.'} active={assemblyActive} initialDelay={420} typingSpeed={18}/></p>
-      <form className="contact__form" onSubmit={submit}>
+      <form className="contact__form" onSubmit={submit} aria-busy={sending}>
+        <div ref={challenge}/>
+        <input name="website" tabIndex={-1} autoComplete="off" hidden/>
         <div className="contact__fields">
           {labels.slice(0,3).map((label,i)=><label className="contact__field" key={i}>
-            <input className="contact__field-control" name={['name','phone','social'][i]} type={i===1?'tel':'text'} autoComplete={['name','tel','off'][i]} aria-label={label} placeholder={i<2?label+' *':label} required={i<2} disabled={!ready} onChange={()=>setNotice(false)}/>
+            <input className="contact__field-control" name={['name','phone','social'][i]} type={i===1?'tel':'text'} autoComplete={['name','tel','off'][i]} aria-label={label} placeholder={i<2?label+' *':label} required={i<2} maxLength={[100,30,300][i]} disabled={!ready||sending} onChange={()=>setNotice(false)}/>
             <img className="contact__rule" src={rule} alt=""/>
           </label>)}
           <div className={'contact__field contact__plan'+(planOpen?' is-open':'')} ref={planRef}>
-            <button ref={planButton} type="button" className={'contact__field-control contact__plan-trigger'+(!plan?' is-placeholder':'')} aria-label={labels[3]+(plan?': '+plan:'')} aria-haspopup="listbox" aria-expanded={planOpen} aria-controls="contact-plan-options" aria-activedescendant={planOpen?'contact-plan-'+activePlan:undefined} role="combobox" disabled={!ready} onKeyDown={planKeys} onClick={()=>{setActivePlan(Math.max(0,options.indexOf(plan)));setPlanOpen(v=>!v);}}>
+            <button ref={planButton} type="button" className={'contact__field-control contact__plan-trigger'+(!plan?' is-placeholder':'')} aria-label={labels[3]+(plan?': '+plan:'')} aria-haspopup="listbox" aria-expanded={planOpen} aria-controls="contact-plan-options" aria-activedescendant={planOpen?'contact-plan-'+activePlan:undefined} role="combobox" disabled={!ready||sending} onKeyDown={planKeys} onClick={()=>{setActivePlan(Math.max(0,options.indexOf(plan)));setPlanOpen(v=>!v);}}>
               <span>{plan||labels[3]}</span><span className="contact__plan-indicator" aria-hidden="true"/>
             </button>
             <img className="contact__rule" src={rule} alt=""/>
@@ -106,17 +157,24 @@ export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOp
             </div>}
           </div>
         </div>
-        <button className="contact__book" type="submit" disabled={!ready} aria-label={booking} onPointerEnter={e=>{if(e.pointerType==='mouse')bookMotion.play();}} onPointerLeave={bookMotion.stop} onFocus={bookMotion.play} onBlur={bookMotion.stop}>
+        <button className="contact__book" type="submit" disabled={!ready||sending} aria-label={booking} onPointerEnter={e=>{if(e.pointerType==='mouse')bookMotion.play();}} onPointerLeave={bookMotion.stop} onFocus={bookMotion.play} onBlur={bookMotion.stop}>
           <img src={bookIcon} alt=""/><span className="contact__book-text"><ButtonScrambleText label={booking} text={bookMotion.text}/></span>
         </button>
-        {notice&&<p className="contact__notice" role="status">{en?'The form is not connected yet. No data has been sent.':'Форма ще не підключена. Дані не надіслано.'}</p>}
+        {(notice||sending)&&<p className="contact__notice" role="status">{sending?(en?'Sending request…':'Надсилання заявки…'):(en?'Unable to confirm submission. Please try again.':'Не вдалося підтвердити надсилання. Спробуй ще раз.')}</p>}
       </form>
       <div className="contact__logo-small" role="img" aria-label="The Grand" dangerouslySetInnerHTML={{__html:titleSmall}}/>
       <div className="contact__logo-large" role="img" aria-label="Cyber Skills" dangerouslySetInnerHTML={{__html:titleLarge}}/>
       <div className="contact__slogan">{en?<><p><strong>Cybersecurity</strong> waits. <strong>Hackers</strong> do not.</p><p>Choose: <strong>observe</strong> or act.</p></>:<><p><strong>Кібербезпека</strong> чекає. <strong>Хакери</strong> - ні.</p><p>Обери: <strong>спостерігати</strong> <span className="contact__slogan-action">чи діяти.</span></p></>}</div>
       <div className="contact__socials"><span>Instagram</span><span>Linkedin</span><span>Telegram</span><span>Facebook</span></div>
-      <div className="contact__legal"><span>© 2026 CyberField NeT. {en?'All rights reserved.':'Всі права захищено.'}</span><span>{en?'Privacy policy.':'Політика конфіденційності.'}</span><span>{en?'Terms of offer.':'Оферта.'}</span></div>
+      <div className="contact__legal"><span>© 2026 CyberField NeT. {en?'All rights reserved.':'Всі права захищено.'}</span><span><button type="button" className="contact__privacy-link" onClick={()=>setPrivacy(true)}>{en?'Privacy policy.':'Політика конфіденційності.'}</button></span><span>{en?'Terms of offer.':'Оферта.'}</span></div>
     </div>
-    <ConnectionModal open={modal&&preview} verified={preview} onClose={close} english={en} preview={preview}/>
+    <dialog ref={privacyDialog} className="contact__privacy-dialog" onCancel={()=>setPrivacy(false)} onClose={()=>setPrivacy(false)}>
+      <h2>{en?'Privacy information':'Інформація про конфіденційність'}</h2>
+      <p>{en?'Your name, phone number, optional social profile and selected plan are processed to respond to your request. Cloudflare Workers processes the submission and Brevo delivers it to our contact email.':'Твоє ім’я, номер телефону, необов’язковий профіль у соцмережі та обраний тариф обробляються для відповіді на заявку. Cloudflare Workers обробляє заявку, а Brevo доставляє її на нашу контактну пошту.'}</p>
+      <p>{en?'We use invisible Cloudflare Turnstile to prevent automated abuse. See the ':'Ми використовуємо невидимий Cloudflare Turnstile для захисту від автоматизованих зловживань. Див. '}<a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer">Cloudflare Turnstile Privacy Addendum</a>.</p>
+      <p>cyberfieldnettech@gmail.com</p>
+      <button type="button" onClick={()=>setPrivacy(false)}>{en?'Close':'Закрити'}</button>
+    </dialog>
+    <ConnectionModal open={modal&&canOpenModal} verified={true} onClose={close} english={en} preview={preview}/>
   </section>;
 }
