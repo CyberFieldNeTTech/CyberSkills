@@ -92,7 +92,7 @@
 @media (max-width:700px) {
   .hero {
     &__security { bottom:58px; }
-    &__sector { left:var(--side); bottom:24px; font-size:16px; gap:8px; > span:first-child { font-size:13px; } }
+    &__sector { left:var(--side); bottom:24px; font-size:16px; gap:8px; > span:first-child { font-size:16px; } }
     &__next { bottom:24px; font-size:12px; gap:6px; svg { width:12px; } }
   }
 }
