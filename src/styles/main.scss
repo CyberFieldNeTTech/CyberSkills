@@ -219,3 +219,7 @@ main { position:relative; overflow-x:clip; }
 .scroll-down-hint{position:absolute;color:var(--Color-Accent,#DB7053);font-family:"Departure Mono",monospace;font-size:14px;font-style:normal;font-weight:400;line-height:130%;letter-spacing:-.84px;text-transform:capitalize;white-space:nowrap;pointer-events:none;}
 .scroll-down-hint--curriculum{left:calc(100% + 40px);bottom:0;}
 .scroll-down-hint--upgrade{left:50%;bottom:calc(100% + 16px);transform:translateX(-50%);}
+
+/* Keep the curriculum scroll instruction on a single line. */
+.scroll-down-hint--curriculum{width:max-content;min-width:max-content;white-space:nowrap;}
+.scroll-down-hint--curriculum .text-type,.scroll-down-hint--curriculum .text-type__content{display:inline-block;width:max-content;white-space:nowrap;overflow-wrap:normal;word-break:normal;}
