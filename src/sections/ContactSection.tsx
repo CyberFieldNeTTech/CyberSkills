@@ -92,7 +92,7 @@ export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOp
       <form className="contact__form" onSubmit={submit}>
         <div className="contact__fields">
           {labels.slice(0,3).map((label,i)=><label className="contact__field" key={i}>
-            <input className="contact__field-control" name={['name','phone','social'][i]} type={i===1?'tel':'text'} autoComplete={['name','tel','off'][i]} aria-label={label} placeholder={label} disabled={!ready} onChange={()=>setNotice(false)}/>
+            <input className="contact__field-control" name={['name','phone','social'][i]} type={i===1?'tel':'text'} autoComplete={['name','tel','off'][i]} aria-label={label} placeholder={i<2?label+' *':label} required={i<2} disabled={!ready} onChange={()=>setNotice(false)}/>
             <img className="contact__rule" src={rule} alt=""/>
           </label>)}
           <div className={'contact__field contact__plan'+(planOpen?' is-open':'')} ref={planRef}>
