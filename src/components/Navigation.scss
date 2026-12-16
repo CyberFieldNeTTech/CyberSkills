@@ -33,3 +33,9 @@
 @media (prefers-reduced-motion: reduce) {
   .navigation, .navigation * { animation: none !important; transition: none !important; }
 }
+
+/* Menu grid and centered content, independent of the close control. */
+.navigation{background-image:linear-gradient(to right,rgba(175,195,204,.12) 1px,transparent 1px),linear-gradient(to bottom,rgba(175,195,204,.12) 1px,transparent 1px);background-size:80px 80px;background-position:0 0;}
+.navigation__list{width:fit-content;max-width:100%;margin:auto;}
+.navigation__item{grid-template-columns:clamp(72px,10vw,192px) minmax(0,1fr) clamp(18px,1.77vw,34px);}
+@media(max-width:700px){.navigation__item{grid-template-columns:64px minmax(0,1fr) 24px;}}
