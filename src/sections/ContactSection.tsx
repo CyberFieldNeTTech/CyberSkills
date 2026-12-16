@@ -102,7 +102,7 @@ export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOp
             <img className="contact__rule" src={rule} alt=""/>
             <input type="hidden" name="plan" value={plan}/>
             {planOpen&&<div className="contact__plan-options" id="contact-plan-options" role="listbox" aria-label={labels[3]}>
-              {options.map((name,i)=><div id={'contact-plan-'+i} key={name} role="option" aria-selected={plan===name} className={'contact__plan-option'+(activePlan===i?' is-active':'')} onPointerEnter={()=>setActivePlan(i)} onPointerDown={e=>e.preventDefault()} onClick={()=>pickPlan(name)}><span className="contact__plan-index">00{i+1}//</span><span>{name}</span><span className="contact__plan-mark">{plan===name?'✓':'+'}</span></div>)}
+              {options.map((name,i)=><div id={'contact-plan-'+i} key={name} role="option" aria-selected={plan===name} className={'contact__plan-option'+(activePlan===i?' is-active':'')} onPointerEnter={()=>setActivePlan(i)} onPointerDown={e=>e.preventDefault()} onClick={()=>pickPlan(name)}><span className="contact__plan-index">00{i+1}//</span><span>{name}</span></div>)}
             </div>}
           </div>
         </div>
