@@ -105,7 +105,7 @@ export default function Navigation({ open, onClose, onNavigate }: Props) {
           if(!alpha)continue;
           ctx.globalAlpha=alpha;ctx.fillStyle='#172B36';ctx.fillRect(x*80,y*80,80,80);
           ctx.globalAlpha=alpha*.12;ctx.strokeStyle='#AFC3CC';ctx.strokeRect(x*80+.5,y*80+.5,80,80);
-          ctx.globalAlpha=Math.sin(Math.PI*q)*.75;ctx.strokeStyle=(x+2*y)%7===0?'#DB7053':'#AFC3CC';ctx.beginPath();ctx.moveTo(x*80+.5,y*80+.5);ctx.lineTo(x*80+24,y*80+.5);ctx.stroke();
+          ctx.globalAlpha=Math.sin(Math.PI*q)*.75;ctx.strokeStyle='#AFC3CC';ctx.beginPath();ctx.moveTo(x*80+.5,y*80+.5);ctx.lineTo(x*80+24,y*80+.5);ctx.stroke();
         }
         ctx.globalAlpha=1;
       }
