@@ -66,11 +66,21 @@ export default function Navigation({ open, onClose, onNavigate }: Props) {
   const canvas=useRef<HTMLCanvasElement>(null);
   const [revealed,setRevealed]=useState(false);
   const progress=useRef(0);
+  const pendingTarget=useRef<string|null>(null);
+  const navigateRef=useRef(onNavigate);
+  navigateRef.current=onNavigate;
   useEffect(() => {
     const node = dialog.current;
     const surface=canvas.current;
     if(!node||!surface)return;
     if(!open&&!node.open)return;
+    if(!open&&pendingTarget.current){
+      const target=pendingTarget.current;pendingTarget.current=null;
+      setRevealed(false);progress.current=0;
+      node.close();
+      const frame=requestAnimationFrame(()=>navigateRef.current(target));
+      return()=>cancelAnimationFrame(frame);
+    }
     if(open&&!node.open)node.showModal();
     const ctx=surface.getContext('2d');
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -110,8 +120,8 @@ export default function Navigation({ open, onClose, onNavigate }: Props) {
 
   const navigate = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     event.preventDefault();
+    pendingTarget.current=id;
     onClose();
-    requestAnimationFrame(()=>onNavigate(id));
   };
 
   return (
