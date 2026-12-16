@@ -237,3 +237,6 @@ main { position:relative; overflow-x:clip; }
 .why-course__card.is-revealed .card-expand-mark svg,.audience__card.is-revealed .card-expand-mark svg,.learning__card.is-assembled .card-expand-mark svg{animation:card-mark-online 420ms ease-out both;}
 @keyframes card-mark-online{from{opacity:0;transform:scale(.7);}to{opacity:1;transform:scale(1);}}
 @media(prefers-reduced-motion:reduce){.card-expand-mark svg{animation:none!important;opacity:1!important;}.card-expand-mark__vertical{transition:none;}}
+
+/* Audience disclosure uses the parent card's existing hover and click controller. */
+.audience__card .card-expand-mark{pointer-events:auto;cursor:pointer;}

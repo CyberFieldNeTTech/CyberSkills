@@ -94,7 +94,7 @@ export default function AudienceSection({assemblyActive,techActive}:{assemblyAct
               }}
               onClick={event => {
                 if (!assemblyActive) return;
-                if (event.detail === 0 || !window.matchMedia('(hover: hover) and (min-width: 1101px)').matches) {
+                if (event.detail === 0 || (event.target as Element).closest('.card-expand-mark') || !window.matchMedia('(hover: hover) and (min-width: 1101px)').matches) {
                   setHovered(null);
                   setSelected(value => value === name ? null : name);
                 }
