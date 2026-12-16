@@ -59,9 +59,6 @@ export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOp
   const [sending,setSending]=useState(false);
   const busy=useRef(false);
   const challenge=useRef<HTMLDivElement>(null);
-  const [privacy,setPrivacy]=useState(false);
-  const privacyDialog=useRef<HTMLDialogElement>(null);
-  useEffect(()=>{const d=privacyDialog.current;if(privacy&&d&&!d.open)d.showModal();else if(!privacy&&d?.open)d.close();},[privacy]);
   const preview=new URLSearchParams(location.search).get('preview')==='connection';
   const autoOpened=useRef(false);
   const [plan,setPlan]=useState(initialPlan);
@@ -166,15 +163,9 @@ export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOp
       <div className="contact__logo-large" role="img" aria-label="Cyber Skills" dangerouslySetInnerHTML={{__html:titleLarge}}/>
       <div className="contact__slogan">{en?<><p><strong>Cybersecurity</strong> waits. <strong>Hackers</strong> do not.</p><p>Choose: <strong>observe</strong> or act.</p></>:<><p><strong>Кібербезпека</strong> чекає. <strong>Хакери</strong> - ні.</p><p>Обери: <strong>спостерігати</strong> <span className="contact__slogan-action">чи діяти.</span></p></>}</div>
       <div className="contact__socials"><span>Instagram</span><span>Linkedin</span><span>Telegram</span><span>Facebook</span></div>
-      <div className="contact__legal"><span>© 2026 CyberField NeT. {en?'All rights reserved.':'Всі права захищено.'}</span><span><button type="button" className="contact__privacy-link" onClick={()=>setPrivacy(true)}>{en?'Privacy policy.':'Політика конфіденційності.'}</button></span><span>{en?'Terms of offer.':'Оферта.'}</span></div>
+      <div className="contact__legal"><span>© 2026 CyberField NeT. {en?'All rights reserved.':'Всі права захищено.'}</span><span><a className="contact__privacy-link" href={import.meta.env.BASE_URL+'legal/privacy.html?lang='+(en?'en':'uk')} target="_blank" rel="noopener">{en?'Privacy policy.':'Політика конфіденційності.'}</a></span><span><a className="contact__privacy-link" href={import.meta.env.BASE_URL+'legal/offer.html?lang='+(en?'en':'uk')} target="_blank" rel="noopener">{en?'Terms of offer.':'Оферта.'}</a></span></div>
     </div>
-    <dialog ref={privacyDialog} className="contact__privacy-dialog" onCancel={()=>setPrivacy(false)} onClose={()=>setPrivacy(false)}>
-      <h2>{en?'Privacy information':'Інформація про конфіденційність'}</h2>
-      <p>{en?'Your name, phone number, optional social profile and selected plan are processed to respond to your request. Cloudflare Workers processes the submission and Brevo delivers it to our contact email.':'Твоє ім’я, номер телефону, необов’язковий профіль у соцмережі та обраний тариф обробляються для відповіді на заявку. Cloudflare Workers обробляє заявку, а Brevo доставляє її на нашу контактну пошту.'}</p>
-      <p>{en?'We use invisible Cloudflare Turnstile to prevent automated abuse. See the ':'Ми використовуємо невидимий Cloudflare Turnstile для захисту від автоматизованих зловживань. Див. '}<a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer">Cloudflare Turnstile Privacy Addendum</a>.</p>
-      <p>cyberfieldnettech@gmail.com</p>
-      <button type="button" onClick={()=>setPrivacy(false)}>{en?'Close':'Закрити'}</button>
-    </dialog>
+    
     <ConnectionModal open={modal&&canOpenModal} verified={true} onClose={close} english={en} preview={preview}/>
   </section>;
 }

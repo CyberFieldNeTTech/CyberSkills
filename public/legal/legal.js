@@ -1,0 +1,1 @@
+const lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'uk';document.documentElement.lang=lang;document.querySelectorAll('[data-uk][data-en]').forEach(n=>n.textContent=n.dataset[lang]);document.querySelectorAll('.uk,.en').forEach(n=>n.hidden=!n.classList.contains(lang));document.title=document.querySelector('h1').textContent+' | CyberField NeT';
