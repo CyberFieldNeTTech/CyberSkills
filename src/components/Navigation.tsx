@@ -63,15 +63,49 @@ export default function Navigation({ open, onClose, onNavigate }: Props) {
   useEffect(() => { if (!open) setTriggers(items.map(() => 0)); }, [open]);
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const canvas=useRef<HTMLCanvasElement>(null);
+  const [revealed,setRevealed]=useState(false);
+  const progress=useRef(0);
   useEffect(() => {
     const node = dialog.current;
-    if (!node) return;
-    if (!open) { if (node.open) node.close(); return; }
-    if (!node.open) node.showModal();
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    closeButton.current?.focus({ preventScroll: true });
-    return () => { document.body.style.overflow = previous; if (node.open) node.close(); };
+    const surface=canvas.current;
+    if(!node||!surface)return;
+    if(!open&&!node.open)return;
+    if(open&&!node.open)node.showModal();
+    const ctx=surface.getContext('2d');
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let frame=0,w=0,h=0;
+    const resize=()=>{w=window.innerWidth;h=window.innerHeight;const d=Math.min(window.devicePixelRatio||1,2);surface.width=Math.round(w*d);surface.height=Math.round(h*d);ctx?.setTransform(d,0,0,d,0,0);};
+    resize();
+    const old=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    const from=progress.current,to=open?1:0,duration=reduced?0:open?650:540;
+    if(!open)setRevealed(false);
+    const start=performance.now();
+    const draw=(now:number)=>{
+      const p=duration?Math.min(1,(now-start)/duration):1;
+      progress.current=from+(to-from)*p;
+      if(ctx){
+        ctx.clearRect(0,0,w,h);
+        const cols=Math.ceil(w/80),rows=Math.ceil(h/80);
+        for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+          const pos=((x+.5)/cols)*.72+((y+.5)/rows)*.28;
+          const q=Math.max(0,Math.min(1,(progress.current-pos*.42)/.58));
+          const alpha=q*q*(3-2*q);
+          if(!alpha)continue;
+          ctx.globalAlpha=alpha;ctx.fillStyle='#172B36';ctx.fillRect(x*80,y*80,80,80);
+          ctx.globalAlpha=alpha*.12;ctx.strokeStyle='#AFC3CC';ctx.strokeRect(x*80+.5,y*80+.5,80,80);
+          ctx.globalAlpha=Math.sin(Math.PI*q)*.75;ctx.strokeStyle=(x+2*y)%7===0?'#DB7053':'#AFC3CC';ctx.beginPath();ctx.moveTo(x*80+.5,y*80+.5);ctx.lineTo(x*80+24,y*80+.5);ctx.stroke();
+        }
+        ctx.globalAlpha=1;
+      }
+      if(p<1)frame=requestAnimationFrame(draw);
+      else if(open){setRevealed(true);closeButton.current?.focus({preventScroll:true});}
+      else {node.close();document.body.style.overflow=old;}
+    };
+    frame=requestAnimationFrame(draw);
+    window.addEventListener('resize',resize);
+    return()=>{cancelAnimationFrame(frame);window.removeEventListener('resize',resize);document.body.style.overflow=old;};
   }, [open]);
 
   const navigate = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -81,14 +115,15 @@ export default function Navigation({ open, onClose, onNavigate }: Props) {
   };
 
   return (
-    <dialog ref={dialog} id="hero-menu" className="navigation" aria-label={t('navigation')} onCancel={event => { event.preventDefault(); onClose(); }}>
+    <dialog ref={dialog} id="hero-menu" className={"navigation"+(revealed?" is-revealed":"")} aria-label={t('navigation')} onCancel={event => { event.preventDefault(); onClose(); }}>
+      <canvas ref={canvas} className="navigation__pixels" aria-hidden="true"/>
       <button ref={closeButton} className="navigation__close" type="button" aria-label={t('close')} onPointerEnter={e => { if (e.pointerType === 'mouse') closeText.play(); }} onPointerLeave={closeText.stop} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) closeText.play(); }} onBlur={closeText.stop} onClick={() => { closeText.stop(); onClose(); }}><ButtonScrambleText label={t('close')} text={closeText.text} /> <MenuPlus /></button>
       <CustomCursor enabled={open} dark />
       <nav className="navigation__list" aria-label={t('sections')}>
         {items.map(([label, id], i) => (
           <a className="navigation__item" href={'#' + id} key={id} aria-label={names[id]??t(label)} onPointerEnter={event => { if (event.pointerType === 'mouse') animateItem(i); }} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) animateItem(i); }} onClick={event => navigate(event, id)} style={{ '--item-index': i } as React.CSSProperties}>
             <span className="navigation__index" aria-hidden="true">{String(i + 1).padStart(3, '0')}//</span>
-            <ScrambleLabel label={names[id]??t(label)} open={open} index={i} trigger={triggers[i]} />
+            <ScrambleLabel label={names[id]??t(label)} open={revealed} index={i} trigger={triggers[i]} />
             <svg className="navigation__arrow" xmlns="http://www.w3.org/2000/svg" width="24" height="21" viewBox="0 0 34 30" fill="none" aria-hidden="true" focusable="false">
               <path d="M2.2 15H31.8 M19 2.2L31.8 15L19 27.8" stroke="#DB7053" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>

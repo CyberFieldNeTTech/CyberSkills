@@ -39,3 +39,16 @@
 .navigation__list{width:fit-content;max-width:100%;margin:auto;}
 .navigation__item{grid-template-columns:clamp(72px,10vw,192px) minmax(0,1fr) clamp(18px,1.77vw,34px);}
 @media(max-width:700px){.navigation__item{grid-template-columns:64px minmax(0,1fr) 24px;}}
+
+/* Pixel transfer: the dialog remains mounted until its reverse wipe finishes. */
+.navigation{background:transparent!important;}
+.navigation[open]{animation:none;}
+.navigation::backdrop{background:transparent;}
+.navigation__pixels{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;}
+.navigation__list,.navigation__close{opacity:0;pointer-events:none;}
+.navigation.is-revealed .navigation__list,.navigation.is-revealed .navigation__close{opacity:1;pointer-events:auto;}
+.navigation[open] .navigation__item{animation:none;}
+.navigation.is-revealed .navigation__item{animation:navigation-item-in 180ms ease both;animation-delay:calc(var(--item-index)*30ms);}
+.navigation.is-revealed .navigation__close{animation:navigation-item-in 180ms ease 300ms both;}
+.navigation__close{right:60px;top:40px;}
+@media(max-width:700px){.navigation__close{right:20px;top:20px;}}
