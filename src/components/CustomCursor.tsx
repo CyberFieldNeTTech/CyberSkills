@@ -35,6 +35,7 @@ export default function CustomCursor({ enabled = true, dark = false }: { enabled
       visible = value;
       setData('visible', value);
       surface.classList.toggle('custom-cursor-active', value);
+      document.documentElement.classList.toggle('custom-pointer-visible', !!document.querySelector('.custom-cursor[data-visible="true"]'));
     };
     const hide = () => {
       cancelAnimationFrame(frame);
@@ -46,8 +47,7 @@ export default function CustomCursor({ enabled = true, dark = false }: { enabled
     const paint = () => {
       frame = 0;
       if (!hasPointer || !media.matches || document.hidden) { setVisible(false); return; }
-      // Re-hit-test while the scene moves beneath a stationary pointer.
-      hitTest = true;
+
       if (hitTest) { target = document.elementFromPoint(x, y); hitTest = false; lastTarget = null; }
       if (target !== lastTarget) {
         lastTarget = target;
@@ -78,16 +78,15 @@ export default function CustomCursor({ enabled = true, dark = false }: { enabled
     const refresh = () => { if (hasPointer) { hitTest = true; schedule(); } };
     const visibility = () => { if (document.hidden) { pointer = null; hide(); } };
     const blur = () => { pointer = null; hide(); };
-    // Keep ownership and hover state synchronized with animated/top-layer DOM.
-    let tracking = 0;
-    const track = () => {
-      if (pointer && media.matches && !document.hidden) {
-        x = pointer.x; y = pointer.y; hasPointer = true; hitTest = true;
-        if (!frame) paint();
-      }
-      tracking = requestAnimationFrame(track);
-    };
-    track();
+    // Refresh on scene changes, not on every animation frame.
+    const observer = new MutationObserver(refresh);
+    observer.observe(document.body, {childList:true,subtree:true});
+    const dialogs = new MutationObserver(refresh);
+    document.querySelectorAll('dialog').forEach(d => dialogs.observe(d,{attributes:true,attributeFilter:['open']}));
+    window.addEventListener('resize', refresh);
+    document.addEventListener('transitionend', refresh);
+    document.addEventListener('animationend', refresh);
+    if (hasPointer) schedule();
     window.addEventListener('pointermove', move, { passive: true });
     window.addEventListener('scroll', refresh, { passive: true });
     window.addEventListener('pointerout', out, { passive: true });
@@ -95,7 +94,11 @@ export default function CustomCursor({ enabled = true, dark = false }: { enabled
     document.addEventListener('visibilitychange', visibility);
     media.addEventListener('change', hide);
     return () => {
-      cancelAnimationFrame(tracking);
+      observer.disconnect();
+      dialogs.disconnect();
+      window.removeEventListener('resize', refresh);
+      document.removeEventListener('transitionend', refresh);
+      document.removeEventListener('animationend', refresh);
       hide();
       window.removeEventListener('pointermove', move);
       window.removeEventListener('scroll', refresh);
