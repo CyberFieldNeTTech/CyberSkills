@@ -75,7 +75,7 @@ export default function MentorSection({assemblyActive}:{assemblyActive:boolean})
   return()=>scope.revert();
  },[assemblyActive,loaded,secondStart,thirdStart,closingStart]);
  return <section id="mentor" ref={root} className={'mentor'+(assemblyActive&&loaded?' mentor--live':'')} data-cursor-theme="light">
-  <h2 className="mentor__sector"><span>008//</span><span>{english?'Your mentor':'Твій ментор'}</span></h2>
+  <h2 className="mentor__sector"><span>008//</span><span>{english?'Mentor':'Ментор'}</span></h2>
   {tech.map(([x,y,lines],i)=><div className="mentor__tech" key={i} style={{'--x':x,'--y':y} as CSSProperties}><TechnicalRows lines={lines} active={assemblyActive} diagnostic profileStatuses scramble={i%2===0} delay={[.15,.42,.65,.95,1.3,1.65,1.85,2.1][i]}/></div>)}
   <div className="mentor__composition">
    <div ref={profile} className="mentor__portrait">

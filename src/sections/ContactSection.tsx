@@ -32,7 +32,7 @@ export default function ContactSection({assemblyActive,onNavigate,canOpenModal}:
   const autoOpened=useRef(false);
   const [plan,setPlan]=useState('');
   const close=useCallback(()=>setModal(false),[]);
-  const previous=en?'PREVIOUS SECTOR':'ПОПЕРЕДНІЙ SECTOR';
+  const previous=en?'SUPPORT CENTER //010':'ЦЕНТР ПІДТРИМКИ //010';
   const booking=en?'BOOK YOUR PLACE':'ЗАБРОНЮВАТИ МІСЦЕ';
   const backMotion=useButtonScramble(previous);
   const bookMotion=useButtonScramble(booking);

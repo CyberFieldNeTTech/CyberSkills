@@ -185,3 +185,20 @@ main { position:relative; overflow-x:clip; }
  .assembly-sector.assembly-live .why-course__card::before,.assembly-sector.assembly-live .course-benefits__tile::before{animation:assembly-surface 760ms cubic-bezier(.22,1,.36,1) var(--assembly-delay,0ms) both;}
  .assembly-sector.assembly-live .why-course__card > :not(.assembly-corners),.assembly-sector.assembly-live .course-benefits__tile > :not(.assembly-corners),.assembly-sector.assembly-live .course-benefits__stat > :not(.assembly-corners):not(.course-benefits__sr){animation:assembly-content 950ms cubic-bezier(.22,1,.36,1) var(--assembly-delay,0ms) both;}
 }
+
+/* Destination navigation: both text labels share one left edge. */
+@media(min-width:1101px){
+ .sector-shell .sector-shell__controls,.sector-shell .why-course__navigation{
+   position:absolute!important;inset:auto 60px 40px auto!important;
+   display:flex!important;flex-direction:column;align-items:flex-start!important;
+   width:max-content;gap:30px!important;padding:0!important;background:none;pointer-events:none;
+ }
+ .sector-shell.sector-shell--journey .sector-shell__controls{position:fixed!important;}
+ .sector-shell .sector-shell__controls .sector-shell__link,.sector-shell .why-course__navigation .why-course__nav-link{
+   position:relative!important;inset:auto!important;margin:0!important;gap:20px!important;
+   font-size:20px!important;line-height:.8;pointer-events:auto;
+ }
+ .sector-shell .sector-shell__controls .is-next,.sector-shell .why-course__navigation .is-next{margin-left:36px!important;}
+ .sector-shell .sector-shell__controls svg,.sector-shell .why-course__navigation svg{width:16px!important;height:16px!important;flex:none;}
+ .sector-shell .hero__next{right:60px;}
+}

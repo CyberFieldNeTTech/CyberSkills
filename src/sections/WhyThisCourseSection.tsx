@@ -18,8 +18,8 @@ const meta = { practice: ['001', 'PRACTICE', 'HANDS-ON'], interview: ['002', 'IN
 export default function WhyThisCourseSection({ onNavigate, techActive, assemblyActive }: { onNavigate: (id: string) => void; techActive: boolean; assemblyActive: boolean }) {
   const { t, i18n } = useTranslation();
   const english = i18n.resolvedLanguage === 'en';
-  const prevLabel = english ? 'PREVIOUS SECTOR' : 'ПОПЕРЕДНІЙ SECTOR';
-  const nextLabel = english ? 'NEXT SECTOR' : 'НАСТУПНИЙ SECTOR';
+  const prevLabel = english ? 'HOME //001' : 'ГОЛОВНА //001';
+  const nextLabel = english ? '003// BENEFITS' : '003// ПЕРЕВАГИ';
   const prev = useButtonScramble(prevLabel);
   const next = useButtonScramble(nextLabel);
   const [selected, setSelected] = useState<string | null>(null);

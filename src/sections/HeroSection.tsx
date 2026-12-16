@@ -208,7 +208,7 @@ function addPortalChoreography(svg: SVGSVGElement, animations: gsap.core.Animati
 export default function HeroSection({ active, onVideoReady, onNavigate }: Props) {
   const { t, i18n } = useTranslation();
   const english = i18n.resolvedLanguage === 'en';
-  const nextLabel = english ? 'NEXT SECTOR' : 'НАСТУПНИЙ SECTOR';
+  const nextLabel = english ? '002// ABOUT THE COURSE' : '002// ПРО КУРС';
   const nextText = useButtonScramble(nextLabel);
   const menuText = useButtonScramble(t('menu'));
   const [menuOpen, setMenuOpen] = useState(false);
