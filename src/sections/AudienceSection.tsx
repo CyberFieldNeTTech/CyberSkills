@@ -34,6 +34,9 @@ export default function AudienceSection({assemblyActive,techActive}:{assemblyAct
   const [hovered, setHovered] = useState<Profile | null>(null);
   const [selected, setSelected] = useState<Profile | null>(null);
   const active = hovered ?? selected;
+  const pointer = useRef<{x:number;y:number}|null>(null);
+  const leaveTimer = useRef<number>(0);
+  useEffect(()=>()=>window.clearTimeout(leaveTimer.current),[]);
   const sectionRef = useRef<HTMLElement>(null);
   const [reduced,setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [revealedCards,setRevealedCards] = useState<Set<string>>(() => new Set());
@@ -71,7 +74,23 @@ export default function AudienceSection({assemblyActive,techActive}:{assemblyAct
         ['DEVELOPMENT PATH','','MODE    :ADAPTIVE','STATUS  :ACTIVE'],
       ].map((lines,i)=><div key={i} className={'audience__tech audience__tech--group-'+i}><TechnicalRows lines={lines} active={techActive} diagnostic profileStatuses scramble={i%2===0} delay={[.15,.42,1.3,1.65][i]}/></div>)}
       <div className={'audience__cards' + (active ? ' has-active' : '')}
-        onPointerLeave={() => setHovered(null)}
+        onPointerMove={event => {
+          if(event.pointerType!=='mouse'||!window.matchMedia('(hover: hover) and (min-width: 1101px)').matches)return;
+          window.clearTimeout(leaveTimer.current);
+          const previous=pointer.current;
+          if(previous&&Math.hypot(event.clientX-previous.x,event.clientY-previous.y)<4)return;
+          pointer.current={x:event.clientX,y:event.clientY};
+          const card=(event.target as Element).closest<HTMLElement>('[data-audience-card]');
+          const name=card?.dataset.audienceCard as Profile|undefined;
+          if(name&&assemblyActive&&(!maskReady||revealedCards.has(name))){
+            setHovered(name);
+            setSelected(null);
+          }
+        }}
+        onPointerLeave={() => {
+          window.clearTimeout(leaveTimer.current);
+          leaveTimer.current=window.setTimeout(()=>{pointer.current=null;setHovered(null);},120);
+        }}
         onKeyDown={event => {
           if (event.key === 'Escape') { setHovered(null); setSelected(null); }
         }}>
@@ -86,18 +105,17 @@ export default function AudienceSection({assemblyActive,techActive}:{assemblyAct
               style={{'--profile-index':index} as CSSProperties}
               aria-label={title} aria-expanded={expanded}
               aria-describedby={expanded ? 'audience-desc-' + name : undefined}
-              onPointerEnter={event => {
-                if (assemblyActive && (!maskReady || revealedCards.has(name)) && event.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (min-width: 1101px)').matches) {
+              onClick={event => {
+                if (!assemblyActive || (maskReady&&!revealedCards.has(name))) return;
+                const desktop=event.detail!==0&&window.matchMedia('(hover: hover) and (min-width: 1101px)').matches;
+                if(desktop){
+                  window.clearTimeout(leaveTimer.current);
                   setHovered(name);
                   setSelected(null);
+                  return;
                 }
-              }}
-              onClick={event => {
-                if (!assemblyActive) return;
-                if (event.detail === 0 || (event.target as Element).closest('.card-expand-mark') || !window.matchMedia('(hover: hover) and (min-width: 1101px)').matches) {
-                  setHovered(null);
-                  setSelected(value => value === name ? null : name);
-                }
+                setHovered(null);
+                setSelected(value => value === name ? null : name);
               }}>
               <span className="audience__system" aria-hidden="true"><TechnicalRows lines={['PROFILE : '+number,'TYPE : '+kind]} active={assemblyActive} diagnostic delay={.4+index*.16}/></span>
               <CardExpandMark className="audience__slashes"/>
