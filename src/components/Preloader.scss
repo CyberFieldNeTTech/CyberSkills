@@ -5,32 +5,33 @@
   &__grid { stroke:#607986; stroke-width:1; opacity:.3; }
   &__grid line { stroke-dasharray:1; stroke-dashoffset:1; animation:boot-grid .85s cubic-bezier(.2,.7,.3,1) forwards; }
   &__inner { position:absolute; inset:0; }
-  &__tech { position:absolute; white-space:pre; color:#D7E1E5; font-size:12px; line-height:1.3; letter-spacing:-.72px; opacity:0; animation:boot-text .5s ease forwards; }
-  &__tech.is-tl { top:100px; left:100px; animation-delay:.35s; }
-  &__tech.is-tr { top:100px; right:100px; animation-delay:.45s; }
-  &__tech.is-bl { bottom:100px; left:100px; animation-delay:.55s; }
-  &__tech.is-br { bottom:100px; right:100px; animation-delay:.65s; }
-  &__frame { position:absolute; width:700px; height:412px; left:50%; top:50%; transform:translate(-50%,-50%); }
+  &__tech { position:absolute; white-space:pre; color:#D7E1E5; font-size:12px; line-height:1.3; letter-spacing:-.72px; opacity:0; animation:boot-tech .5s ease forwards; }
+  &__tech.is-tl { top:40px; left:60px; animation-delay:.35s; }
+  &__tech.is-tr { top:40px; right:60px; animation-delay:.45s; }
+  &__tech.is-bl { bottom:41.6px; left:60px; animation-delay:.55s; }
+  &__tech.is-br { bottom:41.6px; right:60px; animation-delay:.65s; }
+  &__frame { position:absolute; width:788px; height:454px; left:50%; top:50%; transform:translate(-50%,-50%); }
   &__corner { position:absolute; display:block; width:34px; height:34px; border:0 solid #DB7053; animation:boot-corner .9s cubic-bezier(.2,.75,.2,1) .18s both; }
   &__corner.is-tl { top:0; left:0; border-top-width:4px; border-left-width:4px; --dx:65px; --dy:48px; }
   &__corner.is-tr { top:0; right:0; border-top-width:4px; border-right-width:4px; --dx:-65px; --dy:48px; }
   &__corner.is-bl { bottom:0; left:0; border-bottom-width:4px; border-left-width:4px; --dx:65px; --dy:-48px; }
   &__corner.is-br { bottom:0; right:0; border-bottom-width:4px; border-right-width:4px; --dx:-65px; --dy:-48px; }
   &__title, &__subtitle, &__status, &__secure { position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; font-weight:400; }
-  &__title { top:calc(50% - 155px); font-size:76px; line-height:1; letter-spacing:-6.08px; display:grid; opacity:0; animation:boot-text .35s ease .35s forwards; }
+  &__title { top:calc(50% - 146px); font-size:76px; line-height:1; letter-spacing:-6.08px; display:grid; opacity:0; animation:boot-text .35s ease .35s forwards; }
   &__measure, &__decoded { grid-area:1/1; }
   &__measure { visibility:hidden; }
   &__decoded { text-align:center; }
-  &__subtitle { top:calc(50% - 19px); font-size:24px; line-height:1.3; letter-spacing:-.48px; opacity:0; animation:boot-text .4s ease .75s forwards; }
-  &__status { top:calc(50% + 72px); font-size:16px; line-height:.8; letter-spacing:-.16px; color:#DB7053; opacity:0; animation:boot-text .3s ease .9s forwards; }
-  &__line { position:absolute; left:calc(50% + 5px); top:calc(50% + 113px); transform:translateX(-50%); width:560px; height:2px; background:#607986; opacity:0; animation:boot-text .3s ease .85s forwards; }
+  &__subtitle { top:calc(50% + 10px); font-size:24px; line-height:1.3; letter-spacing:-.48px; opacity:0; animation:boot-text .4s ease .75s forwards; }
+  &__status { top:calc(50% + 61px); font-size:16px; line-height:.8; letter-spacing:-.16px; color:#DB7053; opacity:0; animation:boot-text .3s ease .9s forwards; }
+  &__line { position:absolute; left:calc(50% + 5px); top:calc(50% + 112px); transform:translateX(-50%); width:560px; height:2px; background:#607986; opacity:0; animation:boot-text .3s ease .85s forwards; }
   &__fill { height:100%; background:#DB7053; transition:width 80ms linear; }
-  &__secure { top:calc(50% + 145px); font-size:14px; line-height:.8; letter-spacing:-.14px; opacity:0; animation:boot-text .4s ease 1s forwards; }
+  &__secure { top:calc(50% + 134px); font-size:14px; line-height:.8; letter-spacing:-.14px; opacity:0; animation:boot-text .4s ease 1s forwards; }
   &--exit { background:transparent; pointer-events:none; }
   &--exit &__inner, &--exit &__grid { opacity:0; transition:opacity .15s ease; }
   &__scatter rect { fill:#172B36; animation:boot-cell .46s cubic-bezier(.4,0,.2,1) both; }
 }
 @keyframes boot-grid { to { stroke-dashoffset:0; } }
+@keyframes boot-tech { to { opacity:.22; } }
 @keyframes boot-text { to { opacity:1; } }
 @keyframes boot-corner { from { opacity:0; transform:translate(var(--dx),var(--dy)); } to { opacity:1; transform:translate(0,0); } }
 @keyframes boot-cell { from { opacity:1; } to { opacity:0; } }
@@ -43,12 +44,12 @@
     &__tech.is-bl,&__tech.is-br { bottom:clamp(20px,7vh,60px); }
     &__tech.is-tl,&__tech.is-bl { left:clamp(16px,5vw,60px); }
     &__tech.is-tr,&__tech.is-br { right:clamp(16px,5vw,60px); }
-    &__frame { width:min(700px,90vw); height:min(412px,50vh); }
-    &__title { font-size:clamp(24px,7.6vw,76px); letter-spacing:-.08em; top:calc(50% - min(155px,17vh)); }
-    &__subtitle { font-size:clamp(12px,2.4vw,24px); top:calc(50% - 12px); }
-    &__status { font-size:clamp(10px,1.6vw,16px); top:calc(50% + min(72px,7vh)); }
-    &__line { width:min(560px,72vw); top:calc(50% + min(113px,11vh)); }
-    &__secure { font-size:clamp(9px,1.4vw,14px); top:calc(50% + min(145px,15vh)); }
+    &__frame { width:min(788px,90vw); height:min(454px,50vh); }
+    &__title { font-size:clamp(24px,7.6vw,76px); letter-spacing:-.08em; top:calc(50% - min(146px,17vh)); }
+    &__subtitle { font-size:clamp(12px,2.4vw,24px); top:calc(50% + min(10px,1vh)); }
+    &__status { font-size:clamp(10px,1.6vw,16px); top:calc(50% + min(61px,7vh)); }
+    &__line { width:min(560px,72vw); top:calc(50% + min(112px,11vh)); }
+    &__secure { font-size:clamp(9px,1.4vw,14px); top:calc(50% + min(134px,15vh)); }
     &__corner { width:24px; height:24px; }
   }
 }
@@ -57,6 +58,7 @@
     &__grid line { animation:none; stroke-dashoffset:0; }
     &__tech,&__title,&__subtitle,&__status,&__line,&__secure,&__corner { animation:none; opacity:1; transform: none; }
     &__title,&__subtitle,&__status,&__line,&__secure { transform:translateX(-50%); }
+    &__tech { opacity:.22; }
     &__fill { transition:none; }
     &__scatter { display:none; }
   }
