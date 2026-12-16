@@ -46,7 +46,7 @@ export default function SectorTransition({target,onLand,onAssembly,onComplete}:P
         ctx.strokeStyle=contact?'#AFC3CC':'#607986';ctx.lineWidth=1;
         ctx.beginPath();ctx.moveTo(px+.5,py+height);ctx.lineTo(px+.5,py+.5);ctx.lineTo(px+width,py+.5);ctx.stroke();
         const edge=Math.max(Math.sin(Math.PI*close)*(1-open),Math.sin(Math.PI*open));
-        if(edge>.08){
+        if(edge>.08&&!(target.from==='contact'&&target.id==='support')){
           ctx.globalAlpha=edge*.75;
           ctx.strokeStyle=(x+2*y)%7===0?'#DB7053':'#AFC3CC';
           ctx.beginPath();ctx.moveTo(px+.5,py+.5);ctx.lineTo(px+Math.min(width,24),py+.5);ctx.stroke();
