@@ -541,3 +541,10 @@
  .why-course__navigation .why-course__nav-link{font-size:16px;gap:8px;line-height:1.1;}
  .why-course__navigation .why-course__nav-link svg{width:16px;height:auto;flex:none;}
 }
+
+@media(max-width:700px){
+ .intro-overlap > .why-course > .why-course__layout{padding-left:20px;padding-right:20px;}
+ .why-course__sector{left:20px;}
+ .sector-shell .sector-shell__menu--about{right:20px;}
+ .why-course__navigation{left:20px;right:20px;}
+}

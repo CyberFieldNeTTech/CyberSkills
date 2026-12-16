@@ -23,14 +23,14 @@
 }
 @media (min-width:1920px) { .hero { --hero-u:1px; &__portal { width:1254px; left:calc(69.89625% - 627px); } } }
 @media (max-width:700px) {
-  .hero { --side:5%; --hero-u:1px; min-height:max(660px,100svh);
+  .hero { --side:20px; --hero-u:1px; min-height:max(660px,100svh);
     &__header { top:20px; }
     &__brand { font-size:clamp(13px,3.8vw,17px); }
     &__header-actions { gap:12px; padding-top:3px; }
     &__languages,&__menu { font-size:13px; gap:6px; }
     &__course { left:0; top:32px; width:180px; font-size:12px; }
     &__portal { left:12%; top:43%; width:110vw; opacity:.55; }
-    &__content { top:43%; width:90%; height:200px; }
+    &__content { top:43%; width:calc(100% - 40px); height:200px; }
     &__eyebrow { font-size:clamp(30px,8vw,48px); }
     &__headline { top:34px; font-size:clamp(60px,16vw,100px); > .hero-decode { height:.76em; } }
     &__details { top:210px; }
