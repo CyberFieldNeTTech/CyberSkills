@@ -560,3 +560,10 @@
  .why-course__logo{order:3;align-self:center;margin:24px 0 0;flex:none;}
  .why-course__navigation{order:4;position:static;inset:auto;margin:20px 0 0;gap:12px;justify-content:space-between;}
 }
+
+@media(max-width:700px){
+ .sector-shell:has(.why-course){position:relative;}
+ .sector-shell:has(.why-course) .sector-shell__menu--about{position:absolute;top:20px;right:20px;}
+ .sector-shell .intro-overlap > .why-course > .why-course__layout{padding-bottom:20px;}
+ .sector-shell .why-course__navigation{margin-bottom:0;padding-bottom:0;}
+}
