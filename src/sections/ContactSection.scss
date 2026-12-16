@@ -162,3 +162,7 @@
 .contact__privacy-dialog::backdrop{background:#172B36cc;}
 .contact__privacy-dialog a{color:#DB7053;overflow-wrap:anywhere;}
 .contact__privacy-dialog button{font:inherit;color:#AFC3CC;background:transparent;border:1px solid #AFC3CC;padding:8px 16px;}
+
+.contact__socials a{color:inherit;text-decoration:none;font:inherit;transition:color .3s ease;}
+.contact__socials a:is(:hover,:focus-visible){color:#DB7053;}
+.contact__socials a:focus-visible{outline:2px solid #DB7053;outline-offset:4px;}
