@@ -529,3 +529,15 @@
   .why-course.knowledge-sector [data-tech-row].tech-typing::after {display:none;}
   .why-course.knowledge-sector .tech-status-pulse {animation:none!important;}
 }
+
+/* Sector 002 mobile HUD — match sector 001, leave cards untouched. */
+@media(max-width:700px){
+ .why-course__layout{padding-top:23px;padding-bottom:24px;}
+ .why-course__sector{font-size:16px;gap:8px;line-height:1.3;}
+ .why-course__sector > span:first-child{font-size:16px;}
+ .sector-shell .sector-shell__menu--about{top:23px;right:5%;font-size:16px;gap:8px;line-height:1.1;}
+ .sector-shell .sector-shell__menu--about svg{width:16px;height:auto;flex:none;}
+ .why-course__navigation{gap:12px;justify-content:space-between;}
+ .why-course__navigation .why-course__nav-link{font-size:16px;gap:8px;line-height:1.1;}
+ .why-course__navigation .why-course__nav-link svg{width:16px;height:auto;flex:none;}
+}
