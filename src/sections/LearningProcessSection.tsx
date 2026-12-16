@@ -36,7 +36,7 @@ const tech=[
 [85,765,['LEARNING','CYCLE','','','PHASE :','CONTINUOUS','','','MODE :','ADAPTIVE']],
 [1124,403,['SKILL','DEVELOPMENT','','METHOD :','PRACTICAL','','LEVEL :','PROGRESSIVE']]
 ] as const;
-function Footer(){return <span className="learning__footer" aria-hidden="true"><i/><b/><b/><b/></span>}
+function Footer(){return <span className="learning__footer" aria-hidden="true"><i/><span className="card-expand-mark"/></span>}
 function LearningCard({i,ready,active,english,onOpen,onClose,onToggle}:{i:number;ready:boolean;active:boolean;english:boolean;onOpen:()=>void;onClose:()=>void;onToggle:()=>void}){
  const ref=useRef<HTMLSpanElement>(null);
  const [assembled,setAssembled]=useState(false);
