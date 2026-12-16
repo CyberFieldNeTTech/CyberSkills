@@ -171,13 +171,13 @@
 /* Mobile hero only: retain portal and entrance choreography. */
 @media(max-width:700px){
  .hero__header{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:12px;align-items:start;}
- .hero__security{grid-column:1;grid-row:1;width:auto;font-size:16px;line-height:1.3;}
+ .hero__security{grid-column:1;grid-row:1;width: min(100%, 132px);font-size:16px;line-height:1.3;}
  .hero__course{position:static;grid-column:1;grid-row:2;width:auto;font-size:16px;line-height:1.3;}
  .hero__header-actions{grid-column:2;grid-row:1;gap:20px;padding-top:3px;}
  .hero__languages,.hero__menu{font-size:16px;gap:8px;}
  .hero__content{top:57%;height:220px;}
- .hero__headline{font-size:clamp(64px,19vw,112px);}
- .hero__details{top:calc(44px + clamp(64px,19vw,112px)*1.52 + 38px);}
+ .hero__headline{font-size:clamp(68px,21vw,120px);}
+ .hero__details{top:calc(44px + clamp(68px,21vw,120px)*1.52 + 38px);}
  .hero__sector{bottom:24px;}
  .hero__next{bottom:24px;font-size:16px;gap:8px;line-height:1.1;}
  .hero__next svg{width:16px;}
