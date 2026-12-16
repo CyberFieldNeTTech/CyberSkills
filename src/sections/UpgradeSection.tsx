@@ -178,7 +178,7 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
     </div>
    </div>
     <h2 className="upgrade__sector"><span>007//</span><span>{english?'Your upgrade':'Твій апгрейд'}</span></h2>
-    {tech.map(([x,y,lines],i)=><div key={i} className="upgrade__tech" style={{'--hud-x':x,'--hud-y':y} as CSSProperties} data-side={i===3||i===4?'left':i===5||i===6?'right':'none'}><TechnicalRows lines={lines} active={assemblyActive} diagnostic profileStatuses scramble={i%2===0} delay={[.15,.42,.65,.95,1.3,1.65,1.85,2.1][i]}/></div>)}
+    {tech.map(([x,y,lines],i)=><div key={i} className="upgrade__tech" style={{'--hud-x':x,'--hud-y':y} as CSSProperties} data-side={i===3||i===4?'left':i===5||i===6?'right':'none'}>{lines[0].includes('UPGRADE SEQUENCE')&&<span className="scroll-down-hint scroll-down-hint--upgrade"><TextType text="Scroll Down" active={assemblyActive} initialDelay={1300} typingSpeed={25}/></span>}<TechnicalRows lines={lines} active={assemblyActive} diagnostic profileStatuses scramble={i%2===0} delay={[.15,.42,.65,.95,1.3,1.65,1.85,2.1][i]}/></div>)}
   </div>
  </section>;
 }

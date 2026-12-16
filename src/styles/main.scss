@@ -214,3 +214,8 @@ main { position:relative; overflow-x:clip; }
  .sector-nav-text .sector-nav-text__idle{visibility:visible!important;}
  :is(.sector-shell__link,.why-course__nav-link) > svg{opacity:1!important;transition:none;}
 }
+
+/* Scroll guidance anchored to existing diagnostic labels. */
+.scroll-down-hint{position:absolute;color:var(--Color-Accent,#DB7053);font-family:"Departure Mono",monospace;font-size:14px;font-style:normal;font-weight:400;line-height:130%;letter-spacing:-.84px;text-transform:capitalize;white-space:nowrap;pointer-events:none;}
+.scroll-down-hint--curriculum{left:calc(100% + 40px);bottom:0;}
+.scroll-down-hint--upgrade{left:50%;bottom:calc(100% + 16px);transform:translateX(-50%);}
