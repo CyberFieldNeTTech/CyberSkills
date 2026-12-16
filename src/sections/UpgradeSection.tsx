@@ -108,7 +108,7 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
   const paint=()=>{
    if(mobile.matches||reduce.matches){
     nodes.forEach(node=>{node.style.cssText='';node.inert=false;});
-    if(assemblyActive&&bits!==255){bits=255;setMask(bits);}return;
+    if(assemblyActive&&reduce.matches&&bits!==255){bits=255;setMask(bits);}return;
    }
    const journey=Math.min(current,7.15)/7.15;
    const p=clamp((current-7.15)/1.45);
@@ -155,6 +155,7 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
   const tick=()=>{raf=0;current+=(target-current)*.13;if(Math.abs(target-current)<.0008)current=target;paint();if(current!==target)schedule();};
   const resize=()=>{measure();read();current=target;paint();};
   const scroll=()=>{read();schedule();};
+  const observer=new IntersectionObserver(entries=>{if(!mobile.matches||!assemblyActive)return;entries.forEach(entry=>{if(entry.isIntersecting){const i=nodes.indexOf(entry.target as HTMLElement);if(i>=0)bits|=1<<i;}});setMask(bits);},{threshold:.25});nodes.forEach(node=>observer.observe(node));
   measure();read();current=target;paint();
   if(!mobile.matches&&!reduce.matches&&assemblyActive){
    void import('../portal-3d/upgrade-engine.js').then(m=>{
@@ -165,7 +166,7 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
   }
   window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',resize);
   mobile.addEventListener('change',resize);reduce.addEventListener('change',resize);
-  return()=>{stopped=true;cancelAnimationFrame(raf);window.removeEventListener('scroll',scroll);window.removeEventListener('resize',resize);mobile.removeEventListener('change',resize);reduce.removeEventListener('change',resize);engine?.dispose();design.classList.remove('has-webgl');};
+  return()=>{observer.disconnect();stopped=true;cancelAnimationFrame(raf);window.removeEventListener('scroll',scroll);window.removeEventListener('resize',resize);mobile.removeEventListener('change',resize);reduce.removeEventListener('change',resize);engine?.dispose();design.classList.remove('has-webgl');};
  },[assemblyActive]);
  return <section id="upgrade" ref={section} className={'upgrade'+(assemblyActive?' upgrade--live':'')} data-cursor-theme="light">
   <div ref={viewport} className="upgrade__viewport">
