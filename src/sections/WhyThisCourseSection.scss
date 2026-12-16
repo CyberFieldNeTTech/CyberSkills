@@ -544,7 +544,7 @@
 
 @media(max-width:700px){
  .intro-overlap > .why-course > .why-course__layout{padding-left:20px;padding-right:20px;}
- .why-course__sector{left:20px;}
- .sector-shell .sector-shell__menu--about{right:20px;}
+ .why-course__sector{position:absolute;left:20px;top:20px;height:24px;align-items:center;}
+ .sector-shell .sector-shell__menu--about{top:20px;right:20px;height:24px;align-items:center;}
  .why-course__navigation{left:20px;right:20px;}
 }
