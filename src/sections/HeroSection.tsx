@@ -359,7 +359,7 @@ export default function HeroSection({ active, onVideoReady, onNavigate }: Props)
       <div className="hero__content">
         <h1 className="hero__title" id="hero-title"><span className="hero__eyebrow"><HeroDecode text="THE GRAND" active={active} delay={600} step={45} scrambleTime={180} highlight={false} noiseColor="#172B36"/></span><span className="hero__headline"><HeroDecode text="CYBER" active={active} delay={1000} step={85} scrambleTime={315} highlight={false} noiseColor="#172B36"/><HeroDecode text="SKILLS" active={active} delay={1600} step={85} scrambleTime={315} highlight={false} noiseColor="#172B36"/></span></h1>
         <div className="hero__details">
-        <button className="hero__booking booking-cta" type="button" aria-disabled="true" aria-label={t('booking')}><img className="booking-cta__icon" src={bookingArt} alt="" width="48" height="48"/><span className="hero__booking-label booking-cta__label"><TextType text={t('booking')} active={active} initialDelay={2200} typingSpeed={20}/></span></button>
+        <button className="hero__booking booking-cta" type="button" onClick={()=>onNavigate('contact')} aria-label={t('booking')}><img className="booking-cta__icon" src={bookingArt} alt="" width="48" height="48"/><span className="hero__booking-label booking-cta__label"><TextType text={t('booking')} active={active} initialDelay={2200} typingSpeed={20}/></span></button>
         </div>
       </div>
       <div className="hero__brand" aria-label="CyberField NeT">{['Cyber','Field','NeT'].map((word,i)=><span key={word}><HeroDecode text={word} active={active} delay={1800+i*110} step={60} scrambleTime={220} highlight={false} interval={60} noiseColor="#DB7053"/></span>)}</div>

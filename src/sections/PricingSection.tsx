@@ -33,7 +33,7 @@ function AccessButton({english,name,accent,selected,ready,onSelect}:{english:boo
  return <button type="button" className="pricing__button" disabled={!ready} aria-pressed={selected} aria-label={label+' — '+name} onClick={onSelect} onPointerEnter={e=>{if(e.pointerType==='mouse')motion.play();}} onPointerLeave={motion.stop} onFocus={motion.play} onBlur={motion.stop}>
  <img src={accent?buttonAccent:buttonDark} alt="" width="48" height="48"/><span className="pricing__button-label"><ButtonScrambleText label={label} text={motion.text}/></span></button>;
 }
-export default function PricingSection({assemblyActive}:{assemblyActive:boolean}){
+export default function PricingSection({assemblyActive,onBook}:{assemblyActive:boolean;onBook:(plan:string)=>void}){
  const {i18n}=useTranslation(),english=i18n.resolvedLanguage==='en';
  const root=useRef<HTMLElement>(null),outline=useRef<HTMLDivElement>(null),cards=useRef<(HTMLElement|null)[]>([]);
  const [ready,setReady]=useState(false),[hover,setHover]=useState<number|null>(null),[focus,setFocus]=useState<number|null>(null),[selected,setSelected]=useState<number|null>(null);
@@ -86,11 +86,11 @@ export default function PricingSection({assemblyActive}:{assemblyActive:boolean}
  <img className="pricing__rule" src={i===1?ruleLight:ruleDark} alt="" width="316" height="1"/>
  <ul className="pricing__features">{features(i).map((label,j)=>{const included=j<p.count;return <li key={j} className={included?'':'is-excluded'}><span className="pricing__feature-icon"><img src={i===1?(included?plusLight:minusLight):(included?plusDark:minusDark)} alt={included?(english?'Included:':'Включено:'):(english?'Not included:':'Не включено:')} width="12" height={included?12:2}/></span><span>{label}</span></li>;})}</ul>
  <span className="pricing__cost-label">{english?'Price':'Вартість'}</span><strong className="pricing__price">${p.price}</strong>
- <AccessButton english={english} name={p.name} accent={i===1} selected={selected===i} ready={ready} onSelect={()=>setSelected(i)}/>
+ <AccessButton english={english} name={p.name} accent={i===1} selected={selected===i} ready={ready} onSelect={()=>{setSelected(i);onBook(p.name);}}/>
  </div></article></div>)}
  </div>
  <div className="pricing__outline" ref={outline} aria-hidden="true"><i/><i/><i/><i/></div>
- <span className="pricing__sr" role="status">{selected!==null?(english?'Selected plan: ':'Обраний тариф: ')+plans[selected].name+'. '+(english?'Checkout is not yet available.':'Оплата поки недоступна.'):''}</span>
- {selected!==null&&<div className="pricing__confirmation" role="status">{english?'Selected: ':'Обрано: '}{plans[selected].name} · {english?'Checkout not yet available':'Оплата поки недоступна'}</div>}
+ <span className="pricing__sr" role="status">{selected!==null?(english?'Selected plan: ':'Обраний тариф: ')+plans[selected].name+'. '+(english?'Opening booking form.':'Відкриваємо форму заявки.'):''}</span>
+ {selected!==null&&<div className="pricing__confirmation" role="status">{english?'Selected: ':'Обрано: '}{plans[selected].name} · {english?'Opening booking form':'Відкриваємо форму заявки'}</div>}
  </section>;
 }

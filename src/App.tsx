@@ -55,6 +55,7 @@ export default function App(){
   const {i18n,t}=useTranslation();
   const english=i18n.resolvedLanguage==='en';
   const [active,setActive]=useState(readSector);
+  const [bookingPlan,setBookingPlan]=useState('');
   const activeRef=useRef(active);
   const [assemblyReady,setAssemblyReady]=useState(true);
   const [transfer,setTransfer]=useState<SectorTarget|null>(null);
@@ -67,10 +68,11 @@ export default function App(){
   const ready=useCallback(()=>setVideoReady(true),[]);
   const startVideo=useCallback(()=>setVideoActive(true),[]);
   const complete=useCallback(()=>setLoading(false),[]);
-  const navigate=useCallback((id:string,historyAlready=false)=>{
+  const navigate=useCallback((id:string,historyAlready=false,plan='')=>{
     const index=sectors.findIndex(s=>s.id===id);
     if(index<0||id===activeRef.current||lock.current)return;
     const target=sectors[index];
+    setBookingPlan(id==='contact'?plan:'');
     setMenuOpen(false);
     if(!historyAlready)history.pushState(null,'','#'+id);
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -124,9 +126,9 @@ export default function App(){
       {active==='learning'&&<LearningProcessSection assemblyActive={!loading&&assemblyReady}/>}
       {active==='upgrade'&&<UpgradeSection assemblyActive={!loading&&assemblyReady}/>}
       {active==='mentor'&&<MentorSection assemblyActive={!loading&&assemblyReady}/>}
-      {active==='pricing'&&<PricingSection assemblyActive={!loading&&assemblyReady}/>}
+      {active==='pricing'&&<PricingSection onBook={plan=>navigate('contact',false,plan)} assemblyActive={!loading&&assemblyReady}/>}
       {active==='support'&&<SupportSection assemblyActive={!loading&&assemblyReady}/>}
-      {active==='contact'&&<ContactSection assemblyActive={!loading&&assemblyReady} canOpenModal={!loading&&!transfer} onOpenMenu={()=>setMenuOpen(true)} menuOpen={menuOpen}/>}
+      {active==='contact'&&<ContactSection initialPlan={bookingPlan} assemblyActive={!loading&&assemblyReady} canOpenModal={!loading&&!transfer} onOpenMenu={()=>setMenuOpen(true)} menuOpen={menuOpen}/>}
       {active==='cyber-awareness'&&<CyberAwarenessSection/>}
       {active!=='home'&&active!=='contact'&&<button className={"sector-shell__menu"+((active==='about-course'||active==='course-benefits'||active==='audience')?' sector-shell__menu--about':'')} type="button" aria-label={t('menu')} aria-expanded={menuOpen}
         onPointerEnter={e=>{if(e.pointerType==='mouse')menuText.play();}} onPointerLeave={menuText.stop}

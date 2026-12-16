@@ -43,7 +43,7 @@ async function verifyVisitor(node:HTMLElement):Promise<string>{
 
 const diagnostics=['CONNECTION PROTOCOL // 011','SECURE CHANNEL: ACTIVE'];
 const transmission=['TRANSMISSION MODE: STANDBY','AWAITING USER INPUT_'];
-export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOpenModal}:{assemblyActive:boolean;onOpenMenu:()=>void;menuOpen:boolean;canOpenModal:boolean}){
+export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOpenModal,initialPlan=''}:{initialPlan?:string;assemblyActive:boolean;onOpenMenu:()=>void;menuOpen:boolean;canOpenModal:boolean}){
   const {i18n}=useTranslation();
   const en=i18n.resolvedLanguage==='en';
   const root=useRef<HTMLElement>(null);
@@ -64,7 +64,7 @@ export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOp
   useEffect(()=>{const d=privacyDialog.current;if(privacy&&d&&!d.open)d.showModal();else if(!privacy&&d?.open)d.close();},[privacy]);
   const preview=new URLSearchParams(location.search).get('preview')==='connection';
   const autoOpened=useRef(false);
-  const [plan,setPlan]=useState('');
+  const [plan,setPlan]=useState(initialPlan);
   const close=useCallback(()=>setModal(false),[]);
   const previous=en?'MENU':'МЕНЮ';
   const booking=en?'BOOK YOUR PLACE':'ЗАБРОНЮВАТИ МІСЦЕ';
