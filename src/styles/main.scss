@@ -202,3 +202,15 @@ main { position:relative; overflow-x:clip; }
  .sector-shell .sector-shell__controls svg,.sector-shell .why-course__navigation svg{width:16px!important;height:16px!important;flex:none;}
  .sector-shell .hero__next{right:60px;}
 }
+
+.sector-nav-text{display:inline-grid;white-space:nowrap;position:relative;}
+.sector-nav-text__idle,.sector-nav-text__intro{grid-area:1/1;white-space:nowrap;}
+.sector-nav-text:not(.sector-nav-text--done) .sector-nav-text__idle{visibility:hidden;}
+.sector-nav-text__intro{pointer-events:none;}
+:is(.sector-shell__link,.why-course__nav-link):has(.sector-nav-text:not(.sector-nav-text--done)) > svg{opacity:0;}
+:is(.sector-shell__link,.why-course__nav-link) > svg{transition:opacity 180ms ease;}
+@media(prefers-reduced-motion:reduce){
+ .sector-nav-text__intro{display:none;}
+ .sector-nav-text .sector-nav-text__idle{visibility:visible!important;}
+ :is(.sector-shell__link,.why-course__nav-link) > svg{opacity:1!important;transition:none;}
+}

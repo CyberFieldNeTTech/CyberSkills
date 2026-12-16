@@ -16,6 +16,7 @@ import CyberAwarenessSection from './sections/CyberAwarenessSection';
 import Preloader from './components/Preloader';
 import CustomCursor from './components/CustomCursor';
 import Navigation from './components/Navigation';
+import SectorNavText from './components/SectorNavText';
 import { MenuPlus } from './components/PlusIcons';
 import { useButtonScramble, ButtonScrambleText } from './components/ButtonScramble';
 
@@ -35,7 +36,7 @@ const sectors = [
 ] as const;
 const readSector=()=>sectors.find(s=>s.id===window.location.hash.slice(1))?.id ?? 'home';
 
-function SectorLink({id,back=false,onNavigate,english,learning=false}:{id:string;back?:boolean;onNavigate:(id:string)=>void;english:boolean;learning?:boolean}){
+function SectorLink({id,back=false,onNavigate,english,active,delay}:{id:string;back?:boolean;onNavigate:(id:string)=>void;english:boolean;active:boolean;delay:number}){
   const index=sectors.findIndex(s=>s.id===id);
   const target=sectors[index];
   const name=(id==='mentor'?(english?'Mentor':'Ментор'):id==='curriculum'?(english?'Program':'Програма'):(english?target.en:target.uk)).toUpperCase();
@@ -46,7 +47,7 @@ function SectorLink({id,back=false,onNavigate,english,learning=false}:{id:string
     onPointerEnter={e=>{if(e.pointerType==='mouse')motion.play();}} onPointerLeave={motion.stop}
     onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))motion.play();}} onBlur={motion.stop}
     onClick={e=>{e.preventDefault();motion.stop();onNavigate(id);}}>
-    {back&&<MenuPlus/>}<ButtonScrambleText label={label} text={motion.text}/>{!back&&<MenuPlus/>}
+    {back&&<MenuPlus/>}<SectorNavText label={label} text={motion.text} active={active} delay={delay} back={back}/>{!back&&<MenuPlus/>}
   </a>;
 }
 
@@ -131,9 +132,9 @@ export default function App(){
         onPointerEnter={e=>{if(e.pointerType==='mouse')menuText.play();}} onPointerLeave={menuText.stop}
         onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))menuText.play();}} onBlur={menuText.stop}
         onClick={()=>{menuText.stop();setMenuOpen(true);}}><ButtonScrambleText label={t('menu')} text={menuText.text}/><MenuPlus/></button>}
-      {index>=2&&active!=='contact'&&<nav className={"sector-shell__controls"+(active==='course-benefits'||active==='audience'?' sector-shell__controls--benefits':'')} aria-label={english?'Sector navigation':'Навігація секторами'}>
-        {index+1<11&&<SectorLink id={sectors[index+1].id} onNavigate={navigate} english={english} learning={active==='learning'||active==='upgrade'||active==='mentor'||active==='pricing'||active==='support'}/>}
-        <SectorLink id={sectors[index-1].id} back onNavigate={navigate} english={english} learning={active==='learning'||active==='upgrade'||active==='mentor'||active==='pricing'||active==='support'}/>
+      {index>=2&&active!=='contact'&&<nav key={active} className={"sector-shell__controls"+(active==='course-benefits'||active==='audience'?' sector-shell__controls--benefits':'')} aria-label={english?'Sector navigation':'Навігація секторами'}>
+        {index+1<11&&<SectorLink id={sectors[index+1].id} onNavigate={navigate} english={english} active={!loading&&assemblyReady} delay={active==='mentor'?2200:active==='learning'?1500:active==='curriculum'||active==='upgrade'?850:1200}/>}
+        <SectorLink id={sectors[index-1].id} back onNavigate={navigate} english={english} active={!loading&&assemblyReady} delay={active==='mentor'?2200:active==='learning'?1500:active==='curriculum'||active==='upgrade'?850:1200}/>
       </nav>}
     </main>
     {active!=='home'&&<Navigation open={menuOpen} onClose={closeMenu} onNavigate={navigate}/>}

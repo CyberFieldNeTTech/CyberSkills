@@ -9,6 +9,7 @@ import CourseHudLogo from '../components/CourseHudLogo';
 import { buildBenefitMotion } from './benefitMotion';
 import './WhyThisCourseSection.scss';
 import { MenuPlus } from '../components/PlusIcons';
+import SectorNavText from '../components/SectorNavText';
 import { useButtonScramble, ButtonScrambleText } from '../components/ButtonScramble';
 
 const cards = ['practice', 'interview', 'methods'] as const;
@@ -184,7 +185,7 @@ export default function WhyThisCourseSection({ onNavigate, techActive, assemblyA
               onPointerEnter={e=>{if(e.pointerType==='mouse')motion.play();}} onPointerLeave={motion.stop}
               onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))motion.play();}} onBlur={motion.stop}
               onClick={e=>{e.preventDefault();motion.stop();onNavigate(id);}}>
-              {back && <MenuPlus />}<ButtonScrambleText label={label} text={motion.text} />{!back && <MenuPlus />}
+              {back && <MenuPlus />}<SectorNavText label={label} text={motion.text} active={assemblyActive} delay={2050} back={back}/>{!back && <MenuPlus />}
             </a>)}
         </nav>
         <div className={'why-course__brand-label' + (revealed.has('brand') ? ' is-revealed' : '')} data-reveal="tech" data-reveal-id="brand" aria-hidden="true"><TechnicalRows lines={['Cyber','Field','NeT']} active={techActive} delay={.45} diagnostic scramble/></div>
