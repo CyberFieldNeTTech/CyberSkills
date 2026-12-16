@@ -1,3 +1,4 @@
+import CardExpandMark from '../components/CardExpandMark';
 import { useEffect, useRef, useState } from 'react';
 import TextType from '../components/TextType';
 import TechnicalRows from '../components/TechnicalRows';
@@ -232,7 +233,7 @@ export default function WhyThisCourseSection({ onNavigate, techActive, assemblyA
                   <rect className="why-course__frame-signal" x=".7" y=".7" width="98.6" height="98.6" rx="5" pathLength="1" vectorEffect="non-scaling-stroke"/>
                 </svg>
                 <span className="why-course__card-meta" aria-hidden="true">{`BENEFIT : ${meta[name][0]}\nTYPE    : ${meta[name][1]}\nMODE    : ${meta[name][2]}`}</span>
-                <span className="why-course__slashes why-course__slashes--top card-expand-mark" aria-hidden="true"/>
+                <CardExpandMark className="why-course__slashes why-course__slashes--top"/>
                 <span className="why-course__slashes why-course__slashes--bottom" aria-hidden="true">///</span>
                 <span className="why-course__card-line" aria-hidden="true" />
                 <span className="why-course__card-content">

@@ -1,3 +1,4 @@
+import CardExpandMark from '../components/CardExpandMark';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import HeroDecode from '../components/HeroDecode';
@@ -99,7 +100,7 @@ export default function AudienceSection({assemblyActive,techActive}:{assemblyAct
                 }
               }}>
               <span className="audience__system" aria-hidden="true"><TechnicalRows lines={['PROFILE : '+number,'TYPE : '+kind]} active={assemblyActive} diagnostic delay={.4+index*.16}/></span>
-              <span className="audience__slashes card-expand-mark" aria-hidden="true"/>
+              <CardExpandMark className="audience__slashes"/>
               <span className="audience__icon" aria-hidden="true">
                 <span className="audience__icon-default audience__art" dangerouslySetInnerHTML={{__html:art}}/>
                 <span className="audience__icon-active audience__art" dangerouslySetInnerHTML={{__html:activeArt}}/>
