@@ -240,3 +240,12 @@ main { position:relative; overflow-x:clip; }
 
 /* Audience disclosure uses the parent card's existing hover and click controller. */
 .audience__card .card-expand-mark{pointer-events:auto;cursor:pointer;}
+
+/* Menu-only color inversion; destination links remain unchanged. */
+:is(.hero__menu,.sector-shell__menu,.navigation__close){transition:color 250ms ease;}
+:is(.hero__menu,.sector-shell__menu){color:#172B36;}
+:is(.hero__menu,.sector-shell__menu,.navigation__close) .menu-plus path{fill:#DB7053;transition:fill 250ms ease;}
+:is(.hero__menu,.sector-shell__menu,.navigation__close):is(:hover,:focus){color:#DB7053;}
+:is(.hero__menu,.sector-shell__menu):is(:hover,:focus) .menu-plus path{fill:#172B36;}
+.navigation__close:is(:hover,:focus) .menu-plus path{fill:#AFC3CC;}
+@media(prefers-reduced-motion:reduce){:is(.hero__menu,.sector-shell__menu,.navigation__close),:is(.hero__menu,.sector-shell__menu,.navigation__close) .menu-plus path{transition:none;}}
