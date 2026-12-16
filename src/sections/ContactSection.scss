@@ -6,7 +6,7 @@
 .contact__sector{position:absolute;left:60px;top:40px;display:flex;align-items:center;gap:36px;font:400 16px/1.3 var(--font-main);letter-spacing:-.32px;}
 #contact .contact__sector span:first-child{flex:none;color:#DB7053;font:400 20px/.8 var(--font-pixel);letter-spacing:-.2px;}
 .contact__previous{position:absolute;right:60px;top:42px;display:flex;gap:20px;align-items:center;color:#DB7053;text-decoration:none;font:400 20px/.8 var(--font-pixel);letter-spacing:-.2px;white-space:nowrap;transition:color .2s;}
-.contact__previous img{width:16px;height:16px;flex:none;}
+.contact__previous svg{width:16px;height:16px;flex:none;}
 .contact__previous:hover,.contact__previous:focus-visible{color:#AFC3CC;}
 .contact__tech{position:absolute;top:40px;font:400 12px/1.3 var(--font-pixel);letter-spacing:-.72px;color:#AFC3CC;opacity:.2;white-space:pre;pointer-events:none;}
 .contact__tech--left{left:779px;}.contact__tech--right{left:1117px;}
@@ -57,7 +57,7 @@
   .contact__sector{position:relative;inset:auto;gap:16px;font-size:14px;}
   .contact__sector span:first-child{font-size:18px;}
   .contact__previous{right:0;top:1px;font-size:14px;gap:8px;}
-  .contact__previous img{width:12px;height:12px;}
+  .contact__previous svg{width:12px;height:12px;}
   .contact__tech{position:relative;inset:auto;font-size:10px;display:block;margin-top:30px;}
   .contact__tech--right{margin-top:7px;}
   .contact__heading{position:relative;inset:auto;width:min(617px,100%);font-size:clamp(30px,5vw,48px);margin-top:38px!important;}

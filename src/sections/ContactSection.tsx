@@ -6,7 +6,6 @@ import TechnicalRows from '../components/TechnicalRows';
 
 import { ButtonScrambleText,useButtonScramble } from '../components/ButtonScramble';
 import ConnectionModal from '../components/ConnectionModal';
-import menuIcon from '../assets/connection/menu-icon.svg';
 import bookIcon from '../assets/connection/booking-icon.svg';
 import rule from '../assets/connection/field-rule.svg';
 import titleLarge from '../assets/connection/title-large.svg?raw';
@@ -85,7 +84,7 @@ export default function ContactSection({assemblyActive,onNavigate,canOpenModal}:
   return <section ref={root} id="contact" data-cursor-theme="dark" className={'contact'+(assemblyActive?' contact--live':'')}>
     <div ref={stage} className="contact__stage">
       <div className="contact__sector"><span>011//</span><span>{en?'Connection point':'Точка зв’язку'}</span></div>
-      <a className="contact__previous" href="#support" onClick={e=>{e.preventDefault();onNavigate('support');}} aria-label={previous} onPointerEnter={e=>{if(e.pointerType==='mouse')backMotion.play();}} onPointerLeave={backMotion.stop} onFocus={backMotion.play} onBlur={backMotion.stop}><img src={menuIcon} alt=""/><ButtonScrambleText label={previous} text={backMotion.text}/></a>
+      <a className="contact__previous" href="#support" onClick={e=>{e.preventDefault();onNavigate('support');}} aria-label={previous} onPointerEnter={e=>{if(e.pointerType==='mouse')backMotion.play();}} onPointerLeave={backMotion.stop} onFocus={backMotion.play} onBlur={backMotion.stop}><svg className="menu-plus" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 7V0H7V7H0V9H7V16H9V9H16V7H9Z" fill="#172B36"/></svg><ButtonScrambleText label={previous} text={backMotion.text}/></a>
       <div className="contact__tech contact__tech--left"><TechnicalRows lines={diagnostics} active={assemblyActive} delay={.12} diagnostic profileStatuses/></div>
       <div className="contact__tech contact__tech--right"><TechnicalRows lines={transmission} active={assemblyActive} delay={.28} diagnostic/></div>
       <h1 className="contact__heading"><TextType text={en?'Initiate your future.':'Ініціюй своє майбутнє.'} active={assemblyActive} initialDelay={300} typingSpeed={23}/></h1>

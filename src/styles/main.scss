@@ -253,3 +253,10 @@ main { position:relative; overflow-x:clip; }
 /* Programmatic dialog focus must not look like a pointer hover. */
 .navigation .navigation__close:not(:hover):not(:focus-visible){color:#AFC3CC;}
 .navigation .navigation__close:not(:hover):not(:focus-visible) .menu-plus path{fill:#DB7053;}
+
+/* Destination controls: coral label, dark plus; invert on interaction. */
+:is(.hero__next,.why-course__nav-link,.sector-shell__link,.contact__previous){color:#DB7053;}
+:is(.hero__next,.why-course__nav-link,.sector-shell__link,.contact__previous) .menu-plus path{fill:#172B36;transition:fill 180ms ease;}
+:is(.hero__next,.why-course__nav-link,.sector-shell__link,.contact__previous):is(:hover,:focus,:active){color:#172B36;}
+:is(.hero__next,.why-course__nav-link,.sector-shell__link,.contact__previous):is(:hover,:focus,:active) .menu-plus path{fill:#DB7053;}
+@media(prefers-reduced-motion:reduce){:is(.hero__next,.why-course__nav-link,.sector-shell__link,.contact__previous) .menu-plus path{transition:none;}}
