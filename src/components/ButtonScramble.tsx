@@ -32,6 +32,6 @@ export function useButtonScramble(label: string, duration = 200, interval = 25) 
 export function ButtonScrambleText({ label, text }: { label: string; text: string }) {
   return <span aria-hidden="true" style={{ display: 'inline-grid', whiteSpace: 'nowrap' }}>
     <span style={{ gridArea: '1 / 1', visibility: 'hidden' }}>{label}</span>
-    <span style={{ gridArea: '1 / 1', width: 0, minWidth: '100%', overflow: 'hidden' }}>{text}</span>
+    <span style={{ gridArea: '1 / 1', width: 0, minWidth: '100%', overflow: 'visible' }}>{text}</span>
   </span>;
 }
