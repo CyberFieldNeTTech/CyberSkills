@@ -301,3 +301,12 @@
  .sector-shell--curriculum .sector-shell__link {font-size:20px;line-height:.8;gap:20px;}
  .sector-shell--curriculum .sector-shell__link.is-prev {margin-left:40px;}
 }
+
+@media(max-width:650px){
+ .curriculum-journey .curriculum__pair-card {width:min(350px,calc(100vw - 40px));}
+ .curriculum-journey .module-card__art-layer {z-index:0;pointer-events:none;}
+ .curriculum-journey .module-card__code,.curriculum-journey .module-card__copy {z-index:1;}
+ .curriculum-journey .module-card__art {width:400px;max-width:none;height:auto;}
+ .curriculum-journey .module-card h3 {margin-bottom:20px;}
+ .curriculum-journey .module-card__description {white-space:normal;}
+}
