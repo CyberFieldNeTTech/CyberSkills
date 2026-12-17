@@ -110,20 +110,20 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
       finale.style.visibility=finalAlpha>0?'visible':'hidden';
       if(finalAlpha>.08&&!finaleStarted){finaleStarted=true;setFinalReady(true);}
       parts.forEach(({layer,fallback,card,second,depth},i)=>{
-        const state=timeline(i),q=state.local,flight=ease(q/.66);
+        const state=timeline(i),q=state.local,flight=ease((narrow?(q<.5?q*2:(q-.5)*2):q)/.66);
         const layerAlpha=String(state.alpha);if(layer.style.opacity!==layerAlpha)layer.style.opacity=layerAlpha;
         const layerVisibility=state.visible?'visible':'hidden';if(layer.style.visibility!==layerVisibility)layer.style.visibility=layerVisibility;
         const order=String(3-i);if(layer.style.zIndex!==order)layer.style.zIndex=order;
         const a=ease((q-.24)/.28),b=ease((q-.42)/.28),spreadA=ease((q-.39)/.25),spreadB=ease((q-.52)/.25);
         const cards=[{node:card,enter:a,spread:spreadA,sign:-1,start:.24},{node:second,enter:b,spread:spreadB,sign:1,start:.42}];
         cards.forEach(({node,enter,spread,sign,start},j)=>{
-          if(narrow){const phase=clamp(q*2-j);enter=ease((phase-.04)/.16);spread=enter;start=j*.5+.02;}
+          if(narrow){const phase=clamp(q*2-j);enter=media.matches?1:ease((phase-.24)/.28);spread=enter;start=j*.5+.12;}
           const scale=enter>=.9999?1:Math.exp(Math.log(.12)*(1-enter));
           const offset=sign*(span*.5*spread+state.exit*(narrow?sceneHeight*.38:sceneWidth*.38));
-          const alpha=narrow?ease((q-start)/.10)*(j===0?1-ease((q-.43)/.07):1):ease((q-start)/.15);
+          const alpha=narrow?ease((q-start)/.075)*(j===0?1-ease((q-.43)/.07):1):ease((q-start)/.15);
           const snap=(v:number)=>Math.round(v*devicePixelRatio)/devicePixelRatio;
           const x=snap((sceneWidth-cardWidth)/2+(narrow?0:offset));
-          const y=snap(narrow?140:(sceneHeight-cardHeight)/2);
+          const y=snap(narrow?Math.max(100,sceneHeight*.1519):(sceneHeight-cardHeight)/2);
           const resting=scale===1&&spread>=.9999&&(narrow||state.exit===0);
           // Fully revealed cards use ordinary layout, not a resampled GPU scale layer.
           const left=(resting?x:0)+'px',top=(resting?y:0)+'px';
@@ -155,7 +155,7 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
       void import('../portal-3d/journey-engine.js').then(module=>{
         if(!disposed&&!unmountEngine&&!media.matches)unmountEngine=module.mountPortalJourney(layers,(i:number)=>{
           const state=timeline(i);
-          return {...state,global:current,visible:visible};
+          return {...state,local:narrow?(state.local<.5?state.local*2:(state.local-.5)*2):state.local,global:current,visible:visible};
         });
       }).catch(error=>{engineFailed=true;if(!disposed)console.warn('Portal WebGL unavailable; SVG fallback retained',error);}).finally(()=>{loadingEngine=false;});
     };
