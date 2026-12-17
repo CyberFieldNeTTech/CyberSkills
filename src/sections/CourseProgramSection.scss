@@ -271,9 +271,9 @@
 /* Mobile module front/back: Figma 839:2 / 836:8982, 390px reference. */
 @media(max-width:650px){
  .curriculum-journey {height:1400svh;}
- .curriculum-journey > .curriculum {--journey-card-width:min(350px,calc(100vw - 40px));height:max(1160px,100svh);}
- .curriculum-journey .curriculum__pair-card {height:780px;}
- .curriculum-journey .curriculum__pair-card .module-card {height:780px;aspect-ratio:auto;border-radius:12px;}
+ .curriculum-journey > .curriculum {--journey-card-width:min(350px,calc(100vw - 40px));height:100svh;}
+ .curriculum-journey .curriculum__pair-card {height:502px;}
+ .curriculum-journey .curriculum__pair-card .module-card {height:502px;aspect-ratio:auto;border-radius:12px;}
  .curriculum-journey .module-card__code {left:40px;top:40px;font-size:12px;letter-spacing:-.72px;}
  .curriculum-journey .module-card__control:not(.is-return) {left:40px;right:auto;top:72px;font-size:16px;letter-spacing:-.48px;}
  .curriculum-journey .module-card__copy {left:40px;right:40px;top:347px;}
@@ -295,7 +295,7 @@
  .curriculum-journey .curriculum__hud {font-size:10px;letter-spacing:-.6px;}
  .curriculum-journey .curriculum__hud--0 {display:block;left:20px;top:76px;}
  .curriculum-journey .curriculum__hud--1 {display:block;left:auto;right:20px;top:76px;}
- .curriculum-journey .curriculum__hud--7 {display:block;left:20px;top:960px;}
+ .curriculum-journey .curriculum__hud--7 {display:block;left:20px;top:680px;}
  .sector-shell--curriculum .sector-shell__menu {top:23px;right:20px;font-size:20px;gap:20px;}
  .sector-shell--curriculum .sector-shell__controls {position:relative;right:auto;bottom:auto;width:252px;height:60px;margin:0 auto 28px;align-items:flex-start;gap:28px;}
  .sector-shell--curriculum .sector-shell__link {font-size:20px;line-height:.8;gap:20px;}
@@ -310,3 +310,5 @@
  .curriculum-journey .module-card h3 {margin-bottom:20px;}
  .curriculum-journey .module-card__description {white-space:normal;}
 }
+
+@media(max-width:650px){.curriculum-journey .module-card__art-layer{height:400px;top:calc(50% - 6px);transform:translate(-50%,-50%);}.curriculum-journey .module-card__description{margin:0;}.curriculum-journey .module-card h3{line-height:26.4px;margin-bottom:19.6px;white-space:nowrap;}.curriculum-journey .module-card__topics{inset:40px 36px 40px;height:auto;gap:8px;}.curriculum-journey .module-card__system{height:calc(100% - 96px);}}
