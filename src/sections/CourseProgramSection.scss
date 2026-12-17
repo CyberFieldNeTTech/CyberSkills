@@ -325,3 +325,5 @@
  .curriculum-journey .scroll-down-hint--curriculum {position:absolute;left:260px;top:18px;white-space:nowrap;}
  .sector-shell--curriculum .sector-shell__controls {position:fixed;left:50%;right:auto;bottom:20px;transform:translateX(-50%);margin:0;width:250px;height:60px;gap:28px;}
 }
+
+@media(max-width:650px){.curriculum-journey .module-card p.module-card__description{white-space:pre-line;}.curriculum-journey .module-card__description .text-type{white-space:inherit;}}
