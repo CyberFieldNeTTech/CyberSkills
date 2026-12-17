@@ -213,3 +213,8 @@
  .hero__language-divider{height:13px;}
  .hero__sector>span:first-child{font-size:16px;}
 }
+
+/* Keep footer labels on one baseline when the English controls fit side by side. */
+@media (min-width:390px) and (max-width:700px){
+  html[lang^="en"] .hero__sector{bottom:var(--hero-bottom);}
+}
