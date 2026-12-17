@@ -6,6 +6,8 @@ import WhyThisCourseSection from './sections/WhyThisCourseSection';
 import CourseBenefitsSection from './sections/CourseBenefitsSection';
 import AudienceSection from './sections/AudienceSection';
 import CourseProgramSection from './sections/CourseProgramSection';
+import { isProgramPath, sectorHref } from './sectorRoutes';
+import { syncPageMetadata } from './i18n';
 import LearningProcessSection from './sections/LearningProcessSection';
 import UpgradeSection from './sections/UpgradeSection';
 import MentorSection from './sections/MentorSection';
@@ -35,7 +37,7 @@ const sectors = [
   {id:'contact',uk:'Точка зв’язку',en:'Connection point',transitionUk:'CONNECTION PROTOCOL',transitionEn:'CONNECTION PROTOCOL'},
   {id:'cyber-awareness',uk:'Кіберобізнаність',en:'Cyber awareness',transitionUk:'Кіберобізнаність',transitionEn:'Cyber awareness'},
 ] as const;
-const readSector=()=>window.location.hash.startsWith('#legal-')?'contact':sectors.find(s=>s.id===window.location.hash.slice(1))?.id ?? 'home';
+const readSector=()=>window.location.hash.startsWith('#legal-')?'contact':sectors.find(s=>s.id===window.location.hash.slice(1))?.id ?? (isProgramPath() ? 'curriculum' : 'home');
 
 function SectorLink({id,back=false,onNavigate,english,active,delay}:{id:string;back?:boolean;onNavigate:(id:string)=>void;english:boolean;active:boolean;delay:number}){
   const index=sectors.findIndex(s=>s.id===id);
@@ -44,10 +46,10 @@ function SectorLink({id,back=false,onNavigate,english,active,delay}:{id:string;b
   const number=String(index+1).padStart(3,'0');
   const label=back?name+' //'+number:number+'// '+name;
   const motion=useButtonScramble(label);
-  return <a className={"sector-shell__link "+(back?"is-prev":"is-next")} href={'#'+id} aria-label={label}
+  return <a className={"sector-shell__link "+(back?"is-prev":"is-next")} href={sectorHref(id)} aria-label={label}
     onPointerEnter={e=>{if(e.pointerType==='mouse')motion.play();}} onPointerLeave={motion.stop}
     onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))motion.play();}} onBlur={motion.stop}
-    onClick={e=>{e.preventDefault();motion.stop();onNavigate(id);}}>
+    onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();motion.stop();onNavigate(id);}}>
     {back&&<MenuPlus/>}<SectorNavText label={label} text={motion.text} active={active} delay={delay} back={back}/>{!back&&<MenuPlus/>}
   </a>;
 }
@@ -78,7 +80,7 @@ export default function App(){
     const target=sectors[index];
     setBookingPlan(id==='contact'?plan:'');
     setMenuOpen(false);
-    if(!historyAlready)history.pushState(null,'','#'+id);
+    if(!historyAlready)history.pushState(null,'',sectorHref(id));
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
       setAssemblyReady(true);activeRef.current=target.id;setActive(target.id);return;
     }
@@ -87,7 +89,7 @@ export default function App(){
   },[english]);
   const navigateLegal=useCallback((kind:LegalKind|null,historyAlready=false)=>{
     if(lock.current||kind===legalRef.current)return;
-    if(!historyAlready)history.pushState(null,'',kind?'#legal-'+kind:'#contact');
+    if(!historyAlready)history.pushState(null,'',sectorHref(kind?'legal-'+kind:'contact'));
     legalDestination.current=kind;
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){legalRef.current=kind;setLegal(kind);return;}
     lock.current=true;
@@ -115,6 +117,7 @@ export default function App(){
   useLayoutEffect(()=>{
     window.scrollTo({top:0,behavior:'instant'});
   },[active]);
+  useLayoutEffect(()=>{ syncPageMetadata(i18n.resolvedLanguage ?? 'uk'); },[active,i18n.resolvedLanguage]);
   const finishTransfer=useCallback((id:string)=>{
     lock.current=false;setTransfer(null);
     requestAnimationFrame(()=>{

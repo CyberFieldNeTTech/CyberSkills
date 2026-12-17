@@ -1,3 +1,4 @@
+import { sectorHref } from '../sectorRoutes';
 import { useEffect, useRef, useState } from 'react';
 import { MenuPlus } from './PlusIcons';
 import CustomCursor from './CustomCursor';
@@ -119,6 +120,7 @@ export default function Navigation({ open, onClose, onNavigate }: Props) {
   }, [open]);
 
   const navigate = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     event.preventDefault();
     pendingTarget.current=id;
     onClose();
@@ -131,7 +133,7 @@ export default function Navigation({ open, onClose, onNavigate }: Props) {
       <CustomCursor enabled={open} dark />
       <nav className="navigation__list" aria-label={t('sections')}>
         {items.map(([label, id], i) => (
-          <a className="navigation__item" href={'#' + id} key={id} aria-label={names[id]??t(label)} onPointerEnter={event => { if (event.pointerType === 'mouse') animateItem(i); }} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) animateItem(i); }} onClick={event => navigate(event, id)} style={{ '--item-index': i } as React.CSSProperties}>
+          <a className="navigation__item" href={sectorHref(id)} key={id} aria-label={names[id]??t(label)} onPointerEnter={event => { if (event.pointerType === 'mouse') animateItem(i); }} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) animateItem(i); }} onClick={event => navigate(event, id)} style={{ '--item-index': i } as React.CSSProperties}>
             <span className="navigation__index" aria-hidden="true">{String(i + 1).padStart(3, '0')}//</span>
             <ScrambleLabel label={names[id]??t(label)} open={revealed} index={i} trigger={triggers[i]} />
             <svg className="navigation__arrow" xmlns="http://www.w3.org/2000/svg" width="24" height="21" viewBox="0 0 34 30" fill="none" aria-hidden="true" focusable="false">
