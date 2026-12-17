@@ -51,3 +51,13 @@
 @media(max-height:420px) and (min-width:601px){.connection-modal{transform:scale(.62);}}
 @media(max-height:475px) and (max-width:600px){.connection-modal{height:455px;max-height:none;transform:scale(.8);}}
 @media(prefers-reduced-motion:reduce){.connection-modal *{animation:none!important;transition:none!important;}}
+
+/* On short landscape screens scroll the dialog rather than cropping its actions. */
+@media(max-height:475px){
+ .connection-modal{
+  width:min(640px,calc(100vw - 24px));max-width:calc(100vw - 24px);
+  max-height:calc(100dvh - 24px);transform:none;overflow:auto;overscroll-behavior:contain;
+ }
+ .connection-modal__surface{min-height:480px;}
+ .connection-modal__preview{position:relative;display:block;inset:auto;transform:none;margin:4px auto;max-width:100%;}
+}

@@ -295,3 +295,16 @@
 @media(max-width:390px){
  .audience.profile-sector .audience__card.is-active{height:570px;}
 }
+
+@media(min-width:701px) and (max-width:1100px){
+ .sector-shell:has(> .audience)>.sector-shell__controls{
+  position:relative;inset:auto;display:flex;justify-content:flex-end;align-items:center;
+  gap:20px;flex-wrap:wrap;padding:0 32px 32px;
+ }
+ .sector-shell:has(> .audience)>.sector-shell__controls .sector-shell__link{
+  position:relative;inset:auto;font-size:16px;gap:12px;
+ }
+ .audience.profile-sector .audience__cards:not(.has-active)>.audience__card:last-child{
+  grid-column:1/-1;width:calc((100% - 16px)/2);justify-self:center;
+ }
+}

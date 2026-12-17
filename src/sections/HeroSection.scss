@@ -200,3 +200,16 @@
  html[lang^="en"] .hero__sector{bottom:calc(var(--hero-bottom) + 30px);}
 }
 @media(max-width:360px){.hero__sector{bottom:calc(var(--hero-bottom) + 30px);}}
+
+/* Keep the tablet header and route controls legible without scaling the SVG. */
+@media(min-width:701px) and (max-width:1100px){
+ .hero__header{top:24px;}
+ .hero__security,.hero__course{font-size:12px;width:135px;}
+ .hero__course{left:max(148px,calc(365 * var(--hero-u)));}
+ .hero__header-actions{gap:24px;padding-top:2px;}
+ .hero__languages{position:static;}
+ .hero__languages,.hero__menu,.hero__next{font-size:16px;gap:10px;}
+ .hero__menu svg,.hero__next svg{width:16px;}
+ .hero__language-divider{height:13px;}
+ .hero__sector>span:first-child{font-size:16px;}
+}
