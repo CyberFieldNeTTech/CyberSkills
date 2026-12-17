@@ -189,3 +189,14 @@
  .hero__header{column-gap:8px;}
  .hero__sector{bottom:54px;}
 }
+
+/* Mobile viewport fit: keep booking and sector navigation inside the visible screen. */
+@media(max-width:700px){
+ .hero{min-height:max(560px,100dvh);--hero-bottom:calc(20px + env(safe-area-inset-bottom,0px));}
+ .hero__content{top:clamp(130px,calc(100dvh - 350px - env(safe-area-inset-bottom,0px)),calc(57% - 110px));transform:none;}
+ .hero__headline{font-size:clamp(60px,min(21vw,12dvh),120px);}
+ .hero__details{top:calc(44px + clamp(60px,min(21vw,12dvh),120px)*1.52 + 38px);}
+ .hero__sector,.hero__next,html[lang^="en"] .hero__next{bottom:var(--hero-bottom);}
+ html[lang^="en"] .hero__sector{bottom:calc(var(--hero-bottom) + 30px);}
+}
+@media(max-width:360px){.hero__sector{bottom:calc(var(--hero-bottom) + 30px);}}
