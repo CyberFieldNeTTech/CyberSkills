@@ -45,7 +45,7 @@ function ModuleCard({index,active}:{index:number;active:boolean}){
       <div className={"module-card__art-layer art-"+index} aria-hidden="true"><img className="module-card__art" src={backgroundArt[index]} alt=""/></div>
       <span className="module-card__code">{label}</span>
       
-      <div className="module-card__copy"><h3><TextType key={title+String(!shown)} text={title} active={active&&!shown} typingSpeed={20} initialDelay={0} initialVisible={Math.min(5,title.length)}/></h3><p className="module-card__description"><TextType key={key+String(!shown)} text={t(key+'.description')} active={active&&!shown} typingSpeed={20} initialDelay={0} initialVisible={8}/></p></div>
+      <div className="module-card__copy"><h3><TextType key={title+String(!shown)} text={title} active={active&&!shown} typingSpeed={20} initialDelay={0} initialVisible={Math.min(5,title.length)}/></h3><p className="module-card__description"><TextType key={key+String(!shown)} text={window.matchMedia('(max-width: 650px)').matches ? t(key+'.description').replace(/\s+/g, ' ').trim() : t(key+'.description')} active={active&&!shown} typingSpeed={20} initialDelay={0} initialVisible={8}/></p></div>
     </div>
     <div key={'back-'+index} className="module-card__face module-card__back" hidden={!shown} aria-hidden={!shown}>
       <span className="module-card__system" aria-hidden="true">{system}</span>
