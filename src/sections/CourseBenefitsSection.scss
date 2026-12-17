@@ -330,31 +330,57 @@
 @media(max-width:1000px){.course-benefits.matrix-sector .matrix-start-signals {display:none;}}
 @media(prefers-reduced-motion:reduce){.course-benefits.matrix-sector .matrix-start-signals {display:none;}}
 
-/* Mobile sector 003: balanced data matrix, independent of desktop geometry. */
+/* Figma 832:2 — mobile 390 × 1851. */
 @media(max-width:700px){
- .course-benefits{padding:104px 0 48px;min-height:auto;align-content:start;}
- .course-benefits__sector{position:absolute;top:20px;left:20px;height:24px;gap:8px;font-size:16px;}
- .course-benefits__sector > span:first-child{font-size:16px;}
- .course-benefits .course-benefits__grid{width:calc(100% - 40px);grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:auto;gap:20px;--unit:1px;--inset:0px;}
- .course-benefits .course-benefits__system{display:none;}
- .course-benefits .course-benefits__tile,.course-benefits .course-benefits__stat{min-height:260px;margin:0;font-size:16px;border-radius:10px;}
- .course-benefits .course-benefits__meta{font-size:10px;left:12px;top:16px;}
- .course-benefits .course-benefits__slashes{right:12px;top:16px;}
- .course-benefits .course-benefits__tile-label,.course-benefits .course-benefits__stat-label{left:12px;right:12px;top:58px;font-size:16px;overflow-wrap:break-word;}
- .course-benefits .course-benefits__number-frame{left:12px;right:12px;top:118px;}
- .course-benefits .course-benefits__number{left:12px;}
- .course-benefits .course-benefits__year{left:74px;}
- .course-benefits .course-benefits__indicator{left:12px;right:12px;bottom:18px;gap:8px;}
- .course-benefits .course-benefits__indicator-line{width:55%;min-width:0;}
- .course-benefits .course-benefits__art:not(.course-benefits__system){top:auto;bottom:12px;width:min(120px,80%);height:auto;aspect-ratio:1;}
- .course-benefits .tile--practice,.course-benefits .tile--jobs{grid-column:span 2!important;min-height:220px;}
- .course-benefits .tile--practice .course-benefits__tile-label,.course-benefits .tile--jobs .course-benefits__tile-label{right:48%;}
- .course-benefits .tile--practice .course-benefits__art,.course-benefits .tile--jobs .course-benefits__art{left:auto;right:12px;bottom:16px;width:40%;max-width:140px;margin:0;}
- .course-benefits .tile--practice .course-benefits__indicator{right:48%;gap:8px;}
- .course-benefits .tile--practice .course-benefits__indicator-line{width:55%;}
- .sector-shell:has(> .course-benefits) > .sector-shell__menu--about{position:absolute;top:20px;right:20px;height:24px;padding:0;gap:8px;font-size:16px;line-height:1.1;}
+ .course-benefits{display:block;padding:0;min-height:1771px;height:1771px;}
+ .course-benefits__sector{top:20px;left:20px;gap:16px;font-size:16px;}
+ .course-benefits__sector > span:first-child{font-size:16px;letter-spacing:-.16px;}
+ .course-benefits .course-benefits__tech{display:none;font-size:10px;line-height:13px;letter-spacing:-.6px;}
+ .course-benefits .course-benefits__tech--group-0,.course-benefits .course-benefits__tech--group-1,.course-benefits .course-benefits__tech--group-2,.course-benefits .course-benefits__tech--group-3{display:block;}
+ .course-benefits .course-benefits__tech--group-0{left:20px;top:80px;}
+ .course-benefits .course-benefits__tech--group-1{left:calc(100% - 150px);top:80px;}
+ .course-benefits .course-benefits__tech--group-2{right:20px;top:1432px;}
+ .course-benefits .course-benefits__tech--group-3{left:20px;top:1659px;}
+ .course-benefits .course-benefits__grid{position:absolute;display:block;left:20px;top:180px;width:calc(100% - 40px);height:1429px;margin:0;max-width:none;--unit:.78px;--inset:0px;}
+ .course-benefits .course-benefits__tile,.course-benefits .course-benefits__stat{position:absolute;width:calc((100% - 10px)/2);height:202px;min-height:202px;margin:0;border-radius:8px;font-size:16px;}
+ .course-benefits .tile--lessons{left:0;top:0;}
+ .course-benefits .tile--modules{right:0;top:0;}
+ .course-benefits .tile--access{left:0;top:212px;}
+ .course-benefits .tile--community{right:0;top:212px;}
+ .course-benefits .tile--mentor{left:0;top:424px;}
+ .course-benefits .tile--project{right:0;top:424px;}
+ .course-benefits .course-benefits__system{display:block;position:absolute;left:calc(50% - 75px);top:656px;width:150px;height:150px;margin:0;}
+ .course-benefits .tile--practice{left:0;top:826px;width:100%;height:180px;min-height:180px;border-radius:14px;}
+ .course-benefits .tile--cases{left:0;top:1015px;}
+ .course-benefits .tile--career{right:0;top:1015px;}
+ .course-benefits .tile--jobs{left:0;top:1227px;}
+ .course-benefits .course-benefits__meta{left:16px;top:16px;font-size:8px;}
+ .course-benefits .course-benefits__slashes{right:16px;top:18px;font-size:12px;}
+ .course-benefits .course-benefits__tile-label,.course-benefits .course-benefits__stat-label{left:16px;right:16px;top:55px;font-size:16px;}
+ .course-benefits .tile--lessons .course-benefits__stat-label{font-size:14px;}
+ .course-benefits .course-benefits__number-frame{left:16px;right:16px;top:93px;height:52px;}
+ .course-benefits .course-benefits__corner{width:8px;height:8px;}
+ .course-benefits .course-benefits__number{left:18px;top:10px;width:46px;height:32px;}
+ .course-benefits .course-benefits__number svg{width:46px;height:32px;}
+ .course-benefits .course-benefits__year{left:66px;top:26px;font-size:14px;}
+ .course-benefits .course-benefits__indicator{left:16px;right:15px;top:182px;bottom:auto;height:5px;}
+ .course-benefits .course-benefits__indicator-line{width:78px;}
+ .course-benefits .course-benefits__indicator-line img+img{width:44px;}
+ .course-benefits .course-benefits__indicator-dots{gap:3px;}
+ .course-benefits .course-benefits__indicator-dots i{width:5px;height:5px;}
+ .course-benefits .course-benefits__art:not(.course-benefits__system){top:93px;left:0;right:0;width:109px;height:109px;margin-inline:auto;}
+ .course-benefits .tile--practice .course-benefits__meta{left:14px;top:14px;font-size:7px;}
+ .course-benefits .tile--practice .course-benefits__slashes{right:14px;top:16px;font-size:11px;}
+ .course-benefits .tile--practice .course-benefits__tile-label{left:14px;top:49px;width:104px;right:auto;}
+ .course-benefits .tile--practice .course-benefits__art{left:auto;right:14px;top:82px;width:125px;height:97px;margin:0;max-width:none;}
+ .course-benefits .tile--practice .course-benefits__indicator{left:14px;right:auto;top:161px;gap:15px;height:4px;}
+ .course-benefits .tile--practice .course-benefits__indicator-line{width:97px;}
+ .course-benefits .tile--practice .course-benefits__indicator-dots i{width:4px;height:4px;}
+ .sector-shell:has(> .course-benefits) > .sector-shell__menu--about{position:absolute;top:23px;right:20px;height:16px;padding:0;gap:20px;font:400 20px/.8 var(--font-pixel);}
  .sector-shell:has(> .course-benefits) > .sector-shell__menu--about svg{width:16px;height:16px;flex:none;}
- .sector-shell:has(> .course-benefits) > .sector-shell__controls--benefits{position:relative;bottom:auto;display:flex;flex-direction:column;align-items:flex-end;gap:20px;padding:12px 20px 24px;background:none;}
- .sector-shell:has(> .course-benefits) > .sector-shell__controls--benefits .sector-shell__link{font-size:16px;gap:8px;line-height:1.3;min-height:44px;}
+ .sector-shell:has(> .course-benefits) > .sector-shell__controls--benefits{position:relative;bottom:auto;display:block;width:252px;height:60px;margin:0 auto 20px;padding:0;background:none;}
+ .sector-shell:has(> .course-benefits) > .sector-shell__controls--benefits .sector-shell__link{position:absolute;display:flex;align-items:center;font:400 20px/.8 var(--font-pixel);letter-spacing:-.2px;gap:20px;height:16px;padding:0;margin:0;}
+ .sector-shell:has(> .course-benefits) > .sector-shell__controls--benefits .sector-shell__link:first-child{left:0;top:0;}
+ .sector-shell:has(> .course-benefits) > .sector-shell__controls--benefits .sector-shell__link:last-child{left:40px;top:44px;}
  .sector-shell:has(> .course-benefits) > .sector-shell__controls--benefits svg{width:16px;height:16px;flex:none;}
 }
