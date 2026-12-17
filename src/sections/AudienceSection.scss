@@ -284,3 +284,14 @@
    animation:none!important;
  }
 }
+
+/* Mobile sector 004: keep expanded profiles and navigation within the scrolling layout. */
+@media(max-width:700px){
+ .sector-shell:has(> .audience) > .sector-shell__controls{margin-bottom:calc(20px + env(safe-area-inset-bottom,0px));}
+ .audience.profile-sector .audience__card.is-active .audience__line{width:min(260px,calc(100% - 56px));}
+ .audience.profile-sector .audience__card.is-active .audience__icon-active > svg{max-width:100%;}
+ .audience.profile-sector .audience__card.is-active .audience__icon-active{max-width:100%;}
+}
+@media(max-width:390px){
+ .audience.profile-sector .audience__card.is-active{height:570px;}
+}
