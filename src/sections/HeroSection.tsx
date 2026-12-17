@@ -1,3 +1,4 @@
+import { sectorHref } from '../sectorRoutes';
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { MenuPlus } from '../components/PlusIcons';
@@ -364,7 +365,7 @@ export default function HeroSection({ active, onVideoReady, onNavigate }: Props)
       </div>
       <div className="hero__brand" aria-label="CyberField NeT">{['Cyber','Field','NeT'].map((word,i)=><span key={word}><HeroDecode text={word} active={active} delay={1800+i*110} step={60} scrambleTime={220} highlight={false} interval={60} noiseColor="#DB7053"/></span>)}</div>
       <div className="hero__sector" aria-label={english ? 'Current sector: Home' : 'Поточний сектор: Головна'}><span><TextType text="001//" active={active} initialDelay={2500} typingSpeed={20}/></span><span><TextType text={english ? 'Home' : 'Головна'} active={active} initialDelay={2650} typingSpeed={20}/></span></div>
-      <a className="hero__next" aria-label={nextLabel} href="#about-course" onPointerEnter={e => { if (e.pointerType === 'mouse') nextText.play(); }} onPointerLeave={nextText.stop} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) nextText.play(); }} onBlur={nextText.stop} onClick={e => { e.preventDefault(); nextText.stop(); onNavigate('about-course'); }}><span className="hero__intro-next"><TextType text={nextLabel} active={active} initialDelay={2600} typingSpeed={20}/></span><span className="hero__idle-next"><ButtonScrambleText label={nextLabel} text={nextText.text} /></span><MenuPlus open={false} /></a>
+      <a className="hero__next" aria-label={nextLabel} href={sectorHref('about-course')} onPointerEnter={e => { if (e.pointerType === 'mouse') nextText.play(); }} onPointerLeave={nextText.stop} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) nextText.play(); }} onBlur={nextText.stop} onClick={e => { if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return; e.preventDefault(); nextText.stop(); onNavigate('about-course'); }}><span className="hero__intro-next"><TextType text={nextLabel} active={active} initialDelay={2600} typingSpeed={20}/></span><span className="hero__idle-next"><ButtonScrambleText label={nextLabel} text={nextText.text} /></span><MenuPlus open={false} /></a>
     </section>
   );
 }

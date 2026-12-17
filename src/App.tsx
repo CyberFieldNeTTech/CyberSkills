@@ -6,7 +6,7 @@ import WhyThisCourseSection from './sections/WhyThisCourseSection';
 import CourseBenefitsSection from './sections/CourseBenefitsSection';
 import AudienceSection from './sections/AudienceSection';
 import CourseProgramSection from './sections/CourseProgramSection';
-import { isProgramPath, sectorHref } from './sectorRoutes';
+import { normalizeLegacySectorUrl, readLegal, readSector, sectorHistoryUrl, sectorHref } from './sectorRoutes';
 import { syncPageMetadata } from './i18n';
 import LearningProcessSection from './sections/LearningProcessSection';
 import UpgradeSection from './sections/UpgradeSection';
@@ -37,7 +37,6 @@ const sectors = [
   {id:'contact',uk:'Точка зв’язку',en:'Connection point',transitionUk:'CONNECTION PROTOCOL',transitionEn:'CONNECTION PROTOCOL'},
   {id:'cyber-awareness',uk:'Кіберобізнаність',en:'Cyber awareness',transitionUk:'Кіберобізнаність',transitionEn:'Cyber awareness'},
 ] as const;
-const readSector=()=>window.location.hash.startsWith('#legal-')?'contact':sectors.find(s=>s.id===window.location.hash.slice(1))?.id ?? (isProgramPath() ? 'curriculum' : 'home');
 
 function SectorLink({id,back=false,onNavigate,english,active,delay}:{id:string;back?:boolean;onNavigate:(id:string)=>void;english:boolean;active:boolean;delay:number}){
   const index=sectors.findIndex(s=>s.id===id);
@@ -58,7 +57,7 @@ export default function App(){
   const {i18n,t}=useTranslation();
   const english=i18n.resolvedLanguage==='en';
   const [active,setActive]=useState(readSector);
-  const [legal,setLegal]=useState<LegalKind|null>(()=>location.hash==='#legal-privacy'?'privacy':location.hash==='#legal-offer'?'offer':null);
+  const [legal,setLegal]=useState<LegalKind|null>(()=>readLegal());
   const legalRef=useRef<LegalKind|null>(legal);
   const legalDestination=useRef<LegalKind|null>(null);
   const [bookingPlan,setBookingPlan]=useState('');
@@ -80,7 +79,7 @@ export default function App(){
     const target=sectors[index];
     setBookingPlan(id==='contact'?plan:'');
     setMenuOpen(false);
-    if(!historyAlready)history.pushState(null,'',sectorHref(id));
+    if(!historyAlready)history.pushState(null,'',sectorHistoryUrl(id));
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
       setAssemblyReady(true);activeRef.current=target.id;setActive(target.id);return;
     }
@@ -89,23 +88,33 @@ export default function App(){
   },[english]);
   const navigateLegal=useCallback((kind:LegalKind|null,historyAlready=false)=>{
     if(lock.current||kind===legalRef.current)return;
-    if(!historyAlready)history.pushState(null,'',sectorHref(kind?'legal-'+kind:'contact'));
+    if(!historyAlready)history.pushState(null,'',sectorHistoryUrl(kind?'legal-'+kind:'contact'));
     legalDestination.current=kind;
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){legalRef.current=kind;setLegal(kind);return;}
     lock.current=true;
     setTransfer({id:kind?'legal-'+kind:'contact',from:legalRef.current?'legal-'+legalRef.current:'contact',number:kind?(kind==='privacy'?'001':'002'):'011',title:kind?(kind==='privacy'?'PRIVACY POLICY':'PUBLIC OFFER'):'CONNECTION PROTOCOL'});
   },[]);
+  const onHistory=useCallback(()=>{
+    if(lock.current){pendingHistory.current=true;return;}
+    normalizeLegacySectorUrl();
+    const target=readSector();
+    if(target==='contact'&&activeRef.current==='contact'){
+      navigateLegal(readLegal(),true);
+      return;
+    }
+    if(target!=='contact'&&legalRef.current){
+      legalRef.current=null;legalDestination.current=null;setLegal(null);
+    }
+    navigate(target,true);
+  },[navigate,navigateLegal]);
   useEffect(()=>{
-    const onHistory=()=>{
-      if(lock.current){pendingHistory.current=true;return;}
-      const hash=location.hash;
-      if(activeRef.current==='contact'&&(legalRef.current||hash==='#legal-privacy'||hash==='#legal-offer')){navigateLegal(hash==='#legal-privacy'?'privacy':hash==='#legal-offer'?'offer':null,true);return;}
-      navigate(readSector(),true);
-    };
     window.addEventListener('popstate',onHistory);
     window.addEventListener('hashchange',onHistory);
     return()=>{window.removeEventListener('popstate',onHistory);window.removeEventListener('hashchange',onHistory);};
-  },[navigate,navigateLegal]);
+  },[onHistory]);
+  useEffect(()=>{
+    if(active==='contact'&&!transfer)navigateLegal(readLegal(),true);
+  },[active,transfer,navigateLegal]);
   const land=useCallback((id:string)=>{
     if(id.startsWith('legal-')||(id==='contact'&&legalRef.current)){legalRef.current=legalDestination.current;setLegal(legalDestination.current);return;}
     const target=sectors.find(s=>s.id===id);
@@ -121,11 +130,11 @@ export default function App(){
   const finishTransfer=useCallback((id:string)=>{
     lock.current=false;setTransfer(null);
     requestAnimationFrame(()=>{
-      if(pendingHistory.current){pendingHistory.current=false;const hash=location.hash;if(activeRef.current==='contact'&&(legalRef.current||hash.startsWith('#legal-'))){navigateLegal(hash==='#legal-privacy'?'privacy':hash==='#legal-offer'?'offer':null,true);}else navigate(readSector(),true);return;}
+      if(pendingHistory.current){pendingHistory.current=false;onHistory();return;}
       const target=document.getElementById(id);
       if(target){target.tabIndex=-1;target.focus({preventScroll:true});}
     });
-  },[navigate,navigateLegal]);
+  },[onHistory]);
   // Capture native section links too, without mounting any hidden sectors.
   const index=sectors.findIndex(s=>s.id===active);
   const closeMenu=useCallback(()=>setMenuOpen(false),[]);

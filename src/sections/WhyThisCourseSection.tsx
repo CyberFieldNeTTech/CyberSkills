@@ -1,3 +1,4 @@
+import { sectorHref } from '../sectorRoutes';
 import CardExpandMark from '../components/CardExpandMark';
 import { useEffect, useRef, useState } from 'react';
 import TextType from '../components/TextType';
@@ -182,10 +183,10 @@ export default function WhyThisCourseSection({ onNavigate, techActive, assemblyA
         <h2 ref={titleRef} className="why-course__sector" id="why-course-title"><span>002//</span><span>{english ? 'About the course' : 'Про курс'}</span></h2>
         <nav className="why-course__navigation" aria-label={english ? 'Sector navigation' : 'Навігація секторами'}>
           {[{id:'course-benefits',label:nextLabel,motion:next,back:false},{id:'home',label:prevLabel,motion:prev,back:true}].map(({id,label,motion,back})=>
-            <a key={id} href={'#'+id} className={'why-course__nav-link '+(back?'is-prev':'is-next')} aria-label={label}
+            <a key={id} href={sectorHref(id)} className={'why-course__nav-link '+(back?'is-prev':'is-next')} aria-label={label}
               onPointerEnter={e=>{if(e.pointerType==='mouse')motion.play();}} onPointerLeave={motion.stop}
               onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))motion.play();}} onBlur={motion.stop}
-              onClick={e=>{e.preventDefault();motion.stop();onNavigate(id);}}>
+              onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();motion.stop();onNavigate(id);}}>
               {back && <MenuPlus />}<SectorNavText label={label} text={motion.text} active={assemblyActive} delay={2050} back={back}/>{!back && <MenuPlus />}
             </a>)}
         </nav>
