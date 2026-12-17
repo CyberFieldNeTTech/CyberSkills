@@ -207,11 +207,14 @@
  }
  .contact__book img{width:clamp(24px,10.042cqi,35.146px);height:auto;}
  .contact__book-text{padding:1.674cqi;}
- .contact__logo-small{width:min(180px,100%);aspect-ratio:180/23;margin:0 0 9px;}
+ .contact__logo-small{width:min(180px,100%);aspect-ratio:180/23;margin:0 0 9px;
+  background:url("../assets/connection/title-small-mobile.svg") left center / contain no-repeat;
+ }
  .contact__logo-large{
   left:50%;width:min(390px,100vw);aspect-ratio:390/45;margin:0;transform:translateX(-50%);
+  background:url("../assets/connection/title-large-mobile.svg") center / contain no-repeat;
  }
- .contact__logo-small svg,.contact__logo-large svg{height:100%;}
+ .contact__logo-small svg,.contact__logo-large svg{display:none;}
  .contact .contact__slogan{
   width:min(301px,100%);margin:79px auto 0;text-align:center;
   font-size:14px;line-height:.9;letter-spacing:-.28px;
@@ -231,6 +234,7 @@
  }
  .contact__legal span{font-size:12px;letter-spacing:-.24px;}
  .contact__legal span:first-child{margin-bottom:8px;}
+ .contact__legal .contact__privacy-link{text-decoration:none;}
 }
 @media(max-width:360px){
  .contact__tech{font-size:9px;letter-spacing:-.54px;}
