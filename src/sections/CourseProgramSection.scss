@@ -280,11 +280,13 @@
   .curriculum-journey > .curriculum {
     --journey-card-width:min(350px,calc(100vw - 40px));
     --font-main:"Curriculum Fira Code","Fira Code",monospace;
-    height:100svh;
+    height:100svh;height:100dvh;
+    --mobile-safe-bottom:env(safe-area-inset-bottom,0px);
+    --mobile-card-height:clamp(280px,calc(100dvh - 354px - var(--mobile-safe-bottom)),502px);
   }
-  .curriculum-journey .curriculum__pair-card {height:502px;}
+  .curriculum-journey .curriculum__pair-card {height:var(--mobile-card-height);}
   .curriculum-journey .curriculum__pair-card .module-card {
-    height:502px;aspect-ratio:auto;border-radius:12px;
+    height:var(--mobile-card-height);aspect-ratio:auto;border-radius:12px;
     --mobile-inset:clamp(24px,11.428571cqw,40px);
   }
   .curriculum-journey .module-card__code,
@@ -308,7 +310,7 @@
     width:350px;height:400px;
   }
   .curriculum-journey .module-card__copy {
-    top:393px;bottom:auto;left:var(--mobile-inset);right:var(--mobile-inset);
+    top:auto;bottom:39px;left:var(--mobile-inset);right:var(--mobile-inset);
   }
   .curriculum-journey .module-card h3 {
     position:absolute;bottom:calc(100% + 19.6px);left:0;right:0;
@@ -357,13 +359,13 @@
   .curriculum-journey .curriculum__hud {font-size:10px;letter-spacing:-.6px;}
   .curriculum-journey .curriculum__hud--0 {display:block;left:20px;top:76px;}
   .curriculum-journey .curriculum__hud--1 {display:block;left:auto;right:20px;top:76px;}
-  .curriculum-journey .curriculum__hud--7 {display:block;left:20px;top:664px;width:calc(100% - 40px);}
+  .curriculum-journey .curriculum__hud--7 {display:block;left:20px;top:calc(130px + var(--mobile-card-height) + 32px);width:calc(100% - 40px);}
   .curriculum-journey .is-reading .curriculum__hud--7 {top:960px;}
   .curriculum-journey .scroll-down-hint--curriculum {position:absolute;left:auto;right:0;top:17px;transform:none;white-space:nowrap;}
 
   .sector-shell--curriculum .sector-shell__menu {top:23px;right:20px;font-size:20px;line-height:.8;gap:20px;}
   .sector-shell--curriculum .sector-shell__controls {
-    position:fixed;left:50%;right:auto;top:calc(664px + 52px + 60px);bottom:auto;transform:translateX(-50%);
+    position:fixed;left:50%;right:auto;top:auto;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
     display:block;width:252px;height:60px;margin:0;padding:0;background:none;
   }
   .sector-shell--curriculum .sector-shell__controls .sector-shell__link {
