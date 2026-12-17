@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { gsap } from 'gsap';
 import { useTranslation } from 'react-i18next';
 import TechnicalRows from '../components/TechnicalRows';
@@ -37,6 +37,12 @@ const tech=[
  [1730,690,['CAREER','TRAJECTORY','','VECTOR :','FORWARD']],
  [800,947,['[ UPGRADE SEQUENCE / 001—008 ]']],
 ] as const;
+const mobileTech=[
+ ['left',['SYSTEM','UPGRADE','','','[ CF-NET /','EVOLUTION ]']],
+ ['right',['STAGE :     RESULT','MODE :      ADVANCED','STATUS :    ONLINE']],
+ ['bottom',['COMPETENCE','DEVELOPMENT','','LEVEL :','NEXT']],
+] as const;
+
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 const smooth=(v:number)=>{const t=clamp(v);return t*t*(3-2*t);};
 
@@ -174,10 +180,16 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
     <div className="upgrade__edge upgrade__edge--left" aria-hidden="true"/><div className="upgrade__edge upgrade__edge--right" aria-hidden="true"/>
     <div className="upgrade__rows">
      <div className="upgrade__fallback-graph" aria-hidden="true"/>
-     {cards.map((_,j)=><UpgradeCard key={j} i={j} english={english} active={!!(mask&(1<<j))}/> )}
+     {cards.map((_,j)=><Fragment key={j}>
+      {j>0&&<div className="upgrade__connector" aria-hidden="true"/>}
+      <UpgradeCard i={j} english={english} active={!!(mask&(1<<j))}/>
+     </Fragment>)}
     </div>
    </div>
     <h2 className="upgrade__sector"><span>007//</span><span>{english?'Your upgrade':'Твій апгрейд'}</span></h2>
+    {mobileTech.map(([position,lines],i)=><div key={position} className={'upgrade__mobile-tech upgrade__mobile-tech--'+position}>
+     <TechnicalRows lines={lines} active={assemblyActive} diagnostic profileStatuses delay={[.15,.42,1.3][i]}/>
+    </div>)}
     {tech.map(([x,y,lines],i)=><div key={i} className="upgrade__tech" style={{'--hud-x':x,'--hud-y':y} as CSSProperties} data-side={i===3||i===4?'left':i===5||i===6?'right':'none'}>{lines[0].includes('UPGRADE SEQUENCE')&&<span className="scroll-down-hint scroll-down-hint--upgrade"><TextType text="Scroll Down" active={assemblyActive} initialDelay={1300} typingSpeed={25}/></span>}<TechnicalRows lines={lines} active={assemblyActive} diagnostic profileStatuses scramble={i%2===0} delay={[.15,.42,.65,.95,1.3,1.65,1.85,2.1][i]}/></div>)}
   </div>
  </section>;
