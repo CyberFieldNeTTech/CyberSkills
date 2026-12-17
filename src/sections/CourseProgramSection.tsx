@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
+import mobileBackground1Art from '../assets/curriculum/mobile-background1.png';
 import background1Art from '../assets/curriculum/background1.svg';
 import background2Art from '../assets/curriculum/background2.svg';
 import background3Art from '../assets/curriculum/background3.svg';
@@ -29,31 +30,47 @@ const topicY=[[98,206,314,422,507],[109,194,279,387,495],[144,229,314,399,484],[
 const systemBoxes=[[44,58,468,564],[55,35,446,611],[55,58,446,564],[85,58,387,564],[55,58,446,564],[85,58,387,564]];
 const cq=(n:number)=>n/556*100+'cqw';
 
-function ModuleCard({index,active}:{index:number;active:boolean}){
-  const {t,i18n}=useTranslation();
+// Preserve the translated copy; choose three whole-word lines with the shortest maximum measure.
+function threeLines(text:string){
+  const words=text.trim().split(/\s+/);
+  if(words.length<3)return text;
+  let best:string[]=[],score=Infinity;
+  for(let i=1;i<words.length-1;i++)for(let j=i+1;j<words.length;j++){
+    const lines=[words.slice(0,i),words.slice(i,j),words.slice(j)].map(line=>line.join(' '));
+    const lengths=lines.map(line=>Array.from(line).length);
+    const cost=Math.max(...lengths)*10000-lengths[0]*100-lengths[1];
+    if(cost<score){score=cost;best=lines;}
+  }
+  return best.join('\n');
+}
+
+function ModuleCard({index,active,mobile,onReading}:{index:number;active:boolean;mobile:boolean;onReading:(reading:boolean)=>void}){
+  const {t}=useTranslation();
   const [shown,setShown]=useState(false);
   const key='curriculum.modules.'+(index+1);
   const title=t(key+'.title');
-  const mobileDescriptions=["основи цифрової безпеки та\nпринципи захисту сучасних\nінформаційних систем","захист персональних даних\nта акаунтів, безпека\nособистих цифрових пристроїв","принципи роботи комп’ютерних\nмереж та інструменти їх\nцифрового захисту","аналіз кіберзагроз та\nвразливостей, вивчення\nметодів етичного хакінгу","сучасні технології захисту\nбізнесу та безпека\nкорпоративних ресурсів","практичний аналіз\nкіберінцидентів та реалізація\nфінального проєкту"];
-  const mobileDescription=i18n.resolvedLanguage?.startsWith('uk') ? mobileDescriptions[index] : t(key+'.description').replace(/\s+/g,' ').trim();
+  const description=t(key+'.description');
+  const mobileDescription=threeLines(description);
+  const descriptionChars=Math.max(...mobileDescription.split('\n').map(line=>Array.from(line).length));
+  const toggle=()=>{setShown(!shown);if(mobile)onReading(!shown);};
   const label='MODULE : '+pad(index+1);
   const view=t('curriculum.view');
   const list=t(key+'.topics',{returnObjects:true}) as string[];
   const systemCode=[1,2,3,5,4,10][index];
   const system=['MODULE : '+pad(systemCode),'TOPIC  : '+topics[index],'LEVEL  : '+['BEGINNER','BEGINNER','FOUNDATION','BASIC','MID','PRACTICE'][index],'STATUS : READY','SYSTEM : '+(index===2?'CONNECTED':'ACTIVE'),'ACCESS : '+(index===3?'VERIFIED':'GRANTED'),'MODE   : '+['LEARNING','PROTECTION','NETWORK','ANALYZE','DEFEND','SIMULATE'][index],'TYPE   : '+['FOUNDATION','PERSONAL','INFRA','INFO','BUSINESS','FINAL'][index],'DATA   : '+['PROTECTED','ENCRYPTED','SECURED','SECURE','SECURE','VERIFIED'][index],'SCAN   : '+(index<3?'COMPLETE':'DONE'),'SECURE : '+(index<3?'ENABLED':'ON'),'CODE   : CFN-'+pad(systemCode)].join('\n');
-  return <article className={'module-card module-card--'+(index+1)+' tone-'+tones[index]+(shown?' is-back':'')} data-cursor-theme={tones[index]==='dark'?'dark':'light'} style={{'--system-x':cq(systemBoxes[index][0]),'--system-y':cq(systemBoxes[index][1]),'--system-w':cq(systemBoxes[index][2]),'--system-h':cq(systemBoxes[index][3])} as CSSProperties}>
+  return <article className={'module-card module-card--'+(index+1)+' tone-'+tones[index]+(shown?' is-back':'')} data-cursor-theme={tones[index]==='dark'?'dark':'light'} style={{'--system-x':cq(systemBoxes[index][0]),'--system-y':cq(systemBoxes[index][1]),'--system-w':cq(systemBoxes[index][2]),'--system-h':cq(systemBoxes[index][3]),'--description-chars':descriptionChars} as CSSProperties}>
 
     <div key={'front-'+index} className="module-card__face module-card__front" hidden={shown} aria-hidden={shown}>
-      <div className={"module-card__art-layer art-"+index} aria-hidden="true"><img className="module-card__art" src={backgroundArt[index]} alt=""/></div>
+      <div className={"module-card__art-layer art-"+index} aria-hidden="true"><img className="module-card__art" src={mobile&&index===0?mobileBackground1Art:backgroundArt[index]} alt=""/></div>
       <span className="module-card__code">{label}</span>
       
-      <div className="module-card__copy"><h3><TextType key={title+String(!shown)} text={title} active={active&&!shown} typingSpeed={20} initialDelay={0} initialVisible={Math.min(5,title.length)}/></h3><p className="module-card__description"><TextType key={key+String(!shown)} text={window.matchMedia('(max-width: 650px)').matches ? mobileDescription : t(key+'.description')} active={active&&!shown} typingSpeed={20} initialDelay={0} initialVisible={8}/></p></div>
+      <div className="module-card__copy"><h3><TextType key={title+String(!shown)} text={title} active={active&&!shown} typingSpeed={20} initialDelay={0} initialVisible={Math.min(5,title.length)}/></h3><p className="module-card__description"><TextType key={key+String(!shown)} text={mobile ? mobileDescription : description} active={active&&!shown} typingSpeed={20} initialDelay={0} initialVisible={8}/></p></div>
     </div>
     <div key={'back-'+index} className="module-card__face module-card__back" hidden={!shown} aria-hidden={!shown}>
       <span className="module-card__system" aria-hidden="true">{system}</span>
       <div className="module-card__topics">{Array.isArray(list)&&list.map((topic,i)=><div key={i} style={{'--topic-y':cq(topicY[index][i])} as CSSProperties}><span>{shown?<HeroDecode text={'TOPIC : '+pad(i+1)} active delay={i*100+100} step={25} scrambleTime={130} interval={45} highlight={false}/>:('TOPIC : '+pad(i+1))}</span><p><TextType key={topic+String(shown)} text={topic} active={active&&shown} typingSpeed={20} initialDelay={450+i*170}/></p></div>)}</div>
     </div>
-    <button type="button" className={'module-card__control'+(shown?' is-return':'')} aria-expanded={shown} aria-label={title+' — '+t(shown?'curriculum.back':'curriculum.view')} onClick={()=>setShown(!shown)} onKeyDown={e=>{if(e.key==='Escape'&&shown)setShown(false)}}>{!shown&&view}</button>
+    <button type="button" className={'module-card__control'+(shown?' is-return':'')} aria-expanded={shown} aria-label={title+' — '+t(shown?'curriculum.back':'curriculum.view')} onClick={toggle} onKeyDown={e=>{if(e.key==='Escape'&&shown)toggle()}}>{!shown&&view}</button>
     {(Object.keys(corners) as (keyof typeof corners)[]).map(pos=><img key={pos} className={'module-card__corner corner-'+pos} src={(index===5?accentCorners:corners)[pos]} alt="" aria-hidden="true"/>)}
   </article>
 }
@@ -63,11 +80,28 @@ const portalSources=['module-01-core-gateway-clean-separated.svg?v=dc61e82a','mo
 const portalBase=import.meta.env.BASE_URL+'portal-3d/';
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 const ease=(v:number)=>{const p=clamp(v);return p*p*(3-2*p);};
-type PortalState={global?:number;local:number;exit:number;entry:number;alpha:number;visible:boolean};
+type PortalState={global?:number;mobile?:boolean;local:number;exit:number;entry:number;alpha:number;visible:boolean};
 
 export default function CourseProgramSection({assemblyActive=true}:{assemblyActive?:boolean}){
   const {i18n,t}=useTranslation();
   const [headingReady,setHeadingReady]=useState(false);
+  const [mobile,setMobile]=useState(()=>window.matchMedia('(max-width:650px)').matches);
+  const [reading,setReading]=useState(false);
+  useLayoutEffect(()=>{
+    const query=window.matchMedia('(max-width:650px)');
+    const change=()=>{setMobile(query.matches);setReading(false);};
+    query.addEventListener('change',change);
+    return ()=>query.removeEventListener('change',change);
+  },[]);
+  useLayoutEffect(()=>{
+    const scene=sceneRef.current,shell=sectionRef.current?.parentElement;
+    if(!scene||!shell)return;
+    const sync=()=>shell.style.setProperty('--curriculum-reading-scroll',scene.scrollTop+'px');
+    shell.classList.toggle('curriculum-reading',mobile&&reading);
+    scene.scrollTop=0;sync();
+    scene.addEventListener('scroll',sync,{passive:true});
+    return ()=>{scene.removeEventListener('scroll',sync);shell.classList.remove('curriculum-reading');shell.style.removeProperty('--curriculum-reading-scroll');};
+  },[reading,mobile]);
   const [activeMask,setActiveMask]=useState(0);
   const [finalReady,setFinalReady]=useState(false);
   const finalCopy=i18n.resolvedLanguage==='en'?['Hackers',' — they are not in films, they are all around us. ','You can stop them. ','We will give you the tools, practice and confidence at every step.']:['Хакери',' — не у фільмах, вони поруч. ','Саме ти можеш їх зупинити. ','Ми дамо інструменти, практику і впевненість у кожному кроці.'];
@@ -100,7 +134,15 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
     let finaleStarted=false;
     const finale=scene.querySelector<HTMLElement>('.curriculum__final')!;
     let unmountEngine:((()=>void)&{wake:()=>void})|undefined;let loadingEngine=false,engineFailed=false;
+    const mobileCycle=()=>Math.min(5,Math.floor(current*2));
     const timeline=(i:number):PortalState=>{
+      if(narrow){
+        const cycle=mobileCycle(),stage=Math.floor(cycle/2),x=clamp(current*2-cycle);
+        const show=current<3&&i===stage;
+        if(media.matches)return {local:1,entry:1,exit:0,alpha:show?1:0,visible:show,mobile:true,global:stage+x};
+        const entry=cycle===0?1:ease(x/.12),exit=ease((x-.78)/.22);
+        return {local:clamp(x/.78),entry,exit,alpha:show?1-exit:0,visible:show,mobile:true,global:stage+x};
+      }
       if(media.matches){const stage=Math.min(2,Math.floor(current+.11)),show=current<3;return {local:1,exit:0,entry:1,alpha:i===stage&&show?1:0,visible:i===stage&&show};}
       const x=current-i,entry=i===0?1:ease((x+.34)/.34),exit=ease((x-.78)/.22),alpha=1-exit;
       return {local:clamp(x/.78),exit,entry,alpha,visible:(i===0||x>-.34)&&alpha>.0001};
@@ -112,20 +154,21 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
       finale.style.visibility=finalAlpha>0?'visible':'hidden';
       if(finalAlpha>.08&&!finaleStarted){finaleStarted=true;setFinalReady(true);}
       parts.forEach(({layer,fallback,card,second,depth},i)=>{
-        const state=timeline(i),q=state.local,flight=ease((narrow?(q<.5?q*2:(q-.5)*2):q)/.66);
+        const state=timeline(i),q=state.local,flight=ease(q/.66);
         const layerAlpha=String(state.alpha);if(layer.style.opacity!==layerAlpha)layer.style.opacity=layerAlpha;
         const layerVisibility=state.visible?'visible':'hidden';if(layer.style.visibility!==layerVisibility)layer.style.visibility=layerVisibility;
         const order=String(3-i);if(layer.style.zIndex!==order)layer.style.zIndex=order;
         const a=ease((q-.24)/.28),b=ease((q-.42)/.28),spreadA=ease((q-.39)/.25),spreadB=ease((q-.52)/.25);
         const cards=[{node:card,enter:a,spread:spreadA,sign:-1,start:.24},{node:second,enter:b,spread:spreadB,sign:1,start:.42}];
         cards.forEach(({node,enter,spread,sign,start},j)=>{
-          if(narrow){const phase=clamp(q*2-j);enter=media.matches?1:ease((phase-.24)/.28);spread=enter;start=j*.5+.12;}
+          if(narrow){enter=media.matches?1:a;spread=enter;start=.24;}
           const scale=enter>=.9999?1:Math.exp(Math.log(.12)*(1-enter));
           const offset=sign*(span*.5*spread+state.exit*(narrow?sceneHeight*.38:sceneWidth*.38));
-          const alpha=narrow?ease((q-start)/.075)*(j===0?1-ease((q-.43)/.07):1):ease((q-start)/.15);
+          const selected=!narrow||mobileCycle()===i*2+j;
+          const alpha=narrow?(selected?(media.matches?1:ease((q-start)/.15)):0):ease((q-start)/.15);
           const snap=(v:number)=>Math.round(v*devicePixelRatio)/devicePixelRatio;
           const x=snap((sceneWidth-cardWidth)/2+(narrow?0:offset));
-          const y=snap(narrow?Math.max(100,sceneHeight*.1519):(sceneHeight-cardHeight)/2);
+          const y=snap(narrow?130:(sceneHeight-cardHeight)/2);
           const resting=scale===1&&spread>=.9999&&(narrow||state.exit===0);
           // Fully revealed cards use ordinary layout, not a resampled GPU scale layer.
           const left=(resting?x:0)+'px',top=(resting?y:0)+'px';
@@ -139,7 +182,7 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
           const opacity=String(alpha);if(node.style.opacity!==opacity)node.style.opacity=opacity;
           const inert=!state.visible||state.exit>.05||enter<.98||alpha<.98;if(node.inert!==inert)node.inert=inert;
           // One-shot typing: never reset printed characters during reverse scroll or small scroll fluctuations.
-          if(state.visible&&q>=start-.07)nextMask|=1<<(i*2+j);
+          if(selected&&state.visible&&q>=start-.07)nextMask|=1<<(i*2+j);
         });
         depth.textContent=(flight*100).toFixed(2);
         if(layer.dataset.ready!=='true'){
@@ -158,8 +201,7 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
       void import('../portal-3d/journey-engine.js').then(module=>{
         if(!disposed&&!unmountEngine&&!media.matches)unmountEngine=module.mountPortalJourney(layers,(i:number)=>{
           const state=timeline(i);
-          const phase=narrow?(state.local<.5?state.local*2:(state.local-.5)*2):state.local;
-          return {...state,local:narrow?Math.min(phase,.66):phase,global:current,visible:visible};
+          return {...state,global:narrow?state.global:current,visible:visible};
         });
       }).catch(error=>{engineFailed=true;if(!disposed)console.warn('Portal WebGL unavailable; SVG fallback retained',error);}).finally(()=>{loadingEngine=false;});
     };
@@ -203,7 +245,7 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
     };
   },[]);
   return <section ref={sectionRef} id="curriculum" className="curriculum-scroll curriculum-journey" data-cursor-theme="light">
-    <div ref={sceneRef} className={'curriculum'+(headingReady?' heading-ready':'')}>
+    <div ref={sceneRef} className={'curriculum'+(headingReady?' heading-ready':'')+(mobile&&reading?' is-reading':'')}>
       <header className="curriculum__header"><h2><span>005//</span><span>{i18n.resolvedLanguage==='en'?'Program':'Програма'}</span></h2></header>
       {[
         ['SKILL ARCHITECTURE','[ CF-NET / LEARNING ]'],
@@ -218,7 +260,7 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
       <div className="curriculum__stage">
         {portalSources.map((source,i)=><div key={i} className="curriculum__journey-layer" data-stage={i} style={{visibility:i===0?'visible':'hidden',opacity:i===0?1:0}}>
           <img className="fallback" data-role="clean-fallback" src={portalBase+source} alt="" draggable={false}/>
-          {[0,1].map(j=><div key={j} className="curriculum__pair-card" data-role={j===0?'card':'card2'} inert><ModuleCard index={i*2+j} active={Boolean(activeMask&(1<<(i*2+j)))}/></div>)}
+          {[0,1].map(j=><div key={j} className="curriculum__pair-card" data-role={j===0?'card':'card2'} inert><ModuleCard index={i*2+j} active={Boolean(activeMask&(1<<(i*2+j)))} mobile={mobile} onReading={setReading}/></div>)}
           <span data-role="depth" hidden>00.00</span><div className="curriculum__portal-error" data-role="error" hidden/>
         </div>)}
       </div>

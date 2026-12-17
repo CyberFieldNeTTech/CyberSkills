@@ -22,7 +22,8 @@ function draw(now){
  const dt=last?Math.min(50,now-last):0;last=now;
  const global=states[0].global??0;
  const progress=clamp(global/3)*3;
- const finale=1-ease((global-2.83)/.17);
+ const mobile=states[0].mobile===true;
+ const finale=mobile?1:1-ease((global-2.83)/.17);
  const stage=Math.min(2,Math.floor(progress)),local=progress-stage;
  // The same camera travels forward along Z; it rests while the pair is being read.
  const approach=ease(local/.515);
@@ -37,7 +38,8 @@ function draw(now){
   const reading=ease((state.local-.48)/.25);
   // Incoming architecture is already present in the world, not a second canvas.
   const behind=i<stage?0:1;
-  const opacity=finale*near*ahead*behind*(i===stage?1-.91*reading*(1-depart):1-.91*ease((local-.48)/.25)*(1-depart));
+  const mobileAlpha=mobile?(i===stage?state.entry*state.alpha*(global<3?1:0):0):1;
+  const opacity=mobileAlpha*finale*near*ahead*behind*(i===stage?1-.91*reading*(1-depart):1-.91*ease((local-.48)/.25)*(1-depart));
   world.portal.visible=opacity>.001&&distance>-5;
   if(!world.portal.visible)return;
   world.meshes.forEach(({object,opacity:base})=>{object.material.opacity=base*opacity;});
