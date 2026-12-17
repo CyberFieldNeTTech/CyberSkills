@@ -13,6 +13,7 @@ import PricingSection from './sections/PricingSection';
 import SupportSection from './sections/SupportSection';
 import ContactSection from './sections/ContactSection';
 import CyberAwarenessSection from './sections/CyberAwarenessSection';
+import LegalOverlay, { type LegalKind } from './components/LegalOverlay';
 import Preloader from './components/Preloader';
 import CustomCursor from './components/CustomCursor';
 import Navigation from './components/Navigation';
@@ -34,7 +35,7 @@ const sectors = [
   {id:'contact',uk:'Точка зв’язку',en:'Connection point',transitionUk:'CONNECTION PROTOCOL',transitionEn:'CONNECTION PROTOCOL'},
   {id:'cyber-awareness',uk:'Кіберобізнаність',en:'Cyber awareness',transitionUk:'Кіберобізнаність',transitionEn:'Cyber awareness'},
 ] as const;
-const readSector=()=>sectors.find(s=>s.id===window.location.hash.slice(1))?.id ?? 'home';
+const readSector=()=>window.location.hash.startsWith('#legal-')?'contact':sectors.find(s=>s.id===window.location.hash.slice(1))?.id ?? 'home';
 
 function SectorLink({id,back=false,onNavigate,english,active,delay}:{id:string;back?:boolean;onNavigate:(id:string)=>void;english:boolean;active:boolean;delay:number}){
   const index=sectors.findIndex(s=>s.id===id);
@@ -55,6 +56,9 @@ export default function App(){
   const {i18n,t}=useTranslation();
   const english=i18n.resolvedLanguage==='en';
   const [active,setActive]=useState(readSector);
+  const [legal,setLegal]=useState<LegalKind|null>(()=>location.hash==='#legal-privacy'?'privacy':location.hash==='#legal-offer'?'offer':null);
+  const legalRef=useRef<LegalKind|null>(legal);
+  const legalDestination=useRef<LegalKind|null>(null);
   const [bookingPlan,setBookingPlan]=useState('');
   const activeRef=useRef(active);
   const [assemblyReady,setAssemblyReady]=useState(true);
@@ -81,16 +85,27 @@ export default function App(){
     lock.current=true;
     setTransfer({from:activeRef.current,id:target.id,number:String(index+1).padStart(3,'0'),title:english?target.transitionEn:target.transitionUk});
   },[english]);
+  const navigateLegal=useCallback((kind:LegalKind|null,historyAlready=false)=>{
+    if(lock.current||kind===legalRef.current)return;
+    if(!historyAlready)history.pushState(null,'',kind?'#legal-'+kind:'#contact');
+    legalDestination.current=kind;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){legalRef.current=kind;setLegal(kind);return;}
+    lock.current=true;
+    setTransfer({id:kind?'legal-'+kind:'contact',from:legalRef.current?'legal-'+legalRef.current:'contact',number:kind?(kind==='privacy'?'01':'02'):'011',title:kind?(kind==='privacy'?'PRIVACY POLICY':'PUBLIC OFFER'):'CONNECTION PROTOCOL'});
+  },[]);
   useEffect(()=>{
     const onHistory=()=>{
       if(lock.current){pendingHistory.current=true;return;}
+      const hash=location.hash;
+      if(activeRef.current==='contact'&&(legalRef.current||hash==='#legal-privacy'||hash==='#legal-offer')){navigateLegal(hash==='#legal-privacy'?'privacy':hash==='#legal-offer'?'offer':null,true);return;}
       navigate(readSector(),true);
     };
     window.addEventListener('popstate',onHistory);
     window.addEventListener('hashchange',onHistory);
     return()=>{window.removeEventListener('popstate',onHistory);window.removeEventListener('hashchange',onHistory);};
-  },[navigate]);
+  },[navigate,navigateLegal]);
   const land=useCallback((id:string)=>{
+    if(id.startsWith('legal-')||(id==='contact'&&legalRef.current)){legalRef.current=legalDestination.current;setLegal(legalDestination.current);return;}
     const target=sectors.find(s=>s.id===id);
     if(!target)return;
     setAssemblyReady(false);
@@ -103,11 +118,11 @@ export default function App(){
   const finishTransfer=useCallback((id:string)=>{
     lock.current=false;setTransfer(null);
     requestAnimationFrame(()=>{
-      if(pendingHistory.current){pendingHistory.current=false;navigate(readSector(),true);return;}
+      if(pendingHistory.current){pendingHistory.current=false;const hash=location.hash;if(activeRef.current==='contact'&&(legalRef.current||hash.startsWith('#legal-'))){navigateLegal(hash==='#legal-privacy'?'privacy':hash==='#legal-offer'?'offer':null,true);}else navigate(readSector(),true);return;}
       const target=document.getElementById(id);
       if(target){target.tabIndex=-1;target.focus({preventScroll:true});}
     });
-  },[navigate]);
+  },[navigate,navigateLegal]);
   // Capture native section links too, without mounting any hidden sectors.
   const index=sectors.findIndex(s=>s.id===active);
   const closeMenu=useCallback(()=>setMenuOpen(false),[]);
@@ -117,7 +132,7 @@ export default function App(){
     {loading&&<Preloader ready={videoReady} onReveal={startVideo} onComplete={complete}/>}
     <CustomCursor/>
     {transfer&&<SectorTransition target={transfer} onLand={land} onAssembly={startAssembly} onComplete={finishTransfer}/>}
-    <main className={'sector-shell'+(longSector?' sector-shell--journey':'')+(active==='curriculum'?' sector-shell--curriculum':'')+(active==='learning'?' sector-shell--learning':'')+(active==='upgrade'?' sector-shell--upgrade':'')+(active==='mentor'?' sector-shell--mentor':'')+(active==='pricing'?' sector-shell--pricing':'')+(active==='support'?' sector-shell--support':'')} inert={loading||!!transfer}>
+    <main className={'sector-shell'+(longSector?' sector-shell--journey':'')+(active==='curriculum'?' sector-shell--curriculum':'')+(active==='learning'?' sector-shell--learning':'')+(active==='upgrade'?' sector-shell--upgrade':'')+(active==='mentor'?' sector-shell--mentor':'')+(active==='pricing'?' sector-shell--pricing':'')+(active==='support'?' sector-shell--support':'')} inert={loading||!!transfer||!!legal}>
       {active==='home'&&<div className="intro-overlap"><HeroSection active={videoActive||!loading} brandActive={!loading} onVideoReady={ready} onNavigate={navigate}/></div>}
       {active==='about-course'&&<div className="intro-overlap"><WhyThisCourseSection onNavigate={navigate} techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/></div>}
       {active==='course-benefits'&&<CourseBenefitsSection techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/>}
@@ -128,7 +143,7 @@ export default function App(){
       {active==='mentor'&&<MentorSection assemblyActive={!loading&&assemblyReady}/>}
       {active==='pricing'&&<PricingSection onBook={plan=>navigate('contact',false,plan)} assemblyActive={!loading&&assemblyReady}/>}
       {active==='support'&&<SupportSection assemblyActive={!loading&&assemblyReady}/>}
-      {active==='contact'&&<ContactSection initialPlan={bookingPlan} assemblyActive={!loading&&assemblyReady} canOpenModal={!loading&&!transfer} onOpenMenu={()=>setMenuOpen(true)} menuOpen={menuOpen}/>}
+      {active==='contact'&&<ContactSection initialPlan={bookingPlan} assemblyActive={!loading&&assemblyReady} canOpenModal={!loading&&!transfer&&!legal} onOpenLegal={navigateLegal} onOpenMenu={()=>setMenuOpen(true)} menuOpen={menuOpen}/>}
       {active==='cyber-awareness'&&<CyberAwarenessSection/>}
       {active!=='home'&&active!=='contact'&&<button className={"sector-shell__menu"+((active==='about-course'||active==='course-benefits'||active==='audience')?' sector-shell__menu--about':'')} type="button" aria-label={t('menu')} aria-expanded={menuOpen}
         onPointerEnter={e=>{if(e.pointerType==='mouse')menuText.play();}} onPointerLeave={menuText.stop}
@@ -139,6 +154,7 @@ export default function App(){
         <SectorLink id={sectors[index-1].id} back onNavigate={navigate} english={english} active={!loading&&assemblyReady} delay={active==='mentor'?2200:active==='learning'?1500:active==='curriculum'||active==='upgrade'?850:1200}/>
       </nav>}
     </main>
+    {legal&&<LegalOverlay kind={legal} english={english} inert={!!transfer} onClose={()=>navigateLegal(null)} onHome={()=>{legalRef.current=null;setLegal(null);navigate('home');}}/>}
     {active!=='home'&&<Navigation open={menuOpen} onClose={closeMenu} onNavigate={navigate}/>}
   </>;
 }

@@ -43,7 +43,7 @@ async function verifyVisitor(node:HTMLElement):Promise<string>{
 
 const diagnostics=['CONNECTION PROTOCOL // 011','SECURE CHANNEL: ACTIVE'];
 const transmission=['TRANSMISSION MODE: STANDBY','AWAITING USER INPUT_'];
-export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOpenModal,initialPlan=''}:{initialPlan?:string;assemblyActive:boolean;onOpenMenu:()=>void;menuOpen:boolean;canOpenModal:boolean}){
+export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOpenModal,onOpenLegal,initialPlan=''}:{initialPlan?:string;assemblyActive:boolean;onOpenMenu:()=>void;menuOpen:boolean;canOpenModal:boolean;onOpenLegal:(kind:'privacy'|'offer')=>void}){
   const {i18n}=useTranslation();
   const en=i18n.resolvedLanguage==='en';
   const root=useRef<HTMLElement>(null);
@@ -163,7 +163,7 @@ export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOp
       <div className="contact__logo-large" role="img" aria-label="Cyber Skills" dangerouslySetInnerHTML={{__html:titleLarge}}/>
       <div className="contact__slogan">{en?<><p><strong>Cybersecurity</strong> waits. <strong>Hackers</strong> do not.</p><p>Choose: <strong>observe</strong> or act.</p></>:<><p><strong>Кібербезпека</strong> чекає. <strong>Хакери</strong> - ні.</p><p>Обери: <strong>спостерігати</strong> <span className="contact__slogan-action">чи діяти.</span></p></>}</div>
       <div className="contact__socials"><span><a href="https://www.instagram.com/cyberfield_net?igsh=OWxncTMzeHoxeHFz" target="_blank" rel="noopener noreferrer">Instagram</a></span><span><a href="https://www.linkedin.com/company/cyberfield-net/" target="_blank" rel="noopener noreferrer">Linkedin</a></span><span><a href="https://t.me/cyberpole" target="_blank" rel="noopener noreferrer">Telegram</a></span><span><a href="https://www.facebook.com/profile.php?id=61552758282863" target="_blank" rel="noopener noreferrer">Facebook</a></span></div>
-      <div className="contact__legal"><span>© 2026 CyberField NeT. {en?'All rights reserved.':'Всі права захищено.'}</span><span><a className="contact__privacy-link" href={import.meta.env.BASE_URL+'legal/privacy.html?lang='+(en?'en':'uk')} target="_blank" rel="noopener">{en?'Privacy policy.':'Політика конфіденційності.'}</a></span><span><a className="contact__privacy-link" href={import.meta.env.BASE_URL+'legal/offer.html?lang='+(en?'en':'uk')} target="_blank" rel="noopener">{en?'Terms of offer.':'Оферта.'}</a></span></div>
+      <div className="contact__legal"><span>© 2026 CyberField NeT. {en?'All rights reserved.':'Всі права захищено.'}</span><span><a className="contact__privacy-link" href={'#legal-privacy'} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpenLegal('privacy');}}>{en?'Privacy policy.':'Політика конфіденційності.'}</a></span><span><a className="contact__privacy-link" href={'#legal-offer'} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpenLegal('offer');}}>{en?'Terms of offer.':'Оферта.'}</a></span></div>
     </div>
     
     <ConnectionModal open={modal&&canOpenModal} verified={true} onClose={close} english={en} preview={preview}/>
