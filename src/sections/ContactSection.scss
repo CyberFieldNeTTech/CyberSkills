@@ -166,3 +166,74 @@
 .contact__socials a{color:inherit;text-decoration:none;font:inherit;transition:color .3s ease;}
 .contact__socials a:is(:hover,:focus-visible){color:#DB7053;}
 .contact__socials a:focus-visible{outline:2px solid #DB7053;outline-offset:4px;}
+
+/* Figma 853:2: mobile layout only. The existing controls and entrance
+   timeline stay shared with the desktop contact section. */
+@media(max-width:700px){
+ .contact{
+  --font-main:"Curriculum Fira Code","Fira Code",monospace;
+  min-height:100svh;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));
+  background-image:none;
+ }
+ .contact__stage{width:min(350px,100%);margin:0 auto;container-type:inline-size;}
+ .contact__sector{font-size:16px;gap:16px;}
+ #contact .contact__sector span:first-child{font-size:16px;letter-spacing:-.16px;}
+ .contact .contact__previous{
+  position:absolute;inset:3px 0 auto auto;margin:0;
+  color:#AFC3CC;font-size:20px;gap:20px;
+ }
+ .contact .contact__previous svg{width:16px;height:16px;}
+ .contact__tech{position:absolute;top:55px;margin:0;font-size:10px;letter-spacing:-.6px;}
+ .contact__tech--left{left:0;}
+ .contact__tech--right{left:auto;right:0;}
+ .contact .contact__heading{
+  width:100%;margin-top:120.2px!important;font-size:clamp(21px,7.43cqi,26px);
+  letter-spacing:-.52px;
+ }
+ .contact .contact__subtitle{
+  width:100%;margin-top:22px!important;font-size:16px;letter-spacing:-.32px;
+ }
+ .contact__form{margin:79.8px 0 80px;}
+ .contact__fields{grid-template-columns:1fr;gap:32.8px;}
+ .contact__field-control{height:18.2px;line-height:18.2px;}
+ .contact__field-control::placeholder,.contact__plan-trigger{font-size:14px;letter-spacing:-.28px;}
+ .contact__plan-indicator{opacity:0;}
+ .contact__plan-trigger:is(:hover,:focus-visible) .contact__plan-indicator,
+ .contact__plan.is-open .contact__plan-indicator{opacity:1;}
+ .contact__rule{object-fit:cover;}
+ .contact__book{
+  width:100%;height:auto;min-height:35px;margin:58.8px 0 0;
+  font-size:clamp(20px,8.3683cqi,29.289px);letter-spacing:-.01em;gap:2.51cqi;
+ }
+ .contact__book img{width:clamp(24px,10.042cqi,35.146px);height:auto;}
+ .contact__book-text{padding:1.674cqi;}
+ .contact__logo-small{width:min(180px,100%);aspect-ratio:180/23;margin:0 0 9px;}
+ .contact__logo-large{
+  left:50%;width:min(390px,100vw);aspect-ratio:390/45;margin:0;transform:translateX(-50%);
+ }
+ .contact__logo-small svg,.contact__logo-large svg{height:100%;}
+ .contact .contact__slogan{
+  width:min(301px,100%);margin:79px auto 0;text-align:center;
+  font-size:14px;line-height:.9;letter-spacing:-.28px;
+ }
+ .contact__slogan p{white-space:normal;}
+ .contact__slogan-action{letter-spacing:-.7px;}
+ .contact__socials{
+  margin-top:61.8px;display:flex;flex-direction:column;align-items:center;
+  flex-wrap:nowrap;gap:23.8px;reading-flow:flex-visual;
+ }
+ .contact__socials span:nth-child(4){order:-1;}
+ .contact__socials span:first-child{order:-2;}
+ .contact__socials span{font-size:14px;letter-spacing:-.42px;}
+ .contact__legal{
+  border:0;padding:0;margin-top:79.8px;display:grid;justify-items:center;gap:16px;
+  text-align:center;
+ }
+ .contact__legal span{font-size:12px;letter-spacing:-.24px;}
+ .contact__legal span:first-child{margin-bottom:8px;}
+}
+@media(max-width:360px){
+ .contact__tech{font-size:9px;letter-spacing:-.54px;}
+ .contact .contact__previous{font-size:16px;gap:10px;}
+ .contact__sector{gap:10px;font-size:14px;}
+}
