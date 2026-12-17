@@ -616,3 +616,9 @@
  .sector-shell:has(.why-course) .why-course__navigation .is-prev .sector-nav-text{width:164px;flex:none;}
  .sector-shell:has(.why-course) .why-course__navigation:lang(en) .sector-nav-text{width:auto;}
 }
+
+/* Mobile sector 002: scrolling content, safe bottom clearance. */
+@media(max-width:700px){
+ .sector-shell:has(.why-course) .intro-overlap > .why-course > .why-course__layout{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));}
+ .why-course .why-course__icon{max-width:calc(100% - 40px);height:auto;aspect-ratio:1;}
+}
