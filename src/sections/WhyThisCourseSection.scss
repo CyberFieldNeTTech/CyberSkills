@@ -352,13 +352,13 @@
   }
 }
 
-/* Balance the English practice text inside the existing typing component. */
-.why-course__card--practice .why-course__description--en .text-type,
-.why-course__card--practice .why-course__description--en .text-type__content {
+/* Collapse spaces at line breaks without changing the letter-by-letter effect. */
+.why-course .why-course__description--en .text-type,
+.why-course .why-course__description--en .text-type__content {
   white-space: normal;
   text-wrap: balance;
 }
-.why-course__card--practice .why-course__description--en .text-type__content {
+.why-course .why-course__description--en .text-type__content {
   display: block;
 }
 
@@ -653,4 +653,35 @@
   position:absolute;inset:auto 20px 46px;max-height:none;height:auto;
   font-size:clamp(15px,1.65vw,18px);
  }
+}
+
+/* English sector 002: both labels use one text column between the plus icons. */
+@media(max-width:700px),(min-width:1101px){
+  .sector-shell:has(.why-course) .why-course__navigation:lang(en){
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr);
+    justify-items:stretch;
+    width:252px;
+    max-width:100%;
+  }
+  .sector-shell:has(.why-course) .why-course__navigation:lang(en) .why-course__nav-link{
+    display:grid;
+    grid-template-columns:16px minmax(0,1fr) 16px;
+    column-gap:20px;
+    width:100%;
+    margin:0!important;
+  }
+  .sector-shell:has(.why-course) .why-course__navigation:lang(en) .sector-nav-text{
+    grid-column:2;grid-row:1;width:auto;
+  }
+  .sector-shell:has(.why-course) .why-course__navigation:lang(en) svg{grid-row:1;}
+  .sector-shell:has(.why-course) .why-course__navigation:lang(en) .is-prev svg{grid-column:1;}
+  .sector-shell:has(.why-course) .why-course__navigation:lang(en) .is-next svg{grid-column:3;}
+}
+@media(max-width:700px){
+  .sector-shell:has(.why-course) .why-course__navigation:lang(en){height:auto;row-gap:28px;}
+  .sector-shell:has(.why-course) .why-course__navigation:lang(en) .why-course__nav-link{position:relative;inset:auto;}
+}
+@media(max-width:360px){
+  .sector-shell:has(.why-course) .why-course__navigation:lang(en) .why-course__nav-link{font-size:16px;column-gap:12px;}
 }
