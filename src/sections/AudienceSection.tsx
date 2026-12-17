@@ -40,6 +40,7 @@ export default function AudienceSection({assemblyActive,techActive}:{assemblyAct
   const sectionRef = useRef<HTMLElement>(null);
   const [reduced,setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [revealedCards,setRevealedCards] = useState<Set<string>>(() => new Set());
+  const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 700px)').matches);
   const maskReady = !reduced;
   useEffect(()=>{
     const media=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -48,11 +49,36 @@ export default function AudienceSection({assemblyActive,techActive}:{assemblyAct
     return()=>media.removeEventListener('change',sync);
   },[]);
   useEffect(()=>{
+    const mediaQuery = window.matchMedia('(max-width: 700px)');
+    const sync = () => setMobile(mediaQuery.matches);
+    sync();
+    mediaQuery.addEventListener('change',sync);
+    return () => mediaQuery.removeEventListener('change',sync);
+  },[]);
+  useEffect(()=>{
     setRevealedCards(new Set());
     if(!assemblyActive)return;
+    if(mobile){
+      const cards = Array.from(sectionRef.current?.querySelectorAll<HTMLElement>('[data-audience-card]') ?? []);
+      if(reduced || !('IntersectionObserver' in window)){
+        setRevealedCards(new Set(profiles.map(([name])=>name)));
+        return;
+      }
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if(entry.isIntersecting){
+            const name = (entry.target as HTMLElement).dataset.audienceCard;
+            if(name)setRevealedCards(current=>new Set(current).add(name));
+            observer.unobserve(entry.target);
+          }
+        });
+      },{threshold:.12,rootMargin:'0px 0px -24px 0px'});
+      cards.forEach(card=>observer.observe(card));
+      return()=>observer.disconnect();
+    }
     const timers=profiles.map(([name],i)=>window.setTimeout(()=>setRevealedCards(previous=>new Set(previous).add(name)),reduced?0:2500+i*200));
     return()=>timers.forEach(timer=>window.clearTimeout(timer));
-  },[assemblyActive,reduced]);
+  },[assemblyActive,reduced,mobile]);
 
   const motion = useRef<ReturnType<typeof createAudienceMotion> | null>(null);
   useEffect(() => {
@@ -62,8 +88,8 @@ export default function AudienceSection({assemblyActive,techActive}:{assemblyAct
     return () => { controller.dispose(); motion.current = null; };
   }, []);
   useEffect(() => {
-    motion.current?.update(active, true, revealedCards);
-  }, [active, maskReady, revealedCards]);
+    motion.current?.update(active, !mobile && maskReady, revealedCards);
+  }, [active, maskReady, revealedCards, mobile]);
   return (
     <section ref={sectionRef} className={'audience profile-sector' + (assemblyActive ? ' profile-live' : '')} id="audience" aria-labelledby="audience-title" data-cursor-theme="light">
       <h2 className="audience__sector" id="audience-title"><span>004//</span><span>{i18n.resolvedLanguage==='en'?'Who it is for':'Для кого'}</span></h2>
@@ -106,7 +132,7 @@ export default function AudienceSection({assemblyActive,techActive}:{assemblyAct
               aria-label={title} aria-expanded={expanded}
               aria-describedby={expanded ? 'audience-desc-' + name : undefined}
               onClick={event => {
-                if (!assemblyActive || (maskReady&&!revealedCards.has(name))) return;
+                if (!assemblyActive || (!mobile && maskReady&&!revealedCards.has(name))) return;
                 const desktop=event.detail!==0&&window.matchMedia('(hover: hover) and (min-width: 1101px)').matches;
                 if(desktop){
                   window.clearTimeout(leaveTimer.current);
