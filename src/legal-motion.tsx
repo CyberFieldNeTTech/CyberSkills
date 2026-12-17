@@ -1,22 +1,20 @@
 import { useCallback, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createInstance } from 'i18next';
-import { I18nextProvider } from 'react-i18next';
-import Preloader from './components/Preloader';
+import SectorTransition, { type SectorTarget } from './components/SectorTransition';
 import CustomCursor from './components/CustomCursor';
 
-const language = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'uk';
-const legalI18n = createInstance();
-void legalI18n.init({ lng: language, fallbackLng: 'uk', resources: { uk: { translation: { loading: 'Завантаження' } }, en: { translation: { loading: 'Loading' } } } });
+const offer = location.pathname.endsWith('/offer.html');
+const target: SectorTarget = { id: offer ? 'legal-offer' : 'legal-privacy', number: offer ? '02' : '01', title: offer ? 'PUBLIC OFFER' : 'PRIVACY POLICY' };
 
 function LegalMotion() {
-  const [loading, setLoading] = useState(true);
-  const reveal = useCallback(() => {}, []);
+  const [loading, setLoading] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const land = useCallback(() => {}, []);
+  const assembly = useCallback(() => {}, []);
   const complete = useCallback(() => setLoading(false), []);
-  return <I18nextProvider i18n={legalI18n}>
-    {loading && <Preloader ready onReveal={reveal} onComplete={complete} />}
+  return <>
+    {loading && <SectorTransition target={target} onLand={land} onAssembly={assembly} onComplete={complete} />}
     <CustomCursor dark />
-  </I18nextProvider>;
+  </>;
 }
 const root = document.getElementById('legal-motion');
 if (root) createRoot(root).render(<LegalMotion />);
