@@ -9,11 +9,11 @@ const subscribe = (notify: () => void) => {
 };
 
 export type UpgradeMobilePhase = 'waiting' | 'reveal' | 'instant';
-type Sequence = { phases: UpgradeMobilePhase[]; finale: boolean };
+type Sequence = { phases: UpgradeMobilePhase[]; cues: number; finale: boolean };
 
 export default function useUpgradeMobileSequence(section: RefObject<HTMLElement | null>, ready: boolean) {
   const enabled = useSyncExternalStore(subscribe, getMatch, () => false);
-  const [sequence, setSequence] = useState<Sequence>({ phases: [], finale: false });
+  const [sequence, setSequence] = useState<Sequence>({ phases: [], cues: 0, finale: false });
 
   useLayoutEffect(() => {
     const root = section.current;
@@ -23,6 +23,8 @@ export default function useUpgradeMobileSequence(section: RefObject<HTMLElement 
     const end = root.querySelector<HTMLElement>('.upgrade__mobile-tech--bottom');
     const phases: UpgradeMobilePhase[] = cards.map(() => 'waiting');
     let finale = false;
+    // Once a visual cue starts, let it finish even if the copy becomes instant.
+    let cues = 0;
     let frame = 0;
     let lastY = window.scrollY;
     let lastTime = performance.now();
@@ -48,6 +50,7 @@ export default function useUpgradeMobileSequence(section: RefObject<HTMLElement 
         const passed = bottom < height * .18;
         if (phases[i] === 'waiting' && (top <= entry || passed)) {
           phases[i] = fast || passed ? 'instant' : 'reveal';
+          if (phases[i] === 'reveal') cues |= 1 << i;
           changed = true;
         } else if (phases[i] === 'reveal' && ((fast && top < height) || passed || top >= height)) {
           phases[i] = 'instant';
@@ -59,11 +62,11 @@ export default function useUpgradeMobileSequence(section: RefObject<HTMLElement 
         finale = true;
         changed = true;
       }
-      if (changed) setSequence({ phases: [...phases], finale });
+      if (changed) setSequence({ phases: [...phases], cues, finale });
     };
 
     const schedule = () => { if (!frame) frame = requestAnimationFrame(read); };
-    setSequence({ phases: [...phases], finale });
+    setSequence({ phases: [...phases], cues, finale });
     read(lastTime);
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
@@ -74,5 +77,5 @@ export default function useUpgradeMobileSequence(section: RefObject<HTMLElement 
     };
   }, [enabled, ready, section]);
 
-  return { enabled, phases: sequence.phases, finale: sequence.finale };
+  return { enabled, phases: sequence.phases, cues: sequence.cues, finale: sequence.finale };
 }

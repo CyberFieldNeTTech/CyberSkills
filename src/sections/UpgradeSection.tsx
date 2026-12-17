@@ -47,7 +47,7 @@ const mobileTech=[
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 const smooth=(v:number)=>{const t=clamp(v);return t*t*(3-2*t);};
 
-function UpgradeCard({i,active,english,mobilePhase}:{i:number;active:boolean;english:boolean;mobilePhase?:UpgradeMobilePhase}){
+function UpgradeCard({i,active,english,mobilePhase,mobileCue}:{i:number;active:boolean;english:boolean;mobilePhase?:UpgradeMobilePhase;mobileCue?:boolean}){
  const c=cards[i],title=english?c.en:c.title,copy=english?c.enCopy:c.copy;
  const artRef=useRef<HTMLSpanElement>(null);
  const mobile=mobilePhase!==undefined,instant=mobilePhase==='instant';
@@ -66,6 +66,15 @@ function UpgradeCard({i,active,english,mobilePhase}:{i:number;active:boolean;eng
    const p=paths[index];if(!p)return;
    const length=p.getTotalLength();if(length<1)return;
    const dot=document.createElementNS(NS,'rect');dot.setAttribute('width','4');dot.setAttribute('height','4');dot.setAttribute('fill',color);dot.setAttribute('opacity','0');overlay.appendChild(dot);
+   if(mobile){
+    const cue={progress:0};
+    cycle.fromTo(cue,{progress:0},{progress:1,duration,ease:'none',immediateRender:false,onUpdate:()=>{
+     const t=cue.progress,q=p.getPointAtLength(length*(from+(to-from)*t));
+     dot.setAttribute('x',String(q.x-2));dot.setAttribute('y',String(q.y-2));
+     dot.setAttribute('opacity',String(.48*smooth(Math.min(t/.18,(1-t)/.22))));
+    }},at);
+    return;
+   }
    const v={p:from};
    const update=()=>{const q=p.getPointAtLength(length*v.p);dot.setAttribute('x',String(q.x-2));dot.setAttribute('y',String(q.y-2));};
    cycle.set(dot,{attr:{opacity:.60}},at).fromTo(v,{p:from},{p:to,duration,ease:'none',onUpdate:update,immediateRender:false},at).set(dot,{attr:{opacity:0}},at+duration);
@@ -74,6 +83,15 @@ function UpgradeCard({i,active,english,mobilePhase}:{i:number;active:boolean;eng
    const p=paths[index];if(!p)return;
    const length=p.getTotalLength();if(length<1)return;
    const line=document.createElementNS(NS,'path');line.setAttribute('d',p.getAttribute('d')||'');line.setAttribute('fill','none');line.setAttribute('stroke',color);line.setAttribute('stroke-width','1.2');line.setAttribute('stroke-dasharray',length+' '+length);line.setAttribute('stroke-dashoffset',String(length));line.setAttribute('opacity','0');overlay.appendChild(line);
+   if(mobile){
+    const cue={progress:0};
+    cycle.fromTo(cue,{progress:0},{progress:1,duration:duration+.23,ease:'none',immediateRender:false,onUpdate:()=>{
+     const t=cue.progress;
+     line.setAttribute('stroke-dashoffset',String(length*(1-smooth(t))));
+     line.setAttribute('opacity',String(.43*smooth(Math.min(t/.22,(1-t)/.3))));
+    }},at);
+    return;
+   }
    cycle.set(line,{attr:{opacity:.55, 'stroke-dashoffset':length}},at).to(line,{attr:{'stroke-dashoffset':0},duration,ease:'none'},at).to(line,{attr:{opacity:0},duration:.3},at+duration+.15);
   };
   switch(i){
@@ -91,11 +109,11 @@ function UpgradeCard({i,active,english,mobilePhase}:{i:number;active:boolean;eng
   observer?.observe(root);
   return()=>{observer?.disconnect();cycle.kill();overlay.remove();};
  },[i,mobile]);
- return <article className={'upgrade__card tone-'+c.tone+(active?' is-active':'')} data-cursor-theme={c.tone==='dark'?'dark':'light'} data-mobile-phase={mobilePhase}>
+ return <article className={'upgrade__card tone-'+c.tone+(active?' is-active':'')} data-cursor-theme={c.tone==='dark'?'dark':'light'} data-mobile-phase={mobilePhase} data-mobile-cue={mobileCue||undefined}>
   <span className="upgrade__code">UPG {String(i+1).padStart(3,'0')}</span>
   <span ref={artRef} className="upgrade__art" aria-hidden="true" dangerouslySetInnerHTML={{__html:arts[i]}}/>
   <h3>{instant?title:<HeroDecode text={title} active={active} delay={mobile?570:720} step={mobile?17:28} interval={mobile?24:40} scrambleTime={mobile?100:160} highlight={false} noiseColor={c.tone==='dark'?'#AFC3CC':'#607986'}/>}</h3>
-  <div className="upgrade__copy">{instant?copy:<TextType text={copy} active={active} initialDelay={mobile?790:1120} typingSpeed={mobile?9:16}/>}</div>
+  <div className="upgrade__copy"><TextType text={copy} active={active&&!instant} initialVisible={instant?Array.from(copy).length:0} initialDelay={mobile?790:1120} typingSpeed={mobile?9:16}/></div>
  </article>
 }
 export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}){
@@ -188,9 +206,10 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
      <div className="upgrade__fallback-graph" aria-hidden="true"/>
      {cards.map((_,j)=>{
       const phase=mobileSequence.enabled?(mobileSequence.phases[j]??'waiting'):undefined;
+      const cue=mobileSequence.enabled&&!!(mobileSequence.cues&(1<<j));
       return <Fragment key={j}>
-       {j>0&&<div className="upgrade__connector" data-signal={phase==='reveal'?true:undefined} aria-hidden="true"><span className="upgrade__pulse"/></div>}
-       <UpgradeCard i={j} english={english} mobilePhase={phase} active={phase?assemblyActive&&phase!=='waiting':!!(mask&(1<<j))}/>
+       {j>0&&<div className="upgrade__connector" data-signal={cue||undefined} aria-hidden="true"><span className="upgrade__pulse"/></div>}
+       <UpgradeCard i={j} english={english} mobilePhase={phase} mobileCue={cue} active={phase?assemblyActive&&phase!=='waiting':!!(mask&(1<<j))}/>
       </Fragment>;
      })}
     </div>

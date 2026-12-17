@@ -157,46 +157,46 @@
 
 .upgrade__pulse{display:none;}
 
-/* Mobile corridor: each incoming signal leads the panel, then the art and copy. */
+/* Keep the artwork anchored. Only light and the signal move, never the card or its SVG. */
 @media(max-width:700px) and (prefers-reduced-motion:no-preference){
- .upgrade__card[data-mobile-phase]{
-  --corridor-yaw:10deg;
-  --corridor-delay:85ms;
-  --corridor-art-x:20px;
+ .upgrade__card[data-mobile-phase]{isolation:isolate;}
+ .upgrade__card[data-mobile-cue]::before{
+  --corridor-origin:-20%;
+  --corridor-destination:120%;
+  --corridor-sheen:rgba(96,121,134,.13);
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(112deg,transparent 20%,var(--corridor-sheen) 48%,transparent 72%) no-repeat;
+  background-size:64% 100%;
+  opacity:0;
+  animation:upgrade-mobile-sheen 720ms cubic-bezier(.36,0,.24,1) both;
  }
- .upgrade__card[data-mobile-phase]:nth-of-type(even){--corridor-yaw:-10deg;}
- .upgrade__card[data-mobile-phase]:first-of-type{--corridor-delay:0ms;}
- .upgrade__card[data-mobile-phase="waiting"] .upgrade__art{transform:translate3d(calc(-1 * var(--corridor-art-x)),90px,0);}
- .upgrade__card[data-mobile-phase="reveal"]{
-  animation:upgrade-mobile-panel 460ms cubic-bezier(.2,.72,.24,1) var(--corridor-delay) backwards;
+ .upgrade__card[data-mobile-cue]:nth-of-type(even)::before{
+  --corridor-origin:120%;
+  --corridor-destination:-20%;
  }
- .upgrade__card[data-mobile-phase="reveal"] .upgrade__art{
-  animation:upgrade-mobile-art 415ms cubic-bezier(.22,1,.36,1) calc(var(--corridor-delay) + 60ms) backwards;
+ .upgrade__card[data-mobile-cue].tone-dark::before{
+  --corridor-sheen:rgba(175,195,204,.14);
+ }
+ .upgrade__card[data-mobile-cue].tone-accent::before{
+  --corridor-sheen:rgba(241,246,244,.18);
  }
  .upgrade__connector[data-signal] .upgrade__pulse{
   display:block;position:absolute;z-index:1;left:calc(50% - 2px);top:0;width:5px;height:5px;
-  pointer-events:none;background:#DB7053;opacity:0;
-  animation:upgrade-mobile-signal 410ms cubic-bezier(.34,0,.25,1) both;
+  pointer-events:none;background:#DB7053;box-shadow:0 0 7px rgba(219,112,83,.36);opacity:0;
+  animation:upgrade-mobile-signal 480ms cubic-bezier(.38,0,.26,1) both;
  }
  .upgrade__mobile-tech--bottom[data-finale] .technical-rows__row:last-child > [data-tech-row]{
   animation:upgrade-mobile-finale 620ms ease-out both;
  }
 }
-@media(max-width:359px) and (prefers-reduced-motion:no-preference){
- .upgrade__card[data-mobile-phase]{--corridor-art-x:0px;}
-}
-@keyframes upgrade-mobile-panel{
- from{transform:perspective(900px) translate3d(0,12px,-24px) rotateY(var(--corridor-yaw));opacity:.58;}
- to{transform:none;opacity:1;}
-}
-@keyframes upgrade-mobile-art{
- from{transform:translate3d(calc(-1 * var(--corridor-art-x)),90px,0);}
- to{transform:none;}
+@keyframes upgrade-mobile-sheen{
+ 0%{background-position:var(--corridor-origin) center;opacity:0;}
+ 30%,58%{opacity:1;}
+ 100%{background-position:var(--corridor-destination) center;opacity:0;}
 }
 @keyframes upgrade-mobile-signal{
  0%{transform:translateY(0);opacity:0;}
- 16%{opacity:1;}
- 65%{opacity:1;}
+ 26%,56%{opacity:.9;}
  100%{transform:translateY(35px);opacity:0;}
 }
 @keyframes upgrade-mobile-finale{
