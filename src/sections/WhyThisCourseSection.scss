@@ -604,3 +604,11 @@
  .why-course .course-hud__title-large {font-size:25px;}
  .why-course .why-course__navigation .why-course__nav-link {font-size:16px;gap:12px;}
 }
+
+/* Figma 836:5651 — mobile navigation geometry, centered as a group. */
+@media(max-width:700px){
+ .sector-shell:has(.why-course) .why-course__navigation{width:252px;max-width:100%;align-self:center;align-items:flex-start;gap:28px;margin-top:60px;margin-bottom:0;}
+ .sector-shell:has(.why-course) .why-course__navigation .why-course__nav-link{font-size:16px;line-height:16px;gap:20px;}
+ .sector-shell:has(.why-course) .why-course__navigation .is-next{margin-left:0;}
+ .sector-shell:has(.why-course) .why-course__navigation .is-prev{margin-left:40px;}
+}
