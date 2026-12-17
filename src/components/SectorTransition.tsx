@@ -6,6 +6,9 @@ export type SectorTarget = { id: string; number: string; title: string; from?: s
 type Props = {target:SectorTarget;onLand:(id:string)=>void;onAssembly:()=>void;onComplete:(id:string)=>void};
 
 export default function SectorTransition({target,onLand,onAssembly,onComplete}:Props) {
+  const documentTarget=target.id.startsWith('legal-');
+  const legalTransfer=documentTarget||!!target.from?.startsWith('legal-');
+  const fullNumber=(documentTarget?'DOCUMENT ':'SECTOR ')+target.number+'//';
   const root=useRef<HTMLDivElement>(null);
   const canvas=useRef<HTMLCanvasElement>(null);
   const identity=useRef<HTMLDivElement>(null);
@@ -19,7 +22,7 @@ export default function SectorTransition({target,onLand,onAssembly,onComplete}:P
     document.body.style.overflow='hidden';
     let w=0,h=0,ratio=1;
     const state={time:0};
-    const contact=target.id==='contact';
+    const contact=target.id==='contact'&&!legalTransfer;
     const clamp=(n:number)=>Math.max(0,Math.min(1,n));
     const smooth=(n:number)=>{const t=clamp(n);return t*t*(3-2*t);};
     const step=80;
@@ -46,7 +49,7 @@ export default function SectorTransition({target,onLand,onAssembly,onComplete}:P
         ctx.strokeStyle=contact?'#AFC3CC':'#607986';ctx.lineWidth=1;
         ctx.beginPath();ctx.moveTo(px+.5,py+height);ctx.lineTo(px+.5,py+.5);ctx.lineTo(px+width,py+.5);ctx.stroke();
         const edge=Math.max(Math.sin(Math.PI*close)*(1-open),Math.sin(Math.PI*open));
-        if(edge>.08&&!(target.from==='contact'&&target.id==='support')){
+        if(!legalTransfer&&edge>.08&&!(target.from==='contact'&&target.id==='support')){
           ctx.globalAlpha=edge*.75;
           ctx.strokeStyle='#AFC3CC';
           ctx.beginPath();ctx.moveTo(px+.5,py+.5);ctx.lineTo(px+Math.min(width,24),py+.5);ctx.stroke();
@@ -72,7 +75,6 @@ export default function SectorTransition({target,onLand,onAssembly,onComplete}:P
     resize();
     window.addEventListener('resize',resize);
     const scope=gsap.context(()=>{
-      const fullNumber='SECTOR '+target.number+'//';
       const n={value:0},s={value:0};
       const tl=gsap.timeline({onComplete:()=>onComplete(target.id)});
       tl.set(node,{opacity:1},0)
@@ -95,11 +97,11 @@ export default function SectorTransition({target,onLand,onAssembly,onComplete}:P
       if(!ctx)tl.to(node,{opacity:0,duration:.60},contact?2.72:3.00);
     },node);
     return()=>{scope.revert();window.removeEventListener('resize',resize);document.body.style.overflow=oldOverflow;};
-  },[target,onLand,onAssembly,onComplete]);
+  },[target,onLand,onAssembly,onComplete,fullNumber,legalTransfer]);
   return <div ref={root} className="sector-transfer" data-cursor-theme="dark" role="status" aria-label={target.title} style={{background:'transparent'}}>
     <canvas ref={canvas} aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'}}/>
     <div ref={identity} aria-hidden="true" style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:20,opacity:0,clipPath:'inset(0 0 0 0)',padding:'0 24px',textAlign:'center'}}>
-      <span style={{color:'#DB7053',fontSize:'clamp(16px,1.3vw,24px)',display:'grid'}}><span style={{gridArea:'1/1',visibility:'hidden'}}>SECTOR {target.number}//</span><span ref={number} style={{gridArea:'1/1'}}/></span>
+      <span style={{color:'#DB7053',fontSize:'clamp(16px,1.3vw,24px)',display:'grid'}}><span style={{gridArea:'1/1',visibility:'hidden'}}>{fullNumber}</span><span ref={number} style={{gridArea:'1/1'}}/></span>
       <span style={{fontSize:'clamp(28px,5.2vw,86px)',lineHeight:1,letterSpacing:'-.06em',display:'grid'}}><span style={{gridArea:'1/1',visibility:'hidden'}}>{target.title}</span><span ref={title} style={{gridArea:'1/1'}}/></span>
     </div>
   </div>;

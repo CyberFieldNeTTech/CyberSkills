@@ -91,7 +91,7 @@ export default function App(){
     legalDestination.current=kind;
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){legalRef.current=kind;setLegal(kind);return;}
     lock.current=true;
-    setTransfer({id:kind?'legal-'+kind:'contact',from:legalRef.current?'legal-'+legalRef.current:'contact',number:kind?(kind==='privacy'?'01':'02'):'011',title:kind?(kind==='privacy'?'PRIVACY POLICY':'PUBLIC OFFER'):'CONNECTION PROTOCOL'});
+    setTransfer({id:kind?'legal-'+kind:'contact',from:legalRef.current?'legal-'+legalRef.current:'contact',number:kind?(kind==='privacy'?'001':'002'):'011',title:kind?(kind==='privacy'?'PRIVACY POLICY':'PUBLIC OFFER'):'CONNECTION PROTOCOL'});
   },[]);
   useEffect(()=>{
     const onHistory=()=>{
