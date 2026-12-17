@@ -290,8 +290,9 @@
   .curriculum-journey .module-card__code {
     left:var(--mobile-inset);top:40px;font-size:12px;letter-spacing:-.72px;
   }
-  .curriculum-journey .module-card__control:not(.is-return) {
-    left:var(--mobile-inset);right:auto;top:72px;font-size:16px;letter-spacing:-.48px;
+  .curriculum-journey .module-card__control:not(.is-return),
+  .curriculum-journey .module-card.tone-accent .module-card__control:not(.is-return) {
+    left:var(--mobile-inset);right:auto;top:72px;font-size:16px;letter-spacing:-.48px;text-align:left;
   }
   .curriculum-journey .module-card__art-layer {
     left:50%;top:calc(50% - 6px);width:400px;height:400px;
