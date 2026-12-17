@@ -117,14 +117,14 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
         const a=ease((q-.24)/.28),b=ease((q-.42)/.28),spreadA=ease((q-.39)/.25),spreadB=ease((q-.52)/.25);
         const cards=[{node:card,enter:a,spread:spreadA,sign:-1,start:.24},{node:second,enter:b,spread:spreadB,sign:1,start:.42}];
         cards.forEach(({node,enter,spread,sign,start},j)=>{
-          if(narrow){const phase=clamp(q*2-j);enter=ease((phase-.12)/.32);spread=enter;start=j*.5+.06;}
+          if(narrow){const phase=clamp(q*2-j);enter=ease((phase-.04)/.16);spread=enter;start=j*.5+.02;}
           const scale=enter>=.9999?1:Math.exp(Math.log(.12)*(1-enter));
           const offset=sign*(span*.5*spread+state.exit*(narrow?sceneHeight*.38:sceneWidth*.38));
           const alpha=narrow?ease((q-start)/.10)*(j===0?1-ease((q-.43)/.07):1):ease((q-start)/.15);
           const snap=(v:number)=>Math.round(v*devicePixelRatio)/devicePixelRatio;
           const x=snap((sceneWidth-cardWidth)/2+(narrow?0:offset));
           const y=snap(narrow?140:(sceneHeight-cardHeight)/2);
-          const resting=scale===1&&spread>=.9999&&state.exit===0;
+          const resting=scale===1&&spread>=.9999&&(narrow||state.exit===0);
           // Fully revealed cards use ordinary layout, not a resampled GPU scale layer.
           const left=(resting?x:0)+'px',top=(resting?y:0)+'px';
           const transform=resting?'none':'translate3d('+x+'px,'+y+'px,0) scale('+scale+')';
