@@ -8,6 +8,7 @@ import AudienceSection from './sections/AudienceSection';
 import CourseProgramSection from './sections/CourseProgramSection';
 import { normalizeLegacySectorUrl, readLegal, readSector, sectorHistoryUrl, sectorHref } from './sectorRoutes';
 import { syncPageMetadata } from './i18n';
+import { defaultSiteLanguage } from './sectorPages';
 import LearningProcessSection from './sections/LearningProcessSection';
 import UpgradeSection from './sections/UpgradeSection';
 import MentorSection from './sections/MentorSection';
@@ -126,7 +127,7 @@ export default function App(){
   useLayoutEffect(()=>{
     window.scrollTo({top:0,behavior:'instant'});
   },[active]);
-  useLayoutEffect(()=>{ syncPageMetadata(i18n.resolvedLanguage ?? 'uk'); },[active,i18n.resolvedLanguage]);
+  useLayoutEffect(()=>{ syncPageMetadata(i18n.resolvedLanguage ?? defaultSiteLanguage); },[active,i18n.resolvedLanguage]);
   const finishTransfer=useCallback((id:string)=>{
     lock.current=false;setTransfer(null);
     requestAnimationFrame(()=>{

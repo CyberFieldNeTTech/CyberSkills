@@ -15,6 +15,7 @@ export const sectorPages = {
 
 export type SectorId = keyof typeof sectorPages;
 export type SiteLanguage = 'uk' | 'en';
+export const defaultSiteLanguage = 'en';
 export const sectorIds = Object.keys(sectorPages) as SectorId[];
 export const isSectorId = (id: string): id is SectorId => Object.hasOwn(sectorPages, id);
 export const sectorPath = (id: SectorId) => sectorPages[id].slug ? sectorPages[id].slug + '/' : '';

@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { sectorIds, sectorMetadata, sectorPath } from './src/sectorPages';
+import { defaultSiteLanguage, sectorIds, sectorMetadata, sectorPath } from './src/sectorPages';
 
 const escapeAttribute = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -17,7 +17,7 @@ export default defineConfig({
         }
         for (const id of sectorIds) {
           if (id === 'home') continue;
-          const { title, description, canonical } = sectorMetadata(id, 'uk');
+          const { title, description, canonical } = sectorMetadata(id, defaultSiteLanguage);
           const html = main.source
             .replace(/<title>[^<]*<\/title>/, '<title>' + escapeAttribute(title) + '</title>')
             .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="' + escapeAttribute(description) + '" />')
