@@ -392,3 +392,9 @@
  .course-benefits .course-benefits__number{left:clamp(4px,calc((100vw - 340px)*.36),18px);}
  .course-benefits .course-benefits__year{left:clamp(52px,calc(66px - (390px - 100vw)*.35),66px);}
 }
+
+@media(max-width:700px){
+ .course-benefits .tile--access .course-benefits__stat-label:lang(uk){font-size:clamp(12px,calc((100vw - 114px)/17),16px);white-space:nowrap;}
+ .course-benefits .tile--access .course-benefits__stat-label:lang(uk) .text-type,
+ .course-benefits .tile--access .course-benefits__stat-label:lang(uk) .text-type__content{white-space:nowrap;}
+}
