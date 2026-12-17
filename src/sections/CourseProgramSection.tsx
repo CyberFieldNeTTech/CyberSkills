@@ -133,6 +133,7 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
           if(node.style.transform!==transform)node.style.transform=transform;
           const hint=resting?'auto':'transform';
           if(node.style.willChange!==hint)node.style.willChange=hint;
+          if(narrow)node.style.visibility=alpha>.001?'visible':'hidden';else node.style.visibility='';
           const opacity=String(alpha);if(node.style.opacity!==opacity)node.style.opacity=opacity;
           const inert=!state.visible||state.exit>.05||enter<.98||alpha<.98;if(node.inert!==inert)node.inert=inert;
           // One-shot typing: never reset printed characters during reverse scroll or small scroll fluctuations.
@@ -155,7 +156,8 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
       void import('../portal-3d/journey-engine.js').then(module=>{
         if(!disposed&&!unmountEngine&&!media.matches)unmountEngine=module.mountPortalJourney(layers,(i:number)=>{
           const state=timeline(i);
-          return {...state,local:narrow?(state.local<.5?state.local*2:(state.local-.5)*2):state.local,global:current,visible:visible};
+          const phase=narrow?(state.local<.5?state.local*2:(state.local-.5)*2):state.local;
+          return {...state,local:narrow?Math.min(phase,.66):phase,global:current,visible:visible};
         });
       }).catch(error=>{engineFailed=true;if(!disposed)console.warn('Portal WebGL unavailable; SVG fallback retained',error);}).finally(()=>{loadingEngine=false;});
     };
