@@ -312,3 +312,16 @@
 }
 
 @media(max-width:650px){.curriculum-journey .module-card__art-layer{height:400px;top:calc(50% - 6px);transform:translate(-50%,-50%);}.curriculum-journey .module-card__description{margin:0;}.curriculum-journey .module-card h3{line-height:26.4px;margin-bottom:19.6px;white-space:nowrap;}.curriculum-journey .module-card__topics{inset:40px 36px 40px;height:auto;gap:8px;}.curriculum-journey .module-card__system{height:calc(100% - 96px);}}
+
+/* Exact front reference 839:2: card x20 y130 w350 h502. */
+@media(max-width:650px){
+ .curriculum-journey .module-card__art-layer {left:50%;top:calc(50% - 6px);width:400px;height:400px;transform:translate(-50%,-50%);opacity:.15;overflow:hidden;}
+ .curriculum-journey .module-card__art-layer .module-card__art {display:block;width:400px;height:400px;object-fit:contain;max-width:none;}
+ .curriculum-journey .module-card__copy {top:auto;bottom:40px;left:40px;right:40px;}
+ .curriculum-journey .module-card--1 .module-card__copy {top:347px;bottom:auto;}
+ .curriculum-journey .module-card h3 {white-space:normal;font:500 22px/1.2 var(--font-main);letter-spacing:-1.1px;margin:0 0 19.6px;}
+ .curriculum-journey .module-card p.module-card__description {font:400 18px/1.3 var(--font-main);letter-spacing:-.54px;white-space:normal;}
+ .curriculum-journey .curriculum__hud--7 {top:665px;left:20px;}
+ .curriculum-journey .scroll-down-hint--curriculum {position:absolute;left:260px;top:18px;white-space:nowrap;}
+ .sector-shell--curriculum .sector-shell__controls {position:fixed;left:50%;right:auto;bottom:20px;transform:translateX(-50%);margin:0;width:250px;height:60px;gap:28px;}
+}
