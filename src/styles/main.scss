@@ -268,3 +268,13 @@ main { position:relative; overflow-x:clip; }
 .contact .contact__previous:is(:hover,:focus-visible,:active) .menu-plus path{fill:#AFC3CC;}
 .contact .contact__previous:not(:hover):not(:focus-visible):not(:active){color:#AFC3CC;}
 .contact .contact__previous:not(:hover):not(:focus-visible):not(:active) .menu-plus path{fill:#DB7053;}
+
+/* Sector 004 mobile navigation — Figma 836:5624–5630. */
+@media(max-width:700px){
+ .sector-shell:has(> .audience) > .sector-shell__controls {
+ position:relative;bottom:auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;flex-wrap:nowrap;width:252px;height:60px;gap:28px;margin:0 auto 20px;padding:0;background:transparent;
+ }
+ .sector-shell:has(> .audience) > .sector-shell__controls .sector-shell__link {font:400 20px/.8 var(--font-pixel);letter-spacing:-.2px;gap:20px;}
+ .sector-shell:has(> .audience) > .sector-shell__controls .is-prev {margin-left:40px;}
+ .sector-shell:has(> .audience) > .sector-shell__controls svg {width:16px;height:16px;flex:none;}
+}
