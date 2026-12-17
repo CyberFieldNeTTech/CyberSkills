@@ -567,3 +567,40 @@
  .sector-shell .intro-overlap > .why-course > .why-course__layout{padding-bottom:20px;}
  .sector-shell .why-course__navigation{margin-bottom:0;padding-bottom:0;}
 }
+
+/* Mobile Figma 837:2 — sector 002 only. Preserve existing module motion. */
+@media(max-width:700px){
+ .sector-shell:has(.why-course) .intro-overlap > .why-course > .why-course__layout {
+   display:flex;flex-direction:column;align-items:stretch;gap:0;
+   padding:75px 20px 20px;min-height:0;height:auto;
+ }
+ .why-course .why-course__sector {top:20px;left:20px;height:21px;gap:20px;font-size:16px;}
+ .sector-shell:has(.why-course) .sector-shell__menu--about {position:absolute;top:20px;right:20px;height:21px;font-size:20px;gap:20px;padding:0;}
+ .why-course.knowledge-sector .why-course__layout > .why-course__system--2,
+ .why-course.knowledge-sector .why-course__layout > .why-course__system--3 {
+   font-size:10px;line-height:13px;letter-spacing:-.6px;color:#D7E1E5;
+ }
+ .why-course .why-course__cards {position:static;display:grid;grid-template-columns:minmax(0,1fr);width:100%;margin:40px 0 0;gap:12px;}
+ .why-course .why-course__card {grid-column:1;grid-row:auto;height:438px;min-height:438px;aspect-ratio:auto;border-radius:12px;}
+ .why-course .why-course__icon {top:195px;left:50%;width:270px;height:270px;transform:translate(-50%,-50%);}
+ .why-course .why-course__card-title {top:368px;bottom:auto;left:20px;right:20px;font-size:20px;line-height:26px;letter-spacing:-.6px;}
+ .why-course .why-course__card-line {top:408px;bottom:auto;left:20px;right:66px;}
+ .why-course .why-course__slashes--bottom {top:397px;bottom:auto;right:20px;}
+ .why-course .why-course__description {top:auto;bottom:44px;left:20px;right:20px;width:auto;max-width:none;font-size:18px;}
+ .why-course.knowledge-sector .why-course__layout > .why-course__system--3 {margin-top:32px!important;}
+ .why-course .why-course__logo {position:relative;align-self:flex-start;left:auto;top:auto;bottom:auto;width:330px;max-width:100%;height:240px;margin:32px 0 0;}
+ .why-course .why-course__logo-text {left:110px;top:94px;}
+ .why-course .course-hud__title-small {font-size:20px;}
+ .why-course .course-hud__title-large {font-size:30px;}
+ .sector-shell:has(.why-course) .why-course__navigation {position:static;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:30px;margin:20px 0 0;padding:0;}
+ .why-course .why-course__navigation .why-course__nav-link {font-size:20px;line-height:16px;gap:20px;}
+ .why-course .why-course__navigation .why-course__nav-link svg {width:16px;height:16px;}
+}
+@media(max-width:360px){
+ .why-course .why-course__sector {gap:8px;font-size:14px;}
+ .sector-shell:has(.why-course) .sector-shell__menu--about {font-size:16px;gap:8px;}
+ .why-course .why-course__card-title {font-size:18px;}
+ .why-course .why-course__logo-text {left:90px;}
+ .why-course .course-hud__title-large {font-size:25px;}
+ .why-course .why-course__navigation .why-course__nav-link {font-size:16px;gap:12px;}
+}
