@@ -18,8 +18,32 @@ export default function SectorTransition({target,onLand,onAssembly,onComplete}:P
     const node=root.current, surface=canvas.current, label=identity.current;
     if(!node||!surface||!label)return;
     const ctx=surface.getContext('2d');
-    const oldOverflow=document.body.style.overflow;
-    document.body.style.overflow='hidden';
+    const body=document.body.style;
+    const oldOverflow=body.overflow;
+    const mobile=matchMedia('(max-width: 700px), (max-width: 1000px) and (hover: none) and (pointer: coarse) and (orientation: landscape)').matches;
+    const viewport=mobile?window.visualViewport:null;
+    const scrollX=window.scrollX,scrollY=window.scrollY;
+    const oldPosition=body.position,oldInset=[body.top,body.left,body.right] as const;
+    let lockedBody=false;
+    const blockScroll=(event:Event)=>{if(event.cancelable)event.preventDefault();};
+    body.overflow='hidden';
+    if(mobile){
+      node.classList.add('sector-transfer--mobile');
+      node.addEventListener('touchmove',blockScroll,{passive:false});
+      node.addEventListener('wheel',blockScroll,{passive:false});
+    }
+    const land=()=>{
+      if(mobile){
+        // Freeze the new page while the canvas fully covers it. Waiting until
+        // now also prevents the outgoing scroll-driven scene from jumping.
+        lockedBody=true;
+        body.position='fixed';
+        body.top=legalTransfer?-scrollY+'px':'0px';
+        body.left='0';
+        body.right='0';
+      }
+      onLand(target.id);
+    };
     let w=0,h=0,ratio=1;
     const state={time:0};
     const contact=target.id==='contact'&&!legalTransfer;
@@ -68,12 +92,25 @@ export default function SectorTransition({target,onLand,onAssembly,onComplete}:P
       ctx.globalAlpha=1;
     };
     const resize=()=>{
-      w=window.innerWidth;h=window.innerHeight;ratio=Math.min(window.devicePixelRatio||1,2);
-      surface.width=Math.round(w*ratio);surface.height=Math.round(h*ratio);
+      ratio=Math.min(window.devicePixelRatio||1,2);
+      if(mobile){
+        // Safari's toolbar can change the visible height independently of
+        // innerHeight. Measure the actual cover, then draw to its edges.
+        const visibleHeight=viewport?viewport.height+viewport.offsetTop:window.innerHeight;
+        node.style.setProperty('--transfer-visible-height',Math.ceil(visibleHeight)+'px');
+        const rect=node.getBoundingClientRect();
+        w=rect.width;h=rect.height;
+      }else{
+        w=window.innerWidth;h=window.innerHeight;
+      }
+      surface.width=mobile?Math.ceil(w*ratio):Math.round(w*ratio);
+      surface.height=mobile?Math.ceil(h*ratio):Math.round(h*ratio);
       ctx?.setTransform(ratio,0,0,ratio,0,0);render();
     };
     resize();
     window.addEventListener('resize',resize);
+    viewport?.addEventListener('resize',resize);
+    viewport?.addEventListener('scroll',resize);
     const scope=gsap.context(()=>{
       const n={value:0},s={value:0};
       const tl=gsap.timeline({onComplete:()=>onComplete(target.id)});
@@ -81,7 +118,7 @@ export default function SectorTransition({target,onLand,onAssembly,onComplete}:P
         .set(label,{opacity:0},0)
         .to(state,{time:3.6,duration:3.6,ease:'none',onUpdate:render},0)
         .set(node,{background:ctx?'transparent':'#172B36'},.70)
-        .call(()=>onLand(target.id),[],.72)
+        .call(land,[],.72)
         .to(label,{opacity:1,duration:.15,ease:'none'},.75)
         .to(n,{value:fullNumber.length,duration:.25,ease:'none',onUpdate:()=>{if(number.current)number.current.textContent=fullNumber.slice(0,Math.floor(n.value));}},.75)
         .to(s,{value:target.title.length,duration:.50,ease:'none',onUpdate:()=>{if(title.current)title.current.textContent=target.title.slice(0,Math.floor(s.value));}},.95)
@@ -96,7 +133,22 @@ export default function SectorTransition({target,onLand,onAssembly,onComplete}:P
       }
       if(!ctx)tl.to(node,{opacity:0,duration:.60},contact?2.72:3.00);
     },node);
-    return()=>{scope.revert();window.removeEventListener('resize',resize);document.body.style.overflow=oldOverflow;};
+    return()=>{
+      scope.revert();
+      window.removeEventListener('resize',resize);
+      viewport?.removeEventListener('resize',resize);
+      viewport?.removeEventListener('scroll',resize);
+      node.removeEventListener('touchmove',blockScroll);
+      node.removeEventListener('wheel',blockScroll);
+      node.classList.remove('sector-transfer--mobile');
+      node.style.removeProperty('--transfer-visible-height');
+      body.overflow=oldOverflow;
+      if(lockedBody){
+        body.position=oldPosition;
+        [body.top,body.left,body.right]=oldInset;
+        window.scrollTo({left:legalTransfer?scrollX:0,top:legalTransfer?scrollY:0,behavior:'instant'});
+      }
+    };
   },[target,onLand,onAssembly,onComplete,fullNumber,legalTransfer]);
   return <div ref={root} className="sector-transfer" data-cursor-theme="dark" role="status" aria-label={target.title} style={{background:'transparent'}}>
     <canvas ref={canvas} aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'}}/>

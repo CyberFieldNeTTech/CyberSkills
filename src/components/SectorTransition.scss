@@ -27,3 +27,12 @@
   }
   @media(max-width:700px){.sector-transfer__coordinate{padding:18px 22px;gap:8px;}}
 }
+
+/* A mobile transition covers the visual viewport even as browser chrome moves. */
+.sector-transfer--mobile {
+  bottom:auto;
+  height:100%;
+  height:max(100dvh,var(--transfer-visible-height,0px));
+  overscroll-behavior:none;
+  touch-action:none;
+}
