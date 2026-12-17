@@ -45,6 +45,7 @@ export default function MentorSection({assemblyActive}:{assemblyActive:boolean})
   if(!assemblyActive||!loaded)return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const narrow=matchMedia('(max-width:1000px)').matches;
+  const phone=matchMedia('(max-width:700px)').matches;
   if(reduced){setNameActive(true);setTypingStage(2);setClosingActive(true);return;}
   const scope=gsap.context(()=>{
    const tl=gsap.timeline();
@@ -53,7 +54,7 @@ export default function MentorSection({assemblyActive}:{assemblyActive:boolean})
    const paragraphs=gsap.utils.toArray<HTMLElement>('.mentor__paragraph');
    const image=frame.querySelector('.mentor__image');
    const shift=narrow?0:245*(frame.offsetWidth/378);
-   tl.set(frame,{visibility:'visible',x:shift,y:narrow?0:-(frame.offsetHeight*.035),scale:narrow?1:1.13},0)
+   tl.set(frame,{visibility:'visible',x:shift,y:phone?-(frame.offsetHeight*.018):narrow?0:-(frame.offsetHeight*.035),scale:phone?1.08:narrow?1:1.13},0)
      .set(tiles,{opacity:0,clipPath:'inset(0 100% 0 0)'},0)
      .set(markers,{opacity:0,scale:.75},0)
      .set(image,{opacity:0},0)
@@ -80,7 +81,7 @@ export default function MentorSection({assemblyActive}:{assemblyActive:boolean})
   <div className="mentor__composition">
    <div ref={profile} className="mentor__portrait">
     <img className="mentor__image" src={portrait} alt={english?'Olha Hunko, cybersecurity mentor':'Ольга Гунько, ментор з кібербезпеки'} onLoad={()=>setLoaded(true)} ref={img=>{if(img?.complete&&img.naturalWidth)setLoaded(true);}}/>
-    <div className="mentor__tiles" aria-hidden="true">{Array.from({length:20},(_,i)=><span className="mentor__tile" key={i} style={{left:(i%4)*25+'%',top:Math.floor(i/4)*20+'%',backgroundPosition:((i%4)/3*100)+'% '+(Math.floor(i/4)/4*100)+'%',backgroundImage:'url("'+portrait+'")'}}/>)}</div>
+    <div className="mentor__tiles" aria-hidden="true">{Array.from({length:20},(_,i)=><span className="mentor__tile" key={i} style={{left:(i%4)*25+'%',top:Math.floor(i/4)*20+'%','--mentor-tile-x':((i%4)/3*100)+'%','--mentor-tile-y':(Math.floor(i/4)/4*100)+'%',backgroundImage:'url("'+portrait+'")'} as CSSProperties}/>)}</div>
     {['tl','tr','bl','br'].map(c=><i key={c} className={'mentor__corner mentor__corner--'+c} aria-hidden="true"/>)}
     <div className="mentor__portrait-hud mentor__portrait-top"><span>PROFILE : 001</span><b>///</b></div>
     <div className="mentor__portrait-hud mentor__portrait-bottom"><span>CF-NET / VERIFIED EXPERT</span><span>008//</span></div>
