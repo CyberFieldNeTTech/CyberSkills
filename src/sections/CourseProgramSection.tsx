@@ -30,10 +30,12 @@ const systemBoxes=[[44,58,468,564],[55,35,446,611],[55,58,446,564],[85,58,387,56
 const cq=(n:number)=>n/556*100+'cqw';
 
 function ModuleCard({index,active}:{index:number;active:boolean}){
-  const {t}=useTranslation();
+  const {t,i18n}=useTranslation();
   const [shown,setShown]=useState(false);
   const key='curriculum.modules.'+(index+1);
   const title=t(key+'.title');
+  const mobileDescriptions=["основи цифрової безпеки та\nпринципи захисту сучасних\nінформаційних систем","захист персональних даних\nта акаунтів, безпека\nособистих цифрових пристроїв","принципи роботи комп’ютерних\nмереж та інструменти їх\nцифрового захисту","аналіз кіберзагроз та\nвразливостей, вивчення\nметодів етичного хакінгу","сучасні технології захисту\nбізнесу та безпека\nкорпоративних ресурсів","практичний аналіз\nкіберінцидентів та реалізація\nфінального проєкту"];
+  const mobileDescription=i18n.resolvedLanguage?.startsWith('uk') ? mobileDescriptions[index] : t(key+'.description').replace(/\s+/g,' ').trim();
   const label='MODULE : '+pad(index+1);
   const view=t('curriculum.view');
   const list=t(key+'.topics',{returnObjects:true}) as string[];
@@ -45,7 +47,7 @@ function ModuleCard({index,active}:{index:number;active:boolean}){
       <div className={"module-card__art-layer art-"+index} aria-hidden="true"><img className="module-card__art" src={backgroundArt[index]} alt=""/></div>
       <span className="module-card__code">{label}</span>
       
-      <div className="module-card__copy"><h3><TextType key={title+String(!shown)} text={title} active={active&&!shown} typingSpeed={20} initialDelay={0} initialVisible={Math.min(5,title.length)}/></h3><p className="module-card__description"><TextType key={key+String(!shown)} text={window.matchMedia('(max-width: 650px)').matches ? t(key+'.description').replace(/\s+/g, ' ').trim() : t(key+'.description')} active={active&&!shown} typingSpeed={20} initialDelay={0} initialVisible={8}/></p></div>
+      <div className="module-card__copy"><h3><TextType key={title+String(!shown)} text={title} active={active&&!shown} typingSpeed={20} initialDelay={0} initialVisible={Math.min(5,title.length)}/></h3><p className="module-card__description"><TextType key={key+String(!shown)} text={window.matchMedia('(max-width: 650px)').matches ? mobileDescription : t(key+'.description')} active={active&&!shown} typingSpeed={20} initialDelay={0} initialVisible={8}/></p></div>
     </div>
     <div key={'back-'+index} className="module-card__face module-card__back" hidden={!shown} aria-hidden={!shown}>
       <span className="module-card__system" aria-hidden="true">{system}</span>
