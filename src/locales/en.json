@@ -2,9 +2,9 @@
   "awareness": {
     "label": "Cyber awareness",
     "accentStart": "Hackers ",
-    "first": "aren’t just in movies — they are all around us. ",
+    "first": "aren’t just in movies. They’re all around us. ",
     "accentEnd": "You can stop them. ",
-    "last": "We’ll give you the tools, practice and confidence at every step."
+    "last": "We’ll give you the tools, practice, and confidence you need."
   },
   "curriculum": {
     "title": "COURSE PROGRAM",
@@ -16,7 +16,7 @@
     "modules": {
       "1": {
         "title": "Cybersecurity basics",
-        "description": "digital security fundamentals\nand information system protection",
+        "description": "digital security fundamentals\nand how to protect information systems",
         "topics": [
           "introduction to cybersecurity and key threats",
           "how the internet and computer networks work",
@@ -27,7 +27,7 @@
       },
       "2": {
         "title": "Personal cybersecurity",
-        "description": "protecting personal data and accounts\nand securing personal digital devices",
+        "description": "how to protect personal data,\naccounts, and devices",
         "topics": [
           "personal data and digital footprint",
           "passwords, MFA and passkeys",
@@ -38,7 +38,7 @@
       },
       "3": {
         "title": "Network security",
-        "description": "how computer networks operate\nand tools for their digital protection",
+        "description": "how networks work\nand the tools that protect them",
         "topics": [
           "network protocols, ports and services",
           "cryptography and digital signatures",
@@ -60,7 +60,7 @@
       },
       "5": {
         "title": "Corporate security",
-        "description": "modern business protection technologies\nand securing corporate resources",
+        "description": "tools for securing business\nsystems and resources",
         "topics": [
           "AI: opportunities, threats and security",
           "cloud security and access management (IAM)",
@@ -71,7 +71,7 @@
       },
       "6": {
         "title": "Applied cybersecurity",
-        "description": "practical analysis of cyber incidents\nand completion of a final project",
+        "description": "analyze cyber incidents\nand complete a final project",
         "topics": [
           "SOC basics and SIEM event monitoring",
           "threat intelligence and OSINT",
@@ -83,18 +83,18 @@
     }
   },
   "audience": {
-    "title": "We’re talking about you",
+    "title": "Is this course for you?",
     "beginner": {
       "title": "Beginner",
-      "description": "No technical background?\n\nLearn cybersecurity from scratch\nand gain practical digital defence skills."
+      "description": "No technical background?\n\nLearn cybersecurity from scratch\nand build practical digital defense skills."
     },
     "career": {
       "title": "Career change",
       "description": "Looking for a new career?\n\nBuild practical cybersecurity skills\nand take your first steps in a new field."
     },
     "young": {
-      "title": "Young pro",
-      "description": "Already working in tech?\n\nDeepen your cybersecurity knowledge\nand strengthen your digital defence skills."
+      "title": "Tech pro",
+      "description": "Already working in tech?\n\nDeepen your cybersecurity knowledge\nand sharpen your defense skills."
     },
     "military": {
       "title": "Veteran",
@@ -102,7 +102,7 @@
     },
     "entrepreneur": {
       "title": "Entrepreneur",
-      "description": "Concerned about business data?\n\nIdentify digital risks to your business\nand build an effective protection system."
+      "description": "Concerned about business data?\n\nIdentify digital risks to your business\nand learn how to protect it."
     }
   },
   "benefits": {
@@ -120,25 +120,25 @@
     "community": "expert\ncommunity"
   },
   "whyCourse": {
-    "title": "Why this course",
+    "title": "Why this course?",
     "practice": {
       "title": "Real-world practice",
-      "description": "Practise real-world attacks and cyber defence."
+      "description": "Simulate attacks and practice cyber defense."
     },
     "interview": {
-      "title": "Interview readiness",
+      "title": "Interview prep",
       "description": "Prepare for interviews with hands-on challenges."
     },
     "methods": {
-      "title": "Current methods",
-      "description": "Explore modern methods and current technologies."
+      "title": "Modern techniques",
+      "description": "Learn the methods and tools in use today."
     }
   },
   "menu": "MENU",
   "close": "CLOSE",
   "security": "Protect your digital future",
   "course": "online course",
-  "courseTail": "cybersecurity",
+  "courseTail": " in cybersecurity",
   "booking": "reserve your spot",
   "bookingHint": "Booking will be available once the form is connected",
   "play": "Play video",

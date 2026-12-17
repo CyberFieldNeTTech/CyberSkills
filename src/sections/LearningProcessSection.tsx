@@ -15,7 +15,7 @@ import './LearningProcessSection.scss';
 const art=[a0,a1,a2,a3,a4,a5];
 const codes=['LEARN','PRACTICE','COMMUNITY','ONLINE','CASES','CERT'];
 const titles=['Покрокове навчання','Практичні завдання','Закрита спільнота','Онлайн зустрічі','Реальні кейси','Сертифікат'];
-const enTitles=['Step-by-step learning','Practical tasks','Private community','Online meetings','Real cases','Certificate'];
+const enTitles=['Step-by-step learning','Practical tasks','Private community','Online sessions','Case studies','Certificate'];
 const descriptions=[
 'Проходь навчальні модулі\nу власному темпі, від бази\nдо практичного опанування\nнавичок із кібербезпеки.',
 'Закріплюй отримані знання\nчерез симуляції кібератак,\nлабораторні дослідження\nта практичні завдання.',
@@ -24,7 +24,7 @@ const descriptions=[
 'Працюй над кіберпроєктом:\nвід аналізу реальних атак\nдо створення плану захисту\nта кейсу для портфоліо.',
 'Отримуй свій сертифікат\nі персональний рейтинг.\nПідтверджуй власні навички\nта розвивай свою кар’єру.'
 ];
-const enDescriptions=['Complete modules at your own pace, from the basics to practical cybersecurity skills.','Reinforce your knowledge through cyberattack simulations, lab research and practical tasks.','Connect with peers, mentors and tutors. Get professional support and job information.','Meet the team weekly on Google Meet, discuss real cases and explore challenging topics.','Build a cyber project, from analyzing real attacks to creating a defense plan and portfolio case.','Earn your certificate and personal rating. Validate your skills and develop your career.'];
+const enDescriptions=['Complete modules at your own pace, from the basics to practical cybersecurity skills.','Reinforce your knowledge through cyberattack simulations, lab research and practical tasks.','Connect with peers, mentors and tutors. Get expert support and learn about job openings.','Meet the team weekly on Google Meet, discuss real-world cases and work through challenging topics.','Analyze real attacks, build a defense plan, and turn your project into a portfolio case study.','Earn a certificate and see your individual score. Use both to demonstrate your skills.'];
 const positions=[[60,200],[378,200],[696,200],[378,586],[696,586],[1014,586]];
 const tech=[
 [501,40,['LEARNING PROTOCOL','[ CF-NET / EDUCATION ]']],

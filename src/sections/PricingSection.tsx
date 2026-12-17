@@ -73,7 +73,7 @@ export default function PricingSection({assemblyActive,onBook}:{assemblyActive:b
   const resize=()=>move(true);window.addEventListener('resize',resize);
   return()=>{window.removeEventListener('resize',resize);gsap.killTweensOf(frame);};
  },[active,ready]);
- const features=(i:number)=>english?['Lectures & materials','Practical assignments','Certificate',i===0?'6 months of material access':'1 year of material access','Assignment review','Support','Private club','Employment']:['Лекції та матеріали','Практичні завдання','Сертифікат',i===0?'Доступ до матеріалів 6 місяців':'Доступ до матеріалів 1 рік','Перевірка завдань','Підтримка','Закритий клуб','Працевлаштування'];
+ const features=(i:number)=>english?['Lectures & materials','Practical assignments','Certificate',i===0?'6 months of access':'1 year of access','Assignment review','Support','Members-only club','Employment']:['Лекції та матеріали','Практичні завдання','Сертифікат',i===0?'Доступ до матеріалів 6 місяців':'Доступ до матеріалів 1 рік','Перевірка завдань','Підтримка','Закритий клуб','Працевлаштування'];
  return <section id="pricing" ref={root} className={'pricing'+(assemblyActive?' pricing--live':'')+(active!==null&&ready?' pricing--tracking':'')} data-cursor-theme="light">
  <h2 className="pricing__sector"><span>009//</span><span>{english?'Access levels':'Рівні доступу'}</span></h2>
  {tech.map(([x,y,lines],i)=><div className="pricing__tech" key={i} style={{'--x':x,'--y':y} as CSSProperties}>{i===1&&active!==null&&ready?<span className="pricing__telemetry" aria-hidden="true">PLAN : 00{active+1}<br/>SELECTED : {plans[active].name.toUpperCase()}<br/>ACCESS : AVAILABLE</span>:<TechnicalRows lines={lines} active={assemblyActive} diagnostic profileStatuses delay={i*.18}/>}</div>)}

@@ -25,7 +25,7 @@ const uk=[
 const en=[
  'Hi! I’m Olha, and if you’re here, we already have something in common — an interest in cybersecurity.',
  'I combine cybersecurity, business and teaching. Throughout the course, I’ll help you identify threats, analyze attacks and understand how digital protection works.',
- 'You don’t have to be a technical genius to get started. All you need is curiosity, a desire to understand and a willingness to try something new.'
+ 'You don’t have to be a technical genius to get started. Curiosity and a willingness to try something new are enough.'
 ];
 export default function MentorSection({assemblyActive}:{assemblyActive:boolean}){
  const {i18n}=useTranslation(),english=i18n.resolvedLanguage==='en';

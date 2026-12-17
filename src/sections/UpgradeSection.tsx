@@ -18,14 +18,14 @@ import './UpgradeSection.scss';
 
 const arts=[art0,art1,art2,art3,art4,art5,art6,art7].map((svg,i)=>svg.replace(/\bid="([^"]+)"/g,(_,id)=>'id="upg-'+i+'-'+id+'"').replace(/url\(#([^)]*)\)/g,(_,id)=>'url(#upg-'+i+'-'+id+')').replace(/(?:xlink:)?href="#([^"]+)"/g,match=>match.replace('#','#upg-'+i+'-')));
 const cards=[
- {x:260,row:0,tone:'dark',title:'Опануєш',en:'Master',copy:'Основи кібербезпеки, мереж\nта сучасні методи захисту\nцифрових систем і ресурсів.',enCopy:'Cybersecurity and network fundamentals, and modern methods of protecting digital systems and resources.'},
+ {x:260,row:0,tone:'dark',title:'Опануєш',en:'Master',copy:'Основи кібербезпеки, мереж\nта сучасні методи захисту\nцифрових систем і ресурсів.',enCopy:'Cybersecurity and networking fundamentals, plus modern ways to protect digital systems.'},
  {x:980,row:0,tone:'light',title:'Отримаєш',en:'Gain',copy:'Практичний досвід роботи\nз кіберзагрозами, атаками\nта реальними сценаріями.',enCopy:'Practical experience with cyber threats, attacks and real-world scenarios.'},
  {x:1340,row:0,tone:'blue',title:'Навчишся',en:'Learn',copy:'Виявляти вразливості\nта розробляти стратегії\nкіберзахисту для бізнесу.',enCopy:'Identify vulnerabilities and develop cyber defense strategies for businesses.'},
- {x:620,row:1,tone:'dark',title:'Зможеш',en:'Validate',copy:'Підтвердити свої навички\nсертифікатом та доповнити\nпортфоліо реальним кейсом.',enCopy:'Validate your skills with a certificate and add a real case to your portfolio.'},
+ {x:620,row:1,tone:'dark',title:'Зможеш',en:'Validate',copy:'Підтвердити свої навички\nсертифікатом та доповнити\nпортфоліо реальним кейсом.',enCopy:'Validate your skills with a certificate and add a real-world case study to your portfolio.'},
  {x:1340,row:1,tone:'accent',title:'Матимеш',en:'Access',copy:'Доступ до спільноти\nекспертів, нових вакансій\nта кар’єрної підтримки.',enCopy:'Access an expert community, new job opportunities and career support.'},
- {x:260,row:2,tone:'blue',title:'Систематизуєш',en:'Systematize',copy:'Знання та практичні навички\nдля побудови комплексного\nзахисту цифрових ресурсів.',enCopy:'Organize knowledge and practical skills to build comprehensive protection for digital resources.'},
+ {x:260,row:2,tone:'blue',title:'Систематизуєш',en:'Organize',copy:'Знання та практичні навички\nдля побудови комплексного\nзахисту цифрових ресурсів.',enCopy:'Turn what you know into a clear plan for protecting digital resources.'},
  {x:980,row:2,tone:'dark',title:'Вмітимеш',en:'Respond',copy:'Виявляти кіберінциденти,\nреагувати на кіберзагрози\nта працювати в команді.',enCopy:'Identify cyber incidents, respond to threats and work as a team.'},
- {x:1340,row:2,tone:'light',title:'Потрапиш',en:'Connect',copy:'У професійне середовище\nдля обміну досвідом, нових\nзнайомств та розвитку.',enCopy:'Join a professional environment for sharing experience, networking and growth.'},
+ {x:1340,row:2,tone:'light',title:'Потрапиш',en:'Connect',copy:'У професійне середовище\nдля обміну досвідом, нових\nзнайомств та розвитку.',enCopy:'Join a professional community to share what you know, meet peers, and grow.'},
 ] as const;
 
 const tech=[

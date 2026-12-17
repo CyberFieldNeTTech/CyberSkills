@@ -104,7 +104,7 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
   },[reading,mobile]);
   const [activeMask,setActiveMask]=useState(0);
   const [finalReady,setFinalReady]=useState(false);
-  const finalCopy=i18n.resolvedLanguage==='en'?['Hackers',' — they are not in films, they are all around us. ','You can stop them. ','We will give you the tools, practice and confidence at every step.']:['Хакери',' — не у фільмах, вони поруч. ','Саме ти можеш їх зупинити. ','Ми дамо інструменти, практику і впевненість у кожному кроці.'];
+  const finalCopy=i18n.resolvedLanguage==='en'?['Hackers',' aren’t just in movies. They’re all around us. ','You can stop them. ','We’ll give you the tools, practice, and confidence you need.']:['Хакери',' — не у фільмах, вони поруч. ','Саме ти можеш їх зупинити. ','Ми дамо інструменти, практику і впевненість у кожному кроці.'];
   const sectionRef=useRef<HTMLElement>(null);
   const sceneRef=useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{
