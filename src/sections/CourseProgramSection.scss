@@ -267,3 +267,37 @@
 @media(max-width:650px){.curriculum-journey .curriculum__final{gap:32px;}.curriculum__final-booking{font-size:clamp(17px,4.7vw,24px);gap:6px;}.curriculum__final-booking img{width:36px;}.curriculum__final-booking .booking-cta__label{padding:4px;}}
 @media(prefers-reduced-motion:reduce){.curriculum__final-booking[data-ready='true']{animation:none;opacity:1;visibility:visible;}}
 .curriculum__final[style*="visibility: hidden"] .curriculum__final-booking{visibility:hidden!important;pointer-events:none;}
+
+/* Mobile module front/back: Figma 839:2 / 836:8982, 390px reference. */
+@media(max-width:650px){
+ .curriculum-journey {height:1400svh;}
+ .curriculum-journey > .curriculum {--journey-card-width:min(350px,calc(100vw - 40px));height:max(1160px,100svh);}
+ .curriculum-journey .curriculum__pair-card {height:780px;}
+ .curriculum-journey .curriculum__pair-card .module-card {height:780px;aspect-ratio:auto;border-radius:12px;}
+ .curriculum-journey .module-card__code {left:40px;top:40px;font-size:12px;letter-spacing:-.72px;}
+ .curriculum-journey .module-card__control:not(.is-return) {left:40px;right:auto;top:72px;font-size:16px;letter-spacing:-.48px;}
+ .curriculum-journey .module-card__copy {left:40px;right:40px;top:347px;}
+ .curriculum-journey .module-card h3 {font-size:22px;line-height:1.2;letter-spacing:-1.1px;margin:0 0 20px;}
+ .curriculum-journey .module-card__description {font-size:18px;line-height:1.3;letter-spacing:-.54px;white-space:normal;}
+ .curriculum-journey .module-card__art-layer {left:50%;top:50%;width:400px;transform:translate(-50%,-50%) translateY(-6px);opacity:.15;}
+ .curriculum-journey .module-card__system {left:20px;top:48px;width:calc(100% - 40px);height:684px;font-size:36px;line-height:1.3;letter-spacing:-.72px;white-space:pre-wrap;}
+ .curriculum-journey .module-card__topics {inset:118px 36px auto;height:545px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;}
+ .curriculum-journey .module-card__topics > div {position:static;width:auto;}
+ .curriculum-journey .module-card__topics > div > span {font-size:12px;line-height:20px;letter-spacing:-.72px;margin-bottom:12px;}
+ .curriculum-journey .module-card__topics p {font-size:16px;line-height:1.3;letter-spacing:-.48px;white-space:normal;}
+ .curriculum-journey .module-card .module-card__corner {width:34px;height:34px;}
+ .curriculum-journey .module-card .corner-tl {top:18px;left:18px;}
+ .curriculum-journey .module-card .corner-tr {top:18px;right:18px;}
+ .curriculum-journey .module-card .corner-bl {bottom:18px;left:18px;}
+ .curriculum-journey .module-card .corner-br {bottom:18px;right:18px;}
+ .curriculum-journey .curriculum__header h2 {left:20px;top:20px;font-size:16px;gap:16px;}
+ .curriculum-journey .curriculum__header h2 span:first-child {font-size:16px;line-height:.8;}
+ .curriculum-journey .curriculum__hud {font-size:10px;letter-spacing:-.6px;}
+ .curriculum-journey .curriculum__hud--0 {display:block;left:20px;top:76px;}
+ .curriculum-journey .curriculum__hud--1 {display:block;left:auto;right:20px;top:76px;}
+ .curriculum-journey .curriculum__hud--7 {display:block;left:20px;top:960px;}
+ .sector-shell--curriculum .sector-shell__menu {top:23px;right:20px;font-size:20px;gap:20px;}
+ .sector-shell--curriculum .sector-shell__controls {position:relative;right:auto;bottom:auto;width:252px;height:60px;margin:0 auto 28px;align-items:flex-start;gap:28px;}
+ .sector-shell--curriculum .sector-shell__link {font-size:20px;line-height:.8;gap:20px;}
+ .sector-shell--curriculum .sector-shell__link.is-prev {margin-left:40px;}
+}
