@@ -123,7 +123,8 @@ export default function AudienceSection({assemblyActive,techActive}:{assemblyAct
         {profiles.map(([name, number, kind, art, activeArt],index) => {
           const expanded = active === name;
           const title = t('audience.' + name + '.title');
-          const description = t('audience.' + name + '.description');
+          const rawDescription = t('audience.' + name + '.description');
+          const description = mobile ? rawDescription.replace(/([^\n])\n(?!\n)/g, '$1 ') : rawDescription;
           return (
             <button type="button" key={name}
               data-audience-card={name}
