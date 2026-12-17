@@ -382,3 +382,10 @@
     .curriculum-journey {height:800svh;}
   }
 }
+
+/* Center each English mobile destination independently. */
+@media(max-width:650px){
+ .sector-shell--curriculum .sector-shell__controls:lang(en){width:calc(100% - 40px);max-width:100%;}
+ .sector-shell--curriculum .sector-shell__controls:lang(en) .sector-shell__link.is-next,
+ .sector-shell--curriculum .sector-shell__controls:lang(en) .sector-shell__link.is-prev{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:100%;font-size:clamp(12px,4.4vw,20px);gap:12px;}
+}
