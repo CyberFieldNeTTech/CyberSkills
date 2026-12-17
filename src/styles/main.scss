@@ -288,3 +288,8 @@ main { position:relative; overflow-x:clip; }
  .sector-shell:has(> .audience) > .sector-shell__controls .is-prev {margin-left:40px;}
  .sector-shell:has(> .audience) > .sector-shell__controls svg {width:16px;height:16px;flex:none;}
 }
+
+/* Keep route focus for assistive navigation without outlining the whole mobile sector. */
+@media(max-width:700px){
+ .sector-shell section[tabindex="-1"]:focus{outline:none;}
+}
