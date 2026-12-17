@@ -287,7 +287,8 @@
     height:502px;aspect-ratio:auto;border-radius:12px;
     --mobile-inset:clamp(24px,11.428571cqw,40px);
   }
-  .curriculum-journey .module-card__code {
+  .curriculum-journey .module-card__code,
+  .curriculum-journey .module-card.tone-accent .module-card__code {
     left:var(--mobile-inset);top:40px;font-size:12px;letter-spacing:-.72px;
   }
   .curriculum-journey .module-card__control:not(.is-return),
