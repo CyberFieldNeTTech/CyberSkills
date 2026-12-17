@@ -1,11 +1,6 @@
 import { useLayoutEffect, useState, useSyncExternalStore, type RefObject } from 'react';
 
 const query = '(max-width: 700px) and (prefers-reduced-motion: no-preference)';
-const maxTilt = 5;
-const ease = (value: number) => {
-  const t = Math.max(0, Math.min(1, value));
-  return t * t * (3 - 2 * t);
-};
 const getMatch = () => window.matchMedia(query).matches;
 const subscribe = (notify: () => void) => {
   const media = window.matchMedia(query);
@@ -27,7 +22,7 @@ export default function useUpgradeMobileSequence(section: RefObject<HTMLElement 
     const rows = root.querySelector<HTMLElement>('.upgrade__rows');
     if (!rows) return;
     const cards = Array.from(rows.querySelectorAll<HTMLElement>('.upgrade__card'));
-    const angles = cards.map(() => maxTilt);
+    const settled = new Set<number>();
     const end = root.querySelector<HTMLElement>('.upgrade__mobile-tech--bottom');
     const phases: UpgradeMobilePhase[] = cards.map(() => 'waiting');
     let finale = false;
@@ -53,25 +48,24 @@ export default function useUpgradeMobileSequence(section: RefObject<HTMLElement 
       lastTime = now;
 
       let changed = false;
-      const focus = Math.min(height * .74, 600);
-      const entry = fast ? height : focus;
-      const approach = Math.max(1, height * .98 - focus);
-      // Read the untransformed layout so the rotation never feeds back into scroll progress.
+      const focus = height * .66;
+      // Use layout coordinates: the tilt itself cannot move the trigger.
       const rowsTop = rows.getBoundingClientRect().top;
       cards.forEach((card, i) => {
         const top = rowsTop + card.offsetTop;
-        const bottom = top + card.offsetHeight;
+        const cardHeight = card.offsetHeight;
+        const bottom = top + cardHeight;
+        const inFocus = top + Math.min(cardHeight / 2, height * .3) <= focus;
         const firstFrame = intro && i === 0 && !fast && y < 2;
-        const target = firstFrame ? maxTilt : fast && top < height ? 0
-          : maxTilt * (1 - ease((height * .98 - top) / approach));
-        const angle = Math.min(angles[i], Math.round(target * 100) / 100);
-        if (angle !== angles[i]) {
-          angles[i] = angle;
-          card.style.setProperty('--upgrade-mobile-tilt', `${angle}deg`);
+        // Hold the CSS starting angle until this card reaches the reading zone.
+        // Set the final angle once; CSS eases the entire card to flat.
+        if (inFocus && !firstFrame && !settled.has(i)) {
+          settled.add(i);
+          card.style.setProperty('--upgrade-mobile-tilt', '0deg');
         }
         if (phases[i] === 'instant') return;
         const passed = bottom < height * .18;
-        if (phases[i] === 'waiting' && (top <= entry || passed)) {
+        if (phases[i] === 'waiting' && (inFocus || passed || (fast && top < height))) {
           phases[i] = fast || passed ? 'instant' : 'reveal';
           if (phases[i] === 'reveal') cues |= 1 << i;
           changed = true;
