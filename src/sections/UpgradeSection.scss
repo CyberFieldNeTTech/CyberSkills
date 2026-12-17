@@ -157,9 +157,15 @@
 
 .upgrade__pulse{display:none;}
 
-/* Keep the artwork anchored. Only light and the signal move, never the card or its SVG. */
+/* Tilt each face as one piece; the SVG keeps its original slot throughout. */
 @media(max-width:700px) and (prefers-reduced-motion:no-preference){
- .upgrade__card[data-mobile-phase]{isolation:isolate;}
+ .upgrade__card[data-mobile-phase]{
+  --corridor-side:1;
+  isolation:isolate;
+  transform:perspective(1000px) rotateY(calc(var(--upgrade-mobile-tilt,5deg) * var(--corridor-side)));
+  transition:transform 190ms cubic-bezier(.22,.72,.24,1);
+ }
+ .upgrade__card[data-mobile-phase]:nth-of-type(even){--corridor-side:-1;}
  .upgrade__card[data-mobile-cue]::before{
   --corridor-origin:-52%;
   --corridor-destination:52%;

@@ -1,6 +1,11 @@
 import { useLayoutEffect, useState, useSyncExternalStore, type RefObject } from 'react';
 
 const query = '(max-width: 700px) and (prefers-reduced-motion: no-preference)';
+const maxTilt = 5;
+const ease = (value: number) => {
+  const t = Math.max(0, Math.min(1, value));
+  return t * t * (3 - 2 * t);
+};
 const getMatch = () => window.matchMedia(query).matches;
 const subscribe = (notify: () => void) => {
   const media = window.matchMedia(query);
@@ -19,13 +24,18 @@ export default function useUpgradeMobileSequence(section: RefObject<HTMLElement 
     const root = section.current;
     if (!enabled || !ready || !root) return;
 
-    const cards = Array.from(root.querySelectorAll<HTMLElement>('.upgrade__card'));
+    const rows = root.querySelector<HTMLElement>('.upgrade__rows');
+    if (!rows) return;
+    const cards = Array.from(rows.querySelectorAll<HTMLElement>('.upgrade__card'));
+    const angles = cards.map(() => maxTilt);
     const end = root.querySelector<HTMLElement>('.upgrade__mobile-tech--bottom');
     const phases: UpgradeMobilePhase[] = cards.map(() => 'waiting');
     let finale = false;
     // Once a visual cue starts, let it finish even if the copy becomes instant.
     let cues = 0;
     let frame = 0;
+    let introFrame = 0;
+    let intro = window.scrollY < 2;
     let lastY = window.scrollY;
     let lastTime = performance.now();
     let fastUntil = 0;
@@ -43,10 +53,23 @@ export default function useUpgradeMobileSequence(section: RefObject<HTMLElement 
       lastTime = now;
 
       let changed = false;
-      const entry = fast ? height : Math.min(height * .74, 600);
+      const focus = Math.min(height * .74, 600);
+      const entry = fast ? height : focus;
+      const approach = Math.max(1, height * .98 - focus);
+      // Read the untransformed layout so the rotation never feeds back into scroll progress.
+      const rowsTop = rows.getBoundingClientRect().top;
       cards.forEach((card, i) => {
+        const top = rowsTop + card.offsetTop;
+        const bottom = top + card.offsetHeight;
+        const firstFrame = intro && i === 0 && !fast && y < 2;
+        const target = firstFrame ? maxTilt : fast && top < height ? 0
+          : maxTilt * (1 - ease((height * .98 - top) / approach));
+        const angle = Math.min(angles[i], Math.round(target * 100) / 100);
+        if (angle !== angles[i]) {
+          angles[i] = angle;
+          card.style.setProperty('--upgrade-mobile-tilt', `${angle}deg`);
+        }
         if (phases[i] === 'instant') return;
-        const { top, bottom } = card.getBoundingClientRect();
         const passed = bottom < height * .18;
         if (phases[i] === 'waiting' && (top <= entry || passed)) {
           phases[i] = fast || passed ? 'instant' : 'reveal';
@@ -68,10 +91,20 @@ export default function useUpgradeMobileSequence(section: RefObject<HTMLElement 
     const schedule = () => { if (!frame) frame = requestAnimationFrame(read); };
     setSequence({ phases: [...phases], cues, finale });
     read(lastTime);
+    // The opening card is already in focus; settle it before its copy starts
+    // even when the visitor doesn't scroll right away.
+    if (intro) introFrame = requestAnimationFrame(() => {
+      introFrame = requestAnimationFrame(() => {
+        intro = false;
+        schedule();
+      });
+    });
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     return () => {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(introFrame);
+      cards.forEach(card => card.style.removeProperty('--upgrade-mobile-tilt'));
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };

@@ -137,7 +137,11 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
   const world=cards.map((_,i)=>({x:(i%2===0?-1:1)*(465+(i%3)*22),y:[95,-85,-65,105,110,-75,-60,90][i],z:-Math.floor(i/2)*stationSpacing}));
   const paint=()=>{
    if(mobile.matches||reduce.matches){
-    nodes.forEach(node=>{node.style.cssText='';node.inert=false;});
+    nodes.forEach(node=>{
+     // Release only the desktop projection, not the mobile scroll angle.
+     node.style.opacity='';node.style.visibility='';node.style.zIndex='';node.style.transform='';
+     node.inert=false;
+    });
     if(assemblyActive&&bits!==255){bits=255;setMask(bits);}return;
    }
    const journey=Math.min(current,7.15)/7.15;
