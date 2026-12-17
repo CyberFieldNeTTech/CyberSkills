@@ -605,10 +605,14 @@
  .why-course .why-course__navigation .why-course__nav-link {font-size:16px;gap:12px;}
 }
 
-/* Figma 836:5651 — mobile navigation geometry, centered as a group. */
+/* Figma 836:5651 — exact mobile button geometry. */
 @media(max-width:700px){
- .sector-shell:has(.why-course) .why-course__navigation{width:252px;max-width:100%;align-self:center;align-items:flex-start;gap:28px;margin-top:60px;margin-bottom:0;}
- .sector-shell:has(.why-course) .why-course__navigation .why-course__nav-link{font-size:16px;line-height:16px;gap:20px;}
- .sector-shell:has(.why-course) .why-course__navigation .is-next{margin-left:0;}
- .sector-shell:has(.why-course) .why-course__navigation .is-prev{margin-left:40px;}
+ .sector-shell:has(.why-course) .why-course__navigation{position:relative;display:block;width:252px;max-width:100%;height:60px;flex:none;align-self:center;margin:60px 0 0;padding:0;}
+ .sector-shell:has(.why-course) .why-course__navigation .why-course__nav-link{position:absolute;display:flex;align-items:center;justify-content:flex-start;font:400 20px/.8 var(--font-pixel);letter-spacing:-.2px;gap:20px;height:16px;margin:0;padding:0;}
+ .sector-shell:has(.why-course) .why-course__navigation .is-next{left:0;top:0;}
+ .sector-shell:has(.why-course) .why-course__navigation .is-prev{left:40px;top:44px;}
+ .sector-shell:has(.why-course) .why-course__navigation .why-course__nav-link svg{width:16px;height:16px;flex:0 0 16px;}
+ .sector-shell:has(.why-course) .why-course__navigation .is-next .sector-nav-text{width:176px;flex:none;}
+ .sector-shell:has(.why-course) .why-course__navigation .is-prev .sector-nav-text{width:164px;flex:none;}
+ .sector-shell:has(.why-course) .why-course__navigation:lang(en) .sector-nav-text{width:auto;}
 }
