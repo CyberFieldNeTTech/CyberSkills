@@ -16,6 +16,10 @@ import buttonDark from '../assets/pricing/button-dark.svg';
 import buttonAccent from '../assets/pricing/button-accent.svg';
 import ruleDark from '../assets/pricing/rule-dark.svg';
 import ruleLight from '../assets/pricing/rule-light.svg';
+import mobileRuleDark from '../assets/pricing/mobile-rule-dark.svg';
+import mobileRuleLight from '../assets/pricing/mobile-rule-light.svg';
+import mobileMinusDark from '../assets/pricing/mobile-minus-dark.svg';
+import mobileMinusLight from '../assets/pricing/mobile-minus-light.svg';
 import './PricingSection.scss';
 
 const plans=[{name:'Minimum',price:250,count:4},{name:'Medium',price:350,count:6},{name:'Expert',price:600,count:8}] as const;
@@ -83,8 +87,8 @@ export default function PricingSection({assemblyActive,onBook}:{assemblyActive:b
  <article ref={el=>{cards.current[i]=el;}} className={'pricing__panel pricing__panel--'+i}>
  <div className="pricing__panel-content">
  <h3>{p.name}</h3><span className="pricing__plan-id">PLAN 00{i+1}</span>
- <img className="pricing__rule" src={i===1?ruleLight:ruleDark} alt="" width="316" height="1"/>
- <ul className="pricing__features">{features(i).map((label,j)=>{const included=j<p.count;return <li key={j} className={included?'':'is-excluded'}><span className="pricing__feature-icon"><img src={i===1?(included?plusLight:minusLight):(included?plusDark:minusDark)} alt={included?(english?'Included:':'Включено:'):(english?'Not included:':'Не включено:')} width="12" height={included?12:2}/></span><span>{label}</span></li>;})}</ul>
+ <picture><source media="(max-width: 700px)" srcSet={i===1?mobileRuleLight:mobileRuleDark}/><img className="pricing__rule" src={i===1?ruleLight:ruleDark} alt="" width="316" height="1"/></picture>
+ <ul className="pricing__features">{features(i).map((label,j)=>{const included=j<p.count;return <li key={j} className={included?'':'is-excluded'}><span className="pricing__feature-icon"><picture>{!included&&<source media="(max-width: 700px)" srcSet={i===1?mobileMinusLight:mobileMinusDark}/>}<img src={i===1?(included?plusLight:minusLight):(included?plusDark:minusDark)} alt={included?(english?'Included:':'Включено:'):(english?'Not included:':'Не включено:')} width="12" height={included?12:2}/></picture></span><span>{label}</span></li>;})}</ul>
  <span className="pricing__cost-label">{english?'Price':'Вартість'}</span><strong className="pricing__price">${p.price}</strong>
  <AccessButton english={english} name={p.name} accent={i===1} selected={selected===i} ready={ready} onSelect={()=>{setSelected(i);onBook(p.name);}}/>
  </div></article></div>)}
