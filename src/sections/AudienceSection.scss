@@ -257,3 +257,23 @@
   .audience.profile-sector .audience__card.is-active .audience__icon {max-width:calc(100% - 40px);}
   .audience.profile-sector .audience__card-title {font-size:clamp(20px,6.6vw,26px);}
 }
+
+/* Mobile entrance is tied to actual scroll visibility rather than the desktop timer. */
+@media(max-width:700px) and (prefers-reduced-motion:no-preference) {
+  .audience.profile-sector.profile-live .audience__card {
+    opacity:1;
+    transform:none;
+  }
+  .audience.profile-sector.profile-live .audience__card:not(.is-revealed) {
+    opacity:.55;
+    transform:translateY(16px);
+    transition:opacity 550ms ease, transform 700ms cubic-bezier(.22,1,.36,1),height 680ms cubic-bezier(.22,1,.36,1),background-color 450ms ease;
+  }
+  .audience.profile-sector.profile-live .audience__card.is-revealed {
+    animation:audience-mobile-activate 700ms cubic-bezier(.22,1,.36,1) both;
+  }
+}
+@keyframes audience-mobile-activate {
+  from {opacity:.55;transform:translateY(16px);}
+  to {opacity:1;transform:translateY(0);}
+}
