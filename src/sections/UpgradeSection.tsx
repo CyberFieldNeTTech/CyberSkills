@@ -13,6 +13,7 @@ import art4 from '../assets/upgrade/05.svg?raw';
 import art5 from '../assets/upgrade/06.svg?raw';
 import art6 from '../assets/upgrade/07.svg?raw';
 import art7 from '../assets/upgrade/08.svg?raw';
+import useUpgradeMobileSequence, { type UpgradeMobilePhase } from './useUpgradeMobileSequence';
 import './UpgradeSection.scss';
 
 const arts=[art0,art1,art2,art3,art4,art5,art6,art7].map((svg,i)=>svg.replace(/\bid="([^"]+)"/g,(_,id)=>'id="upg-'+i+'-'+id+'"').replace(/url\(#([^)]*)\)/g,(_,id)=>'url(#upg-'+i+'-'+id+')').replace(/(?:xlink:)?href="#([^"]+)"/g,match=>match.replace('#','#upg-'+i+'-')));
@@ -46,9 +47,10 @@ const mobileTech=[
 const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 const smooth=(v:number)=>{const t=clamp(v);return t*t*(3-2*t);};
 
-function UpgradeCard({i,active,english}:{i:number;active:boolean;english:boolean}){
+function UpgradeCard({i,active,english,mobilePhase}:{i:number;active:boolean;english:boolean;mobilePhase?:UpgradeMobilePhase}){
  const c=cards[i],title=english?c.en:c.title,copy=english?c.enCopy:c.copy;
  const artRef=useRef<HTMLSpanElement>(null);
+ const mobile=mobilePhase!==undefined,instant=mobilePhase==='instant';
  useLayoutEffect(()=>{
   const root=artRef.current,svg=root?.querySelector('svg');
   if(!root||!svg||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -56,7 +58,8 @@ function UpgradeCard({i,active,english}:{i:number;active:boolean;english:boolean
   const NS='http://www.w3.org/2000/svg';
   const overlay=document.createElementNS(NS,'g');
   overlay.setAttribute('pointer-events','none');svg.appendChild(overlay);
-  const cycle=gsap.timeline({repeat:-1,repeatDelay:.65,delay:i*.13});
+  const observe=mobile&&typeof IntersectionObserver!=='undefined';
+  const cycle=gsap.timeline({repeat:-1,repeatDelay:.65,delay:i*.13,paused:observe});
   const color=i===4?'#EFF4F3':'#DB7053';
   // A moving segment follows the original path geometry. The source remains intact.
   const travel=(index:number,at:number,duration:number,from=0,to=1)=>{
@@ -84,19 +87,22 @@ function UpgradeCard({i,active,english}:{i:number;active:boolean;english:boolean
    case 7:[1,2,3,4].forEach((n,j)=>travel(n,j*.1,.85));[5,7,9].forEach((n,j)=>travel(n,1.18+j*.09,1.05));break;
   }
   cycle.timeScale(.25);
-  return()=>{cycle.kill();overlay.remove();};
- },[i]);
- return <article className={'upgrade__card tone-'+c.tone+(active?' is-active':'')} data-cursor-theme={c.tone==='dark'?'dark':'light'}>
+  const observer=observe?new IntersectionObserver(([entry])=>{if(entry.isIntersecting)cycle.resume();else cycle.pause();}):undefined;
+  observer?.observe(root);
+  return()=>{observer?.disconnect();cycle.kill();overlay.remove();};
+ },[i,mobile]);
+ return <article className={'upgrade__card tone-'+c.tone+(active?' is-active':'')} data-cursor-theme={c.tone==='dark'?'dark':'light'} data-mobile-phase={mobilePhase}>
   <span className="upgrade__code">UPG {String(i+1).padStart(3,'0')}</span>
   <span ref={artRef} className="upgrade__art" aria-hidden="true" dangerouslySetInnerHTML={{__html:arts[i]}}/>
-  <h3><HeroDecode text={title} active={active} delay={720} step={28} interval={40} scrambleTime={160} highlight={false} noiseColor={c.tone==='dark'?'#AFC3CC':'#607986'}/></h3>
-  <div className="upgrade__copy"><TextType text={copy} active={active} initialDelay={1120} typingSpeed={16}/></div>
+  <h3>{instant?title:<HeroDecode text={title} active={active} delay={mobile?570:720} step={mobile?17:28} interval={mobile?24:40} scrambleTime={mobile?100:160} highlight={false} noiseColor={c.tone==='dark'?'#AFC3CC':'#607986'}/>}</h3>
+  <div className="upgrade__copy">{instant?copy:<TextType text={copy} active={active} initialDelay={mobile?790:1120} typingSpeed={mobile?9:16}/>}</div>
  </article>
 }
 export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}){
  const {i18n}=useTranslation(),english=i18n.resolvedLanguage==='en';
  const section=useRef<HTMLElement>(null),viewport=useRef<HTMLDivElement>(null),stage=useRef<HTMLDivElement>(null),surface=useRef<HTMLCanvasElement>(null);
  const [mask,setMask]=useState(0);
+ const mobileSequence=useUpgradeMobileSequence(section,assemblyActive);
  useLayoutEffect(()=>{
   const root=section.current,view=viewport.current,design=stage.current,canvas=surface.current;
   if(!root||!view||!design||!canvas)return;
@@ -180,14 +186,17 @@ export default function UpgradeSection({assemblyActive}:{assemblyActive:boolean}
     <div className="upgrade__edge upgrade__edge--left" aria-hidden="true"/><div className="upgrade__edge upgrade__edge--right" aria-hidden="true"/>
     <div className="upgrade__rows">
      <div className="upgrade__fallback-graph" aria-hidden="true"/>
-     {cards.map((_,j)=><Fragment key={j}>
-      {j>0&&<div className="upgrade__connector" aria-hidden="true"/>}
-      <UpgradeCard i={j} english={english} active={!!(mask&(1<<j))}/>
-     </Fragment>)}
+     {cards.map((_,j)=>{
+      const phase=mobileSequence.enabled?(mobileSequence.phases[j]??'waiting'):undefined;
+      return <Fragment key={j}>
+       {j>0&&<div className="upgrade__connector" data-signal={phase==='reveal'?true:undefined} aria-hidden="true"><span className="upgrade__pulse"/></div>}
+       <UpgradeCard i={j} english={english} mobilePhase={phase} active={phase?assemblyActive&&phase!=='waiting':!!(mask&(1<<j))}/>
+      </Fragment>;
+     })}
     </div>
    </div>
     <h2 className="upgrade__sector"><span>007//</span><span>{english?'Your upgrade':'Твій апгрейд'}</span></h2>
-    {mobileTech.map(([position,lines],i)=><div key={position} className={'upgrade__mobile-tech upgrade__mobile-tech--'+position}>
+    {mobileTech.map(([position,lines],i)=><div key={position} className={'upgrade__mobile-tech upgrade__mobile-tech--'+position} data-finale={position==='bottom'&&mobileSequence.enabled&&mobileSequence.finale?true:undefined}>
      <TechnicalRows lines={lines} active={assemblyActive} diagnostic profileStatuses delay={[.15,.42,1.3][i]}/>
     </div>)}
     {tech.map(([x,y,lines],i)=><div key={i} className="upgrade__tech" style={{'--hud-x':x,'--hud-y':y} as CSSProperties} data-side={i===3||i===4?'left':i===5||i===6?'right':'none'}>{lines[0].includes('UPGRADE SEQUENCE')&&<span className="scroll-down-hint scroll-down-hint--upgrade"><TextType text="Scroll Down" active={assemblyActive} initialDelay={1300} typingSpeed={25}/></span>}<TechnicalRows lines={lines} active={assemblyActive} diagnostic profileStatuses scramble={i%2===0} delay={[.15,.42,.65,.95,1.3,1.65,1.85,2.1][i]}/></div>)}
