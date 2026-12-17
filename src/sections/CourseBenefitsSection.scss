@@ -384,3 +384,11 @@
  .sector-shell:has(> .course-benefits) > .sector-shell__controls--benefits .sector-shell__link:last-child{left:40px;top:44px;}
  .sector-shell:has(> .course-benefits) > .sector-shell__controls--benefits svg{width:16px;height:16px;flex:none;}
 }
+
+/* Mobile sector 003: retain the scrolling matrix and protect narrow tiles. */
+@media(max-width:700px){
+ .sector-shell:has(> .course-benefits) > .sector-shell__controls--benefits{margin-bottom:calc(20px + env(safe-area-inset-bottom,0px));}
+ .course-benefits .course-benefits__indicator-line{max-width:55%;}
+ .course-benefits .course-benefits__number{left:clamp(4px,calc((100vw - 340px)*.36),18px);}
+ .course-benefits .course-benefits__year{left:clamp(52px,calc(66px - (390px - 100vw)*.35),66px);}
+}
