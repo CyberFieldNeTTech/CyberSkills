@@ -312,7 +312,7 @@
   }
   .curriculum-journey .module-card h3 {
     position:absolute;bottom:calc(100% + 19.6px);left:0;right:0;
-    font:500 22px/1.2 var(--font-main);letter-spacing:-1.1px;margin:0;
+    color:var(--Color-Dark, #172B36);font:normal 500 18px/1.2 var(--font-main);letter-spacing:-.9px;margin:0;
   }
   .curriculum-journey .module-card p.module-card__description {
     font-family:var(--font-main);font-weight:400;
