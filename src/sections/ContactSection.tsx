@@ -64,7 +64,7 @@ export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOp
   const [plan,setPlan]=useState(initialPlan);
   const close=useCallback(()=>setModal(false),[]);
   const previous=en?'MENU':'МЕНЮ';
-  const booking=en?'BOOK YOUR PLACE':'ЗАБРОНЮВАТИ МІСЦЕ';
+  const booking=en?'BOOK YOUR SPOT':'ЗАБРОНЮВАТИ МІСЦЕ';
   const backMotion=useButtonScramble(previous);
   const bookMotion=useButtonScramble(booking);
   useLayoutEffect(()=>{
@@ -126,15 +126,15 @@ export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOp
     }catch{setNotice(true);}
     finally{busy.current=false;setSending(false);}
   };
-  const labels=en?['Your name','Phone number','Social media profile','Selected plan']:['Твоє ім’я','Номер телефону','Профіль у соцмережі','Обраний тариф'];
+  const labels=en?['Your name','Phone number','Social profile','Selected plan']:['Твоє ім’я','Номер телефону','Профіль у соцмережі','Обраний тариф'];
   return <section ref={root} id="contact" data-cursor-theme="dark" className={'contact'+(assemblyActive?' contact--live':'')}>
     <div ref={stage} className="contact__stage">
       <div className="contact__sector"><span>011//</span><span>{en?'Connection point':'Точка зв’язку'}</span></div>
       <button type="button" className="contact__previous" aria-expanded={menuOpen} onClick={()=>{backMotion.stop();onOpenMenu();}} aria-label={previous} onPointerEnter={e=>{if(e.pointerType==='mouse')backMotion.play();}} onPointerLeave={backMotion.stop} onFocus={backMotion.play} onBlur={backMotion.stop}><ButtonScrambleText label={previous} text={backMotion.text}/><svg className="menu-plus" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 7V0H7V7H0V9H7V16H9V9H16V7H9Z" fill="#DB7053"/></svg></button>
       <div className="contact__tech contact__tech--left"><TechnicalRows lines={diagnostics} active={assemblyActive} delay={.12} diagnostic profileStatuses/></div>
       <div className="contact__tech contact__tech--right"><TechnicalRows lines={transmission} active={assemblyActive} delay={.28} diagnostic/></div>
-      <h1 className="contact__heading"><TextType text={en?'Initiate your future.':'Ініціюй своє майбутнє.'} active={assemblyActive} initialDelay={300} typingSpeed={23}/></h1>
-      <p className="contact__subtitle"><TextType text={en?'Your next version starts here.':'Твоя наступна версія починається тут.'} active={assemblyActive} initialDelay={420} typingSpeed={18}/></p>
+      <h1 className="contact__heading"><TextType text={en?'Shape your future.':'Ініціюй своє майбутнє.'} active={assemblyActive} initialDelay={300} typingSpeed={23}/></h1>
+      <p className="contact__subtitle"><TextType text={en?'Your next version begins here.':'Твоя наступна версія починається тут.'} active={assemblyActive} initialDelay={420} typingSpeed={18}/></p>
       <form className="contact__form" onSubmit={submit} aria-busy={sending}>
         <div ref={challenge}/>
         <input name="website" tabIndex={-1} autoComplete="off" hidden/>
@@ -157,13 +157,13 @@ export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOp
         <button className="contact__book" type="submit" disabled={!ready||sending} aria-label={booking} onPointerEnter={e=>{if(e.pointerType==='mouse')bookMotion.play();}} onPointerLeave={bookMotion.stop} onFocus={bookMotion.play} onBlur={bookMotion.stop}>
           <img src={bookIcon} alt=""/><span className="contact__book-text"><ButtonScrambleText label={booking} text={bookMotion.text}/></span>
         </button>
-        {(notice||sending)&&<p className="contact__notice" role="status">{sending?(en?'Submitting your request…':'Надсилання заявки…'):(en?'Unable to confirm submission. Please try again.':'Не вдалося підтвердити надсилання. Спробуй ще раз.')}</p>}
+        {(notice||sending)&&<p className="contact__notice" role="status">{sending?(en?'Sending your application…':'Надсилання заявки…'):(en?'We couldn’t confirm your submission. Please try again.':'Не вдалося підтвердити надсилання. Спробуй ще раз.')}</p>}
       </form>
       <div className="contact__logo-small" role="img" aria-label="The Grand" dangerouslySetInnerHTML={{__html:titleSmall}}/>
       <div className="contact__logo-large" role="img" aria-label="Cyber Skills" dangerouslySetInnerHTML={{__html:titleLarge}}/>
-      <div className="contact__slogan">{en?<><p><strong>Cybersecurity</strong> waits. <strong>Hackers</strong> do not.</p><p>Choose: <strong>observe</strong> or act.</p></>:<><p><strong>Кібербезпека</strong> чекає. <strong>Хакери</strong> - ні.</p><p>Обери: <strong>спостерігати</strong> <span className="contact__slogan-action">чи діяти.</span></p></>}</div>
+      <div className="contact__slogan">{en?<><p><strong>Security</strong> can wait. <strong>Hackers</strong> won’t.</p><p>Choose: <strong>watch</strong> <span className="contact__slogan-action">or act.</span></p></>:<><p><strong>Кібербезпека</strong> чекає. <strong>Хакери</strong> - ні.</p><p>Обери: <strong>спостерігати</strong> <span className="contact__slogan-action">чи діяти.</span></p></>}</div>
       <div className="contact__socials"><span><a href="https://www.instagram.com/cyberfield_net?igsh=OWxncTMzeHoxeHFz" target="_blank" rel="noopener noreferrer">Instagram</a></span><span><a href="https://www.linkedin.com/company/cyberfield-net/" target="_blank" rel="noopener noreferrer">Linkedin</a></span><span><a href="https://t.me/cyberpole" target="_blank" rel="noopener noreferrer">Telegram</a></span><span><a href="https://www.facebook.com/profile.php?id=61552758282863" target="_blank" rel="noopener noreferrer">Facebook</a></span></div>
-      <div className="contact__legal"><span>© 2026 CyberField NeT. {en?'All rights reserved.':'Всі права захищено.'}</span><span><a className="contact__privacy-link" href={'#legal-privacy'} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpenLegal('privacy');}}>{en?'Privacy policy':'Політика конфіденційності.'}</a></span><span><a className="contact__privacy-link" href={'#legal-offer'} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpenLegal('offer');}}>{en?'Public offer agreement':'Оферта.'}</a></span></div>
+      <div className="contact__legal"><span>© 2026 CyberField NeT. {en?'All rights reserved.':'Всі права захищено.'}</span><span><a className="contact__privacy-link" href={'#legal-privacy'} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpenLegal('privacy');}}>{en?'Privacy policy':'Політика конфіденційності.'}</a></span><span><a className="contact__privacy-link" href={'#legal-offer'} aria-label={en?'Public offer agreement':undefined} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpenLegal('offer');}}>{en?'Offer':'Оферта.'}</a></span></div>
     </div>
     
     <ConnectionModal open={modal&&canOpenModal} verified={true} onClose={close} english={en} preview={preview}/>

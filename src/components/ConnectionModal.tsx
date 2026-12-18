@@ -80,7 +80,7 @@ export default function ConnectionModal({open,verified,onClose,english:en,previe
         </div>
         <p className="connection-modal__status" role="status"><TextType key={phase} text={success?'CONNECTION ESTABLISHED_':phase==='transmit'?'TRANSMISSION CHECK_':'CONNECTION VERIFICATION_'} active={open} initialDelay={0} typingSpeed={14}/></p>
         <h2 className="connection-modal__title">{success&&<TextType text={en?'Connection established':'Зв’язок встановлено'} active={success} initialDelay={100} typingSpeed={20}/>}</h2>
-        <p className="connection-modal__message">{success&&<TextType text={en?'We will be in touch shortly.':'Незабаром ми зв’яжемося з тобою.'} active={success} initialDelay={500} typingSpeed={15}/>}</p>
+        <p className="connection-modal__message">{success&&<TextType text={en?'We’ll be in touch soon.':'Незабаром ми зв’яжемося з тобою.'} active={success} initialDelay={500} typingSpeed={15}/>}</p>
         <button className="connection-modal__close" type="button" tabIndex={success?0:-1} disabled={!success} aria-label={label} onClick={onClose} onPointerEnter={e=>{if(e.pointerType==='mouse')motion.play();}} onPointerLeave={motion.stop} onFocus={motion.play} onBlur={motion.stop}><img src={closeIcon} alt=""/><ButtonScrambleText label={label} text={motion.text}/></button>
       </div>
     </div>
