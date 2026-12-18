@@ -50,7 +50,7 @@ export default function SectorTransition({target,onLand,onAssembly,onComplete}:P
     const clamp=(n:number)=>Math.max(0,Math.min(1,n));
     const smooth=(n:number)=>{const t=clamp(n);return t*t*(3-2*t);};
     const step=80;
-    const reverse=Number(target.number)<(({home:1,'about-course':2,'course-benefits':3,audience:4,curriculum:5,learning:6,upgrade:7,mentor:8,pricing:9,support:10,contact:11,'cyber-awareness':12} as Record<string,number>)[target.from||'']||0);
+    const reverse=Number(target.number)<(({home:1,'about-course':2,'course-benefits':3,audience:4,curriculum:5,learning:6,upgrade:7,mentor:8,pricing:9,support:10,contact:11} as Record<string,number>)[target.from||'']||0);
     const render=()=>{
       if(!ctx)return;
       const t=state.time;

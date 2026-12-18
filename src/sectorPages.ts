@@ -10,7 +10,6 @@ export const sectorPages = {
   pricing: { slug: 'pricing', uk: 'Тарифи курсу з кібербезпеки', en: 'Cybersecurity Course Pricing' },
   support: { slug: 'support', uk: 'Запитання та відповіді', en: 'Frequently Asked Questions' },
   contact: { slug: 'contact', uk: 'Контакти та запис на курс', en: 'Contact and Course Enrollment' },
-  'cyber-awareness': { slug: 'cyber-awareness', uk: 'Кіберобізнаність', en: 'Cyber Awareness' },
 } as const;
 
 export type SectorId = keyof typeof sectorPages;

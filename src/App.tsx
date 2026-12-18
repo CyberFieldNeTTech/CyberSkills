@@ -15,7 +15,6 @@ import MentorSection from './sections/MentorSection';
 import PricingSection from './sections/PricingSection';
 import SupportSection from './sections/SupportSection';
 import ContactSection from './sections/ContactSection';
-import CyberAwarenessSection from './sections/CyberAwarenessSection';
 import LegalOverlay, { type LegalKind } from './components/LegalOverlay';
 import Preloader from './components/Preloader';
 import CustomCursor from './components/CustomCursor';
@@ -36,7 +35,6 @@ const sectors = [
   {id:'pricing',uk:'Рівні доступу',en:'Access levels',transitionUk:'ACCESS PROTOCOL',transitionEn:'ACCESS PROTOCOL'},
   {id:'support',uk:'Центр підтримки',en:'Support Center',transitionUk:'SUPPORT INTERFACE',transitionEn:'SUPPORT INTERFACE'},
   {id:'contact',uk:'Точка зв’язку',en:'Connection point',transitionUk:'CONNECTION PROTOCOL',transitionEn:'CONNECTION PROTOCOL'},
-  {id:'cyber-awareness',uk:'Кіберобізнаність',en:'Cyber awareness',transitionUk:'Кіберобізнаність',transitionEn:'Cyber awareness'},
 ] as const;
 
 function SectorLink({id,back=false,onNavigate,english,active,delay,shortName}:{id:string;back?:boolean;onNavigate:(id:string)=>void;english:boolean;active:boolean;delay:number;shortName?:string}){
@@ -141,7 +139,7 @@ export default function App(){
   const index=sectors.findIndex(s=>s.id===active);
   const closeMenu=useCallback(()=>setMenuOpen(false),[]);
   const menuText=useButtonScramble(t('menu'));
-  const longSector=active==='curriculum'||active==='upgrade'||active==='cyber-awareness';
+  const longSector=active==='curriculum'||active==='upgrade';
   return <>
     {loading&&<Preloader ready={videoReady} onReveal={startVideo} onComplete={complete}/>}
     <CustomCursor/>
@@ -158,13 +156,12 @@ export default function App(){
       {active==='pricing'&&<PricingSection onBook={plan=>navigate('contact',false,plan)} assemblyActive={!loading&&assemblyReady}/>}
       {active==='support'&&<SupportSection assemblyActive={!loading&&assemblyReady}/>}
       {active==='contact'&&<ContactSection initialPlan={bookingPlan} assemblyActive={!loading&&assemblyReady} canOpenModal={!loading&&!transfer&&!legal} onOpenLegal={navigateLegal} onOpenMenu={()=>setMenuOpen(true)} menuOpen={menuOpen}/>}
-      {active==='cyber-awareness'&&<CyberAwarenessSection/>}
       {active!=='home'&&active!=='contact'&&<button className={"sector-shell__menu"+((active==='about-course'||active==='course-benefits'||active==='audience')?' sector-shell__menu--about':'')} type="button" aria-label={t('menu')} aria-expanded={menuOpen}
         onPointerEnter={e=>{if(e.pointerType==='mouse')menuText.play();}} onPointerLeave={menuText.stop}
         onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))menuText.play();}} onBlur={menuText.stop}
         onClick={()=>{menuText.stop();setMenuOpen(true);}}><ButtonScrambleText label={t('menu')} text={menuText.text}/><MenuPlus/></button>}
       {index>=2&&active!=='contact'&&<nav key={active} className={"sector-shell__controls"+(active==='course-benefits'||active==='audience'?' sector-shell__controls--benefits':'')} aria-label={english?'Sector navigation':'Навігація секторами'}>
-        {index+1<11&&<SectorLink id={sectors[index+1].id} onNavigate={navigate} english={english} shortName={english&&active==='course-benefits'?'AUDIENCE':undefined} active={!loading&&assemblyReady} delay={active==='mentor'?2200:active==='learning'?1500:active==='curriculum'||active==='upgrade'?850:1200}/>}
+        {index+1<sectors.length&&<SectorLink id={sectors[index+1].id} onNavigate={navigate} english={english} shortName={english&&active==='course-benefits'?'AUDIENCE':undefined} active={!loading&&assemblyReady} delay={active==='mentor'?2200:active==='learning'?1500:active==='curriculum'||active==='upgrade'?850:1200}/>}
         <SectorLink id={sectors[index-1].id} back onNavigate={navigate} english={english} shortName={english?(active==='course-benefits'?'THE COURSE':active==='curriculum'?'AUDIENCE':undefined):undefined} active={!loading&&assemblyReady} delay={active==='mentor'?2200:active==='learning'?1500:active==='curriculum'||active==='upgrade'?850:1200}/>
       </nav>}
     </main>

@@ -18,7 +18,6 @@ const items = [
   ['nav.pricing','pricing'],
   ['nav.support','support'],
   ['nav.contact', 'contact'],
-  ['awareness.label', 'cyber-awareness'],
 ] as const;
 
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
