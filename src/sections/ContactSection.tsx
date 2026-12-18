@@ -1,7 +1,7 @@
 import { useCallback,useEffect,useLayoutEffect,useRef,useState,type FormEvent,type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { gsap } from 'gsap';
-import { legalHref, sectorHref } from '../sectorRoutes';
+import { legalHref } from '../sectorRoutes';
 import TextType from '../components/TextType';
 import TechnicalRows from '../components/TechnicalRows';
 
@@ -58,7 +58,7 @@ function ContactRule() {
   </picture>;
 }
 
-export default function ContactSection({assemblyActive,onOpenMenu,onPrevious,menuOpen,canOpenModal,onOpenLegal,initialPlan=''}:{initialPlan?:string;assemblyActive:boolean;onOpenMenu:()=>void;onPrevious:()=>void;menuOpen:boolean;canOpenModal:boolean;onOpenLegal:(kind:'privacy'|'offer')=>void}){
+export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOpenModal,onOpenLegal,initialPlan=''}:{initialPlan?:string;assemblyActive:boolean;onOpenMenu:()=>void;menuOpen:boolean;canOpenModal:boolean;onOpenLegal:(kind:'privacy'|'offer')=>void}){
   const {i18n}=useTranslation();
   const en=i18n.resolvedLanguage==='en';
   const stage=useRef<HTMLDivElement>(null);
@@ -77,10 +77,8 @@ export default function ContactSection({assemblyActive,onOpenMenu,onPrevious,men
   const autoOpened=useRef(false);
   const [plan,setPlan]=useState(initialPlan);
   const close=useCallback(()=>setModal(false),[]);
-  const previous=en?'PREVIOUS SECTOR':'ПОПЕРЕДНІЙ SECTOR';
   const menu=en?'MENU':'МЕНЮ';
   const booking=en?'BOOK YOUR SPOT':'ЗАБРОНЮВАТИ МІСЦЕ';
-  const backMotion=useButtonScramble(previous);
   const menuMotion=useButtonScramble(menu);
   const bookMotion=useButtonScramble(booking);
   useLayoutEffect(()=>{
@@ -92,7 +90,7 @@ export default function ContactSection({assemblyActive,onOpenMenu,onPrevious,men
     const ctx=gsap.context(()=>{
       // The transition opens onto an already composed signature.
       tl.fromTo('.contact__logo-small,.contact__logo-large',{autoAlpha:0},{autoAlpha:1,duration:.42,ease:'power2.out'},0);
-      tl.fromTo('.contact__sector,.contact__previous',{autoAlpha:0},{autoAlpha:1,duration:.35},.12);
+      tl.fromTo('.contact__sector,.contact__menu',{autoAlpha:0},{autoAlpha:1,duration:.35},.12);
       tl.fromTo('.contact__slogan,.contact__socials span,.contact__legal span',{autoAlpha:0},{autoAlpha:1,duration:.42,stagger:.035},.30);
       tl.fromTo('.contact__rule',{scaleX:0},{scaleX:1,duration:.48,stagger:.06,ease:'power2.inOut'},.65);
       tl.fromTo('.contact__field-control',{autoAlpha:0},{autoAlpha:1,duration:.30,stagger:.06},.88);
@@ -146,13 +144,7 @@ export default function ContactSection({assemblyActive,onOpenMenu,onPrevious,men
   return <section id="contact" data-cursor-theme="dark" className={'contact'+(assemblyActive?' contact--live':'')}>
     <div ref={stage} className="contact__stage">
       <div className="contact__sector"><span>011//</span><span>{en?'Connection point':'Точка зв’язку'}</span></div>
-      <a className="contact__previous contact__previous--desktop" href={sectorHref('support')} aria-label={previous}
-        onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();backMotion.stop();onPrevious();}}
-        onPointerEnter={e=>{if(e.pointerType==='mouse')backMotion.play();}} onPointerLeave={backMotion.stop}
-        onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))backMotion.play();}} onBlur={backMotion.stop}>
-        <img src={menuIcon} alt=""/><ButtonScrambleText label={previous} text={backMotion.text}/>
-      </a>
-      <button type="button" className="contact__previous contact__previous--mobile" aria-expanded={menuOpen} aria-label={menu}
+      <button type="button" className="contact__menu" aria-expanded={menuOpen} aria-controls="hero-menu" aria-haspopup="dialog" aria-label={menu}
         onClick={()=>{menuMotion.stop();onOpenMenu();}} onPointerEnter={e=>{if(e.pointerType==='mouse')menuMotion.play();}}
         onPointerLeave={menuMotion.stop} onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))menuMotion.play();}} onBlur={menuMotion.stop}>
         <ButtonScrambleText label={menu} text={menuMotion.text}/><img src={menuIcon} alt=""/>
