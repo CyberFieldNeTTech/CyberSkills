@@ -39,14 +39,15 @@ const sectors = [
   {id:'cyber-awareness',uk:'Кіберобізнаність',en:'Cyber awareness',transitionUk:'Кіберобізнаність',transitionEn:'Cyber awareness'},
 ] as const;
 
-function SectorLink({id,back=false,onNavigate,english,active,delay}:{id:string;back?:boolean;onNavigate:(id:string)=>void;english:boolean;active:boolean;delay:number}){
+function SectorLink({id,back=false,onNavigate,english,active,delay,shortName}:{id:string;back?:boolean;onNavigate:(id:string)=>void;english:boolean;active:boolean;delay:number;shortName?:string}){
   const index=sectors.findIndex(s=>s.id===id);
   const target=sectors[index];
   const name=(id==='mentor'?(english?'Mentor':'Ментор'):id==='curriculum'?(english?'Program':'Програма'):(english?target.en:target.uk)).toUpperCase();
   const number=String(index+1).padStart(3,'0');
-  const label=back?name+' //'+number:number+'// '+name;
+  const formatLabel=(text:string)=>back?text+' //'+number:number+'// '+text;
+  const label=formatLabel(shortName??name);
   const motion=useButtonScramble(label);
-  return <a className={"sector-shell__link "+(back?"is-prev":"is-next")} href={sectorHref(id)} aria-label={label}
+  return <a className={"sector-shell__link "+(back?"is-prev":"is-next")} href={sectorHref(id)} aria-label={formatLabel(name)}
     onPointerEnter={e=>{if(e.pointerType==='mouse')motion.play();}} onPointerLeave={motion.stop}
     onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))motion.play();}} onBlur={motion.stop}
     onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();motion.stop();onNavigate(id);}}>
@@ -163,8 +164,8 @@ export default function App(){
         onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))menuText.play();}} onBlur={menuText.stop}
         onClick={()=>{menuText.stop();setMenuOpen(true);}}><ButtonScrambleText label={t('menu')} text={menuText.text}/><MenuPlus/></button>}
       {index>=2&&active!=='contact'&&<nav key={active} className={"sector-shell__controls"+(active==='course-benefits'||active==='audience'?' sector-shell__controls--benefits':'')} aria-label={english?'Sector navigation':'Навігація секторами'}>
-        {index+1<11&&<SectorLink id={sectors[index+1].id} onNavigate={navigate} english={english} active={!loading&&assemblyReady} delay={active==='mentor'?2200:active==='learning'?1500:active==='curriculum'||active==='upgrade'?850:1200}/>}
-        <SectorLink id={sectors[index-1].id} back onNavigate={navigate} english={english} active={!loading&&assemblyReady} delay={active==='mentor'?2200:active==='learning'?1500:active==='curriculum'||active==='upgrade'?850:1200}/>
+        {index+1<11&&<SectorLink id={sectors[index+1].id} onNavigate={navigate} english={english} shortName={english&&active==='course-benefits'?'AUDIENCE':undefined} active={!loading&&assemblyReady} delay={active==='mentor'?2200:active==='learning'?1500:active==='curriculum'||active==='upgrade'?850:1200}/>}
+        <SectorLink id={sectors[index-1].id} back onNavigate={navigate} english={english} shortName={english&&active==='course-benefits'?'THE COURSE':undefined} active={!loading&&assemblyReady} delay={active==='mentor'?2200:active==='learning'?1500:active==='curriculum'||active==='upgrade'?850:1200}/>
       </nav>}
     </main>
     {legal&&<LegalOverlay kind={legal} english={english} inert={!!transfer} onClose={()=>navigateLegal(null)} onHome={()=>{legalRef.current=null;setLegal(null);navigate('home');}}/>}

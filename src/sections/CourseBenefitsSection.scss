@@ -399,11 +399,8 @@
  .course-benefits .tile--access .course-benefits__stat-label:lang(uk) .text-type__content{white-space:nowrap;}
 }
 
-/* English mobile labels and centered sector navigation. */
+/* The English access label fits the same mobile tile without wrapping into the counter. */
 @media(max-width:700px){
- .course-benefits:lang(en) .tile--practice .course-benefits__tile-label{width:140px;white-space:pre;}
- .course-benefits:lang(en) .tile--practice .course-benefits__tile-label .text-type,
- .course-benefits:lang(en) .tile--practice .course-benefits__tile-label .text-type__content{white-space:pre;}
- .sector-shell:has(> .course-benefits) > .sector-shell__controls--benefits:lang(en){width:calc(100% - 40px);max-width:100%;}
- .sector-shell:has(> .course-benefits) > .sector-shell__controls--benefits:lang(en) .sector-shell__link{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:100%;font-size:clamp(12px,4.4vw,20px);gap:12px;}
+ .course-benefits:lang(en) .tile--access .course-benefits__stat-label{font-size:clamp(12px,calc((100vw - 114px)/15.6),16px);}
+ .course-benefits:lang(en) .tile--access .course-benefits__stat-label .text-type{white-space:nowrap;}
 }
