@@ -23,9 +23,9 @@ const uk=[
  'Не обов’язково бути технічним генієм, щоб почати. Достатньо цікавості, бажання розібратися та готовності пробувати нове.'
 ];
 const en=[
- 'Hi! I’m Olha, and if you’re here, we already have something in common — an interest in cybersecurity.',
- 'I combine cybersecurity, business and teaching. Throughout the course, I’ll help you identify threats, analyze attacks and understand how digital protection works.',
- 'You don’t have to be a technical genius to get started. Curiosity and a willingness to try something new are enough.'
+ 'Hi, I’m Olha! We already have something in common: an interest in cybersecurity.',
+ 'I bring together cybersecurity, business and teaching. In this course, I’ll help you spot threats, analyze attacks and understand how digital defenses work.',
+ 'You don’t need to be a tech genius. Just be curious, eager to learn and ready to try something new.'
 ];
 export default function MentorSection({assemblyActive}:{assemblyActive:boolean}){
  const {i18n}=useTranslation(),english=i18n.resolvedLanguage==='en';
@@ -91,7 +91,7 @@ export default function MentorSection({assemblyActive}:{assemblyActive:boolean})
     <h3 className="mentor__name"><HeroDecode text={english?'Olha Hunko':'Ольга Гунько'} active={nameActive} delay={0} step={42} interval={45} scrambleTime={150} highlight={false}/></h3>
     <div className="mentor__roles">CEO, COO<br/>Cybersecurity Specialist &amp; Educator</div>
     <div className="mentor__rule" aria-hidden="true"/>
-    <div className="mentor__description">{paragraphsText.map((p,i)=><p key={i} className={i===0?'mentor__paragraph':'mentor__typed-paragraph'}>{i===0?p:<TextType text={p} active={typingStage>=i} initialDelay={0} typingSpeed={typingSpeed}/>}</p>)}<p className="mentor__closing"><TextType text={english?'And we’ll figure out the rest together.':'А з усім іншим розберемося разом.'} active={closingActive} initialDelay={0} typingSpeed={20}/></p></div>
+    <div className="mentor__description">{paragraphsText.map((p,i)=><p key={i} className={i===0?'mentor__paragraph':'mentor__typed-paragraph'}>{i===0?p:<TextType text={p} active={typingStage>=i} initialDelay={0} typingSpeed={typingSpeed}/>}</p>)}<p className="mentor__closing"><TextType text={english?'We’ll figure it out together.':'А з усім іншим розберемося разом.'} active={closingActive} initialDelay={0} typingSpeed={20}/></p></div>
    </div>
   </div>
  </section>;
