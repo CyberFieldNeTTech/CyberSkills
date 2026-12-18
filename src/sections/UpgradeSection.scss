@@ -147,8 +147,6 @@
  .sector-shell--upgrade .sector-shell__controls{position:relative;inset:auto;align-items:flex-start;justify-content:flex-start;flex-wrap:nowrap;width:min(252px,calc(100% - 40px));min-height:80px;margin:0 auto;padding:0 0 calc(20px + env(safe-area-inset-bottom,0px));gap:28px;}
  .sector-shell--upgrade .sector-shell__link{font-size:20px;gap:20px;}
  .sector-shell--upgrade .sector-shell__link.is-prev{margin-inline-start:40px;}
- .sector-shell--upgrade .sector-shell__controls:lang(en){width:calc(100% - 40px);align-items:center;}
- .sector-shell--upgrade .sector-shell__controls:lang(en) .sector-shell__link{margin-inline-start:0;font-size:clamp(12px,4.4vw,20px);gap:12px;}
 }
 @media(max-width:359px){
  .upgrade__art{right:max(0px,calc((100% - 240px) / 2));}
