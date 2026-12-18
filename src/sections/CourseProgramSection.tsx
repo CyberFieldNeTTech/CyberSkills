@@ -283,7 +283,7 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
         ['SYSTEM','TOPOLOGY','','NODES :','006','','LAYERS :','003','','TYPE :','MODULAR'],
         ['TRANSFER','PROTOCOL','','CHANNEL :','SECURE','','STATUS :','READY'],
         ['KNOWLEDGE TRANSFER','','PATH : INITIALIZED','SYSTEM : ACTIVE']
-      ].map((lines,i)=><div key={i} className={'curriculum__hud curriculum__hud--'+i}>{i===7&&<span className="scroll-down-hint scroll-down-hint--curriculum"><TextType key={scrollHint} text={scrollHint} active={assemblyActive&&headingReady} initialDelay={1600} initialVisible={scrollHintHasChanged.current?scrollHint.length:0} typingSpeed={25}/>{showScrollUp&&<span aria-hidden="true"> ↑</span>}</span>}<TechnicalRows lines={lines} active={assemblyActive&&headingReady} diagnostic profileStatuses scramble={i%2===0} delay={[.15,.42,1.3,1.65,1.9,.55,.95,1.35][i]}/></div>)}
+      ].map((lines,i)=><div key={i} className={'curriculum__hud curriculum__hud--'+i}>{i===7&&<span className="scroll-down-hint scroll-down-hint--curriculum"><TextType key={scrollHint} text={scrollHint} active={assemblyActive&&headingReady} initialDelay={1600} initialVisible={scrollHintHasChanged.current?scrollHint.length:0} typingSpeed={25}/></span>}<TechnicalRows lines={lines} active={assemblyActive&&headingReady} diagnostic profileStatuses scramble={i%2===0} delay={[.15,.42,1.3,1.65,1.9,.55,.95,1.35][i]}/></div>)}
       <div className="curriculum__stage">
         {portalSources.map((source,i)=><div key={i} className="curriculum__journey-layer" data-stage={i} style={{visibility:i===0?'visible':'hidden',opacity:i===0?1:0}}>
           <img className="fallback" data-role="clean-fallback" src={portalBase+source} alt="" draggable={false}/>
