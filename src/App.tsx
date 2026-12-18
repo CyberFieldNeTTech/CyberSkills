@@ -165,7 +165,7 @@ export default function App(){
         onClick={()=>{menuText.stop();setMenuOpen(true);}}><ButtonScrambleText label={t('menu')} text={menuText.text}/><MenuPlus/></button>}
       {index>=2&&active!=='contact'&&<nav key={active} className={"sector-shell__controls"+(active==='course-benefits'||active==='audience'?' sector-shell__controls--benefits':'')} aria-label={english?'Sector navigation':'Навігація секторами'}>
         {index+1<11&&<SectorLink id={sectors[index+1].id} onNavigate={navigate} english={english} shortName={english&&active==='course-benefits'?'AUDIENCE':undefined} active={!loading&&assemblyReady} delay={active==='mentor'?2200:active==='learning'?1500:active==='curriculum'||active==='upgrade'?850:1200}/>}
-        <SectorLink id={sectors[index-1].id} back onNavigate={navigate} english={english} shortName={english&&active==='course-benefits'?'THE COURSE':undefined} active={!loading&&assemblyReady} delay={active==='mentor'?2200:active==='learning'?1500:active==='curriculum'||active==='upgrade'?850:1200}/>
+        <SectorLink id={sectors[index-1].id} back onNavigate={navigate} english={english} shortName={english?(active==='course-benefits'?'THE COURSE':active==='curriculum'?'AUDIENCE':undefined):undefined} active={!loading&&assemblyReady} delay={active==='mentor'?2200:active==='learning'?1500:active==='curriculum'||active==='upgrade'?850:1200}/>
       </nav>}
     </main>
     {legal&&<LegalOverlay kind={legal} english={english} inert={!!transfer} onClose={()=>navigateLegal(null)} onHome={()=>{legalRef.current=null;setLegal(null);navigate('home');}}/>}

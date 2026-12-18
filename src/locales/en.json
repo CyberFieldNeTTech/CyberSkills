@@ -16,31 +16,31 @@
     "modules": {
       "1": {
         "title": "Cybersecurity basics",
-        "description": "digital security fundamentals\nand how to protect information systems",
+        "description": "digital security basics\nand information protection",
         "topics": [
-          "introduction to cybersecurity and key threats",
+          "cybersecurity fundamentals and common threats",
           "how the internet and computer networks work",
-          "operating systems, files and access rights",
-          "Windows and Linux command line",
+          "operating systems, files, and access permissions",
+          "Windows and Linux command-line basics",
           "practice: virtual machines and Linux"
         ]
       },
       "2": {
         "title": "Personal cybersecurity",
-        "description": "how to protect personal data,\naccounts, and devices",
+        "description": "protect personal data,\naccounts, and devices",
         "topics": [
-          "personal data and digital footprint",
-          "passwords, MFA and passkeys",
-          "phishing, social engineering and AI scams",
-          "device and network protection, backups",
-          "practice: threat analysis and security setup"
+          "personal data and your digital footprint",
+          "passwords, multifactor authentication, and passkeys",
+          "phishing, social engineering, and AI scams",
+          "device and network protection, plus backups",
+          "practice: threat analysis and security settings"
         ]
       },
       "3": {
         "title": "Network security",
         "description": "how networks work\nand the tools that protect them",
         "topics": [
-          "network protocols, ports and services",
+          "network protocols, ports, and services",
           "cryptography and digital signatures",
           "network attacks and threat detection",
           "firewalls and network traffic protection",
@@ -48,34 +48,34 @@
         ]
       },
       "4": {
-        "title": "Attacks and vulnerabilities",
-        "description": "cyber threats and vulnerabilities\nand methods of ethical hacking",
+        "title": "Attacks & vulnerabilities",
+        "description": "cyber threats and flaws\nand ethical hacking",
         "topics": [
-          "malware, ransomware, DDoS and botnets",
+          "malware, ransomware, DDoS, and botnets",
           "software vulnerabilities and CVE",
           "ethical hacking and penetration testing basics",
-          "OWASP Top 10, SQL injection and XSS",
+          "OWASP Top 10, SQL injection, and XSS",
           "practice: vulnerability analysis in a training lab"
         ]
       },
       "5": {
         "title": "Corporate security",
-        "description": "tools for securing business\nsystems and resources",
+        "description": "protect business systems\nand corporate resources",
         "topics": [
-          "AI: opportunities, threats and security",
-          "cloud security and access management (IAM)",
-          "Zero Trust and corporate data protection",
+          "AI opportunities, risks, and security",
+          "cloud security and identity and access management (IAM)",
+          "Zero Trust and protecting company data",
           "cyber hygiene and incident response",
-          "practice: audit and cybersecurity policy design"
+          "practice: auditing and writing a security policy"
         ]
       },
       "6": {
         "title": "Applied cybersecurity",
-        "description": "analyze cyber incidents\nand complete a final project",
+        "description": "analyze cyber incidents\nand finish a final project",
         "topics": [
-          "SOC basics and SIEM event monitoring",
+          "SOC fundamentals and SIEM event monitoring",
           "threat intelligence and OSINT",
-          "cyber incident analysis and response planning",
+          "incident analysis and response planning",
           "team cybersecurity challenge",
           "preparing and presenting the final project"
         ]
