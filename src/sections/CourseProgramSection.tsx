@@ -106,6 +106,7 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
   const [finalReady,setFinalReady]=useState(false);
   const [showScrollUp,setShowScrollUp]=useState(false);
   const scrollHint=showScrollUp?'Scroll Up':'Scroll Down';
+  const scrollHintHasChanged=useRef(false);
   const finalCopy=i18n.resolvedLanguage==='en'?['Hackers',' aren’t just in movies. They’re all around us. ','You can stop them. ','We’ll give you the tools, practice, and confidence at every step.']:['Хакери',' — не у фільмах, вони поруч. ','Саме ти можеш їх зупинити. ','Ми дамо інструменти, практику і впевненість у кожному кроці.'];
   const sectionRef=useRef<HTMLElement>(null);
   const sceneRef=useRef<HTMLDivElement>(null);
@@ -133,7 +134,16 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
     measure();
     const readScroll=()=>clamp((window.scrollY-sectionStart)/travel)*3.35;
     let current=readScroll(),last=0,frame=0,disposed=false,visible=false,interacted=false,mask=0,heading=false;
-    let finaleStarted=false,scrollUp=false;
+    let finaleStarted=false,atFinale=false,scrollUp=false,returning=false;
+    let directionAnchor=current;
+    const syncScrollHint=()=>{
+      const next=atFinale||returning;
+      if(next!==scrollUp){
+        scrollUp=next;
+        scrollHintHasChanged.current=true;
+        setShowScrollUp(next);
+      }
+    };
     const finale=scene.querySelector<HTMLElement>('.curriculum__final')!;
     let unmountEngine:((()=>void)&{wake:()=>void})|undefined;let loadingEngine=false,engineFailed=false;
     const mobileCycle=()=>Math.min(5,Math.floor(current*2));
@@ -154,8 +164,8 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
       const finalAlpha=media.matches?Number(current>=3):ease((current-2.94)/.12);
       finale.style.opacity=String(finalAlpha);
       finale.style.visibility=finalAlpha>0?'visible':'hidden';
-      const atFinale=finalAlpha>.08;
-      if(atFinale!==scrollUp){scrollUp=atFinale;setShowScrollUp(scrollUp);}
+      atFinale=finalAlpha>.08;
+      syncScrollHint();
       if(atFinale&&!finaleStarted){finaleStarted=true;setFinalReady(true);}
       parts.forEach(({layer,fallback,card,second,depth},i)=>{
         const state=timeline(i),q=state.local,flight=ease(q/.66);
@@ -196,8 +206,21 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
       });
       if(mask!==nextMask){mask=nextMask;setActiveMask(nextMask);}
     };
-    const restore=()=>{measure();current=readScroll();last=0;paint();schedule();};
-    const onScroll=()=>{if(!interacted)restore();schedule();};
+    const restore=()=>{measure();current=readScroll();directionAnchor=current;last=0;paint();schedule();};
+    const onScroll=()=>{
+      const target=readScroll();
+      // Use native scroll direction, not the lagging portal animation. A small dead zone avoids flicker.
+      const threshold=8/travel*3.35;
+      if(target===0||(!returning&&directionAnchor-target>=threshold)||(returning&&target-directionAnchor>=threshold)){
+        returning=target!==0&&!returning;
+        directionAnchor=target;
+        syncScrollHint();
+      }else{
+        directionAnchor=returning?Math.min(directionAnchor,target):Math.max(directionAnchor,target);
+      }
+      if(!interacted){current=target;last=0;paint();}
+      schedule();
+    };
     const interaction=()=>{interacted=true;};
     const startEngine=()=>{
       if(disposed||unmountEngine||loadingEngine||engineFailed||media.matches)return;
@@ -260,7 +283,7 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
         ['SYSTEM','TOPOLOGY','','NODES :','006','','LAYERS :','003','','TYPE :','MODULAR'],
         ['TRANSFER','PROTOCOL','','CHANNEL :','SECURE','','STATUS :','READY'],
         ['KNOWLEDGE TRANSFER','','PATH : INITIALIZED','SYSTEM : ACTIVE']
-      ].map((lines,i)=><div key={i} className={'curriculum__hud curriculum__hud--'+i}>{i===7&&<span className="scroll-down-hint scroll-down-hint--curriculum"><TextType key={scrollHint} text={scrollHint} active={assemblyActive&&headingReady} initialDelay={1600} initialVisible={finalReady?scrollHint.length:0} typingSpeed={25}/></span>}<TechnicalRows lines={lines} active={assemblyActive&&headingReady} diagnostic profileStatuses scramble={i%2===0} delay={[.15,.42,1.3,1.65,1.9,.55,.95,1.35][i]}/></div>)}
+      ].map((lines,i)=><div key={i} className={'curriculum__hud curriculum__hud--'+i}>{i===7&&<span className="scroll-down-hint scroll-down-hint--curriculum"><TextType key={scrollHint} text={scrollHint} active={assemblyActive&&headingReady} initialDelay={1600} initialVisible={scrollHintHasChanged.current?scrollHint.length:0} typingSpeed={25}/>{showScrollUp&&<span aria-hidden="true"> ↑</span>}</span>}<TechnicalRows lines={lines} active={assemblyActive&&headingReady} diagnostic profileStatuses scramble={i%2===0} delay={[.15,.42,1.3,1.65,1.9,.55,.95,1.35][i]}/></div>)}
       <div className="curriculum__stage">
         {portalSources.map((source,i)=><div key={i} className="curriculum__journey-layer" data-stage={i} style={{visibility:i===0?'visible':'hidden',opacity:i===0?1:0}}>
           <img className="fallback" data-role="clean-fallback" src={portalBase+source} alt="" draggable={false}/>
