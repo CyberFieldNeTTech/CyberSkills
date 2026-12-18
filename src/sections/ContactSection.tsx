@@ -1,15 +1,21 @@
 import { useCallback,useEffect,useLayoutEffect,useRef,useState,type FormEvent,type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { gsap } from 'gsap';
+import { sectorHref } from '../sectorRoutes';
 import TextType from '../components/TextType';
 import TechnicalRows from '../components/TechnicalRows';
 
 import { ButtonScrambleText,useButtonScramble } from '../components/ButtonScramble';
 import ConnectionModal from '../components/ConnectionModal';
 import bookIcon from '../assets/connection/booking-icon.svg';
+import mobileBookIcon from '../assets/connection/booking-icon-mobile.svg';
+import menuIcon from '../assets/connection/menu-icon.svg';
 import rule from '../assets/connection/field-rule.svg';
-import titleLarge from '../assets/connection/title-large.svg?raw';
-import titleSmall from '../assets/connection/title-small.svg?raw';
+import mobileRule from '../assets/connection/field-rule-mobile.svg';
+import titleLarge from '../assets/connection/title-large.svg';
+import titleSmall from '../assets/connection/title-small.svg';
+import mobileTitleLarge from '../assets/connection/title-large-mobile.svg';
+import mobileTitleSmall from '../assets/connection/title-small-mobile.svg';
 import './ContactSection.scss';
 
 type TurnstileApi = {render:(node:HTMLElement,options:Record<string,unknown>)=>string;execute:(id:string)=>void;remove:(id:string)=>void};
@@ -43,10 +49,18 @@ async function verifyVisitor(node:HTMLElement):Promise<string>{
 
 const diagnostics=['CONNECTION PROTOCOL // 011','SECURE CHANNEL: ACTIVE'];
 const transmission=['TRANSMISSION MODE: STANDBY','AWAITING USER INPUT_'];
-export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOpenModal,onOpenLegal,initialPlan=''}:{initialPlan?:string;assemblyActive:boolean;onOpenMenu:()=>void;menuOpen:boolean;canOpenModal:boolean;onOpenLegal:(kind:'privacy'|'offer')=>void}){
+const compactLayout = '(width < 1101px)';
+
+function ContactRule() {
+  return <picture className="contact__rule">
+    <source media={compactLayout} srcSet={mobileRule}/>
+    <img src={rule} alt=""/>
+  </picture>;
+}
+
+export default function ContactSection({assemblyActive,onOpenMenu,onPrevious,menuOpen,canOpenModal,onOpenLegal,initialPlan=''}:{initialPlan?:string;assemblyActive:boolean;onOpenMenu:()=>void;onPrevious:()=>void;menuOpen:boolean;canOpenModal:boolean;onOpenLegal:(kind:'privacy'|'offer')=>void}){
   const {i18n}=useTranslation();
   const en=i18n.resolvedLanguage==='en';
-  const root=useRef<HTMLElement>(null);
   const stage=useRef<HTMLDivElement>(null);
   const [planOpen,setPlanOpen]=useState(false);
   const [activePlan,setActivePlan]=useState(0);
@@ -63,9 +77,11 @@ export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOp
   const autoOpened=useRef(false);
   const [plan,setPlan]=useState(initialPlan);
   const close=useCallback(()=>setModal(false),[]);
-  const previous=en?'MENU':'МЕНЮ';
+  const previous=en?'PREVIOUS SECTOR':'ПОПЕРЕДНІЙ SECTOR';
+  const menu=en?'MENU':'МЕНЮ';
   const booking=en?'BOOK YOUR SPOT':'ЗАБРОНЮВАТИ МІСЦЕ';
   const backMotion=useButtonScramble(previous);
+  const menuMotion=useButtonScramble(menu);
   const bookMotion=useButtonScramble(booking);
   useLayoutEffect(()=>{
     if(!assemblyActive||!stage.current)return;
@@ -127,10 +143,20 @@ export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOp
     finally{busy.current=false;setSending(false);}
   };
   const labels=en?['Your name','Phone number','Social profile','Selected plan']:['Твоє ім’я','Номер телефону','Профіль у соцмережі','Обраний тариф'];
-  return <section ref={root} id="contact" data-cursor-theme="dark" className={'contact'+(assemblyActive?' contact--live':'')}>
+  return <section id="contact" data-cursor-theme="dark" className={'contact'+(assemblyActive?' contact--live':'')}>
     <div ref={stage} className="contact__stage">
       <div className="contact__sector"><span>011//</span><span>{en?'Connection point':'Точка зв’язку'}</span></div>
-      <button type="button" className="contact__previous" aria-expanded={menuOpen} onClick={()=>{backMotion.stop();onOpenMenu();}} aria-label={previous} onPointerEnter={e=>{if(e.pointerType==='mouse')backMotion.play();}} onPointerLeave={backMotion.stop} onFocus={backMotion.play} onBlur={backMotion.stop}><ButtonScrambleText label={previous} text={backMotion.text}/><svg className="menu-plus" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 7V0H7V7H0V9H7V16H9V9H16V7H9Z" fill="#DB7053"/></svg></button>
+      <a className="contact__previous contact__previous--desktop" href={sectorHref('support')} aria-label={previous}
+        onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();backMotion.stop();onPrevious();}}
+        onPointerEnter={e=>{if(e.pointerType==='mouse')backMotion.play();}} onPointerLeave={backMotion.stop}
+        onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))backMotion.play();}} onBlur={backMotion.stop}>
+        <img src={menuIcon} alt=""/><ButtonScrambleText label={previous} text={backMotion.text}/>
+      </a>
+      <button type="button" className="contact__previous contact__previous--mobile" aria-expanded={menuOpen} aria-label={menu}
+        onClick={()=>{menuMotion.stop();onOpenMenu();}} onPointerEnter={e=>{if(e.pointerType==='mouse')menuMotion.play();}}
+        onPointerLeave={menuMotion.stop} onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))menuMotion.play();}} onBlur={menuMotion.stop}>
+        <ButtonScrambleText label={menu} text={menuMotion.text}/><img src={menuIcon} alt=""/>
+      </button>
       <div className="contact__tech contact__tech--left"><TechnicalRows lines={diagnostics} active={assemblyActive} delay={.12} diagnostic profileStatuses/></div>
       <div className="contact__tech contact__tech--right"><TechnicalRows lines={transmission} active={assemblyActive} delay={.28} diagnostic/></div>
       <h1 className="contact__heading"><TextType text={en?'Shape your future.':'Ініціюй своє майбутнє.'} active={assemblyActive} initialDelay={300} typingSpeed={23}/></h1>
@@ -140,14 +166,15 @@ export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOp
         <input name="website" tabIndex={-1} autoComplete="off" hidden/>
         <div className="contact__fields">
           {labels.slice(0,3).map((label,i)=><label className="contact__field" key={i}>
-            <input className="contact__field-control" name={['name','phone','social'][i]} type={i===1?'tel':'text'} autoComplete={['name','tel','off'][i]} aria-label={label} placeholder={i<2?label+' *':label} required={i<2} maxLength={[100,30,300][i]} disabled={!ready||sending} onChange={()=>setNotice(false)}/>
-            <img className="contact__rule" src={rule} alt=""/>
+            <input className="contact__field-control" name={['name','phone','social'][i]} type={i===1?'tel':'text'} autoComplete={['name','tel','off'][i]} aria-label={label} placeholder={label} required={i<2} maxLength={[100,30,300][i]} disabled={!ready||sending} onChange={()=>setNotice(false)}/>
+            {i<2&&<span className="contact__mobile-required" aria-hidden="true">{label}*</span>}
+            <ContactRule/>
           </label>)}
           <div className={'contact__field contact__plan'+(planOpen?' is-open':'')} ref={planRef}>
             <button ref={planButton} type="button" className={'contact__field-control contact__plan-trigger'+(!plan?' is-placeholder':'')} aria-label={labels[3]+(plan?': '+plan:'')} aria-haspopup="listbox" aria-expanded={planOpen} aria-controls="contact-plan-options" aria-activedescendant={planOpen?'contact-plan-'+activePlan:undefined} role="combobox" disabled={!ready||sending} onKeyDown={planKeys} onClick={()=>{setActivePlan(Math.max(0,options.indexOf(plan)));setPlanOpen(v=>!v);}}>
               <span>{plan||labels[3]}</span><span className="contact__plan-indicator" aria-hidden="true"/>
             </button>
-            <img className="contact__rule" src={rule} alt=""/>
+            <ContactRule/>
             <input type="hidden" name="plan" value={plan}/>
             {planOpen&&<div className="contact__plan-options" id="contact-plan-options" role="listbox" aria-label={labels[3]}>
               {options.map((name,i)=><div id={'contact-plan-'+i} key={name} role="option" aria-selected={plan===name} className={'contact__plan-option'+(activePlan===i?' is-active':'')} onPointerEnter={()=>setActivePlan(i)} onPointerDown={e=>e.preventDefault()} onClick={()=>pickPlan(name)}><span className="contact__plan-index">00{i+1}//</span><span>{name}</span></div>)}
@@ -155,14 +182,14 @@ export default function ContactSection({assemblyActive,onOpenMenu,menuOpen,canOp
           </div>
         </div>
         <button className="contact__book" type="submit" disabled={!ready||sending} aria-label={booking} onPointerEnter={e=>{if(e.pointerType==='mouse')bookMotion.play();}} onPointerLeave={bookMotion.stop} onFocus={bookMotion.play} onBlur={bookMotion.stop}>
-          <img src={bookIcon} alt=""/><span className="contact__book-text"><ButtonScrambleText label={booking} text={bookMotion.text}/></span>
+          <picture><source media={compactLayout} srcSet={mobileBookIcon}/><img src={bookIcon} alt=""/></picture><span className="contact__book-text"><ButtonScrambleText label={booking} text={bookMotion.text}/></span>
         </button>
         {(notice||sending)&&<p className="contact__notice" role="status">{sending?(en?'Sending your application…':'Надсилання заявки…'):(en?'We couldn’t confirm your submission. Please try again.':'Не вдалося підтвердити надсилання. Спробуй ще раз.')}</p>}
       </form>
-      <div className="contact__logo-small" role="img" aria-label="The Grand" dangerouslySetInnerHTML={{__html:titleSmall}}/>
-      <div className="contact__logo-large" role="img" aria-label="Cyber Skills" dangerouslySetInnerHTML={{__html:titleLarge}}/>
-      <div className="contact__slogan">{en?<><p><strong>Security</strong> can wait. <strong>Hackers</strong> won’t.</p><p>Choose: <strong>watch</strong> <span className="contact__slogan-action">or act.</span></p></>:<><p><strong>Кібербезпека</strong> чекає. <strong>Хакери</strong> - ні.</p><p>Обери: <strong>спостерігати</strong> <span className="contact__slogan-action">чи діяти.</span></p></>}</div>
-      <div className="contact__socials"><span><a href="https://www.instagram.com/cyberfield_net?igsh=OWxncTMzeHoxeHFz" target="_blank" rel="noopener noreferrer">Instagram</a></span><span><a href="https://www.linkedin.com/company/cyberfield-net/" target="_blank" rel="noopener noreferrer">Linkedin</a></span><span><a href="https://t.me/cyberpole" target="_blank" rel="noopener noreferrer">Telegram</a></span><span><a href="https://www.facebook.com/profile.php?id=61552758282863" target="_blank" rel="noopener noreferrer">Facebook</a></span></div>
+      <picture className="contact__logo-small"><source media={compactLayout} srcSet={mobileTitleSmall}/><img src={titleSmall} alt="The Grand"/></picture>
+      <picture className="contact__logo-large"><source media={compactLayout} srcSet={mobileTitleLarge}/><img src={titleLarge} alt="Cyber Skills"/></picture>
+      <div className="contact__slogan">{en?<><p><strong>Security</strong> waits. <strong>Hackers</strong> don’t.</p><p>Choose: <strong>watch</strong> <span className="contact__slogan-action">or act.</span></p></>:<><p><strong>Кібербезпека</strong> чекає. <strong>Хакери</strong> - ні.</p><p>Обери: <strong>спостерігати</strong> <span className="contact__slogan-action">чи діяти.</span></p></>}</div>
+      <div className="contact__socials"><span><a href="https://www.instagram.com/cyberfield_net?igsh=OWxncTMzeHoxeHFz" target="_blank" rel="noopener noreferrer">Instagram</a></span><span><a href="https://www.linkedin.com/company/cyberfield-net/" target="_blank" rel="noopener noreferrer">LinkedIn</a></span><span><a href="https://t.me/cyberpole" target="_blank" rel="noopener noreferrer">Telegram</a></span><span><a href="https://www.facebook.com/profile.php?id=61552758282863" target="_blank" rel="noopener noreferrer">Facebook</a></span></div>
       <div className="contact__legal"><span>© 2026 CyberField NeT. {en?'All rights reserved.':'Всі права захищено.'}</span><span><a className="contact__privacy-link" href={'#legal-privacy'} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpenLegal('privacy');}}>{en?'Privacy policy':'Політика конфіденційності.'}</a></span><span><a className="contact__privacy-link" href={'#legal-offer'} aria-label={en?'Public offer agreement':undefined} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpenLegal('offer');}}>{en?'Offer':'Оферта.'}</a></span></div>
     </div>
     
