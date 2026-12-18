@@ -2,7 +2,8 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import uk from './locales/uk.json';
 import en from './locales/en.json';
-import { readSector } from './sectorRoutes';
+import { readLegal, readSector } from './sectorRoutes';
+import { legalMetadata } from './legalPages';
 import { defaultSiteLanguage, sectorMetadata, type SiteLanguage } from './sectorPages';
 
 let initialLanguage: SiteLanguage = defaultSiteLanguage;
@@ -14,7 +15,8 @@ try {
 export const syncPageMetadata = (language: string) => {
   const value = language === 'uk' ? 'uk' : defaultSiteLanguage;
   document.documentElement.lang = value;
-  const { title, description, canonical } = sectorMetadata(readSector(), value);
+  const legal = readLegal();
+  const { title, description, canonical } = legal ? legalMetadata(legal, value) : sectorMetadata(readSector(), value);
   document.title = title;
   document.querySelector('meta[name="description"]')?.setAttribute('content', description);
   document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonical);

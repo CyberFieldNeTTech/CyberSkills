@@ -3,7 +3,9 @@ import { createRoot } from 'react-dom/client';
 import SectorTransition, { type SectorTarget } from './components/SectorTransition';
 import CustomCursor from './components/CustomCursor';
 
-const offer = location.pathname.endsWith('/offer.html');
+import { readLegal } from './sectorRoutes';
+
+const offer = readLegal() === 'offer' || location.pathname.endsWith('/offer.html');
 const target: SectorTarget = { id: offer ? 'legal-offer' : 'legal-privacy', number: offer ? '002' : '001', title: offer ? 'PUBLIC OFFER' : 'PRIVACY POLICY' };
 
 function LegalMotion() {

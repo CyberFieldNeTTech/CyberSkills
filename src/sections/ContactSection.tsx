@@ -1,7 +1,7 @@
 import { useCallback,useEffect,useLayoutEffect,useRef,useState,type FormEvent,type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { gsap } from 'gsap';
-import { sectorHref } from '../sectorRoutes';
+import { legalHref, sectorHref } from '../sectorRoutes';
 import TextType from '../components/TextType';
 import TechnicalRows from '../components/TechnicalRows';
 
@@ -190,7 +190,7 @@ export default function ContactSection({assemblyActive,onOpenMenu,onPrevious,men
       <picture className="contact__logo-large"><source media={compactLayout} srcSet={mobileTitleLarge}/><img src={titleLarge} alt="Cyber Skills"/></picture>
       <div className="contact__slogan">{en?<><p><strong>Security</strong> waits. <strong>Hackers</strong> don’t.</p><p>Choose: <strong>watch</strong> <span className="contact__slogan-action">or act.</span></p></>:<><p><strong>Кібербезпека</strong> чекає. <strong>Хакери</strong> - ні.</p><p>Обери: <strong>спостерігати</strong> <span className="contact__slogan-action">чи діяти.</span></p></>}</div>
       <div className="contact__socials"><span><a href="https://www.instagram.com/cyberfield_net?igsh=OWxncTMzeHoxeHFz" target="_blank" rel="noopener noreferrer">Instagram</a></span><span><a href="https://www.linkedin.com/company/cyberfield-net/" target="_blank" rel="noopener noreferrer">LinkedIn</a></span><span><a href="https://t.me/cyberpole" target="_blank" rel="noopener noreferrer">Telegram</a></span><span><a href="https://www.facebook.com/profile.php?id=61552758282863" target="_blank" rel="noopener noreferrer">Facebook</a></span></div>
-      <div className="contact__legal"><span>© 2026 CyberField NeT. {en?'All rights reserved.':'Всі права захищено.'}</span><span><a className="contact__privacy-link" href={'#legal-privacy'} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpenLegal('privacy');}}>{en?'Privacy policy':'Політика конфіденційності.'}</a></span><span><a className="contact__privacy-link" href={'#legal-offer'} aria-label={en?'Public offer agreement':undefined} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpenLegal('offer');}}>{en?'Offer':'Оферта.'}</a></span></div>
+      <div className="contact__legal"><span>© 2026 CyberField NeT. {en?'All rights reserved.':'Всі права захищено.'}</span><span><a className="contact__privacy-link" href={legalHref('privacy')} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpenLegal('privacy');}}>{en?'Privacy policy':'Політика конфіденційності.'}</a></span><span><a className="contact__privacy-link" href={legalHref('offer')} aria-label={en?'Public offer agreement':undefined} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpenLegal('offer');}}>{en?'Offer':'Оферта.'}</a></span></div>
     </div>
     
     <ConnectionModal open={modal&&canOpenModal} verified={true} onClose={close} english={en} preview={preview}/>

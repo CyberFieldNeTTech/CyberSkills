@@ -128,7 +128,7 @@ export default function App(){
   useLayoutEffect(()=>{
     window.scrollTo({top:0,behavior:'instant'});
   },[active]);
-  useLayoutEffect(()=>{ syncPageMetadata(i18n.resolvedLanguage ?? defaultSiteLanguage); },[active,i18n.resolvedLanguage]);
+  useLayoutEffect(()=>{ syncPageMetadata(i18n.resolvedLanguage ?? defaultSiteLanguage); },[active,legal,i18n.resolvedLanguage]);
   const finishTransfer=useCallback((id:string)=>{
     lock.current=false;setTransfer(null);
     requestAnimationFrame(()=>{
