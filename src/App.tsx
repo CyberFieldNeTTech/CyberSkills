@@ -151,7 +151,7 @@ export default function App(){
       {active==='about-course'&&<div className="intro-overlap"><WhyThisCourseSection onNavigate={navigate} techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/></div>}
       {active==='course-benefits'&&<CourseBenefitsSection techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/>}
       {active==='audience'&&<AudienceSection techActive={!loading&&assemblyReady} assemblyActive={!loading&&assemblyReady}/>}
-      {active==='curriculum'&&<CourseProgramSection assemblyActive={!loading&&assemblyReady}/>}
+      {active==='curriculum'&&<CourseProgramSection assemblyActive={!loading&&assemblyReady} onBook={()=>navigate('contact')}/>}
       {active==='learning'&&<LearningProcessSection assemblyActive={!loading&&assemblyReady}/>}
       {active==='upgrade'&&<UpgradeSection assemblyActive={!loading&&assemblyReady}/>}
       {active==='mentor'&&<MentorSection assemblyActive={!loading&&assemblyReady}/>}

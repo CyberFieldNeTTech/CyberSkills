@@ -211,6 +211,17 @@ main { position:relative; overflow-x:clip; }
  }
  .sector-shell .sector-shell__controls .is-next,.sector-shell .why-course__navigation .is-next{margin-left:36px!important;}
  .sector-shell .sector-shell__controls svg,.sector-shell .why-course__navigation svg{width:16px!important;height:16px!important;flex:none;}
+ // Keep the 002 links clear of the last card on compact desktops.
+ .sector-shell .why-course__navigation{
+   right:clamp(20px,calc(20px + (100vw - 1100px) * .0889),60px)!important;
+ }
+ .sector-shell .why-course__navigation .why-course__nav-link{
+   font-size:clamp(16px,calc(16px + (100vw - 1100px) * .0089),20px)!important;
+   gap:clamp(14px,calc(14px + (100vw - 1100px) * .0133),20px)!important;
+ }
+ .sector-shell .why-course__navigation .is-next{
+   margin-left:clamp(20px,calc(20px + (100vw - 1100px) * .0356),36px)!important;
+ }
  .sector-shell .hero__next{right:60px;}
 }
 

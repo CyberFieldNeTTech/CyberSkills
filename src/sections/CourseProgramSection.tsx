@@ -50,7 +50,7 @@ function ModuleCard({index,active,mobile,onReading}:{index:number;active:boolean
   const key='curriculum.modules.'+(index+1);
   const title=t(key+'.title');
   const description=t(key+'.description');
-  const mobileDescription=threeLines(description);
+  const mobileDescription=t(key+'.mobileDescription',{defaultValue:threeLines(description)});
   const descriptionChars=Math.max(...mobileDescription.split('\n').map(line=>Array.from(line).length));
   const toggle=()=>{setShown(!shown);if(mobile)onReading(!shown);};
   const label='MODULE : '+pad(index+1);
@@ -82,7 +82,7 @@ const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 const ease=(v:number)=>{const p=clamp(v);return p*p*(3-2*p);};
 type PortalState={global?:number;mobile?:boolean;local:number;exit:number;entry:number;alpha:number;visible:boolean};
 
-export default function CourseProgramSection({assemblyActive=true}:{assemblyActive?:boolean}){
+export default function CourseProgramSection({assemblyActive=true,onBook}:{assemblyActive?:boolean;onBook:()=>void}){
   const {i18n,t}=useTranslation();
   const [headingReady,setHeadingReady]=useState(false);
   const [mobile,setMobile]=useState(()=>window.matchMedia('(max-width:650px)').matches);
@@ -291,7 +291,7 @@ export default function CourseProgramSection({assemblyActive=true}:{assemblyActi
           <span data-role="depth" hidden>00.00</span><div className="curriculum__portal-error" data-role="error" hidden/>
         </div>)}
       </div>
-      <div className="curriculum__final" style={{opacity:0,visibility:'hidden'}}><p className="curriculum__final-copy">{finalCopy.map((part,i)=><span key={i} className={i===0||i===2?'curriculum__final-accent':undefined}><TextType text={part} active={finalReady} typingSpeed={20} initialDelay={Math.max(0,finalCopy.slice(0,i).reduce((n,s)=>n+Array.from(s).length*20,0))}/></span>)}</p><button className="curriculum__final-booking booking-cta" type="button" aria-disabled="true" aria-label={t('booking')} title={t('bookingHint')} style={{'--booking-delay':(finalCopy.reduce((n,s)=>n+Array.from(s).length*20,0)+300)+'ms'} as CSSProperties} data-ready={finalReady}><img className="booking-cta__icon" src={bookingArt} alt="" width="48" height="48"/><span className="booking-cta__label">{t('booking')}</span></button></div>
+      <div className="curriculum__final" style={{opacity:0,visibility:'hidden'}}><p className="curriculum__final-copy">{finalCopy.map((part,i)=><span key={i} className={i===0||i===2?'curriculum__final-accent':undefined}><TextType text={part} active={finalReady} typingSpeed={20} initialDelay={Math.max(0,finalCopy.slice(0,i).reduce((n,s)=>n+Array.from(s).length*20,0))}/></span>)}</p><button className="curriculum__final-booking booking-cta" type="button" disabled={!finalReady} onClick={onBook} aria-label={t('booking')} style={{'--booking-delay':(finalCopy.reduce((n,s)=>n+Array.from(s).length*20,0)+300)+'ms'} as CSSProperties} data-ready={finalReady}><img className="booking-cta__icon" src={bookingArt} alt="" width="48" height="48"/><span className="booking-cta__label">{t('booking')}</span></button></div>
     </div>
   </section>
 }
