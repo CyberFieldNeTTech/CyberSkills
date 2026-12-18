@@ -387,3 +387,10 @@
 .curriculum-journey:lang(en) .module-card__topics .text-type{
   white-space:normal;
 }
+
+/* Anchor the shorter English label to the card edge on desktop. */
+@media(min-width:651px){
+  .curriculum-journey:lang(en) .module-card .module-card__control:not(.is-return){
+    left:auto;right:60px;
+  }
+}
