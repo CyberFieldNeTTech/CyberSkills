@@ -123,15 +123,15 @@
     "title": "Why this course?",
     "practice": {
       "title": "Real-world practice",
-      "description": "Simulate attacks and practice cyber defense."
+      "description": "Simulate cyberattacks\nand test defenses."
     },
     "interview": {
       "title": "Interview prep",
-      "description": "Prepare for interviews with hands-on challenges."
+      "description": "Prep for interviews\nwith hands-on tasks."
     },
     "methods": {
       "title": "Modern techniques",
-      "description": "Learn the methods and tools in use today."
+      "description": "Learn modern methods\nand current tools."
     }
   },
   "menu": "MENU",

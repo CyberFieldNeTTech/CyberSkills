@@ -334,32 +334,11 @@
   .why-course__logo { top: auto; bottom: calc(56 * var(--figma-y)); }
 }
 
-/* English copy uses the full 306px content track, not the Ukrainian 264px track. */
-.why-course .why-course__card .why-course__description--en {
-  width: auto;
-  max-width: none;
-  left: 20px;
-  right: 20px;
-  white-space: normal;
-  text-wrap: balance;
-}
-@media (min-width:1101px) {
-  .why-course .why-course__card .why-course__description--en {
-    left: calc(20 * var(--figma-unit));
-    right: calc(20 * var(--figma-unit));
-    width: calc(306 * var(--figma-unit));
-    max-width: none;
-  }
-}
-
-/* Collapse spaces at line breaks without changing the letter-by-letter effect. */
+/* EN uses the same content track as UA; keep intentional line breaks
+   but do not preserve incidental spaces at automatic wraps. */
 .why-course .why-course__description--en .text-type,
 .why-course .why-course__description--en .text-type__content {
-  white-space: normal;
-  text-wrap: balance;
-}
-.why-course .why-course__description--en .text-type__content {
-  display: block;
+  white-space: pre-line;
 }
 
 /* Updated Figma 3:8791 sector navigation and annotation positions. */
@@ -614,7 +593,6 @@
  .sector-shell:has(.why-course) .why-course__navigation .why-course__nav-link svg{width:16px;height:16px;flex:0 0 16px;}
  .sector-shell:has(.why-course) .why-course__navigation .is-next .sector-nav-text{width:176px;flex:none;}
  .sector-shell:has(.why-course) .why-course__navigation .is-prev .sector-nav-text{width:164px;flex:none;}
- .sector-shell:has(.why-course) .why-course__navigation:lang(en) .sector-nav-text{width:auto;}
 }
 
 /* Mobile sector 002: scrolling content, safe bottom clearance. */
@@ -653,35 +631,4 @@
   position:absolute;inset:auto 20px 46px;max-height:none;height:auto;
   font-size:clamp(15px,1.65vw,18px);
  }
-}
-
-/* English sector 002: both labels use one text column between the plus icons. */
-@media(max-width:700px),(min-width:1101px){
-  .sector-shell:has(.why-course) .why-course__navigation:lang(en){
-    display:grid!important;
-    grid-template-columns:minmax(0,1fr);
-    justify-items:stretch;
-    width:252px;
-    max-width:100%;
-  }
-  .sector-shell:has(.why-course) .why-course__navigation:lang(en) .why-course__nav-link{
-    display:grid;
-    grid-template-columns:16px minmax(0,1fr) 16px;
-    column-gap:20px;
-    width:100%;
-    margin:0!important;
-  }
-  .sector-shell:has(.why-course) .why-course__navigation:lang(en) .sector-nav-text{
-    grid-column:2;grid-row:1;width:auto;
-  }
-  .sector-shell:has(.why-course) .why-course__navigation:lang(en) svg{grid-row:1;}
-  .sector-shell:has(.why-course) .why-course__navigation:lang(en) .is-prev svg{grid-column:1;}
-  .sector-shell:has(.why-course) .why-course__navigation:lang(en) .is-next svg{grid-column:3;}
-}
-@media(max-width:700px){
-  .sector-shell:has(.why-course) .why-course__navigation:lang(en){height:auto;row-gap:28px;}
-  .sector-shell:has(.why-course) .why-course__navigation:lang(en) .why-course__nav-link{position:relative;inset:auto;}
-}
-@media(max-width:360px){
-  .sector-shell:has(.why-course) .why-course__navigation:lang(en) .why-course__nav-link{font-size:16px;column-gap:12px;}
 }
