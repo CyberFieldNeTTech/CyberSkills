@@ -308,3 +308,13 @@
   grid-column:1/-1;width:calc((100% - 16px)/2);justify-self:center;
  }
 }
+
+/* Keep the original profile paragraphs, but don't indent English lines where they wrap. */
+.audience.profile-sector:lang(en) .audience__description .text-type{
+  white-space:pre-line;
+}
+
+/* Keep the English button group on the Ukrainian desktop navigation track. */
+@media(min-width:1101px){
+ .sector-shell:has(> .audience) > .sector-shell__controls:lang(en){min-width:252px;}
+}

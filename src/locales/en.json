@@ -83,26 +83,26 @@
     }
   },
   "audience": {
-    "title": "Is this course for you?",
+    "title": "We’re talking about you",
     "beginner": {
       "title": "Beginner",
-      "description": "No technical background?\n\nLearn cybersecurity from scratch\nand build practical digital defense skills."
+      "description": "No technical background?\n\nLearn cybersecurity from scratch\nand protect digital systems."
     },
     "career": {
       "title": "Career change",
-      "description": "Looking for a new career?\n\nBuild practical cybersecurity skills\nand take your first steps in a new field."
+      "description": "Ready for a new career?\n\nBuild practical skills for a career change\nand take your first steps in cybersecurity."
     },
     "young": {
       "title": "Tech pro",
-      "description": "Already working in tech?\n\nDeepen your cybersecurity knowledge\nand sharpen your defense skills."
+      "description": "Already in tech or networking?\n\nDeepen your cybersecurity knowledge\nand sharpen your digital defense skills."
     },
     "military": {
       "title": "Veteran",
-      "description": "Returning to civilian life?\n\nLearn modern cybersecurity skills\nand prepare for a new civilian career."
+      "description": "Leaving military service?\n\nLearn modern cybersecurity skills\nfor a new career in civilian life."
     },
     "entrepreneur": {
       "title": "Entrepreneur",
-      "description": "Concerned about business data?\n\nIdentify digital risks to your business\nand learn how to protect it."
+      "description": "Worried about company data?\n\nLearn to identify digital business risks\nand build a system to protect your company."
     }
   },
   "benefits": {
