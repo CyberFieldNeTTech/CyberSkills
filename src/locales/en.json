@@ -16,7 +16,7 @@
     "modules": {
       "1": {
         "title": "Cybersecurity basics",
-        "description": "digital security basics\nand information protection",
+        "description": "Digital security fundamentals\nand how to protect IT systems",
         "topics": [
           "cybersecurity fundamentals and common threats",
           "how the internet and computer networks work",
@@ -27,7 +27,7 @@
       },
       "2": {
         "title": "Personal cybersecurity",
-        "description": "protect personal data,\naccounts, and devices",
+        "description": "Protect personal data and accounts\nand secure your digital devices",
         "topics": [
           "personal data and your digital footprint",
           "passwords, multifactor authentication, and passkeys",
@@ -38,7 +38,7 @@
       },
       "3": {
         "title": "Network security",
-        "description": "how networks work\nand the tools that protect them",
+        "description": "How computer networks work\nand the tools that protect them",
         "topics": [
           "network protocols, ports, and services",
           "cryptography and digital signatures",
@@ -49,7 +49,7 @@
       },
       "4": {
         "title": "Attacks & vulnerabilities",
-        "description": "cyber threats and flaws\nand ethical hacking",
+        "description": "Cyber threats and vulnerabilities\nand methods of ethical hacking",
         "topics": [
           "malware, ransomware, DDoS, and botnets",
           "software vulnerabilities and CVE",
@@ -60,7 +60,7 @@
       },
       "5": {
         "title": "Corporate security",
-        "description": "protect business systems\nand corporate resources",
+        "description": "Modern tools to secure businesses\nand protect corporate resources",
         "topics": [
           "AI opportunities, risks, and security",
           "cloud security and identity and access management (IAM)",
@@ -71,7 +71,7 @@
       },
       "6": {
         "title": "Applied cybersecurity",
-        "description": "analyze cyber incidents\nand finish a final project",
+        "description": "Analyze cybersecurity incidents\nand complete a final project",
         "topics": [
           "SOC fundamentals and SIEM event monitoring",
           "threat intelligence and OSINT",

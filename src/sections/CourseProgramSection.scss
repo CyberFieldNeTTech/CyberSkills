@@ -394,3 +394,10 @@
     left:auto;right:60px;
   }
 }
+
+/* Preserve the three-line English description when the card is narrow. */
+@media(max-width:650px){
+  .curriculum-journey:lang(en) .module-card p.module-card__description{
+    font-size:min(18px,calc((100cqw - 2 * var(--mobile-inset)) / var(--description-chars) / .64));
+  }
+}
